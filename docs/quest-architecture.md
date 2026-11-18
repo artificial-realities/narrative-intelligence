@@ -367,3 +367,29 @@ conditions. Replay from the opening checkpoint.
 
 The route map, hints, variant seeding, more quests, the catalog, and
 payments.
+
+---
+
+## Repo Cleanup
+
+This repo was cloned from FFF. The codebase is the working engine; the
+docs and assets are still FFF's. Clean up as the quest project takes
+shape, not all at once.
+
+**Delete (FFF-specific, no value here):**
+- `SETUP.md` — FFF setup walkthrough (Vast rental, keys, costs)
+- `frame_zero.json` + `frame_zero.png` — Mac in The White (FFF's
+  opening); each quest will ship its own opening
+- `docs/decisions.md` — FFF's experiment history and measurements;
+  this project will record its own
+- `story-map` branch — FFF's story-map code; port checkpoint logic
+  from FFF's repo when Stage 4 needs it
+
+**Rewrite (structure needed, content is FFF):**
+- `README.md` — currently describes FFF's infinite story and MacLaren;
+  replace with the quest project's own README
+- `AGENTS.md` — conventions and commands still apply, but the framing
+  ("Freedom from Finality", "infinite story") needs to change
+- `docs/ARCHITECTURE.md` — documents the engine (still true), but
+  framed as FFF throughout; strip to what applies and let this doc be
+  the new north star
