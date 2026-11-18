@@ -1,3 +1,3 @@
-from src.agents import elephant, goldfish
+from src.agents import editor, writer
 
-__all__ = ["elephant", "goldfish"]
+__all__ = ["editor", "writer"]

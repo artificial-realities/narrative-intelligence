@@ -1,6 +1,6 @@
-"""Elephant: the slow-clock LLM call, off the critical path.
+"""Editor: the slow-clock LLM call, off the critical path.
 
-Runs once before the story's first clip and then every `elephant_every`
+Runs once before the story's first clip and then every `editor_every`
 clips, and does four things in one call: summarises the clips since its
 last run, rewrites the notebook (characters, seeds, intentions),
 rewrites its understanding of the viewer and notes their new marks on
@@ -20,30 +20,30 @@ from src.i2v.shape import seconds_label
 from src.llm.base import LLMBackend
 from src.models.config import Config
 from src.story.context import (
-    PAST_FOR_THEN,
-    SUMMARIES_FOR_THEN,
+    PAST_FOR_EDITOR,
+    SUMMARIES_FOR_EDITOR,
     coming_back,
     format_checkpoints,
     format_clips,
     format_memory,
     format_notebook,
     format_policy,
-    format_viewer_elephant,
+    format_viewer_editor,
     format_world_now,
     in_play,
     named_now,
     recalled,
 )
 from src.story.history import History
-from src.story.schemas import ElephantUpdate
+from src.story.schemas import EditorUpdate
 from src.story.viewer import ViewerMemory
 from src.story.world import WorldModel
 from src.util.prompt_loader import load_prompt, prompt_path
 
 logger = logging.getLogger(__name__)
 
-SYSTEM_PATH: Path = prompt_path("elephant.system.md")
-USER_PATH: Path = prompt_path("elephant.user.md")
+SYSTEM_PATH: Path = prompt_path("editor.system.md")
+USER_PATH: Path = prompt_path("editor.user.md")
 
 INSTRUCTIONS = {
     "opening": (
@@ -79,7 +79,7 @@ async def run(
     config: Config,
     mode: str,
     clip_seconds: float,
-) -> ElephantUpdate | None:
+) -> EditorUpdate | None:
     """`viewer` is the viewer's memory and `upto` how many of its records
     this run reads (what came after is for the next). `scene` is what Frame
     Zero's first frame shows; `mode` is "opening" for the run before the
@@ -88,32 +88,32 @@ async def run(
     scene = " ".join(scene.split()).rstrip(".")
     named = named_now(world, recent=config.recent_clips, viewer=viewer)
     recall = recalled(world, named)
-    back = coming_back(world, history, in_play(world, named, recall), shown=SUMMARIES_FOR_THEN)
+    back = coming_back(world, history, in_play(world, named, recall), shown=SUMMARIES_FOR_EDITOR)
     user_prompt = load_prompt(
         USER_PATH,
         clip=world.clip,
         clip_seconds=seconds_label(clip_seconds),
         notebook=format_notebook(world),
-        summaries=format_memory(world, history, back, recent=SUMMARIES_FOR_THEN, caps=PAST_FOR_THEN),
+        summaries=format_memory(world, history, back, recent=SUMMARIES_FOR_EDITOR, caps=PAST_FOR_EDITOR),
         clips=format_clips(world, world.last_summary),
         world_now=format_world_now(world, recall),
-        viewer=format_viewer_elephant(world, viewer, upto=upto, recall=recall),
+        viewer=format_viewer_editor(world, viewer, upto=upto, recall=recall),
         checkpoints=format_checkpoints(world, history),
         instruction=INSTRUCTIONS.get(mode, INSTRUCTIONS["summary"]).format(scene=scene),
     )
     parsed, _ = await call_llm_structured(
-        agent="elephant",
+        agent="editor",
         system_prompt=system_prompt,
         user_prompt=user_prompt,
         llm=llm,
         clip_no=world.clip,
-        schema=ElephantUpdate,
-        max_tokens=config.max_tokens_elephant,
+        schema=EditorUpdate,
+        max_tokens=config.max_tokens_editor,
     )
     if parsed is None:
         return None
     try:
-        return ElephantUpdate(**parsed)
+        return EditorUpdate(**parsed)
     except ValidationError as exc:
-        logger.warning("Elephant update validation failed at clip %s: %s", world.clip, exc)
+        logger.warning("Editor update validation failed at clip %s: %s", world.clip, exc)
         return None

@@ -1,12 +1,12 @@
-"""Goldfish: the one LLM call on the critical path, once per beat.
+"""Writer: the one LLM call on the critical path, once per beat.
 
-Reads the assembled context (notebook, world, the viewer and Elephant's
+Reads the assembled context (notebook, world, the viewer and Editor's
 understanding of them, summaries, recent clips, where the picture is)
 and returns a `BeatPlan`: one action or state of the story as one to a
 few clips, each with its picture, its lines and the world changes that
 happen in it, plus how it takes the viewer's input. A call that fails
 (it timed out, was refused, came back cut off or not as a beat) is made
-once more; when that fails too, `GoldfishFailed` says why, and the film stops
+once more; when that fails too, `WriterFailed` says why, and the film stops
 rather than show a clip nobody wrote. The world validator checks the
 proposal; a hard violation earns exactly one re-ask with the violations
 spelled out.
@@ -24,8 +24,8 @@ from src.i2v.shape import seconds_label
 from src.llm.base import LLMBackend
 from src.models.config import Config
 from src.story.context import (
-    PAST_FOR_NOW,
-    SUMMARIES_FOR_NOW,
+    PAST_FOR_WRITER,
+    SUMMARIES_FOR_WRITER,
     coming_back,
     format_memory,
     format_notebook,
@@ -46,15 +46,15 @@ from src.util.prompt_loader import load_prompt, prompt_path
 
 logger = logging.getLogger(__name__)
 
-SYSTEM_PATH: Path = prompt_path("goldfish.system.md")
-USER_PATH: Path = prompt_path("goldfish.user.md")
+SYSTEM_PATH: Path = prompt_path("writer.system.md")
+USER_PATH: Path = prompt_path("writer.user.md")
 # A failed call is made once more before the film stops: past about 10 s
 # the picture holds anyway, and two timeouts are already a long wait.
 ATTEMPTS = 2
 
 
-class GoldfishFailed(RuntimeError):
-    """Goldfish could not write the beat: every attempt failed; the message says why."""
+class WriterFailed(RuntimeError):
+    """Writer could not write the beat: every attempt failed; the message says why."""
 
 
 def clip_cap(config: Config, text: str) -> int:
@@ -66,20 +66,20 @@ def clip_cap(config: Config, text: str) -> int:
 async def _call(system_prompt: str, user_prompt: str, llm: LLMBackend, config: Config,
                 clip_no: int) -> tuple[BeatPlan | None, str]:
     parsed, why = await call_llm_structured(
-        agent="goldfish",
+        agent="writer",
         system_prompt=system_prompt,
         user_prompt=user_prompt,
         llm=llm,
         clip_no=clip_no,
         schema=BeatPlan,
-        max_tokens=config.max_tokens_goldfish,
+        max_tokens=config.max_tokens_writer,
     )
     if parsed is None:
         return None, why
     try:
         return BeatPlan(**parsed), ""
     except ValidationError as exc:
-        logger.warning("Goldfish beat validation failed at clip %s: %s", clip_no, exc)
+        logger.warning("Writer beat validation failed at clip %s: %s", clip_no, exc)
         return None, f"the reply was not a beat ({exc.error_count()} errors)"
 
 
@@ -96,7 +96,7 @@ async def run(
 ) -> tuple[BeatPlan, list[str], int]:
     """Return (beat, notes, calls): `calls` is how many LLM calls it took
     (a failed attempt and the validator's re-ask each add one). Raises
-    `GoldfishFailed` when no attempt gave a beat. `text` is the viewer's input
+    `WriterFailed` when no attempt gave a beat. `text` is the viewer's input
     this beat answers ("" for none) and `clip_seconds` the delivered
     length of the run's clip shape."""
     system_prompt = load_prompt(
@@ -111,14 +111,14 @@ async def run(
     )
     named = named_now(world, text, config.recent_clips, viewer)
     recall = recalled(world, named)
-    back = coming_back(world, history, in_play(world, named, recall), shown=SUMMARIES_FOR_NOW)
+    back = coming_back(world, history, in_play(world, named, recall), shown=SUMMARIES_FOR_WRITER)
     user_prompt = load_prompt(
         USER_PATH,
         clip=world.clip,
         notebook=format_notebook(world),
         world_now=format_world_now(world, recall),
         viewer=format_viewer(world, viewer, text, answer_clips=config.answer_max_clips, recall=recall),
-        summaries=format_memory(world, history, back, recent=SUMMARIES_FOR_NOW, caps=PAST_FOR_NOW),
+        summaries=format_memory(world, history, back, recent=SUMMARIES_FOR_WRITER, caps=PAST_FOR_WRITER),
         recent=format_recent(world, config.recent_clips),
         beat_status=beat_status,
     )
@@ -132,15 +132,15 @@ async def run(
         beat, why = await _call(system_prompt, user_prompt, llm, config, world.clip)
         if beat is None:
             failures.append(why)
-            notes.append(f"goldfish: call {calls} failed ({why})")
+            notes.append(f"writer: call {calls} failed ({why})")
     if beat is None:
-        raise GoldfishFailed("Goldfish could not write the next beat: "
+        raise WriterFailed("Writer could not write the next beat: "
                         + (f"{failures[0]}, twice" if len(set(failures)) == 1 else "; then ".join(failures)))
 
     report = check(beat, world, max_clips=clip_cap(config, text))
     if report.violations:
         calls += 1
-        notes.append("goldfish: first proposal rejected: " + "; ".join(report.violations))
+        notes.append("writer: first proposal rejected: " + "; ".join(report.violations))
         retry_prompt = (
             user_prompt
             + "\n\n## Corrections required\n\n"
@@ -150,16 +150,16 @@ async def run(
         )
         second, why = await _call(system_prompt, retry_prompt, llm, config, world.clip)
         if second is None:
-            notes.append(f"goldfish: retry failed ({why}); the first beat is used, its invalid ops dropped")
+            notes.append(f"writer: retry failed ({why}); the first beat is used, its invalid ops dropped")
         else:
             report2 = check(second, world, max_clips=clip_cap(config, text))
             if len(report2.violations) <= len(report.violations):
                 beat = second
             if report2.violations:
                 notes.append(
-                    "goldfish: retry still had violations (invalid ops dropped): "
+                    "writer: retry still had violations (invalid ops dropped): "
                     + "; ".join(report2.violations),
                 )
             else:
-                notes.append("goldfish: retry accepted")
+                notes.append("writer: retry accepted")
     return beat, notes, calls
