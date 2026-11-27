@@ -352,5 +352,5 @@ stage ends with `ruff check .` and its docs updated.
 | 5 | **Endings, the idle pause, and playthrough saves**: a win or loss leads to a live epilogue and the end card; saves per quest with score history, replacing FFF's single lasting story and the viewer's lasting memory | free | yes |
 | 6 | **The page**: catalog, overlay (clock, score, deed pop-ups), end card, Stop and Continue, Restart, Play again | free | yes |
 | 7 | **Text films of the knight quest**: does the honest world hold, do win, loss and deadline work, is scoring consistent; tune the prompts; record what decides the design in decisions.md | paid, small, owner's OK for each run | two rounds |
-| 8 | **The intro**: script it, render takes on the GPU, keep the best; live play continues from its last frames; skip once seen | GPU, owner's OK | code; not rendered |
+| 8 | **The intro**: script it, render takes on the GPU, keep the best; live play continues from its last frames; skip once seen | GPU, owner's OK | yes |
 | 9 | **Full video playthroughs** of the knight quest | GPU, owner's OK |  |

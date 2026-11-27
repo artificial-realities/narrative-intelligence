@@ -191,7 +191,7 @@ The blueprint's order of work, and what each stage changes here:
 
 7. **Text films of the knight quest** (two rounds): the prompts were tuned from them, a loss now names a way to lose, and the beat after an answer hears the instruction it carries on; what they found and what is still open (Writer's reasoning effort above all) is in decisions.md.
 
-8. **The intro** (code done, not rendered yet): the intro script in the quest file, `main.py intro` to render takes and keep the best, playing it before live play with a skip once seen, and live play continuing from its last frames. Rendering the knight's intro needs a rented GPU.
+8. **The intro** (done): the intro script in the quest file, `main.py intro` to render takes and keep the best, playing it before live play with a skip once seen, and live play continuing from its last frames. The knight's is rendered.
 
 Stage 9, full video playthroughs, needs a rented GPU.
 
