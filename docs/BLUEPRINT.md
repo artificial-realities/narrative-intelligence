@@ -6,8 +6,8 @@ per section, and each section is only filled in once the owner and Claude
 have agreed on it. Every group is now **agreed**: this file is the guide for
 transforming the codebase, and group 8 holds the order of work.
 
-`docs/quest-architecture.md` is an earlier proposal written before any of
-this was agreed. Use it as a source of ideas, not as decisions.
+An earlier proposal, `docs/quest-architecture.md`, was written before any of
+this was agreed; stage 1 deleted it (it is in the git history).
 
 ## How to read a section
 
@@ -343,14 +343,14 @@ the order of the work. This group turns the decisions above into steps.
 **Order of work.** Free steps first, paid text films next, the GPU last. Each
 stage ends with `ruff check .` and its docs updated.
 
-| Stage | What | Cost |
-|---|---|---|
-| 1 | **Reframe the docs**: AGENTS.md, ARCHITECTURE.md, README for the new project; viewer becomes player; the conventions above; the cleanup above | free |
-| 2 | **The quest file format, and the owner writes the knight quest** with Claude's help: truths, world rules, objectives (hard or intended, visible or hidden), hints, scoring guide, clock, hero, cast and their looks | free |
-| 3 | **The scoreboard in code**: clock, objectives, outcome, deed log and points (tiers to fixed points, once per deed); the Writer's new output (ruling, claims, deeds with tier, time passing); the validator's checks | free |
-| 4 | **The prompts**: the Writer as a fair game master (ruling first, the hero as protagonist, input as instruction, lingering, secrets out only through the world, hints); the Editor's quest duties (the world's own moves, hints seen and missed) | free |
-| 5 | **Endings, the idle pause, and playthrough saves**: a win or loss leads to a live epilogue and the end card; saves per quest with score history, replacing FFF's single lasting story and the viewer's lasting memory | free |
-| 6 | **The page**: catalog, overlay (clock, score, deed pop-ups), end card, Stop and Continue, Restart, Play again | free |
-| 7 | **Text films of the knight quest**: does the honest world hold, do win, loss and deadline work, is scoring consistent; tune the prompts; record what decides the design in decisions.md | paid, small, owner's OK for each run |
-| 8 | **The intro**: script it, render takes on the GPU, keep the best; live play continues from its last frames; skip once seen | GPU, owner's OK |
-| 9 | **Full video playthroughs** of the knight quest | GPU, owner's OK |
+| Stage | What | Cost | Done |
+|---|---|---|---|
+| 1 | **Reframe the docs**: AGENTS.md, ARCHITECTURE.md, README for the new project; viewer becomes player; the conventions above; the cleanup above | free | yes |
+| 2 | **The quest file format, and the owner writes the knight quest** with Claude's help: truths, world rules, objectives (hard or intended, visible or hidden), hints, scoring guide, clock, hero, cast and their looks | free |  |
+| 3 | **The scoreboard in code**: clock, objectives, outcome, deed log and points (tiers to fixed points, once per deed); the Writer's new output (ruling, claims, deeds with tier, time passing); the validator's checks | free |  |
+| 4 | **The prompts**: the Writer as a fair game master (ruling first, the hero as protagonist, input as instruction, lingering, secrets out only through the world, hints); the Editor's quest duties (the world's own moves, hints seen and missed) | free |  |
+| 5 | **Endings, the idle pause, and playthrough saves**: a win or loss leads to a live epilogue and the end card; saves per quest with score history, replacing FFF's single lasting story and the viewer's lasting memory | free |  |
+| 6 | **The page**: catalog, overlay (clock, score, deed pop-ups), end card, Stop and Continue, Restart, Play again | free |  |
+| 7 | **Text films of the knight quest**: does the honest world hold, do win, loss and deadline work, is scoring consistent; tune the prompts; record what decides the design in decisions.md | paid, small, owner's OK for each run |  |
+| 8 | **The intro**: script it, render takes on the GPU, keep the best; live play continues from its last frames; skip once seen | GPU, owner's OK |  |
+| 9 | **Full video playthroughs** of the knight quest | GPU, owner's OK |  |

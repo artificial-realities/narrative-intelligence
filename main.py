@@ -48,7 +48,7 @@ def setup_logging(verbose: bool) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Freedom from Finality: an interactive video generation system")
+    parser = argparse.ArgumentParser(description="working title: short quests, each a film made while you play")
     sub = parser.add_subparsers(dest="command", required=True)
 
     play = sub.add_parser("play", help="Open your story in the browser: Begin, or Continue where you left it")

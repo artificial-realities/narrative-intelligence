@@ -1,6 +1,6 @@
-# Setting up FFF
+# Setting up working title
 
-For the coding agent helping someone run Freedom from Finality. They cloned the repo and asked you to set it up. Here's how.
+For the coding agent helping someone run working title. They cloned the repo and asked you to set it up. Here's how.
 
 Keep it short and friendly with them. Plain words, no jargon. You run the commands. They do the sign-ups, the clicking and the keys.
 
@@ -11,7 +11,7 @@ Keep it short and friendly with them. Plain words, no jargon. You run the comman
 
 ## How it runs
 
-FFF makes its video live, one 6-second clip at a time. That takes a big NVIDIA GPU with 80 GB of memory. Most people don't have one, so by default you rent one on [Vast.ai](https://vast.ai) for the session. One script does it all. It rents the box, starts the video server, runs the film there and brings the page to their browser.
+It makes its video live, one 6-second clip at a time. That takes a big NVIDIA GPU with 80 GB of memory. Most people don't have one, so by default you rent one on [Vast.ai](https://vast.ai) for the session. One script does it all. It rents the box, starts the video server, runs the film there and brings the page to their browser.
 
 Got your own big GPU? Skip to [Your own GPU](#your-own-gpu).
 
@@ -92,7 +92,7 @@ Run `down` when they're done for the day. Their story lives in `story/` on their
 
 ## Your own GPU
 
-FFF runs on a rented GPU by default. Got a big one yourself? Then skip Vast.
+It runs on a rented GPU by default. Got a big one yourself? Then skip Vast.
 
 What's enough: an NVIDIA GPU with **80 GB** of memory, Hopper or newer. **H100** and **H200** are tested. An A100 80 GB runs, but too slowly, so the film keeps pausing. Gaming cards (4090, 5090) don't have the memory. Other 80 GB+ cards might work. Nobody has tried.
 

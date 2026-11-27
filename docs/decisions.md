@@ -2,6 +2,8 @@
 
 Why the system is built the way it is: each entry is a decision, what it was weighed against, and the evidence. The runs behind them were made between September and October 2026, most of them on LEGO stories (a minifigure in a white void, then a quest) and the latest on Mac's story as text, with OpenAI models and LTX-2.5 on rented H100s and H200s. They are grounding for the design, not benchmarks.
 
+> **These are Freedom from Finality's decisions.** This project is built on FFF, an endless film steered by typing, and every entry from here to "Known open problems" was made for it (September to November 2026). Their evidence (drift, cuts, model choice, costs) still grounds the design. Where an entry speaks of the viewer, the endless story, Frame Zero or nobody being the protagonist, read it as FFF's: the player, quests that end, the quest folder and the hero replace them (see [BLUEPRINT.md](BLUEPRINT.md)). Decisions made for working title go in its own section at the end.
+
 > **Name changes (October and November 2026).** The Director became Spark, then **Now**, then **Writer**; the Showrunner became Echo, then **Then**, then **Editor**; the story blueprint (`story.json`) became **Frame Zero** (`frame_zero.json`); the adventure became the **story** (`story/`), a segment or turn a **clip**, an intervention, line or request an **input**, a turning point or era a **checkpoint**, and a continuation the **saved state**. The entries below use the current names.
 
 ## Orchestration
@@ -94,3 +96,7 @@ What did not help: the full model (3.5× slower, no better), FlashAttention-3 (r
 - **Checkpoints stop in long stretches.** In a 240-clip film Editor named one, at clip 86, and kept calling everything after it (15 places, two newcomers) one part, compressing it into a paragraph of 150-200 words; quiet 150-clip films named three, all in the first 60 clips.
 - **Cuts feed on themselves.** Every version cuts rarely in its first 30 clips and on about a third of clips once cuts are in the recent clips Writer reads, mostly within one place, where a camera move would do.
 - **Longer beats.** Writer's replies in the latest films ran 15-30 % longer than before (more lines and more ops), its median call 7-8.5 s against 6-7 s.
+
+## working title
+
+The design decisions are in [BLUEPRINT.md](BLUEPRINT.md), agreed with the owner group by group. What a text film or a GPU run finds that changes them is recorded here, in a few lines with its numbers.
