@@ -31,6 +31,9 @@ class Playable(BaseModel):
     speech: bool = False
     action: str = ""                 # what the camera sees: the text a text-only film shows
     dialogue: list[str] = Field(default_factory=list)   # the clip's spoken lines, "Name: line"
+    # What the page shows over the clip once it is on air (`scoreboard.Hud`):
+    # the clock, the score, the deeds this clip scored, the outcome.
+    hud: dict = Field(default_factory=dict)
 
 
 class Screen(ABC):

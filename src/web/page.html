@@ -5,54 +5,136 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>working title</title>
 <style>
-  :root { color-scheme: dark; }
-  html, body { height: 100%; margin: 0; background: #000; color: #eee; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  :root { color-scheme: dark; --ink: #eee; --dim: #9a9a9a; --line: #333; --good: #9fd9a6; --bad: #f0a3a3; --gold: #e8c872; }
+  html, body { height: 100%; margin: 0; background: #000; color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
   body { display: flex; align-items: center; justify-content: center; }
-  main { width: min(100vw - 32px, (100vh - 112px) * 16 / 9); display: flex; flex-direction: column; gap: 12px; }
+  button { font: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  /* The catalog */
+  .catalog { width: min(1100px, 100vw - 32px); max-height: 100vh; overflow: auto; padding: 32px 0; box-sizing: border-box; }
+  .catalog h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: .01em; }
+  .catalog .tag { margin: 4px 0 24px; color: var(--dim); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .card { display: flex; flex-direction: column; text-align: left; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #0c0c0c; color: var(--ink); }
+  .card:hover, .card:focus-visible { border-color: #777; outline: none; }
+  .card .pic { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(135deg, #1b2a1f, #3a2a12); display: flex; align-items: flex-end; }
+  .card .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card .pic .name { position: relative; margin: 14px; font-size: 22px; font-weight: 600; text-shadow: 0 1px 6px #000; }
+  .card .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .card .title { font-weight: 600; }
+  .card .premise { color: #ccc; font-size: 15px; }
+  .card .best { color: var(--gold); font-size: 14px; }
+  .card .best.none { color: var(--dim); }
+  .card .under { align-self: flex-start; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #233; color: #bde; }
+
+  /* An open quest */
+  main { width: min(100vw - 32px, (100vh - 150px) * 16 / 9); display: flex; flex-direction: column; gap: 10px; }
+  .bar { display: flex; align-items: center; gap: 12px; min-height: 28px; }
+  .bar .qtitle { color: var(--dim); }
+  .link { padding: 0; border: 0; background: none; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; }
+  .link:hover { color: var(--ink); }
   .screen { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
   .screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
   .screen video.on { opacity: 1; }
-  .text { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; padding: 6% 10%; text-align: center; }
+  .text { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; padding: 8% 10% 6%; text-align: center; }
   .text.on { display: flex; }
   .text p { margin: 0 0 .7em; font-size: clamp(16px, 2vw, 24px); }
   .text .said { color: #aaa; font-style: italic; font-size: clamp(14px, 1.6vw, 20px); }
-  .start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); }
-  .start[hidden] { display: none; }
-  .door { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #000; }
-  .door[hidden] { display: none; }
-  .door img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: .45; }
-  .door img[hidden] { display: none; }
-  .door .last { position: relative; max-width: 80%; margin: 0 0 6px; text-align: center; color: #777; font-size: clamp(15px, 1.8vw, 22px); }
-  .door .last:empty { display: none; }
-  .door .go { position: relative; padding: 12px 34px; border: 0; border-radius: 6px; background: rgba(255, 255, 255, .92); color: #000; font: inherit; font-size: 18px; cursor: pointer; }
-  .door .go:disabled { opacity: .6; cursor: default; }
-  .door .notice { position: relative; max-width: 80%; margin: 0; color: #ccc; text-align: center; font-size: 14px; }
-  .door .notice:empty { display: none; }
-  .start button { width: 72px; height: 72px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .9); color: #000; font-size: 26px; padding-left: 6px; cursor: pointer; }
-  .spinner { position: absolute; right: 14px; bottom: 14px; width: 18px; height: 18px; border: 2px solid rgba(255, 255, 255, .25); border-top-color: #fff; border-radius: 50%; animation: spin .9s linear infinite; }
-  .spinner[hidden] { display: none; }
+
+  /* What the page draws over the film: never rendered into it */
+  .hud { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 14px; pointer-events: none; z-index: 6;
+         background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,0)); font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000; }
+  .hud .clock { display: flex; flex-direction: column; }
+  .hud .clock b { font-size: clamp(14px, 1.6vw, 18px); font-weight: 600; }
+  .hud .left { color: #ccc; font-size: 13px; }
+  .hud .score { text-align: right; }
+  .hud .score span { color: #ccc; font-size: 13px; display: block; }
+  .hud .score b { font-size: clamp(18px, 2vw, 24px); color: var(--gold); }
+  .pops { position: absolute; right: 14px; top: 64px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; z-index: 7; }
+  .pop { padding: 6px 12px; border-radius: 6px; background: rgba(0,0,0,.75); border: 1px solid #444; font-size: clamp(13px, 1.5vw, 17px); animation: popin .25s ease-out; transition: opacity .8s, transform .8s; }
+  .pop b { margin-right: 6px; }
+  .pop.good b { color: var(--good); }
+  .pop.bad b { color: var(--bad); }
+  .pop.out { opacity: 0; transform: translateY(-8px); }
+  @keyframes popin { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+
+  .start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); z-index: 8; }
+  .start button { width: 72px; height: 72px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .9); color: #000; font-size: 26px; padding-left: 6px; }
+  .spinner { position: absolute; right: 14px; bottom: 14px; width: 18px; height: 18px; border: 2px solid rgba(255, 255, 255, .25); border-top-color: #fff; border-radius: 50%; animation: spin .9s linear infinite; z-index: 3; }
   @keyframes spin { to { transform: rotate(360deg); } }
+
+  .door, .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #000; z-index: 5; text-align: center; }
+  .door img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: .4; }
+  .door > * { position: relative; }
+  .door .briefing { max-width: 76%; margin: 0; color: #ddd; font-size: clamp(14px, 1.6vw, 19px); }
+  .door .last { max-width: 80%; margin: 0 0 6px; color: #888; font-size: clamp(15px, 1.8vw, 22px); }
+  .door .last:empty, .door .briefing:empty, .notice:empty { display: none; }
+  .go { padding: 12px 34px; border: 0; border-radius: 6px; background: rgba(255, 255, 255, .92); color: #000; font-size: 18px; }
+  .go:disabled { opacity: .6; cursor: default; }
+  .notice { max-width: 80%; margin: 0; color: #ccc; font-size: 14px; }
+  .end { background: rgba(0,0,0,.88); overflow: auto; padding: 4% 6%; box-sizing: border-box; justify-content: flex-start; }
+  .end .outcome { margin: 0; font-size: clamp(28px, 4vw, 48px); font-weight: 700; letter-spacing: .02em; }
+  .end .outcome.won { color: var(--gold); }
+  .end .outcome.lost { color: var(--bad); }
+  .end .why { margin: 0; max-width: 80%; color: #ccc; }
+  .end .final { margin: 6px 0 0; font-size: clamp(18px, 2.2vw, 26px); }
+  .end .final b { color: var(--gold); }
+  .end ul { list-style: none; margin: 0; padding: 0; width: min(520px, 90%); text-align: left; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .end li { display: flex; gap: 12px; padding: 4px 0; border-bottom: 1px solid #222; }
+  .end li b { min-width: 3.2em; text-align: right; }
+  .end li.good b { color: var(--good); }
+  .end li.bad b { color: var(--bad); }
+  .end li.win b { color: var(--gold); }
+  .end .time { margin: 0; color: var(--dim); font-size: 14px; }
+  .buttons { display: flex; align-items: center; gap: 18px; }
+
   form { display: flex; gap: 8px; }
-  input { box-sizing: border-box; flex: 1; min-width: 0; padding: 10px 12px; font: inherit; color: #eee; background: #111; border: 1px solid #333; border-radius: 6px; outline: none; }
-  .stop { flex: none; padding: 0 14px; font: inherit; color: #bbb; background: #111; border: 1px solid #333; border-radius: 6px; cursor: pointer; }
-  .stop:hover { color: #eee; border-color: #666; }
-  .stop[hidden] { display: none; }
+  input { box-sizing: border-box; flex: 1; min-width: 0; padding: 10px 12px; font: inherit; color: var(--ink); background: #111; border: 1px solid var(--line); border-radius: 6px; outline: none; }
   input:focus { border-color: #666; }
   input:disabled { opacity: .5; }
+  .stop { flex: none; padding: 0 14px; color: #bbb; background: #111; border: 1px solid var(--line); border-radius: 6px; }
+  .stop:hover { color: var(--ink); border-color: #666; }
 </style>
 </head>
 <body>
-<main>
+<section class="catalog" id="catalog" hidden>
+  <h1>working title</h1>
+  <p class="tag">Short quests, each a film made while you play. Pick one.</p>
+  <div class="cards" id="cards"></div>
+  <p class="notice" id="catalogNotice"></p>
+</section>
+<main id="quest" hidden>
+  <div class="bar"><button class="link" id="back" type="button">← Quests</button><span class="qtitle" id="qtitle"></span></div>
   <div class="screen">
     <video id="vA" playsinline preload="auto"></video>
     <video id="vB" playsinline preload="auto"></video>
     <video id="vC" playsinline preload="auto"></video>
     <div class="text" id="text"></div>
+    <div class="hud" id="hud" hidden>
+      <div class="clock" id="clockBox"><b id="clock"></b><span class="left" id="left"></span></div>
+      <div class="score"><span id="scoreName"></span><b id="score"></b></div>
+    </div>
+    <div class="pops" id="pops" aria-live="polite"></div>
     <div class="spinner" id="spinner" hidden></div>
     <div class="start" id="start" hidden><button type="button" aria-label="Play">▶</button></div>
-    <div class="door" id="door"><img id="still" alt="" hidden><p class="last" id="last"></p><button class="go" id="go" type="button" disabled>Begin</button><p class="notice" id="notice"></p></div>
+    <div class="door" id="door">
+      <img id="still" alt="" hidden>
+      <p class="briefing" id="briefing"></p>
+      <p class="last" id="last"></p>
+      <div class="buttons"><button class="go" id="go" type="button" disabled>Begin</button><button class="link" id="restart" type="button" hidden>Restart</button></div>
+      <p class="notice" id="notice"></p>
+    </div>
+    <div class="end" id="end" hidden>
+      <p class="outcome" id="outcome"></p>
+      <p class="why" id="why"></p>
+      <p class="final"><span id="finalName"></span> <b id="final"></b></p>
+      <ul id="deeds"></ul>
+      <p class="time" id="time"></p>
+      <div class="buttons"><button class="go" id="again" type="button">Play again</button><button class="link" id="endBack" type="button">Quests</button></div>
+    </div>
   </div>
-  <form id="form"><button class="stop" id="stop" type="button" hidden title="Stop the film; your story is saved as of the clip on screen">Stop</button><input id="input" type="text" autocomplete="off" maxlength="400" placeholder="Suggest something…" aria-label="Suggest something" disabled></form>
+  <form id="form"><button class="stop" id="stop" type="button" hidden title="Stop the film; your playthrough is saved as of the clip on screen">Stop</button><input id="input" type="text" autocomplete="off" maxlength="400" aria-label="Tell the hero what to do or say" disabled></form>
 </main>
 
 <script>
@@ -73,7 +155,8 @@
   let armed = false;      // the player clicked: the page may play sound
   let skew = 0;           // Date.now()/1000 - server time
   let now = null;         // the item on air
-  let film = 'stopped';   // the session: stopped (Begin or Continue), starting or playing
+  let film = 'stopped';   // the session: stopped, starting, playing, paused or ended
+  let session = {};       // the last status
   let stalled = false;    // the active video is waiting for data mid-clip
   const serverNow = () => Date.now() / 1000 - skew;
   pool.forEach(v => {
@@ -204,6 +287,7 @@
   function show(item) {
     now = item;
     if (item.url) cutTo(item); else showText(item);
+    onAir(item);
   }
 
   // The spinner shows while the picture waits: before the first clip,
@@ -211,7 +295,7 @@
   // video stalls.
   function tick() {
     const late = now && serverNow() - now.started_at >= now.duration;
-    $('spinner').hidden = film === 'stopped' || !armed || !(late || stalled || !now);
+    $('spinner').hidden = film !== 'playing' || !armed || !(late || stalled || !now);
     requestAnimationFrame(tick);
   }
 
@@ -223,24 +307,147 @@
     $('start').hidden = true;
   }
 
-  // Where the session is: stopped, the door shows the picture the story
-  // stopped on (or its last words, as text) with Begin or Continue.
-  function status(s) {
-    film = s.film;
-    const stopped = film === 'stopped';
-    $('door').hidden = film === 'playing';
-    $('stop').hidden = stopped; $('stop').disabled = false;
+  // ── What is drawn over the film ────────────────────────────────
+  const cap = t => t ? t[0].toUpperCase() + t.slice(1) : '';
+
+  function setHud(h) {
+    $('hud').hidden = !h || !h.score_name;
+    if (!h || !h.score_name) return;
+    $('clockBox').hidden = !h.clock;
+    $('clock').textContent = h.clock || '';
+    $('left').textContent = h.left || '';
+    $('scoreName').textContent = cap(h.score_name);
+    $('score').textContent = h.score;
+  }
+
+  // A deed's pop-up and its chime, when the clip that scored it is on air.
+  let sound = null;
+  function chime(good) {
+    if (!armed) return;
+    try {
+      sound = sound || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = sound.currentTime;
+      (good ? [784, 1175] : [392, 311]).forEach((freq, i) => {
+        const o = sound.createOscillator(), g = sound.createGain(), t = t0 + i * 0.09;
+        o.type = 'sine'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.06, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+        o.connect(g).connect(sound.destination);
+        o.start(t); o.stop(t + 0.45);
+      });
+    } catch (e) {}
+  }
+
+  function pop(label) {
+    const cut = label.indexOf(' ');
+    const points = cut > 0 ? label.slice(0, cut) : label, deed = cut > 0 ? label.slice(cut + 1) : '';
+    const good = !points.startsWith('-');
+    const el = document.createElement('div');
+    el.className = 'pop ' + (good ? 'good' : 'bad');
+    const b = document.createElement('b'); b.textContent = points;
+    el.append(b, cap(deed));
+    $('pops').appendChild(el);
+    chime(good);
+    setTimeout(() => el.classList.add('out'), 3500);
+    setTimeout(() => el.remove(), 4400);
+  }
+
+  function onAir(item) {
+    const h = item.hud || {};
+    setHud(h);
+    (h.deeds || []).forEach(pop);
+    if (h.outcome && h.outcome !== 'ongoing') inputFor('over');
+  }
+
+  // ── The text box ───────────────────────────────────────────────
+  function inputFor(mode) {
     const input = $('input');
-    input.disabled = stopped;
-    input.placeholder = stopped ? '' : 'Suggest something…';
-    if (film === 'playing') return;
+    input.disabled = !(mode === 'play' || mode === 'paused');
+    input.placeholder = mode === 'play' ? `Tell ${session.hero || 'the hero'} what to do or say…`
+      : mode === 'paused' ? 'Type to continue…' : mode === 'over' ? 'The quest is over.' : '';
+  }
+
+  // ── Views ──────────────────────────────────────────────────────
+  function status(s) {
+    session = s; film = s.film;
+    if (!s.quest) return showCatalog(s);
+    $('catalog').hidden = true; $('quest').hidden = false;
+    $('qtitle').textContent = s.title || '';
+    const playing = film === 'playing', starting = film === 'starting';
+    $('back').hidden = playing || starting;
+    $('stop').hidden = !playing; $('stop').disabled = false;
+    inputFor(playing ? (s.hud && s.hud.outcome !== 'ongoing' ? 'over' : 'play') : film === 'paused' ? 'paused' : 'none');
+    $('door').hidden = playing || film === 'ended';
+    $('end').hidden = film !== 'ended';
+    if (playing) return;
     clear();
-    $('go').textContent = film === 'starting' ? 'Starting…' : (s.clip ? 'Continue' : 'Begin');
-    $('go').disabled = !stopped;
+    // The clock and the score stay in view over the door; the end card has its own.
+    setHud(film === 'ended' ? null : s.hud);
+    if (film === 'ended') return showEnd(s.end || {});
+    const fresh = !s.clip;
+    $('go').textContent = starting ? 'Starting…' : fresh ? 'Begin' : 'Continue';
+    $('go').disabled = !(film === 'stopped' || film === 'paused');
+    $('restart').hidden = fresh || starting;
     $('notice').textContent = s.notice || '';
+    // Until the quest has its rendered intro, the door tells what it would.
+    $('briefing').textContent = fresh ? (s.briefing || '') : '';
     $('still').hidden = !s.still;
     if (s.still) $('still').src = '/still?' + Date.now();
-    $('last').textContent = s.still ? '' : (s.last || '');
+    $('last').textContent = s.still || fresh ? '' : (s.last || '');
+  }
+
+  function showEnd(e) {
+    const won = e.outcome === 'won';
+    $('outcome').textContent = won ? 'Quest won' : 'Quest lost';
+    $('outcome').className = 'outcome ' + (won ? 'won' : 'lost');
+    $('why').textContent = e.why || '';
+    $('finalName').textContent = cap(e.score_name || 'score');
+    $('final').textContent = e.score ?? 0;
+    const list = $('deeds');
+    list.replaceChildren();
+    const row = (cls, points, text) => {
+      const li = document.createElement('li'); li.className = cls;
+      const b = document.createElement('b'); b.textContent = points;
+      li.append(b, text); list.appendChild(li);
+    };
+    (e.deeds || []).forEach(label => {
+      const cut = label.indexOf(' ');
+      const points = label.slice(0, cut), deed = cap(label.slice(cut + 1));
+      row(points.startsWith('-') ? 'bad' : 'good', points, deed);
+    });
+    if (won && e.win) row('win', '+' + e.win, 'Won the quest');
+    if (!list.children.length) row('', '0', 'No deeds counted');
+    $('time').textContent = e.time ? `Story time taken: ${e.time}` : '';
+  }
+
+  async function showCatalog(s) {
+    clear();
+    $('quest').hidden = true; $('catalog').hidden = false;
+    $('catalogNotice').textContent = s.notice || '';
+    let quests = [];
+    try { quests = (await (await fetch('/catalog')).json()).quests || []; } catch (e) {}
+    const cards = $('cards');
+    cards.replaceChildren();
+    quests.forEach(q => {
+      const card = document.createElement('button');
+      card.type = 'button'; card.className = 'card';
+      const pic = document.createElement('div'); pic.className = 'pic';
+      if (q.still) { const img = document.createElement('img'); img.alt = ''; img.src = `/quests/${encodeURIComponent(q.id)}/still`; pic.appendChild(img); }
+      else { const name = document.createElement('span'); name.className = 'name'; name.textContent = q.title; pic.appendChild(name); }
+      const body = document.createElement('div'); body.className = 'body';
+      const title = document.createElement('span'); title.className = 'title'; title.textContent = q.title;
+      const premise = document.createElement('span'); premise.className = 'premise'; premise.textContent = q.premise;
+      const best = document.createElement('span');
+      best.className = 'best' + (q.best == null ? ' none' : '');
+      best.textContent = q.best == null ? 'Not finished yet' : `Best ${q.score_name}: ${q.best} (${q.finished} finished)`;
+      body.append(title, premise, best);
+      if (q.under_way) { const u = document.createElement('span'); u.className = 'under'; u.textContent = 'Under way'; body.appendChild(u); }
+      card.append(pic, body);
+      card.addEventListener('click', () => post('/open', { quest: q.id }));
+      cards.appendChild(card);
+    });
+    if (!quests.length) $('catalogNotice').textContent = 'No quests to play.';
   }
 
   // ── Events ─────────────────────────────────────────────────────
@@ -258,40 +465,55 @@
   es.addEventListener('ended', () => clear());
   es.addEventListener('closed', () => {
     es.close(); clear();
-    $('door').hidden = false; $('go').disabled = true; $('stop').hidden = true; $('input').disabled = true;
-    $('notice').textContent = 'The session has ended; your story is saved.';
+    $('door').hidden = false; $('end').hidden = true; $('go').disabled = true; $('restart').hidden = true;
+    $('stop').hidden = true; $('input').disabled = true;
+    $('notice').textContent = 'The session has ended; your playthrough is saved.';
+    $('catalogNotice').textContent = 'The session has ended; your saves are kept.';
   });
 
-  // ── Input ──────────────────────────────────────────────────────
+  // ── What the player does ───────────────────────────────────────
+  const post = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const said = async r => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status); };
+
   $('form').addEventListener('submit', async ev => {
     ev.preventDefault();
     const input = $('input');
     const text = input.value.trim();
     if (!text) return;
+    armed = true;
     input.value = '';
     try {
-      const r = await post('/input', { text });
-      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+      await said(await post('/input', { text }));
     } catch (e) {
       console.warn('input not sent:', e);
       if (!input.value) input.value = text;   // give the line back to try again
     }
   });
 
-  const post = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-
   // Begin or Continue. The click also lets the page play sound.
-  $('go').addEventListener('click', async () => {
+  async function begin() {
     armed = true;
     $('go').disabled = true;
-    try {
-      const r = await post('/play', {});
-      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
-    } catch (e) {
-      $('notice').textContent = 'The film did not start: ' + e.message;
-      $('go').disabled = false;
-    }
+    try { await said(await post('/play', {})); }
+    catch (e) { $('notice').textContent = 'The film did not start: ' + e.message; $('go').disabled = false; }
+  }
+  $('go').addEventListener('click', begin);
+
+  $('restart').addEventListener('click', async () => {
+    if (!confirm('Start this quest over? This playthrough is lost; only finished ones stay in your scores.')) return;
+    try { await said(await post('/restart', {})); }
+    catch (e) { $('notice').textContent = 'Could not start over: ' + e.message; }
   });
+
+  $('again').addEventListener('click', async () => {
+    armed = true;
+    try { await said(await post('/restart', {})); await begin(); }
+    catch (e) { $('why').textContent = 'Could not start again: ' + e.message; }
+  });
+
+  const toCatalog = () => post('/open', { quest: null });
+  $('back').addEventListener('click', toCatalog);
+  $('endBack').addEventListener('click', toCatalog);
 
   $('stop').addEventListener('click', async () => {
     $('stop').disabled = true;
@@ -309,6 +531,9 @@
     }
     $('input').focus();
   });
+
+  // No picture to show yet (a quest without its first frame): only the words.
+  $('still').addEventListener('error', () => { $('still').hidden = true; });
 
   requestAnimationFrame(tick);
 })();

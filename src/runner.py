@@ -781,4 +781,5 @@ def _playable(emitted: Emitted) -> Playable:
         action=emitted.action,
         dialogue=list(emitted.dialogue),
         speech=bool(emitted.dialogue),
+        hud=emitted.hud.model_dump(),
     )

@@ -114,7 +114,7 @@ class App:
         world = p.world if p is not None else WorldModel.from_quest(quest)
         last = p.last if p is not None else None
         out.update({
-            "quest": quest.id, "title": quest.title, "briefing": quest.briefing,
+            "quest": quest.id, "title": quest.title, "briefing": quest.briefing, "hero": quest.hero.name,
             "clip": last.clip if last else 0, "still": self.config.video_enabled,
             "last": last.action if last else "",
             "hud": hud(world.scoreboard, quest).model_dump(),
@@ -277,9 +277,10 @@ class App:
         exc = None if film.cancelled() else film.exception()
         ended = film.result() if not film.cancelled() and exc is None else ""
         self._reload()
-        if ended == "finished" or playthrough.finished:
+        if playthrough.finished:
+            # The epilogue's last clip aired and was saved.
             self._back("", film="ended")
-        elif ended == "paused":
+        elif ended == "paused" and not self._stop_asked:
             self._back("Paused: nobody was steering. Type to continue.", film="paused")
         elif isinstance(exc, (RendererNotReady, ReferenceRefused)):
             self._back(f"The film cannot start: {exc}")

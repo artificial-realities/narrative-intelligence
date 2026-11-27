@@ -10,15 +10,15 @@ Project facts and rules for coding agents (and humans). The plan everything foll
 
 It is built on the engine of Freedom from Finality (FFF), an endless film steered by typing. Two LLM roles carry over: **Writer** (the creative voice and, here, the fair game master: one beat per call on the critical path) and **Editor** (memory and intuition, off the critical path on a slow clock). They write the story over a typed world model; a deterministic engine validates and applies what they write; LTX-2.5 renders each 6-second clip, with its sound, just in time on a GPU server. The orchestration is one mechanism under exploration, not the definition of the project: treat it as replaceable.
 
-**Where the work stands.** The code is being changed from FFF's endless film into quests, in the order of work in [docs/BLUEPRINT.md](docs/BLUEPRINT.md) (group 8). Stages 1 (these docs), 2 (the quest folder), 3 (the scoreboard: the clock, objectives, deeds and outcome, and the Writer's ruling and claims), 4 (the prompts: the Writer as a fair game master, the Editor's quest duties) and 5 (endings with a live epilogue, the idle pause, saves per quest with score history) are done; the page is still FFF's single film page until stage 6 (until then, open a quest with `play --quest knight`). Each stage updates this file.
+**Where the work stands.** The code is being changed from FFF's endless film into quests, in the order of work in [docs/BLUEPRINT.md](docs/BLUEPRINT.md) (group 8). Stages 1-6 are done: the docs, the quest folder, the scoreboard (the clock, objectives, deeds and outcome, and the Writer's ruling and claims), the prompts (the Writer as a fair game master, the Editor's quest duties), endings with a live epilogue, the idle pause, saves per quest with score history, and the page (catalog, clock and score, deed pop-ups, end card). None of it has run with real models yet. Stage 7, the text films of the knight quest, is next and needs the owner's go-ahead for each paid run; stages 8 and 9 need a rented GPU. Each stage updates this file.
 
 `configs/video.yaml` is how it is played (it needs the LTX-2.5 server on an 80 GB NVIDIA GPU, best with the client on the same machine). `configs/text.yaml` is a testing tool, never for players: the story as text, no GPU, only an OpenAI key, played in its own test folder under `logs/`, never the player's.
 
 ## Repository map
 
 ```
-main.py                    # check | play (the page: a quest, Begin or Continue) | adopt; --config, --saves,
-                           # --quests, --quest, --clips, --log-dir, --host, --port
+main.py                    # check | play (the page: the catalog, a quest, Begin or Continue) | adopt; --config,
+                           # --saves, --quests, --quest, --clips, --log-dir, --host, --port
 src/
   app.py                   # the session: the open quest, Begin or Continue, Stop, Restart, the idle pause, the end
                            # card, a stop with no page open
@@ -36,7 +36,8 @@ src/
   i2v/                     # the renderer boundary, the LTX-2.5 HTTP client, the clip shape
   llm/                     # the OpenAI backend
   playback/screen.py       # Playable + Screen: the loop's boundary to the page
-  web/                     # WebScreen (aiohttp: SSE, play/stop, /input, /still, clips) + page.html
+  web/                     # WebScreen (aiohttp: SSE, catalog, open/play/restart/stop, /input, stills, clips) +
+                           # page.html (the catalog, the film, the clock and score, deed pop-ups, the end card)
   preflight.py             # setup checks (`main.py check`)
   util/                    # durable writes, media probe, prompt loader, transcript, timing log
 configs/                   # text.yaml · video.yaml

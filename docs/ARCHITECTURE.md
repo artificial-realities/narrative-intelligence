@@ -2,7 +2,7 @@
 
 working title plays a quest as a sequence of 6-second clips, made while the player watches and steers the hero by typing. The plan is [BLUEPRINT.md](BLUEPRINT.md); why it is built this way, with the evidence, is in [decisions.md](decisions.md).
 
-**Where this stands.** This document describes the code as it runs. The engine is Freedom from Finality's (FFF's), carried over; the quest layer (the quest folder, the scoreboard, rulings, endings, playthroughs and the catalog) is added in the stages of the blueprint's order of work, and each stage updates this document. Until then, the parts marked *(FFF)* still behave as they did in FFF's endless film, and [Being built](#being-built) says what replaces them.
+**Where this stands.** This document describes the code as it runs. The engine is Freedom from Finality's (FFF's), carried over, with the quest layer the blueprint's stages 1-6 added: the quest folder, the scoreboard, rulings, endings, playthroughs and the catalog. None of it has run with real models yet: the text films of stage 7 come next, and [Being built](#being-built) lists what follows.
 
 ## In one paragraph
 
@@ -46,8 +46,8 @@ player input ─▶ Engine (deterministic, asyncio)
 | Context | `src/story/context.py` | Every prompt section, so the prompt budget is decided in one place |
 | Compiler | `src/story/compiler.py` | One clip → LTX-2.5 prompt text; the only code that knows the video model's dialect |
 | Renderer | `src/i2v/ltxv.py`, `server/ltx2_server.py` | The HTTP client and the resident LTX-2.5 server |
-| App | `src/app.py` | The session: the film page, Begin or Continue, Stop, and a stop when no page is open |
-| Page | `src/web/` | The film page and its server: the picture, Begin or Continue, Stop, and a box to type into |
+| App | `src/app.py` | The session: the catalog, the open quest, Begin or Continue, Stop, Restart and Play again, the idle pause, the end card, a stop when no page is open |
+| Page | `src/web/` | The page and its server: the catalog, the picture, the clock and score over it, deed pop-ups, the end card, and a box to type into |
 
 ## A beat, then its clips
 
@@ -128,9 +128,13 @@ saves.json                format, id, kind (video; text only for test saves)
 
 **On a rented GPU.** The film runs on the box; `server/vast_run.sh` copies the saves there first, brings them home every minute and when the film stops, and before `down` destroys the box. A copy brought home replaces the player's only if it is the same saves (their id) and behind in no quest: no fewer finished playthroughs, and a current playthrough that is not an earlier one or further back in the same one (`main.py adopt`); the replaced saves are kept as `saves.previous`. The pull sends only what changed, using the player's copy as the basis (rsync `--copy-dest`). An adoption cut short is undone on the next start rather than beginning new saves. Two machines must not play the same saves at once: the lock holds only on one machine, and `run` replaces the box's copy with yours once yours is the newer.
 
-## The film page
+## The page
 
-`python main.py play` opens the story and serves the film page (`/`); nothing renders and no model is called until the player presses **Begin** (the first time) or **Continue**. Before that the page shows the picture the story stopped on: the last of the saved frames, or the quest's first picture before the first clip (a text story shows the last clip's words). The click also lets the browser play sound. While the film plays, **Stop** ends it, saved as of the clip on air, and the page offers Continue again. A film nobody is watching stops by itself: when no page has been open for 60 s, it stops and is saved the same way, so a closed tab no longer keeps the film running and calling Writer. Nothing of that reaches the story or the player's memory. A film that cannot start (no OpenAI key, the renderer not reachable or not warm), or stops because it cannot go on (below), says why on the page; the page itself needs neither. Ctrl+C ends the session the same way. While the page's server listens on `127.0.0.1` it answers only requests addressed to this computer, so a page elsewhere cannot reach it by pointing a name of its own at 127.0.0.1 (DNS rebinding); every POST is JSON only, which a browser cannot send cross-site without a preflight the server never grants.
+`python main.py play` opens the player's saves and serves the page (`/`); nothing renders and no model is called until the player opens a quest and presses **Begin** or **Continue**. The page opens on the **catalog**: one card per quest, with its title, picture (or its title on a plain card until it has one), one-line premise, the player's best score and how many playthroughs they finished, and whether one is under way. Built as a catalog from the start, even with one quest, so a new quest is just a new folder.
+
+An open quest shows the picture its playthrough stopped on (the last of the saved frames, or the quest's first picture before the first clip; a text playthrough shows the last clip's words), with **Begin** (a new playthrough) or **Continue**, and **Restart** once one is under way (it asks first: an unfinished playthrough is lost). Until the quest has its rendered intro, the door shows the briefing before the first clip. The click also lets the browser play sound. While the film plays, the clock (when the quest has a deadline) and the time left sit top left and the score top right, drawn by the page over the film and never rendered into it; each deed pops up as the clip that scored it goes on air ("+10 Paid for his ale"), with a small chime from the page. Objectives are not listed: remembering what you learned is part of the game. **Stop** ends the film, saved as of the clip on air. A film that paused itself says so, and typing continues it. Once the quest is won or lost the text box closes for the epilogue, and when it has played the **end card** shows won or lost and why, the final score with every deed and the win, and the story time taken, with **Play again** (a new playthrough) and the way back to the catalog. A film nobody is watching stops by itself: when no page has been open for 60 s, it stops and is saved the same way, so a closed tab no longer keeps the film running and calling Writer; nothing of that reaches the story or the player's memory. A film that cannot start (no OpenAI key, a quest without its first picture on video, the renderer not reachable or not warm), or stops because it cannot go on (below), says why on the page; the page itself needs none of it. Ctrl+C ends the session the same way.
+
+The page's server (`src/web/server.py`) answers `GET /catalog`, `/quests/<id>/still`, `/still`, `/events` (server-sent events) and `/clips/<n>.mp4`, and `POST /open`, `/play`, `/restart`, `/stop` and `/input`; a quest id from a request is only looked up among the loaded quests and never becomes a path. While it listens on `127.0.0.1` it answers only requests addressed to this computer, so a page elsewhere cannot reach it by pointing a name of its own at 127.0.0.1 (DNS rebinding); every POST is JSON only, which a browser cannot send cross-site without a preflight the server never grants.
 
 ## Who decides what
 
@@ -179,7 +183,7 @@ The blueprint's order of work, and what each stage changes here:
 3. **The scoreboard in code** (done): the story clock and deadline, objectives done, the outcome, the deed log and its points; the Writer's ruling, claims and deeds; the validator's checks.
 4. **The prompts** (done): the Writer as a fair game master, the hero as protagonist, input as an instruction; the Editor's quest duties (the world's own moves, hints seen and missed).
 5. **Endings, the idle pause and playthroughs** (done): a win or a loss leads to a live epilogue and the end card; saves per quest with score history replace the one lasting story.
-6. **The page**: the catalog, the clock and score on top of the film, deed pop-ups, the end card, Restart and Play again.
+6. **The page** (done): the catalog, the clock and score on top of the film, deed pop-ups, the end card, Restart and Play again.
 
 Stages 7-9 need paid text films and a rented GPU (the intro, full video playthroughs).
 

@@ -63,15 +63,17 @@ Once they say yes:
 
 ```bash
 server/vast_run.sh up      # rent and start the server: 5-20 min, mostly the download
-server/vast_run.sh run     # then open http://127.0.0.1:8765/ and press Begin
+server/vast_run.sh run     # then open http://127.0.0.1:8765/, pick a quest and press Begin
 ```
 
 `up` takes a while. Let it finish. `run` stays open while they watch, so run it in the background or have them run it in their own terminal. Ending it (Ctrl+C) brings their saves home.
 
 On the page:
 
-- **Begin** the first time, **Continue** after that. They can type suggestions any time.
-- **Stop** ends the film and saves it. **Continue** picks it up again, no new rental needed.
+- **Pick a quest** from the catalog, then **Begin**. They tell the hero what to do or say by typing, any time.
+- **Stop** ends the film and saves it. **Continue** picks it up again, no new rental needed. **Restart** starts the quest over.
+- If nobody types for a couple of minutes, the film pauses itself to save money. Typing continues it.
+- A quest ends in a win or a loss, then an end card with their score. **Play again** starts a new playthrough.
 - Another film later in the same sitting? Just `run` again. No new `up`, no new download.
 
 ## 6. Always stop the meter
