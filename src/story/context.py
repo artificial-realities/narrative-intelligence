@@ -117,6 +117,19 @@ def format_scoreboard(world: WorldModel, quest: Quest) -> str:
         out += [f"- clip {d.clip}: {d.label()} ({d.size} {d.kind})" for d in board.deeds]
     else:
         out.append(f"No deeds yet ({name} 0).")
+    if quest.hints:
+        judged = {h.hint: h for h in world.hints}
+        out.append("Hints, as the Editor last judged where each stands with the player:")
+        for h in quest.hints:
+            state = judged.get(h.id)
+            if state is None:
+                continue
+            note = f" ({state.note})" if state.note else ""
+            back = "; it can come back another way" if state.status == "missed" else ""
+            out.append(f"- `{h.id}`: {state.status} at clip {state.clip}{note}{back}")
+        unseen = [f"`{h.id}`" for h in quest.hints if h.id not in judged]
+        if unseen:
+            out.append("- not shown yet: " + ", ".join(unseen))
     if board.ended:
         out.append(f"Outcome: the quest was {board.outcome} at clip {board.outcome_clip}."
                    + (f" {board.outcome_why}" if board.outcome_why else ""))
@@ -130,7 +143,7 @@ def format_scoreboard(world: WorldModel, quest: Quest) -> str:
 def format_notebook(world: WorldModel) -> str:
     """Editor's notebook as Writer reads it."""
     nb = world.notebook
-    if not nb.characters and not nb.alive and not nb.seeds:
+    if not nb.characters and not nb.alive and not nb.seeds and not nb.world_moves:
         return "(Editor has not written the notebook yet.)"
     out: list[str] = []
     if nb.characters:
@@ -149,6 +162,8 @@ def format_notebook(world: WorldModel) -> str:
         out.append("\n**Seeds**")
         for s in nb.seeds:
             out.append(f"- {s.seed} → {s.potential}")
+    if nb.world_moves:
+        out.append(f"\n**The world's next moves** (on its own, while the hero is busy or waiting)\n{nb.world_moves}")
     if nb.intentions:
         out.append(f"\n**Loose intentions**\n{nb.intentions}")
     return "\n".join(out)

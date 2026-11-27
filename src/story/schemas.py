@@ -193,10 +193,26 @@ class Seed(BaseModel):
 
 
 class Notebook(BaseModel):
+    """`world_moves` is what the world does next on its own, when the quest
+    says it does not wait for the hero: the move, when it comes, and how it
+    shows on screen ("" when the world waits)."""
+
     characters: list[CharacterPortrait] = Field(default_factory=list)
     alive: str = ""
     seeds: list[Seed] = Field(default_factory=list)
+    world_moves: str = ""
     intentions: str = ""
+
+
+class HintNote(BaseModel):
+    """Where one of the quest's hints stands with the player, as Editor
+    judges it: `seen` (it reached the screen and the player could take it
+    in) or `missed` (its moment came and went without reaching them), and
+    a short `note` on how."""
+
+    hint: str
+    status: Literal["seen", "missed"]
+    note: str
 
 
 class Reading(BaseModel):
@@ -240,14 +256,16 @@ class EditorUpdate(BaseModel):
     since its last run; a `checkpoint` where the story turned, with
     `story_so_far`, everything up to it, rewritten (only with a
     checkpoint); `since_checkpoint`, the story since the last checkpoint
-    rewritten ("": keep it); the rewritten notebook, its understanding of
-    the player and the marks it has newly noticed."""
+    rewritten ("": keep it); the rewritten notebook; the quest's hints
+    whose standing with the player changed; its understanding of the
+    player and the marks it has newly noticed."""
 
     summary: str = ""
     checkpoint: CheckpointOut | None = None
     story_so_far: str = ""
     since_checkpoint: str = ""
     notebook: Notebook
+    hints: list[HintNote] = Field(default_factory=list)
     player: PlayerUnderstanding = Field(default_factory=PlayerUnderstanding)
     marks: list[NewMark] = Field(default_factory=list)
     rationale: str = ""

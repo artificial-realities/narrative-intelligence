@@ -34,7 +34,7 @@ from src.story.compiler import shot_before
 from src.story.schemas import BeatPlan, ClipSpec, EntityOp, EditorUpdate
 from src.story.history import Checkpoint, History, Summary
 from src.story.scoreboard import MAX_SKIP_MINUTES, Deed, Done, Scoreboard, deed_words
-from src.story.world import Entity, OpenInput, WorldModel, short_look, slugify
+from src.story.world import Entity, HintState, OpenInput, WorldModel, short_look, slugify
 
 
 @dataclass
@@ -584,10 +584,13 @@ def involved(world: WorldModel, first: int, last: int) -> set[str]:
     return ids
 
 
-def apply_editor(world: WorldModel, history: History, update: EditorUpdate, *, at_clip: int) -> list[str]:
+def apply_editor(world: WorldModel, history: History, update: EditorUpdate, *, at_clip: int,
+                 quest: Quest | None = None) -> list[str]:
     """Land an Editor update: its summary and checkpoint into the story's
     history, each with the entities it involves; the story so far and
-    since the last checkpoint; the rewritten notebook. Each portrait also
+    since the last checkpoint; the rewritten notebook; where the quest's
+    hints stand with the player (a hint the quest lacks is dropped; one
+    Editor does not mention keeps its standing). Each portrait also
     lands on its character, so who a character is survives the notebook
     dropping it. An empty personality keeps the one the character has; a
     new one replaces it only with a `because` (what in the story changed
@@ -666,6 +669,21 @@ def apply_editor(world: WorldModel, history: History, update: EditorUpdate, *, a
         portrait.personality = ent.personality
         ent.lately = " ".join(portrait.lately.split())
         ent.lately_at = at_clip
+
+    if quest is not None:
+        for h in update.hints:
+            if quest.hint(h.hint) is None:
+                notes.append(f"hint {h.hint!r} is not one of the quest's; dropped")
+                continue
+            note = " ".join(h.note.split())
+            known = next((x for x in world.hints if x.hint == h.hint), None)
+            if known is None:
+                world.hints.append(HintState(hint=h.hint, status=h.status, clip=at_clip, note=note))
+            elif (known.status, known.note) != (h.status, note):
+                known.status, known.clip, known.note = h.status, at_clip, note
+            else:
+                continue
+            notes.append(f"hint {h.hint}: {h.status}" + (f" ({note})" if note else ""))
 
     world.editor_runs += 1
     world.last_editor = at_clip

@@ -1,5 +1,8 @@
 Clip: {clip} (a clip is {clip_seconds} seconds of story)
 
+## The quest now
+{scoreboard}
+
 ## The notebook (as last written)
 {notebook}
 

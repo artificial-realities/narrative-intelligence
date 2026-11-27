@@ -436,7 +436,7 @@ class Engine:
         self.history.truncate(self.world.history_count)
         landed = snap["landed"] + (self._base_landed if self._base_json is not snap["world_json"] else [])
         for update, at_clip in landed:
-            apply_editor(self.world, self.history, update, at_clip=at_clip)
+            apply_editor(self.world, self.history, update, at_clip=at_clip, quest=self.quest)
         self._base_json, self._base_landed = snap["world_json"], landed
         self._beat, self._clip_index, self._beat_no = snap["beat"], snap["clip_index"], snap["beat_no"]
         self._beat_input, self._plan_notes, self._plan_meta = snap["beat_input"], snap["plan_notes"], snap["plan_meta"]
@@ -610,7 +610,7 @@ class Engine:
         update = None
         try:
             update = await editor_agent.run(
-                world=world, history=history, memory=self.memory, upto=upto, scene=self.quest.start.scene,
+                world=world, history=history, memory=self.memory, quest=self.quest, upto=upto,
                 llm=self.llm_editor, config=self.config, mode=mode, clip_seconds=self.shape.delivered_seconds,
             )
             return update
@@ -657,7 +657,7 @@ class Engine:
         if update is None:
             self._editor_notes.append(f"editor ({reason}): no update (parse failure)")
             return
-        landed = apply_editor(self.world, self.history, update, at_clip=at_clip)
+        landed = apply_editor(self.world, self.history, update, at_clip=at_clip, quest=self.quest)
         landed += self.memory.land(update, self.world, at_clip=at_clip, seen=upto)
         self._base_landed.append((update, at_clip))
         self._record_editor(update, reason=reason, at_clip=at_clip, landed_at=landed_at)

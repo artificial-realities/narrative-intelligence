@@ -120,6 +120,16 @@ class Entity(BaseModel):
         return " · ".join(bits)
 
 
+class HintState(BaseModel):
+    """One of the quest's hints as Editor last judged it: `seen` or
+    `missed`, at clip `clip`, and how."""
+
+    hint: str
+    status: str
+    clip: int = 0
+    note: str = ""
+
+
 class OpenInput(BaseModel):
     """A player input the story has not finished with: the text of one or
     more lines the player typed (`inputs`, their ids in the player's
@@ -173,13 +183,16 @@ class WorldModel(BaseModel):
     """`hero` is the id of the quest's protagonist, and `first_frame` the
     ids of what the picture the player takes over on shows (the hero, and
     whoever the quest puts beside them). `scoreboard` is how the quest
-    stands (`scoreboard.py`), rolled back with the rest."""
+    stands (`scoreboard.py`), rolled back with the rest. `hints` is where
+    each of the quest's hints stands with the player, as Editor last
+    judged it."""
 
     clip: int = 0
     camera_location: str = ""
     hero: str = ""
     first_frame: list[str] = Field(default_factory=list)
     scoreboard: Scoreboard = Field(default_factory=Scoreboard)
+    hints: list[HintState] = Field(default_factory=list)
 
     entities: dict[str, Entity] = Field(default_factory=dict)
     inputs: list[OpenInput] = Field(default_factory=list)
