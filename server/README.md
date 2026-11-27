@@ -24,7 +24,7 @@ server/vast_run.sh down      # always: renting bills by the hour until this
 server/vast_run.sh status    # what is rented, and the server's /health
 ```
 
-Needs `VAST_API_KEY`, `HF_TOKEN` and `OPENAI_API_KEY` in `.env`, the `vastai` CLI (`pip install vastai`), credit on the account, and your ssh key registered on Vast. `up` tries `HF_TOKEN` against the gated weights before it rents. The hourly price leaves out the download: a fresh box pulls about 145 GB, which some hosts bill per GB (up to about $5.50), and `check` shows it. Arguments after `run` reach `main.py` (`server/vast_run.sh run configs/video.yaml --clips 20`). Never edit `vast_run.sh` while it runs: bash reads the file as it goes.
+Needs `VAST_API_KEY`, `HF_TOKEN` and `OPENAI_API_KEY` in `.env`, the `vastai` CLI (`pip install vastai`), credit on the account, and your ssh key registered on Vast. `up` tries `HF_TOKEN` against the gated weights before it rents. The hourly price leaves out the download: a fresh box pulls about 95 GB, which some hosts bill per GB, and `check` shows it. The server fetches only the weights it loads (the repository holds about 165 GB, with the transformer in two shardings), so a box whose disk is really 100 GB, as some are whatever was asked for, still fits. Arguments after `run` reach `main.py` (`server/vast_run.sh run configs/video.yaml --clips 20`). Never edit `vast_run.sh` while it runs: bash reads the file as it goes.
 
 ## On your own GPU machine
 

@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "opening": "",
+  "clips": [
+    {
+      "clip": 1,
+      "take": 2,
+      "prompt": "Setting: the dragon's lair (a vast dark rock cavern heaped with gold coins and goblets, photorealistic live action; red glowing embers, scattered bones, smoke curling along the rocky roof). Deep rumbling snores, coins clinking. Wide shot; the camera slowly pushes in. On screen: the dragon (an enormous realistic dark-green dragon with armour-plate scales and a pale, soft cream belly; small leathery wings, yellow eyes, a ridge of spikes down its back, smoke curling from its nostrils). The shot opens on this picture: Photorealistic live-action film footage shot on 35mm in dim firelight, an enormous realistic dark-green dragon asleep on its belly on a heap of real gold coins in a dark rock cavern, smoke curling from its nostrils, a few cow bones on the cavern floor. Then the action begins. The dragon snores in a slow rumble, puffing smoke. A brass cowbell slides down the heap of gold and clinks to a stop beside a bone. Final frame: The dragon sleeps on its gold, the cowbell lying beside a bone.",
+      "overlap": false,
+      "speech": false
+    },
+    {
+      "clip": 2,
+      "take": 2,
+      "prompt": "Cart wheels, bleating goats, hurried voices. Wide shot. The view cuts to a wide shot of a muddy village green below a scorched bare hill; the camera slowly pans right. The new setting: Puddlecombe green (a muddy village green ringed by crooked thatched cottages, photorealistic live action; a stone well in the middle, chickens pecking about, a scorched bare hill rising beyond the roofs, real English countryside in grey afternoon light). Villagers hurry across the green loading carts with bedding, pots and goats, while thin smoke rises from the bare hill beyond the thatched roofs. A fleeing farmer says in a shouted, frantic voice, \"It sleeps till dawn, then it burns the lot of us!\" Final frame: A cart creaks away across the green, the smoking hill behind it.",
+      "overlap": true,
+      "speech": true
+    },
+    {
+      "clip": 3,
+      "take": 3,
+      "prompt": "Setting: Puddlecombe green (a muddy village green ringed by crooked thatched cottages, photorealistic live action). Carts passing, a goat bleating. Wide shot of a muddy village green below a scorched bare hill. The view cuts to a medium shot of an innkeeper in the doorway of a thatched inn on the green; the camera remains static. Entering the picture during this clip: Mags (a stout, weathered real woman of fifty, an innkeeper in a stained apron with her sleeves rolled up; a wooden ladle tucked in her belt, brown hair in a messy bun). Mags stands in the inn doorway with her ladle, watching the carts go, and shakes her head. Mags says in a dry, loud, warm, broad West Country voice, \"The king's sending a knight, they say. His last one.\" Final frame: Mags folds her arms in the doorway.",
+      "overlap": true,
+      "speech": true
+    },
+    {
+      "clip": 4,
+      "take": 1,
+      "prompt": "Setting: Puddlecombe green (a muddy village green ringed by crooked thatched cottages, photorealistic live action). Clanking armour, squelching mud. Medium shot of an innkeeper in the doorway of a thatched inn on the green. The view cuts to a wide shot of the muddy lane into the village; the camera tracks backward. Entering the picture during this clip: Sir Humphrey (a broad, ginger-moustached real man of forty, a knight in dented, rusty plate armour and a blue surcoat; a white goose embroidered on the surcoat, thinning ginger hair, no helmet, a plain steel sword at his hip). Sir Humphrey strides into the village along the muddy lane, armour clanking, while villagers with bundles hurry past him the other way. Sir Humphrey says in a booming, pompous, deep, formal voice, \"Fear not, good people! Sir Humphrey is here!\" Final frame: Sir Humphrey reaches the edge of the green, chest out.",
+      "overlap": true,
+      "speech": true
+    },
+    {
+      "clip": 5,
+      "take": 2,
+      "prompt": "Setting: Puddlecombe green (a muddy village green ringed by crooked thatched cottages, photorealistic live action). Wind, distant cart wheels. Wide shot of the muddy lane into the village; the camera slowly pushes in. On screen: Sir Humphrey (a broad, ginger-moustached real man of forty, a knight in dented). Sir Humphrey stops in the middle of the green, unrolls a small scroll with the king's seal and reads it aloud, then rolls it up, tucks it into his belt and looks up at the hill. Sir Humphrey says in a slow, careful, deep, formal, a little pompous voice, \"'The wizard Mortimer keeps Dawnbrand, the only blade for dragons.'\" Final frame: Sir Humphrey stands on the muddy green in his dented armour, hands on his sword belt, looking up at the scorched hill beyond the thatched roofs, villagers hurrying past behind him.",
+      "overlap": true,
+      "speech": true
+    }
+  ]
+}

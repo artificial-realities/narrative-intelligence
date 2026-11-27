@@ -10,7 +10,10 @@
 # Looks: the video model draws everything from its look, and the part
 # before the first semicolon is restated on every clip the thing is in, so
 # keep that part to one short phrase (14 words at most) that identifies it.
-# The style lives in the looks too: this quest is live action.
+# The style lives in the looks too: this quest is live action, so each
+# look says "real" where the model might otherwise draw a cartoon (on the
+# GPU a plain "innkeeper" came out as an animated character, and the
+# dragon's lair as a cartoon until its look said "filmed in live action").
 # ─────────────────────────────────────────────────────────────────────────
 
 title: The Knight and the Dragon
@@ -50,7 +53,7 @@ goal: >
 protagonist:
   id: humphrey
   name: Sir Humphrey
-  look: a broad ginger-moustached knight in dented, rusty plate armour and a blue surcoat; a white goose embroidered on the surcoat, thinning ginger hair, no helmet, a plain steel sword at his hip
+  look: a broad, ginger-moustached real man of forty, a knight in dented, rusty plate armour and a blue surcoat; a white goose embroidered on the surcoat, thinning ginger hair, no helmet, a plain steel sword at his hip
   personality: Earnest, courteous and stubbornly brave, he lives by the Knightly Code; what he wants most is to prove that the kingdom still needs a knight.
   voice: deep, formal, a little pompous; it cracks into a squeak when he is startled
   state: standing on the village green in his armour, hands on his sword belt, looking up at the hill
@@ -71,7 +74,7 @@ start:
 # fit its clip (about 2.5 words a second). Its last clip ends on `start`.
 # Without `opening_image` its first clip is rendered from its words alone.
 intro:
-  opening: the dragon's lair, an enormous dark-green dragon asleep on its belly on a heap of gold coins, smoke curling from its nostrils, a few cow bones scattered across the cavern floor
+  opening: photorealistic live-action film footage shot on 35mm in dim firelight, an enormous realistic dark-green dragon asleep on its belly on a heap of real gold coins in a dark rock cavern, smoke curling from its nostrils, a few cow bones on the cavern floor
   framing: wide shot
   clips:
     - place: lair
@@ -107,8 +110,7 @@ intro:
         - {speaker: humphrey, line: "Fear not, good people! Sir Humphrey is here!", delivery: "booming, pompous"}
     - place: green
       on_screen: [humphrey]
-      cut_to: medium shot of Sir Humphrey in the middle of the village green
-      action: Sir Humphrey unrolls a small scroll with the king's seal and reads it aloud, then rolls it up, tucks it into his belt and looks up at the hill.
+      action: Sir Humphrey stops in the middle of the green, unrolls a small scroll with the king's seal and reads it aloud, then rolls it up, tucks it into his belt and looks up at the hill.
       end_state: Sir Humphrey stands on the muddy green in his dented armour, hands on his sword belt, looking up at the scorched hill beyond the thatched roofs, villagers hurrying past behind him.
       camera_motion: slowly pushes in
       ambient_sound: wind, distant cart wheels
@@ -127,7 +129,7 @@ clock:
 places:
   - id: green
     name: Puddlecombe green
-    look: a muddy village green ringed by crooked thatched cottages; a stone well in the middle, chickens pecking about, a scorched bare hill rising beyond the roofs, real English countryside in grey afternoon light
+    look: a muddy village green ringed by crooked thatched cottages, photorealistic live action; a stone well in the middle, chickens pecking about, a scorched bare hill rising beyond the roofs, real English countryside in grey afternoon light
     about: The heart of the village. On foot from here, the inn is next door, the wizard's tower 10 minutes, the Whispering Woods 1 hour, the dragon's door 2 hours' climb up the hill road.
   - id: inn
     name: The Drowsy Goose
@@ -151,35 +153,35 @@ places:
     about: The top of the hill road. The dragon's stone door is set into the cliff here. On foot from here, the green is 1 hour 30 minutes downhill, the wizard's tower 1 hour 40 minutes, the Whispering Woods 1 hour 30 minutes.
   - id: lair
     name: the dragon's lair
-    look: a vast dark cavern heaped with gold coins and goblets; red glowing embers, scattered bones, smoke curling along the rocky roof
+    look: a vast dark rock cavern heaped with gold coins and goblets, photorealistic live action; red glowing embers, scattered bones, smoke curling along the rocky roof
     about: Inside the hill, behind the stone door. The dragon sleeps here on its gold.
 
 # The cast: few recurring characters, with carefully written looks.
 cast:
   - id: dragon
     name: the dragon
-    look: an enormous dark-green dragon with armour-plate scales and a pale, soft cream belly; small leathery wings, yellow eyes, a ridge of spikes down its back, smoke curling from its nostrils
+    look: an enormous realistic dark-green dragon with armour-plate scales and a pale, soft cream belly; small leathery wings, yellow eyes, a ridge of spikes down its back, smoke curling from its nostrils
     personality: Vain, greedy and grumpy, it wants to be left alone with its gold and told it is magnificent, and it lives in secret terror of small, quick things it cannot catch.
     voice: enormous, rumbling, slow and very posh
     state: fast asleep on its belly on a heap of gold, snoring smoke
     place: lair
   - id: mortimer
     name: Mortimer
-    look: a very old wizard with a long white beard and a bent pointed hat; a crumpled starry blue robe, half-moon spectacles pushed up on his forehead, the beard tucked into his belt
+    look: a very old real man, a wizard with a long white beard and a bent pointed hat; a crumpled starry blue robe, half-moon spectacles pushed up on his forehead, the beard tucked into his belt
     personality: Kind, scatterbrained and wildly enthusiastic, he wants someone to finally appreciate his magic, and he forgets what he was doing every few minutes.
     voice: reedy, quavering, easily distracted
     state: pottering among his clutter, looking for his spectacles, which are on his forehead
     place: tower
   - id: nell
     name: Old Nell
-    look: a tiny wrinkled old woman with a crow on her shoulder; a patched brown shawl, bare muddy feet, a crooked walking stick, wild white hair
+    look: a tiny, wrinkled real old woman with a crow on her shoulder; a patched brown shawl, bare muddy feet, a crooked walking stick, wild white hair
     personality: Sharp-tongued, mischievous and nobody's fool, she trades only in favours, and against all sense she loves the dragon she raised from an egg; she calls it "my boy" and never says its name to anyone who has not sworn.
     voice: cracked, cackling and sly
     state: stirring a pot over a fire outside her hut, the crow muttering on her shoulder
     place: woods
   - id: mags
     name: Mags
-    look: a broad red-cheeked innkeeper in a stained apron, sleeves rolled up; a wooden ladle tucked in her belt, brown hair in a messy bun
+    look: a stout, weathered real woman of fifty, an innkeeper in a stained apron with her sleeves rolled up; a wooden ladle tucked in her belt, brown hair in a messy bun
     personality: Practical, loud and big-hearted, she wants her inn and her village to survive, and she knows every piece of gossip for miles.
     voice: loud, warm, broad West Country
     state: behind the bar of her inn, swatting at a mouse with her ladle

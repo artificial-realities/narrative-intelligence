@@ -39,9 +39,9 @@ IMAGE=pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel
 # H100 SXM and NVL: cheaper than the PCIe on Vast and ~1.3x faster on this compute-bound model.
 QUERY=${VAST_QUERY:-'gpu_name in [H100_SXM,H100_NVL] gpu_ram>=80 num_gpus=1 disk_space>=180 inet_down>=800 rentable=true verified=true reliability>0.98'}
 DISK=200
-# What a fresh box downloads (the image, the packages, the weights). Some
-# hosts bill it per GB, and the hourly price leaves it out.
-DOWNLOAD_GB=145
+# What a fresh box downloads (the image, the packages, the 72 GB of weights
+# the server loads). Some hosts bill it per GB, and the hourly price leaves it out.
+DOWNLOAD_GB=95
 WEIGHTS_URL=https://huggingface.co/Lightricks/LTX-2.5-Diffusers
 
 # Cheapest first; with --storage the hourly price counts the disk `up` asks for.

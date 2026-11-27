@@ -149,7 +149,10 @@ async def load_pipeline() -> None:
     logger.info("Loading %s …", MODEL_ID)
     t0 = time.monotonic()
     try:
-        pipe = LTX2ConditionPipeline.from_pretrained(MODEL_ID, dtype=torch.bfloat16)
+        # The prompt enhancer (a 10 GB Gemma) is never used: the client writes
+        # the prompt.
+        pipe = LTX2ConditionPipeline.from_pretrained(_fetch_weights(MODEL_ID), dtype=torch.bfloat16,
+                                                     prompt_enhancer=None)
     except Exception as exc:
         logger.error("Failed to load %s: %s\nIf this is a 401/403 the weights are gated: accept the licence "
                      "at https://huggingface.co/%s and export HF_TOKEN.", MODEL_ID, exc, MODEL_ID)
@@ -221,6 +224,37 @@ async def load_pipeline() -> None:
 # modality's few tokens, where quantising the activations costs more than
 # the matmul saves (the min(M, K, N) >= 1024 rule of the torchao recipe).
 _QUANT_SKIP = ("proj_in", "proj_out", "caption_projection", "time_embed", "norm", "to_gate_logits", "scale_shift")
+
+
+# What the pipeline loads, by folder. The repository holds more: the
+# transformer twice (in 4 shards and in 8), the connectors twice (sharded
+# and whole), a prompt enhancer and upsamplers this server never uses,
+# about 165 GB in all against the 72 GB loaded, more than some boxes' disk.
+PIPELINE_FOLDERS = ("scheduler", "vae", "audio_vae", "text_encoder", "tokenizer", "connectors", "transformer",
+                    "vocoder", "processor", "duration_head")
+
+
+def _fetch_weights(repo: str) -> str:
+    """Download what the pipeline loads, and only that: every small file,
+    then each folder's weights, by its shard index when it has one (so a
+    second sharding is skipped). Returns the local snapshot."""
+    import glob
+    import json
+
+    from huggingface_hub import snapshot_download
+
+    small = ["model_index.json", "*/*.json", "*/*.txt", "*/*.model", "*/*.jinja"]
+    root = snapshot_download(repo, allow_patterns=small)
+    weights: list[str] = []
+    for folder in PIPELINE_FOLDERS:
+        indexes = glob.glob(os.path.join(root, folder, "*.safetensors.index.json"))
+        if indexes:
+            with open(indexes[0]) as f:
+                weights += sorted({f"{folder}/{name}" for name in json.load(f)["weight_map"].values()})
+        else:
+            weights.append(f"{folder}/*.safetensors")
+    logger.info("Fetching %d weight files of %s (only what the pipeline loads)", len(weights), repo)
+    return snapshot_download(repo, allow_patterns=small + weights)
 
 
 def _quant_filter(module, fqn: str) -> bool:
