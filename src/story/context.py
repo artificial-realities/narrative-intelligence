@@ -86,6 +86,8 @@ def format_quest(quest: Quest) -> str:
             tier = getattr(tiers, size)
             out.append(f"- {size} {kind} deed ({_points(tier.points)}): " + ("; ".join(tier.examples) or "—"))
     out.append(f"- winning the quest: {_points(sc.win)}")
+    out.append("A deed is what was done, not what was said would be done: a promise or an oath scores "
+               "nothing until what is done keeps it or breaks it.")
     out += ["", "**The world waits for the protagonist.**" if quest.world_waits else
             f"**The world does not wait for the protagonist.** {quest.world_moves}".rstrip()]
     return "\n".join(out)

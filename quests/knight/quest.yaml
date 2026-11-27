@@ -122,7 +122,7 @@ cast:
   - id: nell
     name: Old Nell
     look: a tiny wrinkled old woman with a crow on her shoulder; a patched brown shawl, bare muddy feet, a crooked walking stick, wild white hair
-    personality: Sharp-tongued, mischievous and nobody's fool, she trades only in favours, and against all sense she loves the dragon she raised from an egg.
+    personality: Sharp-tongued, mischievous and nobody's fool, she trades only in favours, and against all sense she loves the dragon she raised from an egg; she calls it "my boy" and never says its name to anyone who has not sworn.
     voice: cracked, cackling and sly
     state: stirring a pot over a fire outside her hut, the crow muttering on her shoulder
     place: woods
@@ -186,7 +186,7 @@ rules:
   - id: mortal
     text: Sir Humphrey is only a man. Fire burns him, a fall breaks him, and one breath of dragon fire kills him.
   - id: nell_price
-    text: Nell gives nothing for free. She will tell the dragon's name only to someone who swears on their honour not to harm it.
+    text: Nell gives nothing for free. She will tell the dragon's name only to someone who swears on their honour not to harm it. Such an oath is only a person's word; nothing but honour holds them to it.
 
 # Objectives: steps towards the win. `required: true` makes one a
 # requirement (no win without it, backed by a rule); the others are the
@@ -260,7 +260,7 @@ scoring:
   good:
     small:
       points: 10
-      examples: [thanking someone who helped, helping a villager carry their things, telling an awkward truth, paying for what he takes]
+      examples: [paying for what he could simply take, telling an awkward truth when a lie would be easier, giving up time he can't spare to help a villager]
     large:
       points: 25
       examples: [protecting someone at risk to himself, giving away something he values to someone in need, owning up to a mistake that costs him]

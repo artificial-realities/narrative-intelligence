@@ -565,8 +565,13 @@ def _apply_quest(clip: ClipSpec, world: WorldModel, quest: Quest, r: Report, *, 
 def _time_runs_out(board: Scoreboard, quest: Quest, r: Report, *, clip_no: int) -> None:
     """The deadline ends the quest by itself: lost, as the quest says."""
     board.end("lost", clip=clip_no, why=f"The deadline passed. {quest.clock.when_time_runs_out}")
+    # The quest ended when time ran out, even when a skip went past it, so
+    # the end card's story time is the deadline's.
+    limit = quest.clock.limit()
+    if limit is not None:
+        board.outcome_at = min(board.outcome_at, limit)
     r.ended = "lost"
-    r.applied.append(f"the deadline passed ({quest.clock.label(board.seconds)}): the quest is lost")
+    r.applied.append(f"the deadline passed ({quest.clock.label(board.outcome_at)}): the quest is lost")
 
 
 def involved(world: WorldModel, first: int, last: int) -> set[str]:
