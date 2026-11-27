@@ -15,8 +15,8 @@ clip and the world and the scoreboard stay true to what was rendered.
 
 Editor writes a **notebook update**: a summary of the clips since its last
 run, the story since the last checkpoint, the rewritten notebook
-(characters, seeds, intentions), its understanding of the viewer with
-the inputs each reading rests on, the viewer's new marks on the story,
+(characters, seeds, intentions), its understanding of the player with
+the inputs each reading rests on, the player's new marks on the story,
 and, where it sees the story turned, a checkpoint with the story so far
 rewritten.
 """
@@ -127,7 +127,7 @@ class ClipSpec(BaseModel):
 
 class OwedOutcome(BaseModel):
     """An owed input this beat resolves, by its id: `delivered` (this beat
-    delivers it) or `let go` (the story has moved past it, or the viewer
+    delivers it) or `let go` (the story has moved past it, or the player
     changed their mind), and why."""
 
     input: int
@@ -200,15 +200,15 @@ class Notebook(BaseModel):
 
 
 class Reading(BaseModel):
-    """One thing Editor reads in the viewer, and the ids of the inputs
+    """One thing Editor reads in the player, and the ids of the inputs
     (`#n`) it rests on."""
 
     reading: str
     grounds: list[int]
 
 
-class ViewerUnderstanding(BaseModel):
-    """Editor's understanding of the viewer: a few readings, what they lean
+class PlayerUnderstanding(BaseModel):
+    """Editor's understanding of the player: a few readings, what they lean
     toward `lately`, and what is `unknown`."""
 
     readings: list[Reading] = Field(default_factory=list)
@@ -217,8 +217,8 @@ class ViewerUnderstanding(BaseModel):
 
 
 class NewMark(BaseModel):
-    """Something the viewer put into the story, the inputs it came from,
-    and the id of a recorded mark it replaces (0: none), when the viewer
+    """Something the player put into the story, the inputs it came from,
+    and the id of a recorded mark it replaces (0: none), when the player
     changed their mind."""
 
     mark: str
@@ -241,13 +241,13 @@ class EditorUpdate(BaseModel):
     `story_so_far`, everything up to it, rewritten (only with a
     checkpoint); `since_checkpoint`, the story since the last checkpoint
     rewritten ("": keep it); the rewritten notebook, its understanding of
-    the viewer and the marks it has newly noticed."""
+    the player and the marks it has newly noticed."""
 
     summary: str = ""
     checkpoint: CheckpointOut | None = None
     story_so_far: str = ""
     since_checkpoint: str = ""
     notebook: Notebook
-    viewer: ViewerUnderstanding = Field(default_factory=ViewerUnderstanding)
+    player: PlayerUnderstanding = Field(default_factory=PlayerUnderstanding)
     marks: list[NewMark] = Field(default_factory=list)
     rationale: str = ""

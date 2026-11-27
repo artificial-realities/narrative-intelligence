@@ -61,12 +61,12 @@ class Config(BaseModel):
     # ── The story's pace ───────────────────────────────────────────
     # The clips Writer reads word for word.
     recent_clips: int = 6
-    # The most clips a beat may have, and a beat that answers the viewer
+    # The most clips a beat may have, and a beat that answers the player
     # (its latency is the steering delay).
     max_clips_per_beat: int = 4
     answer_max_clips: int = 2
     # Editor runs every this many clips (once before the first, and soon after
-    # the viewer types), at most one at a time and at least `editor_min_gap`
+    # the player types), at most one at a time and at least `editor_min_gap`
     # clips apart.
     editor_every: int = 10
     editor_min_gap: int = 4

@@ -3,9 +3,9 @@
 A `ClipShape` is a clip's length in frames, fixed before the clip is
 planned: the frames the server renders, the frames at its head that
 repeat the previous clip's tail (the continuity window), and the frames
-the viewer is given. Everything that needs a clip's length reads the
+the player is given. Everything that needs a clip's length reads the
 run's shape: Writer's prompt, the engine's clip record and story
-clock, the render request, the player's hold. Nothing derives a length
+clock, the render request, the screen's hold. Nothing derives a length
 from seconds anywhere else.
 
 Under fp8 every new frame count compiles on the server for minutes, so a
@@ -24,7 +24,7 @@ from pydantic import BaseModel, ConfigDict
 DEFAULT_FPS = 24.0
 # The frames at the head of every clip that repeat the previous clip's
 # tail: the server conditions the clip on them, and the page cuts to the
-# clip where they begin, so the viewer sees each frame once.
+# clip where they begin, so the player sees each frame once.
 WINDOW_FRAMES = 9
 # Warm-up renders: compilation plus the CPU warm-up of a fresh box cover
 # the first three clips of a shape.
@@ -67,7 +67,7 @@ class ClipShape(BaseModel):
 
     @property
     def delivered_seconds(self) -> float:
-        """How long the viewer sees the clip: its hold, and the story clock's tick."""
+        """How long the player sees the clip: its hold, and the story clock's tick."""
         return self.delivered_frames / self.fps
 
     @property

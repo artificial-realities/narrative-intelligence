@@ -12,8 +12,8 @@ Clip: {clip} (a clip is {clip_seconds} seconds of story)
 ## World now
 {world_now}
 
-## The viewer
-{viewer}
+## The player
+{player}
 
 ## Checkpoints
 {checkpoints}

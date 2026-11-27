@@ -5,7 +5,7 @@
   and returns a `BeatPlan`; the engine then emits its clips one at a
   time with no LLM on the way, applying each clip's world changes as it
   goes. Writer is called again when the beat's last clip has been emitted,
-  or at once when the viewer types: the rest of the beat is dropped and
+  or at once when the player types: the rest of the beat is dropped and
   the next call is told where the picture actually ends.
 - **Editor** — once before the story's first clip (`open`), then an async
   task on a slow clock: every `editor_every` clips, spawned when the beat's first
@@ -14,13 +14,13 @@
   least `editor_min_gap` clips apart. Its update lands at the start of the
   first plan that finds it finished; nothing ever waits for it.
   Summarises the clips since its last run, rewrites the notebook,
-  rewrites its understanding of the viewer, and may name a checkpoint
+  rewrites its understanding of the player, and may name a checkpoint
   where the story turned.
 
 Code owns the rest: the typed `WorldModel`, validation and apply, the
-prompt compiler, the viewer's memory (each input as it arrives, and what
+prompt compiler, the player's memory (each input as it arrives, and what
 the story did with it once that clip is on air, never rolled back with
-the world), and the story folder: it is saved as of each clip the viewer
+the world), and the story folder: it is saved as of each clip the player
 sees (`commit`) and resumed from the last one.
 """
 
@@ -43,7 +43,7 @@ from src.story.compiler import compile_clip
 from src.story.schemas import BeatPlan, EditorUpdate
 from src.story.scoreboard import Hud, hud
 from src.story.validator import Report, apply_clip, apply_editor
-from src.story.viewer import Input, Outcome
+from src.story.player_memory import Input, Outcome
 from src.story.history import History
 from src.story.world import ClipRecord, WorldModel
 from src.story_folder import StoryFolder
@@ -54,7 +54,7 @@ logger = logging.getLogger(__name__)
 
 class EmitFailed(RuntimeError):
     """Emitting a clip raised; the engine restored the world and cut the beat,
-    and the loop replans the clip. `carry` is the viewer's input the beat
+    and the loop replans the clip. `carry` is the player's input the beat
     was answering, for the next plan."""
 
     def __init__(self, message: str, carry: str = "") -> None:
@@ -64,7 +64,7 @@ class EmitFailed(RuntimeError):
 
 class Emitted(BaseModel):
     """A clip the engine has just emitted: what the loop renders and plays,
-    and what the transcript shows. `input` is the viewer's input the beat
+    and what the transcript shows. `input` is the player's input the beat
     answers, on its first clip; `notes` the world as the transcript reads
     it."""
 
@@ -102,7 +102,7 @@ class Engine:
         self.world = folder.world
         self.history = folder.history
         self.quest = folder.quest
-        self.viewer = folder.viewer
+        self.memory = folder.memory
         # Writer's own attempts are its retries (`writer_agent.ATTEMPTS`); Editor
         # is off the critical path, so the SDK may retry it.
         self.llm_writer = OpenAIBackend(model=config.writer_model, reasoning_effort=config.writer_reasoning_effort,
@@ -110,11 +110,11 @@ class Engine:
         self.llm_editor = OpenAIBackend(model=config.editor_model, reasoning_effort=config.editor_reasoning_effort,
                                       timeout_s=config.editor_timeout_s, retries=config.editor_retries)
         # Each emitted clip until it goes on air: the world as of it, its
-        # record, what it did with the viewer's inputs, which of those were
+        # record, what it did with the player's inputs, which of those were
         # staged before it, and how many history records its world has
         # seen. Committed then, dropped if it never airs.
         self._on_air: dict[int, tuple[str, str, list[Outcome], list[Outcome], int]] = {}
-        # What the viewer's memory is owed before anything new happened:
+        # What the player's memory is owed before anything new happened:
         # the inputs found unanswered at resume, deferred, written with
         # the first clip that airs (so a film that never gets that far
         # leaves them unanswered, and the next resume finds them again).
@@ -124,9 +124,9 @@ class Engine:
         self._editor_meta: tuple[int, str, int] | None = None
         self._editor_notes: list[str] = []
         self._last_spawn: int = 0
-        # How many records of the viewer's memory the last Editor run read: an
+        # How many records of the player's memory the last Editor run read: an
         # input after them calls the next run early (`_trigger`).
-        self._editor_upto: int = len(self.viewer.records)
+        self._editor_upto: int = len(self.memory.records)
         self._pending_spawn: str | None = None
         self._emit_snapshot: dict | None = None
         # The world as of the last clip emitted, as the JSON its commit
@@ -154,7 +154,7 @@ class Engine:
         self._base_json = self.world.model_dump_json()
 
     def _resume(self) -> None:
-        """Pick up where the viewer left off: the picture ends on the last
+        """Pick up where the player left off: the picture ends on the last
         clip they saw, and inputs they typed after the story last answered
         them are owed."""
         world = self.world
@@ -167,7 +167,7 @@ class Engine:
             self._pending_note = (f'The beat "{last.beat_intent}" was cut short after clip {last.beat_clip} of '
                                   f"{last.beat_clips}; its remaining clips were never shown. "
                                   f"The picture ends on: {last.end_state}")
-        unanswered = self.viewer.unanswered()
+        unanswered = self.memory.unanswered()
         if unanswered:
             ids = [line.id for line in unanswered]
             item = world.add_input(world.clip, " ".join(line.text for line in unanswered), inputs=ids)
@@ -192,8 +192,8 @@ class Engine:
 
     async def plan(self, clip_no: int, text: str = "", inputs: list[int] = ()) -> None:
         """Ask Writer for the beat that starts at clip `clip_no`, answering
-        `text`, the viewer's input (`inputs`: the ids of its lines in the
-        viewer's memory), or none. Raises `writer_agent.WriterFailed` when Writer
+        `text`, the player's input (`inputs`: the ids of its lines in the
+        player's memory), or none. Raises `writer_agent.WriterFailed` when Writer
         could not write it."""
         text = (text or "").strip()
         started = time.monotonic()
@@ -225,13 +225,13 @@ class Engine:
         called = time.monotonic()
         try:
             beat, dnotes, calls = await writer_agent.run(
-                world=world, history=self.history, viewer=self.viewer, quest=self.quest, text=text,
+                world=world, history=self.history, memory=self.memory, quest=self.quest, text=text,
                 llm=self.llm_writer,
                 config=self.config,
                 beat_status=self._beat_status(), clip_seconds=self.shape.delivered_seconds,
             )
         except BaseException:
-            # The input stays in the viewer's memory, unanswered: owed at
+            # The input stays in the player's memory, unanswered: owed at
             # the next resume.
             world.drop_pending_inputs(clip_no)
             raise
@@ -332,9 +332,9 @@ class Engine:
             return self._pending_note
         if self._last_beat is not None:
             intent, done, total = self._last_beat
-            # A beat that answers the viewer is kept short for speed and was
+            # A beat that answers the player is kept short for speed and was
             # told the next beat continues it; this is that beat.
-            answer = (" It answered the viewer's input, kept short so it reached the screen quickly; "
+            answer = (" It answered the player's input, kept short so it reached the screen quickly; "
                       "this beat goes on with that answer." if self._beat_input else "")
             return (f'The previous beat "{intent}" ({done} clip{"s" if done != 1 else ""}) was written in full; '
                     f"its last clip ends on: {self._last_end_state.rstrip('.')}.{answer}")
@@ -355,8 +355,8 @@ class Engine:
         return emitted
 
     def rollback_clip(self, clip_no: int, reason: str) -> str:
-        """Clip `clip_no`, the last emitted, never reached the viewer: the
-        world goes back to before it, the beat is dropped, and the viewer's
+        """Clip `clip_no`, the last emitted, never reached the player: the
+        world goes back to before it, the beat is dropped, and the player's
         input it answered is returned for the next plan."""
         snap = self._emit_snapshot
         if snap is None or snap["clip"] != clip_no:
@@ -377,7 +377,7 @@ class Engine:
         return " ".join(carry)
 
     def _take_back(self, clip_no: int) -> None:
-        """Clip `clip_no` will never air: what it was to tell the viewer's
+        """Clip `clip_no` will never air: what it was to tell the player's
         memory first goes with the next clip instead."""
         pending = self._on_air.pop(clip_no, None)
         if pending is not None:
@@ -425,7 +425,7 @@ class Engine:
 
     def _restore(self, snap: dict) -> None:
         """The world as of the clip before `snap`'s, with every Editor update
-        landed since applied again (their viewer part landed once, and
+        landed since applied again (their player part landed once, and
         stays), and the beat as it was."""
         # Clip ids are never reused, not even a rolled-back clip's.
         clip_counter = self.world.clip_counter
@@ -449,7 +449,7 @@ class Engine:
         if beat is not None:
             done, total = self._clip_index, len(beat.clips)
             self._pending_note = (
-                f'Clip {done + 1} of the beat "{beat.intent}" never reached the viewer ({reason}); '
+                f'Clip {done + 1} of the beat "{beat.intent}" never reached the player ({reason}); '
                 f"it and the rest of the beat were dropped and the world is as it was before it. {where}"
             )
             self._last_beat = (beat.intent, done, total)
@@ -529,24 +529,24 @@ class Engine:
             self._clip_index = 0
         return emitted
 
-    # ── The viewer's memory ─────────────────────────────────────────
+    # ── The player's memory ─────────────────────────────────────────
 
     def heard(self, text: str, on_air: int | None) -> int:
-        """Record a viewer input as it arrives, with the clip on air then:
+        """Record a player input as it arrives, with the clip on air then:
         what it showed, and who and what was in it or named by the input.
-        Returns the input's id in the viewer's memory."""
+        Returns the input's id in the player's memory."""
         world = self.world
         shown = next((c for c in reversed(world.clips) if c.clip == on_air), None) if on_air else None
         entities = set(shown.on_screen) if shown is not None else set()
         entities |= world.mentions(text)
-        line = self.viewer.hear(text, clip=on_air or 0, during=shown.action if shown is not None else "",
+        line = self.memory.hear(text, clip=on_air or 0, during=shown.action if shown is not None else "",
                                 entities=entities)
         return line.id
 
     async def commit(self, clip_no: int, last_frames: Path | None) -> bool:
         """Clip `clip_no` is on air: save the story as of it (with
         `last_frames`, the frames that continue it, for video), then record
-        what it did with the viewer's inputs. False when there was nothing
+        what it did with the player's inputs. False when there was nothing
         to commit (a clip rolled back, or one this engine did not emit)."""
         pending = self._on_air.pop(clip_no, None)
         if pending is None:
@@ -555,7 +555,7 @@ class Engine:
         await asyncio.to_thread(self.folder.commit, clip_no, world_json, clip_json, last_frames,
                                 history_upto=history_count)
         for record in heard:
-            self.viewer.add(record)
+            self.memory.add(record)
         return True
 
     def close(self) -> None:
@@ -572,17 +572,17 @@ class Engine:
     def _trigger(self) -> str | None:
         if self.world.clip - self.world.last_summary >= self.config.editor_every:
             return f"every {self.config.editor_every} clips"
-        # The notebook was written before the viewer's latest input, and Writer
+        # The notebook was written before the player's latest input, and Writer
         # reads it at every beat: Editor rewrites it as soon as it may.
-        if any(isinstance(r, Input) for r in self.viewer.records[self._editor_upto:]):
-            return "the viewer spoke"
+        if any(isinstance(r, Input) for r in self.memory.records[self._editor_upto:]):
+            return "the player spoke"
         return None
 
     def _spawn_editor(self, *, reason: str, at_clip: int) -> None:
         snapshot = WorldModel.model_validate_json(self._on_air[at_clip][0]) if at_clip in self._on_air \
             else self.world.model_copy(deep=True)
         history = self.history.view(snapshot.history_count)
-        upto = len(self.viewer.records)
+        upto = len(self.memory.records)
         self._editor_upto = upto
 
         async def _task():
@@ -595,7 +595,7 @@ class Engine:
     async def _run_editor_now(self, *, reason: str, at_clip: int) -> None:
         """The opening run: the only synchronous one."""
         self._last_spawn = at_clip
-        upto = len(self.viewer.records)
+        upto = len(self.memory.records)
         self._editor_upto = upto
         update = await self._editor(at_clip, world=self.world, history=self.history.view(self.world.history_count),
                                   upto=upto, mode="opening")
@@ -608,7 +608,7 @@ class Engine:
         update = None
         try:
             update = await editor_agent.run(
-                world=world, history=history, viewer=self.viewer, upto=upto, scene=self.quest.start.scene,
+                world=world, history=history, memory=self.memory, upto=upto, scene=self.quest.start.scene,
                 llm=self.llm_editor, config=self.config, mode=mode, clip_seconds=self.shape.delivered_seconds,
             )
             return update
@@ -650,13 +650,13 @@ class Engine:
     def _land(self, update: EditorUpdate | None, *, at_clip: int, reason: str, upto: int,
               landed_at: int | None = None) -> None:
         """Land an Editor update: the world's part (re-applied if the world is
-        rolled back) and the viewer's part (landed once: their memory is
+        rolled back) and the player's part (landed once: their memory is
         never rolled back)."""
         if update is None:
             self._editor_notes.append(f"editor ({reason}): no update (parse failure)")
             return
         landed = apply_editor(self.world, self.history, update, at_clip=at_clip)
-        landed += self.viewer.land(update, self.world, at_clip=at_clip, seen=upto)
+        landed += self.memory.land(update, self.world, at_clip=at_clip, seen=upto)
         self._base_landed.append((update, at_clip))
         self._record_editor(update, reason=reason, at_clip=at_clip, landed_at=landed_at)
         line = f"editor ({reason}): " + ("; ".join(landed) if landed else "nothing to land")
@@ -691,7 +691,7 @@ class Engine:
         if dormant:
             out.append("- Dormant: " + ", ".join(f"{e.id} (clip {e.last_seen})" for e in dormant))
         if first and beat.input != "none":
-            out.append(f"- Viewer: {beat.input}" + (f" ({beat.input_reason})" if beat.input_reason else ""))
+            out.append(f"- Player: {beat.input}" + (f" ({beat.input_reason})" if beat.input_reason else ""))
         spec = beat.clips[index]
         if spec.dialogue:
             out.append("- Dialogue: " + " / ".join(f"{d.speaker}: {d.line}" for d in spec.dialogue))

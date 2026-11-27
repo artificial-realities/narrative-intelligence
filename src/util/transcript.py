@@ -1,7 +1,7 @@
 """Markdown transcript of a film: what each clip showed and said, for
 reading the film back.
 
-Per clip: the viewer's input it answers, the action, the compiled video
+Per clip: the player's input it answers, the action, the compiled video
 prompt, the dialogue and the world. The models' raw outputs are next to
 it in the film's folder (`plans.jsonl`, `editor.jsonl`).
 """

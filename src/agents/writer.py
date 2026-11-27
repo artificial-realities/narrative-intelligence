@@ -1,10 +1,10 @@
 """Writer: the one LLM call on the critical path, once per beat.
 
-Reads the assembled context (notebook, world, the viewer and Editor's
+Reads the assembled context (notebook, world, the player and Editor's
 understanding of them, summaries, recent clips, where the picture is)
 and returns a `BeatPlan`: one action or state of the story as one to a
 few clips, each with its picture, its lines and the world changes that
-happen in it, plus how it takes the viewer's input. A call that fails
+happen in it, plus how it takes the player's input. A call that fails
 (it timed out, was refused, came back cut off or not as a beat) is made
 once more; when that fails too, `WriterFailed` says why, and the film stops
 rather than show a clip nobody wrote. The world validator checks the
@@ -34,7 +34,7 @@ from src.story.context import (
     format_quest,
     format_recent,
     format_scoreboard,
-    format_viewer,
+    format_player,
     format_world_now,
     in_play,
     named_now,
@@ -43,7 +43,7 @@ from src.story.context import (
 from src.story.history import History
 from src.story.schemas import BeatPlan
 from src.story.validator import check
-from src.story.viewer import ViewerMemory
+from src.story.player_memory import PlayerMemory
 from src.story.world import WorldModel
 from src.util.prompt_loader import load_prompt, prompt_path
 
@@ -90,7 +90,7 @@ async def run(
     *,
     world: WorldModel,
     history: History,
-    viewer: ViewerMemory,
+    memory: PlayerMemory,
     quest: Quest,
     text: str,
     llm: LLMBackend,
@@ -114,7 +114,7 @@ async def run(
         # What can be said in a clip: about two and a half words a second.
         clip_words=round(2.5 * clip_seconds),
     )
-    named = named_now(world, text, config.recent_clips, viewer)
+    named = named_now(world, text, config.recent_clips, memory)
     recall = recalled(world, named)
     back = coming_back(world, history, in_play(world, named, recall), shown=SUMMARIES_FOR_WRITER)
     user_prompt = load_prompt(
@@ -123,7 +123,7 @@ async def run(
         scoreboard=format_scoreboard(world, quest),
         notebook=format_notebook(world),
         world_now=format_world_now(world, recall),
-        viewer=format_viewer(world, viewer, text, answer_clips=config.answer_max_clips, recall=recall),
+        player=format_player(world, memory, text, answer_clips=config.answer_max_clips, recall=recall),
         summaries=format_memory(world, history, back, recent=SUMMARIES_FOR_WRITER, caps=PAST_FOR_WRITER),
         recent=format_recent(world, config.recent_clips, quest.clock),
         beat_status=beat_status,

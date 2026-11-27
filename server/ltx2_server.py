@@ -187,7 +187,7 @@ async def load_pipeline() -> None:
                 torch.cuda.memory_allocated() / 1e9, _quant)
 
     # Compilation, kernel autotuning and the CPU warm-up of a fresh box
-    # happen here, not on a viewer's clip. Out of memory turns on VAE
+    # happen here, not on a player's clip. Out of memory turns on VAE
     # tiling; a compiler that cannot run this model is dropped.
     t1 = time.monotonic()
     for _attempt in range(3):

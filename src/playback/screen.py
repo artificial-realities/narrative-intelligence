@@ -1,10 +1,10 @@
-"""The player boundary of the live loop.
+"""The screen boundary of the live loop.
 
-The producer turns each clip into a `Playable`; a `Player` shows it and
-collects what the viewer types while it plays. The server is the clock:
+The producer turns each clip into a `Playable`; a `Screen` shows it and
+collects what the player types while it plays. The server is the clock:
 `play` returns when the item's time on air is up, so the producer paces
 itself against real playback whether anyone is watching or not. The web
-player (`src.web.WebPlayer`) is the one surface.
+screen (`src.web.WebScreen`) is the one surface.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 
 
 class Playable(BaseModel):
-    """One item of the film as the viewer sees it: a clip, or without a
+    """One item of the film as the player sees it: a clip, or without a
     video backend just its text."""
 
     clip: int
@@ -33,8 +33,8 @@ class Playable(BaseModel):
     dialogue: list[str] = Field(default_factory=list)   # the clip's spoken lines, "Name: line"
 
 
-class Player(ABC):
-    """What the live loop needs from a viewer-facing surface."""
+class Screen(ABC):
+    """What the live loop needs from a player-facing surface."""
 
     def __init__(self) -> None:
         self._inputs: asyncio.Queue[tuple[int, str]] = asyncio.Queue()
@@ -60,7 +60,7 @@ class Player(ABC):
         """Show `item` and return when its time on air is up."""
 
     async def next_input(self) -> str:
-        """Everything the viewer typed since the last call, oldest first,
+        """Everything the player typed since the last call, oldest first,
         joined into one input. Empty when nothing arrived."""
         texts: list[str] = []
         ids: list[int] = []
@@ -78,7 +78,7 @@ class Player(ABC):
         return not self._inputs.empty()
 
     async def wait_input(self, timeout: float | None) -> bool:
-        """Wait until the viewer has typed something or `timeout` seconds
+        """Wait until the player has typed something or `timeout` seconds
         pass. True when an input is waiting."""
         if self.has_input():
             return True

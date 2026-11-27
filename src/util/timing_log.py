@@ -1,7 +1,7 @@
 """Per-film timing log: what the live loop lives by, one JSON line per event.
 
 `logs/films/<id>/timing.jsonl` records when each clip was fired,
-rendered, queued, put on air and taken off; when each viewer input
+rendered, queued, put on air and taken off; when each player input
 arrived, was taken by Writer and landed; what each Writer call cost; each save
 that failed; and what stopped the film. Nothing reads it back during a
 film. It exists so a film's timing can be measured from it instead of

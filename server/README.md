@@ -42,7 +42,7 @@ Open the film page through a tunnel from your computer: `ssh -N -L 8765:localhos
 
 ## Notes
 
-**Warm-up.** Under fp8 every frame count compiles for 90-170 s, so a film has one clip length and the server renders throwaway clips at startup for it (`LTX2_WARMUP_FRAMES`, default the video config's 153 frames, three times). `/health` says `loading`, then `warming`, then `ready`, and lists `warm_frames`; the client refuses a server that has not warmed its shape, so a compile never lands on a viewer's clip.
+**Warm-up.** Under fp8 every frame count compiles for 90-170 s, so a film has one clip length and the server renders throwaway clips at startup for it (`LTX2_WARMUP_FRAMES`, default the video config's 153 frames, three times). `/health` says `loading`, then `warming`, then `ready`, and lists `warm_frames`; the client refuses a server that has not warmed its shape, so a compile never lands on a player's clip.
 
 **Continuity.** Only a story's first clip is conditioned on the reference image; every other clip on the last 9 frames of the one before. A film's first request (`start`) begins a fresh session from either the reference (a new story) or the client's saved copy of those frames (`window_frames`: a resume, or after this server restarted), so nothing from an earlier session carries over and the picture continues instead of resetting. `ltxv_continuity_strength` in the client config trades continuity against steering: at 1.0 a new prompt barely lands.
 

@@ -1,3 +1,3 @@
-from src.web.server import WebPlayer
+from src.web.server import WebScreen
 
-__all__ = ["WebPlayer"]
+__all__ = ["WebScreen"]

@@ -13,7 +13,7 @@ the client starts it again from the last clip's tail, so the picture
 continues; only with no tail to read does it re-seed from the reference.
 
 Clips are temporary: each is written under `output_dir`, named by its clip
-id, for the player to show and the story to cut its last frames from
+id, for the screen to show and the story to cut its last frames from
 (`cut_last_frames`); the runner deletes it once it has played.
 """
 

@@ -1,10 +1,10 @@
-"""Web player: the film in a browser, steered while it plays.
+"""Web screen: the film in a browser, steered while it plays.
 
-`WebPlayer` is a `Player` (see `src.playback.player`) backed by a small
+`WebScreen` is a `Screen` (see `src.playback.screen`) backed by a small
 aiohttp server that lasts the whole session (`src.app.App`). The page
 shows the picture the story stopped on with one button, Begin the first
 time and Continue after that; each film then plays on the same page
-(`start` to `stop`) until the viewer stops it. The page plays clips back
+(`start` to `stop`) until the player stops it. The page plays clips back
 to back, holds the last frame while the next clip renders, and has a
 text box that posts to the loop at any moment. Without a video backend
 the same page shows the film as text at story pace.
@@ -23,7 +23,7 @@ Routes:
     POST /input         {"text": "..."} (at most MAX_INPUT_CHARS) → the next plan
     GET  /clips/N.mp4   the clip that played as clip N (Range requests supported)
 
-Every POST takes application/json only. While the player listens on
+Every POST takes application/json only. While the screen listens on
 this computer only (the default), it answers only requests addressed to
 this computer: a page elsewhere cannot reach it by pointing a name of its
 own at 127.0.0.1 (DNS rebinding).
@@ -40,19 +40,19 @@ from urllib.parse import urlsplit
 
 from aiohttp import web
 
-from src.playback.player import Playable, Player
+from src.playback.screen import Playable, Screen
 
 logger = logging.getLogger(__name__)
 
-FILM_PAGE = Path(__file__).with_name("player.html")
+FILM_PAGE = Path(__file__).with_name("page.html")
 HEARTBEAT_S = 15.0
-# A viewer input, as long as the page's text box allows. Every input costs
+# A player input, as long as the page's text box allows. Every input costs
 # a Writer call, so the server holds the same limit.
 MAX_INPUT_CHARS = 400
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 
 
-class WebPlayer(Player):
+class WebScreen(Screen):
     """`app` answers what the page asks (`status`, `still`, `play`, `stop`)
     and hears how many pages are connected (`pages_changed`)."""
 
@@ -71,7 +71,7 @@ class WebPlayer(Player):
         # No film is on until `start`.
         self._ended = True
 
-    # ── Player ──────────────────────────────────────────────────────
+    # ── Screen ──────────────────────────────────────────────────────
 
     async def serve(self) -> None:
         """Bring the server up, once."""
@@ -97,7 +97,7 @@ class WebPlayer(Player):
             self.port = server.sockets[0].getsockname()[1]
         print(f"Open {self.url}", flush=True)
         if self.host not in LOOPBACK_HOSTS:
-            print(f"Note: the player listens on {self.host} and has no login; anyone who can reach port "
+            print(f"Note: the screen listens on {self.host} and has no login; anyone who can reach port "
                   f"{self.port} can steer the film, and every input costs a Writer call.", flush=True)
 
     async def start(self) -> None:
@@ -203,7 +203,7 @@ class WebPlayer(Player):
         if self._ended:
             return web.json_response({"error": "no film is playing"}, status=409)
         self.push_input(text)
-        logger.info("viewer input: %s", text)
+        logger.info("player input: %s", text)
         return web.json_response({"ok": True})
 
     async def _clip(self, request: web.Request) -> web.StreamResponse:
@@ -279,14 +279,14 @@ async def _this_computer(request: web.Request, handler):
     except ValueError:
         host = ""
     if host not in LOOPBACK_HOSTS:
-        return web.json_response({"error": "the player answers only requests to this computer"}, status=403)
+        return web.json_response({"error": "the screen answers only requests to this computer"}, status=403)
     return await handler(request)
 
 
 async def _json_object(request: web.Request) -> dict | web.Response:
     """The request's JSON object, or the response refusing it. JSON only: a
     browser cannot send it cross-site without a CORS preflight, which this
-    server never grants, so another page open in the viewer's browser can
+    server never grants, so another page open in the player's browser can
     neither type into the film nor start or stop it."""
     if request.content_type != "application/json":
         return web.json_response({"error": "expected application/json"}, status=415)

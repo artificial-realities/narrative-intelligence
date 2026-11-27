@@ -9,8 +9,8 @@ Clip {clip}
 ## World now
 {world_now}
 
-## The viewer
-{viewer}
+## The player
+{player}
 
 ## The story's past (oldest first)
 {summaries}

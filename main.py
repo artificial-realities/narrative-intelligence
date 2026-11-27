@@ -5,9 +5,9 @@
                                              # from the last clip you saw
     python main.py adopt story.incoming      # take back a copy of your story (from the GPU box)
 
-`--config configs/text.yaml` is a testing tool, not for viewers: the story
+`--config configs/text.yaml` is a testing tool, not for players: the story
 as text, no GPU, in its own test story (logs/test-story), never the
-viewer's.
+player's.
 """
 
 from __future__ import annotations
@@ -55,8 +55,8 @@ def build_parser() -> argparse.ArgumentParser:
     play.add_argument("--quest", type=Path, default=DEFAULT_QUEST, help=QUEST_HELP)
     play.add_argument("--log-dir", type=Path, default=DEFAULT_LOG_DIR)
     play.add_argument("--host", default="127.0.0.1",
-                      help="Player bind address (default 127.0.0.1: this computer only; the player has no login)")
-    play.add_argument("--port", type=int, default=8765, help="Player port (0 = any free port)")
+                      help="The page's bind address (default 127.0.0.1: this computer only; the page has no login)")
+    play.add_argument("--port", type=int, default=8765, help="The page's port (0 = any free port)")
     play.add_argument("--clips", type=int, default=None,
                       help="End each film after this many clips (default: when you stop it)")
     play.add_argument("-v", "--verbose", action="store_true")
@@ -85,13 +85,13 @@ def load_config(args: argparse.Namespace) -> Config:
 
 
 def story_path(args: argparse.Namespace, config: Config) -> Path:
-    """The story a config plays: the viewer's for video; for text, a
-    testing tool, a test story that is never the viewer's."""
+    """The story a config plays: the player's for video; for text, a
+    testing tool, a test story that is never the player's."""
     if config.video_enabled:
         return args.story or DEFAULT_STORY
     path = args.story or TEST_STORY
     if path.resolve() == DEFAULT_STORY.resolve():
-        raise SystemExit(f"Text mode is a testing tool and never plays the viewer's story; "
+        raise SystemExit(f"Text mode is a testing tool and never plays the player's story; "
                          f"it uses {TEST_STORY} (or another --story)")
     return path
 

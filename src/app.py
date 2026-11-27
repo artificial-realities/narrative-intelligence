@@ -1,9 +1,9 @@
-"""The app: the film page, and a film each time the viewer begins or
+"""The app: the film page, and a film each time the player begins or
 continues the story.
 
-`python main.py play` opens the viewer's story and serves the film page.
-Nothing renders and no model is called until the viewer presses Begin
-(the first time) or Continue. The film plays until the viewer stops it,
+`python main.py play` opens the player's story and serves the film page.
+Nothing renders and no model is called until the player presses Begin
+(the first time) or Continue. The film plays until the player stops it,
 no page has been open for PAGELESS_STOP_S seconds, it has played
 `--clips` clips or it fails; then the page offers Continue again. Ctrl+C
 ends the session; the story is saved as of the clip on air.
@@ -24,18 +24,18 @@ from src.preflight import check_setup
 from src.runner import run_live
 from src.story_folder import StoryFolder, StoryFolderError
 from src.util.media import last_frame_png
-from src.web import WebPlayer
+from src.web import WebScreen
 
 logger = logging.getLogger(__name__)
 
 # A film nobody is watching stops after this long without a page open, so
 # a closed tab does not keep it running (and calling Writer). It says nothing
-# about the viewer: nothing of it reaches the story or their memory.
+# about the player: nothing of it reaches the story or their memory.
 PAGELESS_STOP_S = 60.0
 
 
 class App:
-    """One session of the viewer's story. `film` is where it is: `stopped`
+    """One session of the player's story. `film` is where it is: `stopped`
     (the page offers Begin or Continue), `starting` (set up, checked) or
     `playing`; `notice` what the page says about the last film (empty:
     nothing to say)."""
@@ -46,7 +46,7 @@ class App:
         self.folder = folder
         self.log_dir = Path(log_dir)
         self.max_clips = max_clips
-        self.player = WebPlayer(host=host, port=port, app=self)
+        self.screen = WebScreen(host=host, port=port, app=self)
         self.film = "stopped"
         self.notice = ""
         self._requests: asyncio.Queue[None] = asyncio.Queue()
@@ -58,14 +58,14 @@ class App:
         self._still: tuple[tuple[str, float], bytes] | None = None
 
     async def run(self) -> None:
-        await self.player.serve()
+        await self.screen.serve()
         print("Press Begin (or Continue) on that page to play your story. Ctrl+C ends the session.", flush=True)
         try:
             while True:
                 await self._requests.get()
                 await self._play()
         finally:
-            await self.player.close()
+            await self.screen.close()
 
     # ── What the page asks ──────────────────────────────────────────
 
@@ -96,13 +96,13 @@ class App:
         return self._still[1], "image/png"
 
     def play(self) -> tuple[int, str] | None:
-        """The viewer pressed Begin or Continue: refused (a status and why)
+        """The player pressed Begin or Continue: refused (a status and why)
         while a film is already on."""
         if self.film != "stopped":
             return 409, "the film is already playing"
         self.film, self.notice, self._stop_asked, self._pageless_stop = "starting", "", False, False
         self._requests.put_nowait(None)
-        self.player.status_changed()
+        self.screen.status_changed()
         return None
 
     def stop(self) -> None:
@@ -147,10 +147,10 @@ class App:
             self._back("")
             return
         self.film = "playing"
-        self.player.status_changed()
-        self.pages_changed(self.player.pages)
+        self.screen.status_changed()
+        self.pages_changed(self.screen.pages)
         film = asyncio.create_task(run_live(config=self.config, folder=self.folder, log_dir=self.log_dir,
-                                            player=self.player, max_clips=self.max_clips))
+                                            screen=self.screen, max_clips=self.max_clips))
         self._film = film
         try:
             await asyncio.wait({film})
@@ -180,5 +180,5 @@ class App:
         self.film, self.notice = "stopped", notice
         if notice:
             print(notice, flush=True)
-        self.pages_changed(self.player.pages)
-        self.player.status_changed()
+        self.pages_changed(self.screen.pages)
+        self.screen.status_changed()

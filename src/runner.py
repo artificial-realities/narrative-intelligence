@@ -1,8 +1,8 @@
 """The film loop.
 
 `run_live` is a producer emitting and rendering clips just in time and a
-`Player` (the web player) showing them while the viewer steers mid-stream.
-It plays the viewer's story on from where they left it: every clip that
+`Screen` (the web screen) showing them while the player steers mid-stream.
+It plays the player's story on from where they left it: every clip that
 goes on air is committed to the story folder, and its file is deleted
 once it has played, so nothing of the film is kept but the story and the
 frames that continue it.
@@ -26,7 +26,7 @@ from src.i2v.ltxv import cut_last_frames
 from src.i2v.shape import DEFAULT_FPS, ClipShape
 from src.models.config import Config
 from src.models.quest import Quest
-from src.playback import Playable, Player
+from src.playback import Playable, Screen
 from src.story_folder import StoryFolder
 from src.util.media import probe_duration
 from src.util.transcript import Transcript
@@ -44,7 +44,7 @@ MAX_FAILED_SAVES = 3
 # A `fire_due` record is written again only when the due moment moves by more than this.
 FIRE_DUE_STEP_S = 0.2
 # The films whose records logs/films/ keeps: the newest this many. They
-# hold the viewer's words, so they do not pile up; nothing else in logs/
+# hold the player's words, so they do not pile up; nothing else in logs/
 # is ever removed.
 FILMS_KEPT = 20
 
@@ -83,7 +83,7 @@ def _start_timing(config: Config, quest: Quest, film_id: str, film_dir: Path, *,
 
 
 def _input_fields(text: str) -> dict:
-    """A viewer input as the timing log keeps it: its length and a short
+    """A player input as the timing log keeps it: its length and a short
     hash (the transcript has the words)."""
     return {"chars": len(text), "sha": hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]}
 
@@ -147,16 +147,16 @@ async def run_live(
     *,
     config: Config,
     folder: StoryFolder,
-    player: Player,
+    screen: Screen,
     log_dir: Path | str = "logs",
     max_clips: int | None = None,
 ) -> None:
-    """Live loop: a producer generating clips, a player showing them.
+    """Live loop: a producer generating clips, a screen showing them.
 
     The producer emits one clip at a time from Writer's current beat and
     pushes each rendered clip onto a bounded queue (size =
-    `startup_clips + 1`). The consumer hands them to the player one at a
-    time; the player holds each for its duration, so the server is the
+    `startup_clips + 1`). The consumer hands them to the screen one at a
+    time; the screen holds each for its duration, so the server is the
     clock. `max_clips` stops the producer after that many clips;
     otherwise it runs until the film is stopped.
 
@@ -164,7 +164,7 @@ async def run_live(
     it safely can be (the render estimate plus `buffer_seconds` before the
     clip is due on air), and Writer is asked for the next beat as soon as
     the current one has no clip left. Until the fire the producer listens
-    for the viewer. An input cuts the beat in progress short (its
+    for the player. An input cuts the beat in progress short (its
     unrendered clips are dropped), cancels a Writer call in flight, and Writer
     writes the next beat from that input at once, so the input reaches the
     earliest clip that is not yet rendering. Before playback starts the
@@ -180,9 +180,9 @@ async def run_live(
 
     The film's records go to `logs/films/<id>/`: the transcript, the
     models' raw outputs and the timing log (fires, renders, the queue, air
-    time, viewer inputs, Writer calls; see `src.util.timing_log`). The story
+    time, player inputs, Writer calls; see `src.util.timing_log`). The story
     itself is committed as each clip goes on air (`Engine.commit`), so a
-    film stopped or killed anywhere resumes from the last clip the viewer
+    film stopped or killed anywhere resumes from the last clip the player
     saw.
     """
     quest = folder.quest
@@ -273,17 +273,17 @@ async def run_live(
             aired[item.clip] = item.path
         for n in [n for n in aired if n <= item.clip - 2]:
             Path(aired.pop(n)).unlink(missing_ok=True)
-    # The player's clock as the producer sees it: which clip is on air,
+    # The screen's clock as the producer sees it: which clip is on air,
     # when it started (monotonic) and how long it holds, plus the rendered
     # clips waiting behind it.
     air: dict = {"clip": None, "start": None, "hold": 0.0}
     queued_holds: list[float] = []
-    # Viewer inputs as the timing log follows them, by the player's input
+    # Player inputs as the timing log follows them, by the screen's input
     # id: taken into a Writer call, then carried by the planned beat until its
     # first clip is emitted (landed) or the beat is cut first (dropped).
     plan_inputs: list[int] = []
     beat_inputs: list[int] = []
-    # The player's input id → the input's id in the viewer's memory.
+    # The screen's input id → the input's id in the player's memory.
     memory_ids: dict[int, int] = {}
 
     def _on_input(input_id: int, text: str) -> None:
@@ -292,7 +292,7 @@ async def run_live(
                      into=round(into, 4) if into is not None else None, **_input_fields(text))
         memory_ids[input_id] = engine.heard(text, air["clip"])
 
-    player.on_input = _on_input
+    screen.on_input = _on_input
 
     def _hold_of(item: Playable) -> float:
         return float(item.duration)
@@ -319,7 +319,7 @@ async def run_live(
                      margin=round(margin, 4) if margin is not None else None)
         if queue.qsize() >= queue_size:
             lead_ready.set()
-        player.prepare(item)
+        screen.prepare(item)
 
     renders: list[float] = []     # the last RENDER_WINDOW successful render walls
 
@@ -333,7 +333,7 @@ async def run_live(
         item: Playable, *, prompt: str, seed_image: str,
         clip_id: int | None = None, parent_clip_id: int | None = None,
     ) -> bool:
-        """Render one clip in the background and enqueue it. The player
+        """Render one clip in the background and enqueue it. The screen
         holds it for the shape's delivered frames; the file's measured
         length is only checked against the shape. A failed render is
         retried once when the retry can still land before the clip is due.
@@ -389,14 +389,14 @@ async def run_live(
         seed_image = reference
         clip_no = resumed_at
         # Background render task for pipelining, and the hold of the clip it
-        # renders (the shape's delivered seconds on the player's clock).
+        # renders (the shape's delivered seconds on the screen's clock).
         _prev_render: asyncio.Task | None = None
         _prev_hold = 0.0
-        # The viewer text the last plan answered ("" when it answered none),
+        # The player text the last plan answered ("" when it answered none),
         # while its beat has not emitted a clip: an input arriving then is
         # joined to it.
         planned_text = ""
-        # Viewer text whose answer was rolled back, for the next plan; the
+        # Player text whose answer was rolled back, for the next plan; the
         # inputs that landed on the last clip; failed clips in a row.
         carry_text = ""
         last_landed: tuple[int, list[int]] | None = None
@@ -412,7 +412,7 @@ async def run_live(
                 raise RuntimeError(f"{failures} clips failed in a row: {reason}")
 
         def _roll_back(failed: int, reason: str, carry: str | None = None) -> None:
-            """The last emitted clip never reached the viewer: take it back
+            """The last emitted clip never reached the player: take it back
             (unless the engine did, handing back `carry`) and have the next
             plan start from the clip before, the inputs it answered again."""
             nonlocal carry_text
@@ -428,7 +428,7 @@ async def run_live(
             if carry:
                 carry_text = " ".join(x for x in (carry, carry_text) if x)
             timing.write("rollback", clip=failed, reason=reason)
-            transcript.note(f"Clip {failed} never reached the viewer ({reason}); "
+            transcript.note(f"Clip {failed} never reached the player ({reason}); "
                             "the world was rolled back to before it and the clip replanned.")
 
         async def _drain_prev() -> bool:
@@ -455,14 +455,14 @@ async def run_live(
             return due
 
         async def _take() -> str:
-            """Everything the viewer typed since the last call, after any
+            """Everything the player typed since the last call, after any
             input whose answer never reached the screen (a rolled-back
             clip). The inputs join the next plan."""
             nonlocal carry_text
-            text = await player.next_input()
-            if player.taken:
-                plan_inputs.extend(player.taken)
-                timing.write("input_taken", clip=clip_no, inputs=list(player.taken))
+            text = await screen.next_input()
+            if screen.taken:
+                plan_inputs.extend(screen.taken)
+                timing.write("input_taken", clip=clip_no, inputs=list(screen.taken))
             if carry_text:
                 text = " ".join(x for x in (carry_text, text) if x)
                 carry_text = ""
@@ -480,13 +480,13 @@ async def run_live(
         async def _plan(text: str) -> None:
             """Ask Writer for the next beat from `text`. An input that arrives
             while the call runs cancels it, and the call restarts with
-            everything the viewer typed. A film stopped meanwhile cancels
+            everything the player typed. A film stopped meanwhile cancels
             the call too: nothing keeps running, or billing, after it."""
             nonlocal planned_text
             while True:
                 ids = [memory_ids[i] for i in plan_inputs if i in memory_ids]
                 call = asyncio.create_task(engine.plan(clip_no, text, ids))
-                waiter = asyncio.create_task(player.wait_input(None))
+                waiter = asyncio.create_task(screen.wait_input(None))
                 try:
                     done, _ = await asyncio.wait({call, waiter}, return_when=asyncio.FIRST_COMPLETED)
                 finally:
@@ -505,7 +505,7 @@ async def run_live(
                 text = " ".join(x for x in (text, more) if x)
 
         async def _answer(text: str) -> None:
-            """A viewer input arrived before the next clip was emitted: cut
+            """A player input arrived before the next clip was emitted: cut
             the beat in progress short and plan from the input. When the
             planned beat has not played a clip and its plan answered an
             earlier input (the second of the pair arrived after Writer
@@ -519,14 +519,14 @@ async def run_live(
                 beat_inputs.clear()
                 text = f"{planned_text} {text}"
             if engine.has_next_clip():
-                _abort("the viewer typed")
+                _abort("the player typed")
             await _plan(text)
 
         fire_due: dict[int, float] = {}
 
         async def _listen(n: int) -> None:
             """Wait for the just-in-time moment of clip `n`, taking the
-            viewer's inputs as they come: an input cuts the beat short and
+            player's inputs as they come: an input cuts the beat short and
             has Writer write the next one at once."""
             while True:
                 need = _needed_at()
@@ -547,7 +547,7 @@ async def run_live(
                 timeout = fire_at - time.monotonic()
                 if timeout <= 0:
                     break
-                if not await player.wait_input(timeout):
+                if not await screen.wait_input(timeout):
                     break  # time is up
                 text = await _take()
                 if text:
@@ -555,7 +555,7 @@ async def run_live(
             # The moment has come. Anything typed since is taken now.
             if not engine.has_next_clip():
                 await _plan(await _take())
-            elif player.has_input():
+            elif screen.has_input():
                 text = await _take()
                 if text:
                     await _answer(text)
@@ -660,7 +660,7 @@ async def run_live(
             while not stop_event.is_set():
                 if queue.empty() and producer_done.is_set():
                     break
-                # Time spent here after a hold ended is time the viewer
+                # Time spent here after a hold ended is time the player
                 # watched a held frame: a stall.
                 asked = time.monotonic()
                 item = await queue.get()
@@ -669,7 +669,7 @@ async def run_live(
                     break
                 if queued_holds:
                     queued_holds.pop(0)
-                # The player holds the item for its duration; when the next
+                # The screen holds the item for its duration; when the next
                 # one is not ready yet it keeps showing the last frame.
                 air["clip"] = item.clip
                 air["start"] = time.monotonic()
@@ -678,7 +678,7 @@ async def run_live(
                 timing.write("playing", clip=item.clip, duration=item.duration,
                              hold=round(air["hold"], 4), waited=round(waited, 4), first=not played)
                 played.append(item)
-                await player.play(item)
+                await screen.play(item)
                 timing.write("hold_end", clip=item.clip)
         except asyncio.CancelledError:
             raise
@@ -687,7 +687,7 @@ async def run_live(
             timing.write("error", where="consumer", error=repr(exc))
             _fail_writer(exc)
 
-    await player.start()
+    await screen.start()
     producer_task = asyncio.create_task(producer())
     consumer_task = asyncio.create_task(consumer())
     tasks += [producer_task, consumer_task]
@@ -706,7 +706,7 @@ async def run_live(
                 await task
             except (asyncio.CancelledError, Exception):
                 pass
-        await player.stop()
+        await screen.stop()
         # The last clip on air is saved before the run ends; the clips and
         # frames the run rendered are not kept.
         if commit_task is not None:
@@ -721,7 +721,7 @@ async def run_live(
 
 
 def _playable(emitted: Emitted) -> Playable:
-    """The viewer-facing view of the clip just emitted. `path` and the
+    """The player-facing view of the clip just emitted. `path` and the
     real `duration` are filled in once a rendered clip exists."""
     return Playable(
         clip=emitted.clip,

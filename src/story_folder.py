@@ -1,4 +1,4 @@
-"""The viewer's story on disk: everything needed to go on telling it.
+"""The player's story on disk: everything needed to go on telling it.
 
 A story begins once, from a quest, and goes on until it is replaced. It
 lives in one portable folder that a copy backs up or moves to another
@@ -9,8 +9,8 @@ video:
                           story), the quest's id
     quest/                the quest it began from (its quest file and the
                           images it names), copied once
-    viewer.jsonl          the viewer's memory (`src/story/viewer.py`)
-    clips.jsonl           every clip the viewer saw, one per line
+    player.jsonl          the player's memory (`src/story/player_memory.py`)
+    clips.jsonl           every clip the player saw, one per line
     history.jsonl         Editor's summaries and checkpoints, one per line
                           (`src/story/history.py`)
     state/<clip>/         the saved state, the newest only
@@ -18,7 +18,7 @@ video:
         last_frames.mp4   the frames the renderer continues the picture
                           from (a video story)
 
-It is saved as of the last clip the viewer saw. When a clip goes on air
+It is saved as of the last clip the player saw. When a clip goes on air
 the history records its world has seen are appended, its state is
 written under `state/<clip>.tmp/`, synced and renamed into place (the
 commit), the state before it is let go and the clip is appended to the
@@ -42,7 +42,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from src.models.quest import QUEST_FILE, Quest
 from src.story.history import History
-from src.story.viewer import ViewerMemory
+from src.story.player_memory import PlayerMemory
 from src.story.world import ClipRecord, WorldModel
 from src.util.durable import append_line, read_jsonl, replace, sync_dir, write_synced
 
@@ -67,7 +67,7 @@ class Manifest(BaseModel):
 
 class Contents(BaseModel):
     """What a story folder holds, read without opening it: the last clip
-    the viewer saw (0: none yet)."""
+    the player saw (0: none yet)."""
 
     id: str
     kind: Kind
@@ -76,17 +76,17 @@ class Contents(BaseModel):
 
 
 class StoryFolder:
-    """An open story: its quest, the viewer's memory, and the story as
-    of the last clip the viewer saw: its world as it was loaded (a film's
+    """An open story: its quest, the player's memory, and the story as
+    of the last clip the player saw: its world as it was loaded (a film's
     engine owns the live one), that clip (`last`) and, for video, the
     frames the picture continues from (`last_frames`). One process opens
     it at a time."""
 
-    def __init__(self, root: Path, manifest: Manifest, quest: Quest, viewer: ViewerMemory) -> None:
+    def __init__(self, root: Path, manifest: Manifest, quest: Quest, memory: PlayerMemory) -> None:
         self.root = root
         self.manifest = manifest
         self.quest = quest
-        self.viewer = viewer
+        self.memory = memory
         self.world = WorldModel()
         self.history = History(root / "history.jsonl")
         self.last: ClipRecord | None = None
@@ -101,7 +101,7 @@ class StoryFolder:
         """The story in `root`, begun from the quest in the folder `quest`
         when there is none yet: the only time the quest folder is read.
         `kind` must be the one it began as, so a test story and the
-        viewer's never mix."""
+        player's never mix."""
         root = Path(root)
         _finish_adoption(root)
         if not (root / "story.json").exists():
@@ -119,12 +119,12 @@ class StoryFolder:
     @classmethod
     def _load(cls, root: Path, manifest: Manifest) -> "StoryFolder":
         quest = Quest.load(root / "quest", quest_id=manifest.quest)
-        folder = cls(root, manifest, quest, ViewerMemory.load(root / "viewer.jsonl"))
+        folder = cls(root, manifest, quest, PlayerMemory.load(root / "player.jsonl"))
         folder.reload()
         return folder
 
     def reload(self) -> None:
-        """Read the story as of the last clip the viewer saw, from disk, for
+        """Read the story as of the last clip the player saw, from disk, for
         the next film: nothing a film prepared beyond the screen carries
         over."""
         newest = _newest(self.root / "state", clean=True)
@@ -145,7 +145,7 @@ class StoryFolder:
 
     def commit(self, clip_no: int, world_json: str, clip_json: str, last_frames: Path | None, *,
                history_upto: int) -> None:
-        """Save the story as of clip `clip_no`, the newest the viewer has
+        """Save the story as of clip `clip_no`, the newest the player has
         seen: the history records its world has seen (`history_upto`), the
         world then and, for video, the frames that continue it
         (`last_frames`, a file this takes over). A clip whose frames could

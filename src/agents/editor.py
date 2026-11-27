@@ -3,7 +3,7 @@
 Runs once before the story's first clip and then every `editor_every`
 clips, and does four things in one call: summarises the clips since its
 last run, rewrites the notebook (characters, seeds, intentions),
-rewrites its understanding of the viewer and notes their new marks on
+rewrites its understanding of the player and notes their new marks on
 the story, and may name a checkpoint where the story turned. Its update
 is applied deterministically at the first plan that finds it finished.
 """
@@ -28,7 +28,7 @@ from src.story.context import (
     format_memory,
     format_notebook,
     format_policy,
-    format_viewer_editor,
+    format_player_editor,
     format_world_now,
     in_play,
     named_now,
@@ -36,7 +36,7 @@ from src.story.context import (
 )
 from src.story.history import History
 from src.story.schemas import EditorUpdate
-from src.story.viewer import ViewerMemory
+from src.story.player_memory import PlayerMemory
 from src.story.world import WorldModel
 from src.util.prompt_loader import load_prompt, prompt_path
 
@@ -53,7 +53,7 @@ INSTRUCTIONS = {
         "gives it) and a `lately` from the first frame and nothing more, since "
         "nothing has happened yet; your initial sense of what is alive; any "
         "seeds you notice in the first frame; and your opening intentions. The "
-        "viewer has said nothing yet: no readings and no marks. There is no "
+        "player has said nothing yet: no readings and no marks. There is no "
         "past yet either: leave `summary`, `story_so_far` and `since_checkpoint` "
         "empty, and `checkpoint` null."
     ),
@@ -62,7 +62,7 @@ INSTRUCTIONS = {
         "checkpoint only if a new part of the story has begun since the last "
         "one, which most runs it has not, and then rewrite the story so far. "
         "Rewrite the story since the last checkpoint, the notebook and your "
-        "understanding of the viewer, and record any new mark they have put "
+        "understanding of the player, and record any new mark they have put "
         "on the story."
     ),
 }
@@ -72,7 +72,7 @@ async def run(
     *,
     world: WorldModel,
     history: History,
-    viewer: ViewerMemory,
+    memory: PlayerMemory,
     upto: int,
     scene: str,
     llm: LLMBackend,
@@ -80,13 +80,13 @@ async def run(
     mode: str,
     clip_seconds: float,
 ) -> EditorUpdate | None:
-    """`viewer` is the viewer's memory and `upto` how many of its records
+    """`player` is the player's memory and `upto` how many of its records
     this run reads (what came after is for the next). `scene` is what Frame
     Zero's first frame shows; `mode` is "opening" for the run before the
     story's first clip, "summary" for every other."""
     system_prompt = load_prompt(SYSTEM_PATH, policy=format_policy())
     scene = " ".join(scene.split()).rstrip(".")
-    named = named_now(world, recent=config.recent_clips, viewer=viewer)
+    named = named_now(world, recent=config.recent_clips, memory=memory)
     recall = recalled(world, named)
     back = coming_back(world, history, in_play(world, named, recall), shown=SUMMARIES_FOR_EDITOR)
     user_prompt = load_prompt(
@@ -97,7 +97,7 @@ async def run(
         summaries=format_memory(world, history, back, recent=SUMMARIES_FOR_EDITOR, caps=PAST_FOR_EDITOR),
         clips=format_clips(world, world.last_summary),
         world_now=format_world_now(world, recall),
-        viewer=format_viewer_editor(world, viewer, upto=upto, recall=recall),
+        player=format_player_editor(world, memory, upto=upto, recall=recall),
         checkpoints=format_checkpoints(world, history),
         instruction=INSTRUCTIONS.get(mode, INSTRUCTIONS["summary"]).format(scene=scene),
     )

@@ -70,7 +70,7 @@
   let incoming = null;    // the element waiting to be cut to
   let cuts = 0;           // the latest cut: an older one still waiting is dropped
   const waiting = [];     // queued clips with no free element yet
-  let armed = false;      // the viewer clicked: the page may play sound
+  let armed = false;      // the player clicked: the page may play sound
   let skew = 0;           // Date.now()/1000 - server time
   let now = null;         // the item on air
   let film = 'stopped';   // the session: stopped (Begin or Continue), starting or playing
@@ -133,7 +133,7 @@
         if (first) { fade(v, 0, 1, 150); if (cur) cur.pause(); }
         else crossfade(cur, v, Math.max(0.05, overlap), !!item.speech);
       };
-      // A paused element (the browser refused to play before the viewer's
+      // A paused element (the browser refused to play before the player's
       // click) presents no new frame: show it now, and the click plays it.
       if (v.requestVideoFrameCallback && !v.paused) v.requestVideoFrameCallback(onFrame); else onFrame();
     };

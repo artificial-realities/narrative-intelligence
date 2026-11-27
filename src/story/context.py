@@ -18,7 +18,7 @@ from __future__ import annotations
 from src.models.quest import Clock, Quest
 from src.story.history import Checkpoint, History, Summary
 from src.story.scoreboard import left_label
-from src.story.viewer import Input, Outcome, ViewerMemory
+from src.story.player_memory import Input, Outcome, PlayerMemory
 from src.story.world import Entity, WorldModel
 from src.util.prompt_loader import load_prompt, prompt_path
 
@@ -207,18 +207,18 @@ def _first_sentence(text: str) -> str:
     return text
 
 
-def named_now(world: WorldModel, viewer_input: str = "", recent: int = 6,
-              viewer: ViewerMemory | None = None) -> set[str]:
-    """The entities named in what the roles read this call: the viewer's
+def named_now(world: WorldModel, player_input: str = "", recent: int = 6,
+              memory: PlayerMemory | None = None) -> set[str]:
+    """The entities named in what the roles read this call: the player's
     input, their recent and owed inputs, Editor's understanding of them,
     Editor's notebook, the state of what is in the scene, the recent clips.
     Code only matches names: which mentions matter is the roles'
     judgment, and Editor keeps something in reach by naming it."""
     nb = world.notebook
-    texts = [viewer_input, nb.alive, nb.intentions]
-    understanding = viewer.understanding() if viewer is not None else None
-    if viewer is not None:
-        texts += [s.text for s in viewer.inputs()[-RECENT_INPUTS:]]
+    texts = [player_input, nb.alive, nb.intentions]
+    understanding = memory.understanding() if memory is not None else None
+    if memory is not None:
+        texts += [s.text for s in memory.inputs()[-RECENT_INPUTS:]]
     if understanding is not None:
         texts += [r.reading for r in understanding.readings] + [understanding.lately]
     texts += [i.text for i in world.owed()]
@@ -330,9 +330,9 @@ def format_world_now(world: WorldModel, recall: list[Entity] = ()) -> str:
     return "\n".join(out)
 
 
-# ── The viewer ──────────────────────────────────────────────────────
+# ── The player ──────────────────────────────────────────────────────
 
-# The viewer's latest inputs, shown to both roles with how long ago they
+# The player's latest inputs, shown to both roles with how long ago they
 # came and what the story did with them: what they asked for lasts beyond
 # the beat that answered it, and the roles judge for how long.
 RECENT_INPUTS = 4
@@ -360,11 +360,11 @@ def _evidence(inputs: dict[int, Input], grounds: list[int], *, ids: bool) -> str
     return "; ".join(bits)
 
 
-def _understanding(viewer: ViewerMemory, *, ids: bool) -> list[str]:
-    u = viewer.understanding()
+def _understanding(memory: PlayerMemory, *, ids: bool) -> list[str]:
+    u = memory.understanding()
     if u is None:
         return []
-    inputs = {s.id: s for s in viewer.inputs()}
+    inputs = {s.id: s for s in memory.inputs()}
     out = [f"- {r.reading} ({_evidence(inputs, r.grounds, ids=ids)})" for r in u.readings]
     if u.lately:
         out.append(f"Lately: {u.lately}")
@@ -373,12 +373,12 @@ def _understanding(viewer: ViewerMemory, *, ids: bool) -> list[str]:
     return out
 
 
-def _marks(viewer: ViewerMemory, play: set[str], cap: int, *, ids: bool,
+def _marks(memory: PlayerMemory, play: set[str], cap: int, *, ids: bool,
            cited: set[int] = frozenset()) -> tuple[list[str], int]:
     """The standing marks that touch the moment or cite one of the inputs
     `cited`, and the most recent ones, oldest first; and how many others
     are kept but not shown. With `ids`, each with its id and its inputs."""
-    marks = viewer.marks()
+    marks = memory.marks()
     chosen = {m.id for m in marks if set(m.entities) & play or set(m.inputs) & cited}
     chosen |= {m.id for m in marks[-RECENT_MARKS:]}
     shown = [m for m in marks if m.id in chosen][-cap:]
@@ -387,15 +387,15 @@ def _marks(viewer: ViewerMemory, play: set[str], cap: int, *, ids: bool,
     return out, len(marks) - len(shown)
 
 
-def _input(viewer: ViewerMemory, said: Input, *, full: bool) -> str:
-    """One of the viewer's inputs with what the story did with it; `full`
+def _input(memory: PlayerMemory, said: Input, *, full: bool) -> str:
+    """One of the player's inputs with what the story did with it; `full`
     adds what was on screen when they typed it and Writer's reasons."""
     head = f"- #{said.id} ({_at(said.clip)}"
     if full and said.during:
         head += f", while: {said.during.rstrip('.')}"
     head += f'): "{said.text}"'
     outcomes = []
-    for o in viewer.outcomes():
+    for o in memory.outcomes():
         if said.id not in o.inputs:
             continue
         if o.outcome in ("fulfilled", "ran its course", "superseded"):
@@ -410,18 +410,18 @@ def _ago(world: WorldModel, clip: int) -> str:
     return f"{age} clip{'s' if age != 1 else ''} ago"
 
 
-def _recent(world: WorldModel, viewer: ViewerMemory) -> list[str]:
-    """The viewer's latest inputs the story has answered or is answering,
+def _recent(world: WorldModel, memory: PlayerMemory) -> list[str]:
+    """The player's latest inputs the story has answered or is answering,
     newest last, each with how long ago it came and how the story took it;
     the ones still open (this beat's, the owed) are shown on their own."""
     open_ids = {n for i in world.inputs for n in i.inputs}
-    said = [s for s in viewer.inputs() if s.id not in open_ids][-RECENT_INPUTS:]
+    said = [s for s in memory.inputs() if s.id not in open_ids][-RECENT_INPUTS:]
     out = []
     for s in said:
         # The beat that answered it may not be on air yet: the world's own
         # record of its first clip says how it was taken.
         beat = next((c for c in reversed(world.clips) if c.input and s.text in c.input), None)
-        took = [o for o in viewer.outcomes() if s.id in o.inputs]
+        took = [o for o in memory.outcomes() if s.id in o.inputs]
         if took:
             how = took[-1].outcome + (f": {took[-1].reason}" if took[-1].reason else "")
         elif beat is not None:
@@ -432,21 +432,21 @@ def _recent(world: WorldModel, viewer: ViewerMemory) -> list[str]:
     return out
 
 
-def format_viewer(world: WorldModel, viewer: ViewerMemory, current_input: str, *, answer_clips: int = 0,
+def format_player(world: WorldModel, memory: PlayerMemory, current_input: str, *, answer_clips: int = 0,
                   recall: list[Entity] = ()) -> str:
-    """The viewer as Writer reads it: this beat's input, what they said
+    """The player as Writer reads it: this beat's input, what they said
     lately, what is owed, Editor's understanding of them, and the marks that
     touch the moment."""
     out: list[str] = []
     text = (current_input or "").strip()
     if text:
-        out.append(f'Viewer input for this beat: "{text}"')
+        out.append(f'Player input for this beat: "{text}"')
         if answer_clips:
-            out.append(f"This beat answers the viewer: at most {answer_clips} clip{'s' if answer_clips != 1 else ''}. "
+            out.append(f"This beat answers the player: at most {answer_clips} clip{'s' if answer_clips != 1 else ''}. "
                        "Start the answer now; the next beat continues it.")
     else:
-        out.append("No viewer input for this beat.")
-    recent = _recent(world, viewer)
+        out.append("No player input for this beat.")
+    recent = _recent(world, memory)
     if recent:
         out.append("What they said lately (newest last), how long ago, and how the story took it:")
         out.extend(recent)
@@ -459,37 +459,37 @@ def format_viewer(world: WorldModel, viewer: ViewerMemory, current_input: str, *
         for i in owed[-OWED_SHOWN:]:
             out.append(f'- #{i.id} ({_ago(world, i.clip)}): "{i.text}" '
                        f'(deferred: {i.reason or "no reason given"})')
-    understanding = _understanding(viewer, ids=False)
+    understanding = _understanding(memory, ids=False)
     if understanding:
         out.append("Editor's understanding of them (each reading with the inputs it rests on):")
         out.extend(understanding)
-    marks, _ = _marks(viewer, in_play(world, world.mentions(text), recall), MARKS_FOR_NOW, ids=False)
+    marks, _ = _marks(memory, in_play(world, world.mentions(text), recall), MARKS_FOR_NOW, ids=False)
     if marks:
         out.append("Their marks on this story that touch the moment (what came from them):")
         out.extend(marks)
     return "\n".join(out)
 
 
-def format_viewer_editor(world: WorldModel, viewer: ViewerMemory, *, upto: int, recall: list[Entity] = ()) -> str:
-    """The viewer as Editor reads it: its understanding as last written, the
+def format_player_editor(world: WorldModel, memory: PlayerMemory, *, upto: int, recall: list[Entity] = ()) -> str:
+    """The player as Editor reads it: its understanding as last written, the
     inputs new since then (or newly answered) in full, earlier inputs the
     moment or its readings touch, and the marks that touch the moment.
     `upto` is how many records the memory holds for this run; everything
     else stays in the memory, counted."""
-    u = viewer.understanding()
-    inputs = [r for r in viewer.records[:upto] if isinstance(r, Input)]
-    fresh = viewer.records[u.seen if u else 0:upto]
+    u = memory.understanding()
+    inputs = [r for r in memory.records[:upto] if isinstance(r, Input)]
+    fresh = memory.records[u.seen if u else 0:upto]
     new_ids = {r.id for r in fresh if isinstance(r, Input)}
     new_ids |= {i for r in fresh if isinstance(r, Outcome) for i in r.inputs}
     new = [s for s in inputs if s.id in new_ids]
 
-    understanding = _understanding(viewer, ids=True)
+    understanding = _understanding(memory, ids=True)
     out = ["Your understanding of them as last written:" if understanding
            else "(Your understanding of them is empty so far.)"]
     out.extend(understanding)
     if new:
         out.append("Their inputs new since then, with what was on screen and what the story did:")
-        out.extend(_input(viewer, s, full=True) for s in new)
+        out.extend(_input(memory, s, full=True) for s in new)
     else:
         out.append("They have said nothing new since." if inputs else "They have said nothing yet.")
     play = in_play(world, world.mentions(" ".join(s.text for s in new)), recall) | {e for s in new for e in s.entities}
@@ -499,8 +499,8 @@ def format_viewer_editor(world: WorldModel, viewer: ViewerMemory, *, upto: int, 
     earlier = [s for s in older if s.id in cited or s.id in latest or set(s.entities) & play][-EARLIER_INPUTS_FOR_THEN:]
     if earlier:
         out.append("Earlier inputs: the latest, and those this moment or your readings touch:")
-        out.extend(_input(viewer, s, full=False) for s in earlier)
-    marks, unshown = _marks(viewer, play, MARKS_FOR_THEN, ids=True,
+        out.extend(_input(memory, s, full=False) for s in earlier)
+    marks, unshown = _marks(memory, play, MARKS_FOR_THEN, ids=True,
                             cited={s.id for s in new} | {s.id for s in earlier})
     if marks:
         out.append("Their marks (what came from them), each with its id:")

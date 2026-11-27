@@ -26,13 +26,13 @@ src/
   engine.py                # Engine: plan a beat, emit its clips, roll back, the Editor clock
   agents/                  # writer.py (BeatPlan per beat), editor.py (EditorUpdate)
   prompts/                 # writer.*.md, editor.*.md, policy.md (the content policy, the same in every quest)
-  story/                   # typed world model, the quest's scoreboard, the player's memory (viewer.py), schemas,
+  story/                   # typed world model, the quest's scoreboard, the player's memory (player_memory.py), schemas,
                            # validator (per clip, scoreboard included), context assembler, prompt compiler
   models/                  # config (Config, every field commented), quest (Quest: the quest file, checked)
   i2v/                     # the renderer boundary, the LTX-2.5 HTTP client, the clip shape
   llm/                     # the OpenAI backend
-  playback/player.py       # Playable + Player: the loop's boundary to the page
-  web/                     # WebPlayer (aiohttp: SSE, play/stop, /input, /still, clips) + player.html
+  playback/screen.py       # Playable + Screen: the loop's boundary to the page
+  web/                     # WebScreen (aiohttp: SSE, play/stop, /input, /still, clips) + page.html
   preflight.py             # setup checks (`main.py check`)
   util/                    # durable writes, media probe, prompt loader, transcript, timing log
 configs/                   # text.yaml · video.yaml

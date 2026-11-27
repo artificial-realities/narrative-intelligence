@@ -39,7 +39,7 @@ player input ─▶ Engine (deterministic, asyncio)
 | Editor | `src/agents/editor.py`, `src/prompts/editor.*.md` | One `EditorUpdate` per run: memory and intuition |
 | World model | `src/story/world.py` | Entities, the inputs the story has not finished with, notebook, recent clips, the story so far and since the last checkpoint |
 | History | `src/story/history.py` | The story's long memory: every summary and checkpoint Editor wrote, with the entities each involves; append-only |
-| Player's memory | `src/story/viewer.py` | The person: their inputs, what the story did with them, Editor's understanding of them, their marks; append-only |
+| Player's memory | `src/story/player_memory.py` | The person: their inputs, what the story did with them, Editor's understanding of them, their marks; append-only |
 | Validator | `src/story/validator.py` | `check` (the whole beat) and `apply_clip` (one clip); the only code that mutates the world |
 | Context | `src/story/context.py` | Every prompt section, so the prompt budget is decided in one place |
 | Compiler | `src/story/compiler.py` | One clip → LTX-2.5 prompt text; the only code that knows the video model's dialect |
@@ -73,7 +73,7 @@ Code owns how the quest stands (`src/story/scoreboard.py`). The scoreboard lives
 
 ## The player's memory
 
-*(FFF: the memory lasts as long as the story; from stage 5 it lasts one playthrough.)* The world model is rolled back when a clip never reaches the screen; the player's memory (`src/story/viewer.py`) is the person watching, and it never is. It is append-only, `viewer.jsonl`, and every record carries the clip it happened at. Code writes the facts: each input as it arrives, with the clip on air then, what that clip showed and who was in it; what the story did with it (absorbed, deferred, declined, later delivered or let go), recorded when the clip that did it reaches the screen, so a clip rolled back never counts. Editor writes the interpretation: an understanding of the player (a few readings, at most six, each citing the inputs it rests on, which code checks and counts; what they lean toward lately; what is unknown) and their marks, the names, decisions, relationships and changes that came from them, each citing its inputs; when the player changes their mind, a new mark replaces the old one, which stays in the memory and is no longer shown. Nothing about attention is recorded: silence stays unknown.
+*(FFF: the memory lasts as long as the story; from stage 5 it lasts one playthrough.)* The world model is rolled back when a clip never reaches the screen; the player's memory (`src/story/player_memory.py`) is the person playing, and it never is. It is append-only, `player.jsonl`, and every record carries the clip it happened at. Code writes the facts: each input as it arrives, with the clip on air then, what that clip showed and who was in it; what the story did with it (absorbed, deferred, declined, later delivered or let go), recorded when the clip that did it reaches the screen, so a clip rolled back never counts. Editor writes the interpretation: an understanding of the player (a few readings, at most six, each citing the inputs it rests on, which code checks and counts; what they lean toward lately; what is unknown) and their marks, the names, decisions, relationships and changes that came from them, each citing its inputs; when the player changes their mind, a new mark replaces the old one, which stays in the memory and is no longer shown. Nothing about attention is recorded: silence stays unknown.
 
 All of it is kept, little of it is sent. Writer reads the player's latest inputs (4) with how long ago each came and how the story took it, Editor's understanding with each reading's evidence counted, and the marks that touch the moment (an entity in the scene, recalled or named) plus the most recent. Editor reads its last understanding, the inputs new since its last run (or newly answered) in full, earlier inputs its readings cite or the moment touches, the marks that touch the moment, and how many more are kept. Retrieval is name matching, the same as recalling absent characters; there are no scores or embeddings. Names match as whole words, so a place named like an everyday phrase (The White) is also named by "the white" in the player's words; recall is capped at 6, and a wrong match costs one line of context.
 
@@ -102,7 +102,7 @@ The records live outside the world, in `history.jsonl`, so the world saved with 
 ```
 story.json                format, id, kind (video; text only for a test story in logs/test-story), quest id
 quest/                    the quest it began from (its file and images), copied once
-viewer.jsonl              the player's memory
+player.jsonl              the player's memory
 clips.jsonl               every clip the player saw, one per line
 history.jsonl             Editor's summaries and checkpoints, one per line
 state/<clip>/             the saved state, the newest only

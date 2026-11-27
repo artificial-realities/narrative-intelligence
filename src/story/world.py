@@ -3,19 +3,19 @@
 Everything the story has established lives here: entities (characters,
 props, locations) with what code needs in structure (kind, presence,
 location, whether they are gone) and their state in one line of prose,
-the viewer's inputs the story has not finished with, Editor's notebook, the
+the player's inputs the story has not finished with, Editor's notebook, the
 recent clips (one record per clip), and Editor's two rolling summaries:
 the story so far (everything up to the last checkpoint) and since the
 last checkpoint. Its summaries and checkpoints themselves are the
 story's long memory, kept outside it (`history.py`); the world counts how
 many of them it has seen (`history_count`).
 
-What the viewer said and put into the story, and Editor's understanding of
-them, belong to the person and live outside it, in the viewer's memory
-(`viewer.py`).
+What the player said and put into the story, and Editor's understanding of
+them, belong to the person and live outside it, in the player's memory
+(`player_memory.py`).
 
 Only validated deltas mutate it (see `validator.py`). The story folder
-(`src/story_folder.py`) saves it as of every clip the viewer sees and
+(`src/story_folder.py`) saves it as of every clip the player sees and
 loads it to resume; in memory it keeps only the recent clips the prompts
 read (`trim_clips`), while the folder's clip log keeps them all.
 """
@@ -71,7 +71,7 @@ def short_look(look: str) -> str:
 
 
 class Entity(BaseModel):
-    """`names` are the names it went by before its `name` (a dog the viewer
+    """`names` are the names it went by before its `name` (a dog the player
     named, a stranger who gave hers), which still find it.
 
     `look` is how the entity is drawn, whole, and `look_short` the part
@@ -121,12 +121,12 @@ class Entity(BaseModel):
 
 
 class OpenInput(BaseModel):
-    """A viewer input the story has not finished with: the text of one or
-    more lines the viewer typed (`inputs`, their ids in the viewer's
+    """A player input the story has not finished with: the text of one or
+    more lines the player typed (`inputs`, their ids in the player's
     memory), planned at `clip`. Pending while the beat that answers it is
     planned; then owed, if Writer deferred it, until a later beat delivers it
     or lets it go. One the story has finished with is no longer kept here:
-    the viewer's memory has what became of it."""
+    the player's memory has what became of it."""
 
     clip: int
     text: str

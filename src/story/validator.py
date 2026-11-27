@@ -467,7 +467,7 @@ def apply_clip(beat: BeatPlan, index: int, world: WorldModel, *, clip_no: int, q
         pending = [i for i in world.inputs if not i.owed]
         if pending:
             if beat.input == "none":
-                r.warnings.append("viewer input had no outcome; recorded as deferred")
+                r.warnings.append("player input had no outcome; recorded as deferred")
                 beat.input = "deferred"
             for item in pending:
                 r.outcomes.append((item.inputs, beat.input, reason))
@@ -475,7 +475,7 @@ def apply_clip(beat: BeatPlan, index: int, world: WorldModel, *, clip_no: int, q
                     item.owed, item.reason = True, reason
                 else:
                     world.inputs.remove(item)
-            r.applied.append(f"viewer input {beat.input}" + (f": {reason}" if reason else ""))
+            r.applied.append(f"player input {beat.input}" + (f": {reason}" if reason else ""))
         # Owed inputs Writer resolves by id, delivered or let go. Nothing
         # resolves an owed input but Writer saying so.
         for o in beat.owed:

@@ -1,3 +1,3 @@
-from src.playback.player import Playable, Player
+from src.playback.screen import Playable, Screen
 
-__all__ = ["Playable", "Player"]
+__all__ = ["Playable", "Screen"]
