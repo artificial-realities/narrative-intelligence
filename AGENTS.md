@@ -6,7 +6,7 @@ Project facts and rules for coding agents (and humans). The plan everything foll
 
 ## What this is
 
-**working title** (the name for now) is a catalog of short, game-like quests, each a film made live while the player watches. The player guides the hero on screen by typing (what to do, what to say), the hero tries it in their own manner, and the world decides honestly whether it works: a wild plan can work but usually won't, and a sensible one can fail. Every quest ends in a win or a loss, has its own pressure (a deadline, or something else that suits it) and its own score. The first quest is a knight and a dragon, in live action.
+**working title** (the name for now) is a catalog of short, game-like quests, each a film made live while the player watches. The player guides the protagonist on screen by typing (what to do, what to say), the protagonist tries it in their own manner, and the world decides honestly whether it works: a wild plan can work but usually won't, and a sensible one can fail. Every quest ends in a win or a loss, has its own pressure (a deadline, or something else that suits it) and its own score. The first quest is a knight and a dragon, in live action.
 
 It is built on the engine of Freedom from Finality (FFF), an endless film steered by typing. Two LLM roles carry over: **Writer** (the creative voice and, here, the fair game master: one beat per call on the critical path) and **Editor** (memory and intuition, off the critical path on a slow clock). They write the story over a typed world model; a deterministic engine validates and applies what they write; LTX-2.5 renders each 6-second clip, with its sound, just in time on a GPU server. The orchestration is one mechanism under exploration, not the definition of the project: treat it as replaceable.
 
@@ -41,7 +41,7 @@ src/
   preflight.py             # setup checks (`main.py check`)
   util/                    # durable writes, media probe, prompt loader, transcript, timing log
 configs/                   # text.yaml · video.yaml
-quests/<id>/quest.yaml     # a quest: one file (truths, rules, objectives, hints, scoring, clock, hero, cast,
+quests/<id>/quest.yaml     # a quest: one file (truths, rules, objectives, hints, scoring, clock, protagonist, cast,
                            # places, things) in a folder with its images; knight/ is a draft to be rewritten
 docs/                      # BLUEPRINT.md (the plan) · ARCHITECTURE.md (how) · decisions.md (why)
 SETUP.md                   # for an agent setting someone up: keys, renting the GPU, what it costs
@@ -89,9 +89,9 @@ python main.py play --config configs/text.yaml         # testing: the quests as 
 
 ## Conventions
 
-- **Every quest ends, in a win or a loss.** The goal, the objectives and where they are, the world rules, the deadline and how you lose are fixed by the quest's author; everything else (side characters, conversations, events, jokes) is invented live. Code owns the scoreboard (objectives done, the story clock and deadline, the outcome, the deed log and points); the Writer claims progress with the evidence on screen, and code checks the mechanics (no win while a hard requirement is unmet, the deadline ends the quest by itself, a finished quest stays finished).
-- **The hero is the protagonist.** The camera stays with them; other characters still want things and act on their own, because the world is the opponent.
-- **Input is an instruction to the hero, judged honestly by the world.** The hero always tries what the player says, in their own manner, and never makes a big choice alone; the world decides whether it works, and the story must be able to say no. Input aimed at the game rather than the hero ("give me points") gets a puzzled, in-character reaction and changes nothing.
+- **Every quest ends, in a win or a loss.** The goal, the objectives and where they are, the world rules, the deadline and how you lose are fixed by the quest's author; everything else (side characters, conversations, events, jokes) is invented live. Code owns the scoreboard (objectives done, the story clock and deadline, the outcome, the deed log and points); the Writer claims progress with the evidence on screen, and code checks the mechanics (no win while a required objective is not done, the deadline ends the quest by itself, a finished quest stays finished).
+- **The story follows the protagonist.** The camera stays with them; other characters still want things and act on their own, because the world is the opponent.
+- **Input is an instruction to the protagonist, judged honestly by the world.** The protagonist always tries what the player says, in their own manner, and never makes a big choice alone; the world decides whether it works, and the story must be able to say no. Input aimed at the game rather than the protagonist ("give me points") gets a puzzled, in-character reaction and changes nothing.
 - **The author describes the world's truths, not the solutions.** Any plan that uses the truths can work, planned or not; a wild plan is paid for within the world. Secrets (truths, hidden objectives) come out only through the world, never in the narration.
 - **The quest folder holds everything specific to a quest** (its one quest file, its images, later its intro). Prompts, schemas, compiler and engine are story-agnostic; what holds in every quest is the content policy (`src/prompts/policy.md`).
 - **Playthroughs and score history.** Each playthrough starts fresh and can be stopped and continued; nothing carries over between playthroughs except the player's score history (each past playthrough's outcome, score and deed log). No checkpoints or rewinding.

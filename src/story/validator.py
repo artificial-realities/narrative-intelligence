@@ -18,9 +18,9 @@ leaves the world exactly as far along as the picture.
 The quest's scoreboard (`scoreboard.py`) is applied here too, from what
 each clip claims: the time it skips, the objectives done and deeds in it,
 an ending. Code checks only the mechanics: an objective or a deed the
-quest does not know or has already counted, a win while a hard objective
+quest does not know or has already counted, a win while a required objective
 is not done, a claim after the quest ended, the deadline passing. A win
-with a hard objective missing is a hard violation (one re-ask), and is
+with a required objective missing is a hard violation (one re-ask), and is
 never applied.
 """
 
@@ -171,7 +171,7 @@ def _claims(clip: ClipSpec) -> bool:
 def _check_quest(clips: list[ClipSpec], world: WorldModel, quest: Quest, r: Report, *, clip_seconds: float) -> None:
     """The beat's claims against the scoreboard, clip by clip, as they would
     land: a claim on an objective or deed the quest does not know, a win
-    while a hard objective is not done, and what an ending or the deadline
+    while a required objective is not done, and what an ending or the deadline
     leaves unplayed."""
     board = world.scoreboard
     done = {d.objective for d in board.done}
@@ -208,10 +208,10 @@ def _check_quest(clips: list[ClipSpec], world: WorldModel, quest: Quest, r: Repo
             else:
                 deeds.add(said)
         if clip.ending == "won":
-            unmet = [o.id for o in quest.hard() if o.id not in done]
+            unmet = [o.id for o in quest.required() if o.id not in done]
             if unmet:
                 r.violations.append(
-                    f"{where}: a win is claimed while the hard objective{'s' if len(unmet) > 1 else ''} "
+                    f"{where}: a win is claimed while the required objective{'s' if len(unmet) > 1 else ''} "
                     f"{', '.join(repr(u) for u in unmet)} {'are' if len(unmet) > 1 else 'is'} not done. "
                     "The world's rules make the goal unreachable without it: rule the attempt again by them, "
                     "and neither show nor claim the win",
@@ -548,7 +548,7 @@ def _apply_quest(clip: ClipSpec, world: WorldModel, quest: Quest, r: Report, *, 
     if clip.ending == "won":
         unmet = board.unmet(quest)
         if unmet:
-            r.warnings.append(f"win refused: the hard objective(s) {', '.join(unmet)} not done")
+            r.warnings.append(f"win refused: the required objective(s) {', '.join(unmet)} not done")
         else:
             board.end("won", clip=clip_no, why=why)
             r.ended = "won"

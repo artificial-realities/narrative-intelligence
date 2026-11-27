@@ -70,7 +70,7 @@ server/vast_run.sh run     # then open http://127.0.0.1:8765/, pick a quest and 
 
 On the page:
 
-- **Pick a quest** from the catalog, then **Begin**. They tell the hero what to do or say by typing, any time.
+- **Pick a quest** from the catalog, then **Begin**. They tell the protagonist what to do or say by typing, any time.
 - **Stop** ends the film and saves it. **Continue** picks it up again, no new rental needed. **Restart** starts the quest over.
 - If nobody types for a couple of minutes, the film pauses itself to save money. Typing continues it.
 - A quest ends in a win or a loss, then an end card with their score. **Play again** starts a new playthrough.

@@ -154,7 +154,7 @@ class ClipRecord(BaseModel):
     """One clip of the story as it was emitted: the `beat_clip`th of the
     `beat_clips` clips of beat `beat`, the player's input on its first clip
     and how the beat took it, the beat's `ruling` (on its first clip) and
-    whether the hero then `waits` for the player, what the camera saw, the
+    whether the protagonist then `waits` for the player, what the camera saw, the
     world and scoreboard changes applied, and the story clock at its end
     (`time`, story seconds since the quest began)."""
 
@@ -180,8 +180,8 @@ class ClipRecord(BaseModel):
 
 
 class WorldModel(BaseModel):
-    """`hero` is the id of the quest's protagonist, and `first_frame` the
-    ids of what the picture the player takes over on shows (the hero, and
+    """`protagonist` is the id of the character the player guides, and `first_frame` the
+    ids of what the picture the player takes over on shows (the protagonist, and
     whoever the quest puts beside them). `scoreboard` is how the quest
     stands (`scoreboard.py`), rolled back with the rest. `hints` is where
     each of the quest's hints stands with the player, as Editor last
@@ -189,7 +189,7 @@ class WorldModel(BaseModel):
 
     clip: int = 0
     camera_location: str = ""
-    hero: str = ""
+    protagonist: str = ""
     first_frame: list[str] = Field(default_factory=list)
     scoreboard: Scoreboard = Field(default_factory=Scoreboard)
     hints: list[HintState] = Field(default_factory=list)
@@ -220,7 +220,7 @@ class WorldModel(BaseModel):
 
     @classmethod
     def from_quest(cls, quest: Quest) -> "WorldModel":
-        """A fresh world from the quest: every place, the hero in the place
+        """A fresh world from the quest: every place, the protagonist in the place
         the player takes over in, and the cast and things where the quest
         puts them, built as Writer's introduce builds entities, and ordinary
         entities from here on (a place can be left, a look changed). Only
@@ -231,11 +231,11 @@ class WorldModel(BaseModel):
             world.entities[p.id] = Entity(id=p.id, name=p.name, kind="location", look=p.look,
                                           look_short=short_look(p.look), present=p.id == start)
         world.camera_location = start
-        h = quest.hero
+        h = quest.protagonist
         world.entities[h.id] = Entity(id=h.id, name=h.name, kind="character", look=h.look,
                                       look_short=short_look(h.look), personality=h.personality, voice=h.voice,
                                       state=h.state, present=True, location=start)
-        world.hero = h.id
+        world.protagonist = h.id
         world.first_frame = [h.id]
         for c in quest.cast:
             world.entities[c.id] = Entity(id=c.id, name=c.name, kind="character", look=c.look,

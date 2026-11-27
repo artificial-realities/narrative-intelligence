@@ -1,13 +1,13 @@
 # working title
 
-Short, game-like quests, each one a film made while you play. You guide the hero on screen by typing: what to do, what to say. The hero tries it in their own manner, and the world decides whether it works. A wild plan can work, but usually won't. A sensible one can fail. Every quest ends in a win or a loss, and winning is hard.
+Short, game-like quests, each one a film made while you play. You guide the protagonist on screen by typing: what to do, what to say. The protagonist tries it in their own manner, and the world decides whether it works. A wild plan can work, but usually won't. A sensible one can fail. Every quest ends in a win or a loss, and winning is hard.
 
 The first quest is a knight and a dragon, in live action: played straight while ridiculous things happen.
 
 ## How it plays
 
 - **Pick a quest** from the catalog. An intro shows the world, the goal and the stakes, then you take over with no loading in between.
-- **Tell the hero what to do.** "Climb the tree." "Ask the innkeeper about the dragon." The hero carries it out until it's done or something needs a decision, then waits for you. You can interrupt at any time.
+- **Tell the protagonist what to do.** "Climb the tree." "Ask the innkeeper about the dragon." The protagonist carries it out until it's done or something needs a decision, then waits for you. You can interrupt at any time.
 - **Try anything.** The quest's author wrote down the world's truths (the dragon's scales turn every blade but one; its belly is soft; it is terrified of mice), not the solutions. Any plan that uses them can work, planned or not. Shortcuts cost something in the world.
 - **Watch the clock and the score.** Each quest has its own pressure, like a deadline at dawn, and its own score, like knightliness for the knight. Good deeds add points, bad ones take them away, and a loss keeps its points.
 - **It ends.** A win or a loss, an epilogue, and an end card with your score and every deed that earned it. Then play again: every playthrough starts the same, so what you learned counts.
@@ -15,8 +15,8 @@ The first quest is a knight and a dragon, in live action: played straight while 
 ## How it works
 
 ```
-you type an instruction for the hero (or don't)
-  → Writer (LLM) rules on it: what the hero attempts, whether it works, which of the world's truths decide that
+you type an instruction for the protagonist (or don't)
+  → Writer (LLM) rules on it: what the protagonist attempts, whether it works, which of the world's truths decide that
   → then writes the next beat: 1-4 clips of action, dialogue and world changes, and any progress, deeds or ending
   → code checks it against the world model and the quest's scoreboard, and turns each clip into a video prompt
   → LTX-2.5 renders each 6 s clip with sound, starting from the last frames of the one before
@@ -25,7 +25,7 @@ meanwhile Editor (LLM) keeps the story's memory, off the critical path
 ```
 
 - **The LLMs propose, code decides.** The world (characters, props, places, who has what) is a typed model that only code changes, and so is the scoreboard: objectives done, the story clock, the outcome, the deed log. No tool calls, no agent loop.
-- **Honest, not kind.** The Writer is a fair game master. The hero is your hands; the world is the opponent.
+- **Honest, not kind.** The Writer is a fair game master. The protagonist is your hands; the world is the opponent.
 - **Two clocks.** Writer lives in the moment, one call per beat, about 6 s. Editor runs every ten clips or so and never holds up the picture. It summarises, keeps notes on the characters, tracks which hints you've seen, and moves the world on its own when the quest says the world doesn't wait.
 - **One continuous shot.** Every clip is conditioned on the last 9 frames of the one before, so the picture never jumps back to a fresh start. All the sound, voices included, comes from the video model.
 - **Just in time.** Each render starts a few seconds before its clip is due, and a 6 s clip renders in 3-4 s on an H100. What you type cuts the current beat short and is on screen about two clips later.

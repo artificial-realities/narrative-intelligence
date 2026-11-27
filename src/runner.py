@@ -181,7 +181,7 @@ async def run_live(
 
     The film also ends by itself, once what is rendered has played: when
     the quest's epilogue has been emitted (returns "finished"), and when
-    the player has been idle (returns "paused": the hero has waited for
+    the player has been idle (returns "paused": the protagonist has waited for
     them `idle_pause_s` seconds of film with no input, as Writer's rulings
     say, or nobody has typed for `quiet_pause_s`). Otherwise it returns ""
     (stopped, or `max_clips` played). `first_input` is what the player
@@ -299,7 +299,7 @@ async def run_live(
     memory_ids: dict[int, int] = {}
 
     # Clips emitted since the player last typed: all of them, and those in a
-    # row in which the hero waits for the player (the idle pause).
+    # row in which the protagonist waits for the player (the idle pause).
     idle = {"quiet": 0, "waiting": 0}
 
     def _on_input(input_id: int, text: str) -> None:
@@ -666,7 +666,7 @@ async def run_live(
                     # written or rendered until the player types.
                     ended["why"] = "paused"
                     timing.write("paused", clip=clip_no, waited_s=round(waited, 1), quiet_s=round(quiet, 1))
-                    transcript.note(f"The film paused itself after clip {clip_no}: the hero waited "
+                    transcript.note(f"The film paused itself after clip {clip_no}: the protagonist waited "
                                     f"{waited:.0f} s, and nobody typed for {quiet:.0f} s.")
                     break
             # A bounded run: let the last render land before signalling the end.
@@ -781,5 +781,5 @@ def _playable(emitted: Emitted) -> Playable:
         action=emitted.action,
         dialogue=list(emitted.dialogue),
         speech=bool(emitted.dialogue),
-        hud=emitted.hud.model_dump(),
+        overlay=emitted.overlay.model_dump(),
     )

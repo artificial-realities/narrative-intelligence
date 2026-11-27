@@ -72,7 +72,7 @@ class Config(BaseModel):
     editor_min_gap: int = 4
 
     # ── The idle pause (a cost guard) ──────────────────────────────
-    # The film pauses itself ("Paused, type to continue") after the hero has
+    # The film pauses itself ("Paused, type to continue") after the protagonist has
     # waited for the player this many seconds of film with no input, as
     # Writer's rulings say, or after this many with no input at all, whatever
     # the rulings say. Typing continues it.

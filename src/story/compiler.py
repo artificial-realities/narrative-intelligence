@@ -158,7 +158,7 @@ def previous_picture(world: WorldModel, clip_no: int, *, opening: bool = False) 
     clip's `on_screen` plus whatever entered during it (introduced then),
     so an entity described as entering once is not described as entering
     again on the next clip. A clip that opens on the quest's first picture
-    (`opening`) has in it what that picture shows (`first_frame`: the hero,
+    (`opening`) has in it what that picture shows (`first_frame`: the protagonist,
     and whoever the quest puts beside them). None when the picture before
     is not known (a replay with a gap)."""
     if opening:

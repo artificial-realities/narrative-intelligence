@@ -5,7 +5,7 @@ A quest lives in its own folder, `quests/<id>/`, whose name is its id: one
 quest file (`quest.yaml`) and the images it names (and, later, its intro).
 The quest file fixes what decides the win or the loss: the goal, the
 objectives and where they are, the world's truths and rules, the deadline
-and the ways to lose, and how deeds are scored. It also gives the hero,
+and the ways to lose, and how deeds are scored. It also gives the protagonist,
 the cast, the places and the things that matter, each with its look, and
 the picture the player takes over on. Everything else (side characters,
 conversations, events, jokes) is invented live.
@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Literal
 
 import yaml
 from PIL import Image
@@ -73,7 +72,7 @@ class Person(_Part):
     `personality` is who it is at heart and what it wants most, `voice` how
     it sounds, `state` where it is and what it is doing when the quest
     begins, at `place`. `in_first_frame` puts it in the picture the player
-    takes over on, beside the hero."""
+    takes over on, beside the protagonist."""
 
     id: str
     name: str
@@ -85,8 +84,8 @@ class Person(_Part):
     in_first_frame: bool = False
 
 
-class Hero(_Part):
-    """The protagonist the player guides. A `quirk` colours how the hero
+class Protagonist(_Part):
+    """The protagonist the player guides. A `quirk` colours how the protagonist
     does things (slow, clumsy, a hopeless liar) but never stops them doing
     what the player says."""
 
@@ -120,16 +119,16 @@ class Fact(_Part):
 
 
 class Objective(_Part):
-    """A step towards the win. A `hard` one is a requirement: no win without
-    it, backed by the world rule `rule` names. An `intended` one is the path
-    the author had in mind: any method that achieves the same thing counts,
-    and the win does not wait for it. A `hidden` one is never told to the
-    player; the story drops hints a careful player can find. `where` is
-    where it is and what it takes, for the writers."""
+    """A step towards the win. A `required` one is a requirement: no win
+    without it, backed by the world rule `rule` names. The others are the
+    path the author had in mind: any method that achieves the same thing
+    counts, and the win does not wait for them. A `hidden` one is never told
+    to the player; the story drops hints a careful player can find. `where`
+    is where it is and what it takes, for the writers."""
 
     id: str
     text: str
-    kind: Literal["hard", "intended"] = "intended"
+    required: bool = False
     hidden: bool = False
     rule: str = ""
     where: str = ""
@@ -249,7 +248,7 @@ class Quest(_Part):
     the player (the world, the goal, the stakes); `premise` is the one line
     on its catalog card; `tone` is how the story is told, for the writers
     only. `world_waits: false` means the world moves on its own while the
-    hero waits, as `world_moves` describes. `still` is the catalog card's
+    protagonist waits, as `world_moves` describes. `still` is the catalog card's
     picture (default: the reference image)."""
 
     title: str
@@ -257,7 +256,7 @@ class Quest(_Part):
     briefing: str
     tone: str = ""
     goal: str
-    hero: Hero
+    protagonist: Protagonist
     start: Start
     clock: Clock = Field(default_factory=Clock)
     places: list[Place]
@@ -267,7 +266,7 @@ class Quest(_Part):
     rules: list[Fact] = Field(default_factory=list)
     objectives: list[Objective] = Field(default_factory=list)
     hints: list[Hint] = Field(default_factory=list)
-    losses: list[Loss] = Field(default_factory=list)
+    ways_to_lose: list[Loss] = Field(default_factory=list)
     scoring: Scoring
     world_waits: bool = True
     world_moves: str = ""
@@ -297,10 +296,10 @@ class Quest(_Part):
             else:
                 seen[ident] = kind
 
-        own("hero", self.hero.id)
+        own("protagonist", self.protagonist.id)
         for kind, items in (("place", self.places), ("cast", self.cast), ("thing", self.things),
                             ("truth", self.truths), ("rule", self.rules), ("objective", self.objectives),
-                            ("hint", self.hints), ("loss", self.losses)):
+                            ("hint", self.hints), ("way to lose", self.ways_to_lose)):
             for item in items:
                 own(kind, item.id)
         places = {p.id for p in self.places}
@@ -313,8 +312,8 @@ class Quest(_Part):
                 problems.append(f"{item.id}: place {item.place!r} is not one of the places")
         rules = {r.id for r in self.rules}
         for o in self.objectives:
-            if o.kind == "hard" and not o.rule:
-                problems.append(f"objective {o.id!r} is hard: name the world `rule` that makes it unavoidable")
+            if o.required and not o.rule:
+                problems.append(f"objective {o.id!r} is required: name the world `rule` that makes it unavoidable")
             if o.rule and o.rule not in rules:
                 problems.append(f"objective {o.id!r}: rule {o.rule!r} is not one of the rules")
         pointable = {o.id for o in self.objectives} | {t.id for t in self.truths}
@@ -390,8 +389,8 @@ class Quest(_Part):
     def objective(self, ident: str) -> Objective | None:
         return next((o for o in self.objectives if o.id == ident), None)
 
-    def hard(self) -> list[Objective]:
-        return [o for o in self.objectives if o.kind == "hard"]
+    def required(self) -> list[Objective]:
+        return [o for o in self.objectives if o.required]
 
     def hint(self, ident: str) -> Hint | None:
         return next((h for h in self.hints if h.id == ident), None)

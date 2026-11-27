@@ -61,7 +61,7 @@ def check_setup(config: Config, *, probe_server: bool = True) -> list[Finding]:
 def check_quest(config: Config, quest: Quest, *, probe_server: bool = False) -> list[Finding]:
     """What a film of `quest` needs beyond the setup: for video, its first
     picture, fitted to the server's frame when `probe_server`."""
-    found = [Finding("ok", f"quest {quest.id}: {quest.title} ({quest.hero.name}, {len(quest.objectives)} "
+    found = [Finding("ok", f"quest {quest.id}: {quest.title} ({quest.protagonist.name}, {len(quest.objectives)} "
                            f"objectives, {len(quest.truths)} truths, {len(quest.hints)} hints)")]
     if not config.video_enabled:
         return found

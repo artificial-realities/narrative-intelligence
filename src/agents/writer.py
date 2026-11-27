@@ -60,7 +60,7 @@ NEXT_TASK = "Continue the story now, starting at clip {clip}, as a single JSON o
 EPILOGUE_TASK = (
     "The quest is over. Write its epilogue now, starting at clip {clip}: one beat of two to {max_clips} clips "
     "that closes the story from where the picture is, in the quest's tone, showing what the ending means for "
-    "the hero and the world. Rule `nothing attempted`, claim nothing (no objectives, deeds or ending), and take "
+    "the protagonist and the world. Rule `nothing attempted`, claim nothing (no objectives, deeds or ending), and take "
     "no input. Return it as a single JSON object."
 )
 

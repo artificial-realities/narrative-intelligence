@@ -43,14 +43,14 @@
   .text .said { color: #aaa; font-style: italic; font-size: clamp(14px, 1.6vw, 20px); }
 
   /* What the page draws over the film: never rendered into it */
-  .hud { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 14px; pointer-events: none; z-index: 6;
+  .overlay { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 14px; pointer-events: none; z-index: 6;
          background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,0)); font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000; }
-  .hud .clock { display: flex; flex-direction: column; }
-  .hud .clock b { font-size: clamp(14px, 1.6vw, 18px); font-weight: 600; }
-  .hud .left { color: #ccc; font-size: 13px; }
-  .hud .score { text-align: right; }
-  .hud .score span { color: #ccc; font-size: 13px; display: block; }
-  .hud .score b { font-size: clamp(18px, 2vw, 24px); color: var(--gold); }
+  .overlay .clock { display: flex; flex-direction: column; }
+  .overlay .clock b { font-size: clamp(14px, 1.6vw, 18px); font-weight: 600; }
+  .overlay .left { color: #ccc; font-size: 13px; }
+  .overlay .score { text-align: right; }
+  .overlay .score span { color: #ccc; font-size: 13px; display: block; }
+  .overlay .score b { font-size: clamp(18px, 2vw, 24px); color: var(--gold); }
   .pops { position: absolute; right: 14px; top: 64px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; z-index: 7; }
   .pop { padding: 6px 12px; border-radius: 6px; background: rgba(0,0,0,.75); border: 1px solid #444; font-size: clamp(13px, 1.5vw, 17px); animation: popin .25s ease-out; transition: opacity .8s, transform .8s; }
   .pop b { margin-right: 6px; }
@@ -111,7 +111,7 @@
     <video id="vB" playsinline preload="auto"></video>
     <video id="vC" playsinline preload="auto"></video>
     <div class="text" id="text"></div>
-    <div class="hud" id="hud" hidden>
+    <div class="overlay" id="overlay" hidden>
       <div class="clock" id="clockBox"><b id="clock"></b><span class="left" id="left"></span></div>
       <div class="score"><span id="scoreName"></span><b id="score"></b></div>
     </div>
@@ -134,7 +134,7 @@
       <div class="buttons"><button class="go" id="again" type="button">Play again</button><button class="link" id="endBack" type="button">Quests</button></div>
     </div>
   </div>
-  <form id="form"><button class="stop" id="stop" type="button" hidden title="Stop the film; your playthrough is saved as of the clip on screen">Stop</button><input id="input" type="text" autocomplete="off" maxlength="400" aria-label="Tell the hero what to do or say" disabled></form>
+  <form id="form"><button class="stop" id="stop" type="button" hidden title="Stop the film; your playthrough is saved as of the clip on screen">Stop</button><input id="input" type="text" autocomplete="off" maxlength="400" aria-label="Tell the protagonist what to do or say" disabled></form>
 </main>
 
 <script>
@@ -310,8 +310,8 @@
   // ── What is drawn over the film ────────────────────────────────
   const cap = t => t ? t[0].toUpperCase() + t.slice(1) : '';
 
-  function setHud(h) {
-    $('hud').hidden = !h || !h.score_name;
+  function setOverlay(h) {
+    $('overlay').hidden = !h || !h.score_name;
     if (!h || !h.score_name) return;
     $('clockBox').hidden = !h.clock;
     $('clock').textContent = h.clock || '';
@@ -354,8 +354,8 @@
   }
 
   function onAir(item) {
-    const h = item.hud || {};
-    setHud(h);
+    const h = item.overlay || {};
+    setOverlay(h);
     (h.deeds || []).forEach(pop);
     if (h.outcome && h.outcome !== 'ongoing') inputFor('over');
   }
@@ -364,7 +364,7 @@
   function inputFor(mode) {
     const input = $('input');
     input.disabled = !(mode === 'play' || mode === 'paused');
-    input.placeholder = mode === 'play' ? `Tell ${session.hero || 'the hero'} what to do or say…`
+    input.placeholder = mode === 'play' ? `Tell ${session.protagonist || 'the protagonist'} what to do or say…`
       : mode === 'paused' ? 'Type to continue…' : mode === 'over' ? 'The quest is over.' : '';
   }
 
@@ -377,13 +377,13 @@
     const playing = film === 'playing', starting = film === 'starting';
     $('back').hidden = playing || starting;
     $('stop').hidden = !playing; $('stop').disabled = false;
-    inputFor(playing ? (s.hud && s.hud.outcome !== 'ongoing' ? 'over' : 'play') : film === 'paused' ? 'paused' : 'none');
+    inputFor(playing ? (s.overlay && s.overlay.outcome !== 'ongoing' ? 'over' : 'play') : film === 'paused' ? 'paused' : 'none');
     $('door').hidden = playing || film === 'ended';
     $('end').hidden = film !== 'ended';
     if (playing) return;
     clear();
     // The clock and the score stay in view over the door; the end card has its own.
-    setHud(film === 'ended' ? null : s.hud);
+    setOverlay(film === 'ended' ? null : s.overlay);
     if (film === 'ended') return showEnd(s.end || {});
     const fresh = !s.clip;
     $('go').textContent = starting ? 'Starting…' : fresh ? 'Begin' : 'Continue';

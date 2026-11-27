@@ -6,7 +6,7 @@ plain type, list or nested model. Validation against the world happens
 in `src/story/validator.py`, not here.
 
 Writer writes a **beat**: one action or state of the story that lasts a
-few clips. It rules first (what the hero attempts, whether it works, and
+few clips. It rules first (what the protagonist attempts, whether it works, and
 which of the world's truths decide that), then writes the clips. Each
 clip carries its own picture, the world changes that happen in it and
 what it claims for the quest's scoreboard (time skipped, objectives done,
@@ -75,7 +75,7 @@ class ObjectiveClaim(BaseModel):
 
 
 class DeedClaim(BaseModel):
-    """A deed the hero does in this clip, judged against the quest's
+    """A deed the protagonist does in this clip, judged against the quest's
     scoring guide: `deed` is how the player sees it ("saved the miller's
     chicken"), `kind` good or bad, `size` the guide's tier (code turns it
     into points), `evidence` what on screen shows it."""
@@ -136,11 +136,11 @@ class OwedOutcome(BaseModel):
 
 
 class Ruling(BaseModel):
-    """What the Writer decides before it writes a beat: what the hero
+    """What the Writer decides before it writes a beat: what the protagonist
     `attempt`s in it (the player's instruction, or what they are still
     doing; "" when they only wait), whether it works (`verdict`), and which
     of the world's truths and rules decide that (`because`).
-    `waits_for_player`: by the beat's end the hero has done what they were
+    `waits_for_player`: by the beat's end the protagonist has done what they were
     told, or reached a moment that needs the player's decision, and waits."""
 
     attempt: str
@@ -194,7 +194,7 @@ class Seed(BaseModel):
 
 class Notebook(BaseModel):
     """`world_moves` is what the world does next on its own, when the quest
-    says it does not wait for the hero: the move, when it comes, and how it
+    says it does not wait for the protagonist: the move, when it comes, and how it
     shows on screen ("" when the world waits)."""
 
     characters: list[CharacterPortrait] = Field(default_factory=list)

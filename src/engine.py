@@ -46,7 +46,7 @@ from src.llm import OpenAIBackend
 from src.models.config import Config
 from src.story.compiler import compile_clip
 from src.story.schemas import BeatPlan, EditorUpdate
-from src.story.scoreboard import Hud, hud
+from src.story.scoreboard import Overlay, overlay
 from src.story.validator import Report, apply_clip, apply_editor
 from src.story.player_memory import Input, Outcome
 from src.story.history import History
@@ -86,7 +86,7 @@ class Emitted(BaseModel):
     duration: float
     input: str = ""
     notes: str = ""
-    hud: Hud = Field(default_factory=Hud)
+    overlay: Overlay = Field(default_factory=Overlay)
 
 
 class Engine:
@@ -369,7 +369,7 @@ class Engine:
             return (f'The previous beat "{intent}" ({done} clip{"s" if done != 1 else ""}) was written in full; '
                     f"its last clip ends on: {self._last_end_state.rstrip('.')}.{answer}")
         return (f"The playthrough opens: the player takes over on this picture: {self._scene()}. Open from exactly "
-                "that picture; anyone it does not show enters it. Until the player says something, the hero waits "
+                "that picture; anyone it does not show enters it. Until the player says something, the protagonist waits "
                 "in the moment, as a person waits.")
 
     # ── Emit: one clip of the beat ──────────────────────────────────
@@ -554,7 +554,7 @@ class Engine:
             on_screen=[e.name if (e := world.resolve(eid)) else eid for eid in spec.on_screen],
             camera=world.shot or beat.framing, motion=spec.camera_motion, duration=duration, input=text,
             notes=self._format_notes(beat, i, report, notes, first=first),
-            hud=hud(world.scoreboard, self.quest, report.deeds),
+            overlay=overlay(world.scoreboard, self.quest, report.deeds),
         )
 
         self._last_end_state = spec.end_state

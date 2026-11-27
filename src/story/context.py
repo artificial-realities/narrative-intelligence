@@ -44,9 +44,9 @@ def format_quest(quest: Quest) -> str:
     if quest.tone:
         out.append(f"**Tone:** {quest.tone}")
     out.append(f"**The goal:** {quest.goal}")
-    hero = quest.hero
-    out.append(f"**The hero:** `{hero.id}` {hero.name}, whom the player guides."
-               + (f" Quirk: {hero.quirk}" if hero.quirk else ""))
+    protagonist = quest.protagonist
+    out.append(f"**The protagonist:** `{protagonist.id}` {protagonist.name}, whom the player guides."
+               + (f" Quirk: {protagonist.quirk}" if protagonist.quirk else ""))
     out += ["", "**Places** (each drawn from its look in World now):"]
     out += [f"- `{p.id}` {p.name}" + (f": {p.about}" if p.about else "") for p in quest.places]
     told = [t for t in quest.things if t.about]
@@ -63,8 +63,8 @@ def format_quest(quest: Quest) -> str:
     if quest.objectives:
         out += ["", "**Objectives** (steps towards the win):"]
         for o in quest.objectives:
-            kind = (f"hard: no win without it, by rule `{o.rule}`" if o.kind == "hard"
-                    else "intended: the path the author had in mind; any other way to the goal counts")
+            kind = (f"required: no win without it, by rule `{o.rule}`" if o.required
+                    else "the path the author had in mind; any other way to the goal counts")
             seen = ("hidden: never told to the player; only the hints point to it" if o.hidden
                     else "known: the player may have been told of it")
             out.append(f"- `{o.id}` ({kind}; {seen}): {o.text}" + (f" Where: {o.where}" if o.where else ""))
@@ -73,7 +73,7 @@ def format_quest(quest: Quest) -> str:
         out += [f"- `{h.id}` → {', '.join(f'`{x}`' for x in h.points_to) or 'nothing named'}: {h.text}"
                 + (f" Where: {h.where}" if h.where else "") for h in quest.hints]
     out += ["", "**Ways to lose:**"]
-    out += [f"- `{loss.id}`: {loss.text}" for loss in quest.losses]
+    out += [f"- `{loss.id}`: {loss.text}" for loss in quest.ways_to_lose]
     clock = quest.clock
     if clock.deadline is not None:
         out.append(f"- the deadline, {clock.label(clock.limit())}: "
@@ -86,8 +86,8 @@ def format_quest(quest: Quest) -> str:
             tier = getattr(tiers, size)
             out.append(f"- {size} {kind} deed ({_points(tier.points)}): " + ("; ".join(tier.examples) or "—"))
     out.append(f"- winning the quest: {_points(sc.win)}")
-    out += ["", "**The world waits for the hero.**" if quest.world_waits else
-            f"**The world does not wait for the hero.** {quest.world_moves}".rstrip()]
+    out += ["", "**The world waits for the protagonist.**" if quest.world_waits else
+            f"**The world does not wait for the protagonist.** {quest.world_moves}".rstrip()]
     return "\n".join(out)
 
 
@@ -108,8 +108,8 @@ def format_scoreboard(world: WorldModel, quest: Quest) -> str:
             if done is not None:
                 out.append(f"- `{o.id}`: done at clip {done.clip}" + (f" ({done.evidence})" if done.evidence else ""))
             else:
-                out.append(f"- `{o.id}`: not done ({'hard' if o.kind == 'hard' else 'intended'}"
-                           f"{', hidden' if o.hidden else ''})")
+                tags = ", ".join(t for t, on in (("required", o.required), ("hidden", o.hidden)) if on)
+                out.append(f"- `{o.id}`: not done" + (f" ({tags})" if tags else ""))
     name = quest.scoring.name
     if board.deeds:
         out.append(f"Deeds so far ({name} {board.deed_points():+d}; each counts once, and the same deed again "
@@ -163,7 +163,7 @@ def format_notebook(world: WorldModel) -> str:
         for s in nb.seeds:
             out.append(f"- {s.seed} → {s.potential}")
     if nb.world_moves:
-        out.append(f"\n**The world's next moves** (on its own, while the hero is busy or waiting)\n{nb.world_moves}")
+        out.append(f"\n**The world's next moves** (on its own, while the protagonist is busy or waiting)\n{nb.world_moves}")
     if nb.intentions:
         out.append(f"\n**Loose intentions**\n{nb.intentions}")
     return "\n".join(out)

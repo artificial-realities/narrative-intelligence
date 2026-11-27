@@ -32,7 +32,7 @@ from src.playthrough import Playthrough, SavesError
 from src.preflight import check_quest, check_setup
 from src.runner import run_live
 from src.saves import Saves
-from src.story.scoreboard import hud
+from src.story.scoreboard import overlay
 from src.story.world import WorldModel
 from src.util.media import last_frame_png
 from src.web import WebScreen
@@ -114,10 +114,10 @@ class App:
         world = p.world if p is not None else WorldModel.from_quest(quest)
         last = p.last if p is not None else None
         out.update({
-            "quest": quest.id, "title": quest.title, "briefing": quest.briefing, "hero": quest.hero.name,
+            "quest": quest.id, "title": quest.title, "briefing": quest.briefing, "protagonist": quest.protagonist.name,
             "clip": last.clip if last else 0, "still": self.config.video_enabled,
             "last": last.action if last else "",
-            "hud": hud(world.scoreboard, quest).model_dump(),
+            "overlay": overlay(world.scoreboard, quest).model_dump(),
             "best": self.saves.standing(quest.id).best,
             "end": self._end_card(p) if p is not None and p.finished else None,
         })

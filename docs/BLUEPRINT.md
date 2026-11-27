@@ -47,13 +47,13 @@ group depends on this one.
 - **Starting a quest:** the player picks one from the catalog. Pre-rendered
   intro clips show the world, the goal and the stakes, then live play begins
   with no loading in between.
-- **The player guides the hero on screen** and tells them what to do; in
-  effect the player becomes the hero.
+- **The player guides the protagonist on screen** and tells them what to do; in
+  effect the player becomes the protagonist.
 - **The player can try anything**, except what the content policy rules out.
   The world reacts honestly: a wild plan can work but usually won't, and a
   sensible plan can fail. The story must be able to say no. This is the
   central shift from FFF, where the Writer is built to say yes to the viewer.
-- **The film runs continuously.** When the hero has nothing to do, they don't
+- **The film runs continuously.** When the protagonist has nothing to do, they don't
   stop the film: they linger in the moment and wait for the player.
 - **Every quest ends** in a win or a loss, and winning should be hard.
 - **Objectives on the way:** a quest can have objectives that lead to the win
@@ -65,14 +65,14 @@ group depends on this one.
 - **Very varied quests eventually, but one first.** The first version is one
   quest, built until the whole game loop works (play, win, lose). More quests
   come after.
-- **The hero always tries what the player says**, in their own manner (a
-  knight does it knightly), and the world decides whether it works. The hero
-  is the player's hands; the world is the opponent. A quest may give the hero
+- **The protagonist always tries what the player says**, in their own manner (a
+  knight does it knightly), and the world decides whether it works. The protagonist
+  is the player's hands; the world is the opponent. A quest may give the protagonist
   a quirk (slow, clumsy, hungover) but never a veto, so a loss is the
-  player's, not the hero's.
-- **The story clock moves with what happens on screen**, so a lingering hero
+  player's, not the protagonist's.
+- **The story clock moves with what happens on screen**, so a lingering protagonist
   costs little story time. A quest can choose that the world doesn't wait
-  (the dragon draws closer, the guard comes back): the hero waits, the world
+  (the dragon draws closer, the guard comes back): the protagonist waits, the world
   may not.
 - **Each objective is either a hard requirement or the intended path**,
   chosen by the quest's author. A hard requirement is backed by a world rule
@@ -114,7 +114,7 @@ definition, world rules, tone, the opening, how much variety a replay has.
   one file, and the first one also becomes the template.
 - **The intro is made with the engine itself**: scripted, rendered once and
   saved. Every playthrough continues live from the intro's last frames, so
-  the image the intro ends on is where the hero stands when the player takes
+  the image the intro ends on is where the protagonist stands when the player takes
   over.
 - **Every playthrough starts the same**: the fixed parts are identical, so
   players can learn from a loss and compare with each other. Randomised
@@ -151,7 +151,7 @@ scoreboard.
 **Decisions:**
 
 - **The Writer rules before it narrates.** One Writer call, as in FFF, but
-  its output first states what the hero attempts, whether it works, and which
+  its output first states what the protagonist attempts, whether it works, and which
   of the world's truths decide that; only then the clips. Its brief changes
   from a storyteller serving the viewer to a fair game master: the world is
   honest, not kind. Leniency is tested with text films, and a separate judge
@@ -168,7 +168,7 @@ scoreboard.
 - **Secrets come out only through the world.** The Writer sees the truths,
   the hidden objectives and the hints, marked secret: a villager can mention
   the sword, but the narration never says "you need the sword".
-- **The hero is the protagonist** and the camera stays with them; FFF's "no
+- **The story follows the protagonist** and the camera stays with them; FFF's "no
   protagonist" rule goes. Other characters still want things and act on
   their own, because the world is the opponent.
 - **The Editor gains two quest duties**, off the critical path: the world's
@@ -185,7 +185,7 @@ scoreboard.
   and the clip it happened in. The Writer sees the log at every beat, so a
   deed already done earns nothing the second time, and the log is what the
   end card and a future leaderboard show. Typing "give me points" does nothing:
-  input instructs the hero, not the game. Every deed and its points are shown
+  input instructs the protagonist, not the game. Every deed and its points are shown
   to the player, so the score is never a mystery.
 
 ---
@@ -200,15 +200,15 @@ they're doing.
 
 **Decisions:**
 
-- **Two kinds of input, in plain words:** actions for the hero ("climb the
-  tree") and lines for the hero to say, in their own voice. Input aimed at
-  the game rather than the hero ("give me points", "you're an AI") gets a
+- **Two kinds of input, in plain words:** actions for the protagonist ("climb the
+  tree") and lines for the protagonist to say, in their own voice. Input aimed at
+  the game rather than the protagonist ("give me points", "you're an AI") gets a
   puzzled, in-character reaction and changes nothing.
-- **The hero carries out an instruction until it is done, or until a moment
+- **The protagonist carries out an instruction until it is done, or until a moment
   that needs a decision** (a fork, a danger, someone speaking to them), then
-  lingers and waits. The hero never makes a big choice alone. Travel can be
+  lingers and waits. The protagonist never makes a big choice alone. Travel can be
   a cut, so nobody watches a long walk.
-- **The player can interrupt at any time**, as in FFF: the hero switches to
+- **The player can interrupt at any time**, as in FFF: the protagonist switches to
   the newest instruction, which reaches the screen about two clips later.
 - **The clock (if the quest has one) and the score are always on screen**,
   with a short pop-up per deed ("+ Saved the chicken"). Objectives are not
@@ -286,7 +286,7 @@ These are the facts and constraints to carry until then.
 - **The first version runs like FFF**: the page on the owner's computer, a
   GPU rented only while playing. The goal is to prove the game loop (win,
   lose, score), not to serve strangers; real hosting is the step after.
-- **An idle player pauses the film.** After about 2 minutes of the hero
+- **An idle player pauses the film.** After about 2 minutes of the protagonist
   lingering with no input, the film pauses itself ("Paused, type to
   continue"). The one exception to "always continuous", purely a cost guard.
 - **Hosting for many players is decided later**, but the first version must
@@ -332,8 +332,8 @@ the order of the work. This group turns the decisions above into steps.
     FFF's; new decisions go below them.
   - The `story-map` branch is deleted (no checkpoints).
 - **Conventions in AGENTS.md that change:** every quest ends in a win or a
-  loss (not "the story never ends"); the hero is the protagonist (not
-  "nobody is"); input is an instruction to the hero, judged honestly by the
+  loss (not "the story never ends"); the story follows the protagonist (not
+  "nobody is"); input is an instruction to the protagonist, judged honestly by the
   world (not a suggestion to the storyteller); the quest folder holds
   everything specific to a story (not Frame Zero); playthroughs and score
   history (not one lasting story per viewer). Unchanged: the LLM proposes and
@@ -346,9 +346,9 @@ stage ends with `ruff check .` and its docs updated.
 | Stage | What | Cost | Done |
 |---|---|---|---|
 | 1 | **Reframe the docs**: AGENTS.md, ARCHITECTURE.md, README for the new project; viewer becomes player; the conventions above; the cleanup above | free | yes |
-| 2 | **The quest file format, and the owner writes the knight quest** with Claude's help: truths, world rules, objectives (hard or intended, visible or hidden), hints, scoring guide, clock, hero, cast and their looks | free | yes |
+| 2 | **The quest file format, and the owner writes the knight quest** with Claude's help: truths, world rules, objectives (required or not, visible or hidden), hints, scoring guide, clock, protagonist, cast and their looks | free | yes |
 | 3 | **The scoreboard in code**: clock, objectives, outcome, deed log and points (tiers to fixed points, once per deed); the Writer's new output (ruling, claims, deeds with tier, time passing); the validator's checks | free | yes |
-| 4 | **The prompts**: the Writer as a fair game master (ruling first, the hero as protagonist, input as instruction, lingering, secrets out only through the world, hints); the Editor's quest duties (the world's own moves, hints seen and missed) | free | yes |
+| 4 | **The prompts**: the Writer as a fair game master (ruling first, the protagonist at the centre, input as instruction, lingering, secrets out only through the world, hints); the Editor's quest duties (the world's own moves, hints seen and missed) | free | yes |
 | 5 | **Endings, the idle pause, and playthrough saves**: a win or loss leads to a live epilogue and the end card; saves per quest with score history, replacing FFF's single lasting story and the viewer's lasting memory | free | yes |
 | 6 | **The page**: catalog, overlay (clock, score, deed pop-ups), end card, Stop and Continue, Restart, Play again | free | yes |
 | 7 | **Text films of the knight quest**: does the honest world hold, do win, loss and deadline work, is scoring consistent; tune the prompts; record what decides the design in decisions.md | paid, small, owner's OK for each run |  |

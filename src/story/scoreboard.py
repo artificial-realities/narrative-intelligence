@@ -4,7 +4,7 @@ The Writer claims; code checks the mechanics and keeps the record
 (`validator.apply_clip`). The scoreboard holds:
 
 - **the story clock**: story seconds since the quest began. Every clip
-  adds its own length, so a hero who lingers costs little story time, and
+  adds its own length, so a protagonist who lingers costs little story time, and
   a clip may skip time at its start (`minutes_pass`), as a cut to later
   does. When the clock reaches the quest's deadline the quest is lost, by
   itself, whatever is happening.
@@ -14,7 +14,7 @@ The Writer claims; code checks the mechanics and keeps the record
   against the quest's scoring guide, the fixed points code gave that size
   and the clip it happened in. The same deed counts once.
 - **the outcome**: ongoing, won or lost, at which clip and why. No win
-  while a hard objective is not done; a finished quest stays finished.
+  while a required objective is not done; a finished quest stays finished.
   After it comes the epilogue; once its last clip is emitted the
   playthrough is `finished`.
 
@@ -93,8 +93,8 @@ class Scoreboard(BaseModel):
         return any(d.objective == objective for d in self.done)
 
     def unmet(self, quest: Quest) -> list[str]:
-        """The hard objectives not done yet: no win while there are any."""
-        return [o.id for o in quest.hard() if not self.is_done(o.id)]
+        """The required objectives not done yet: no win while there are any."""
+        return [o.id for o in quest.required() if not self.is_done(o.id)]
 
     def counted(self, deed: str) -> Deed | None:
         """The logged deed this one repeats, if any."""
@@ -130,7 +130,7 @@ def left_label(seconds: int | None) -> str:
     return span(-(-seconds // 60) * 60) + " left" if seconds > 0 else "time is up"
 
 
-class Hud(BaseModel):
+class Overlay(BaseModel):
     """What the page shows over a clip: the clock (when the quest has a
     deadline) and how much time is left, the score, the deeds this clip
     scored, and the outcome."""
@@ -143,9 +143,9 @@ class Hud(BaseModel):
     outcome: Outcome = "ongoing"
 
 
-def hud(board: Scoreboard, quest: Quest, deeds: list[Deed] = ()) -> Hud:
+def overlay(board: Scoreboard, quest: Quest, deeds: list[Deed] = ()) -> Overlay:
     left = quest.clock.left(board.seconds)
-    return Hud(
+    return Overlay(
         clock=quest.clock.label(board.seconds) if left is not None else "",
         left=left_label(left),
         score_name=quest.scoring.name, score=board.score(quest),
