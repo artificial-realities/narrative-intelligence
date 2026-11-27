@@ -8,7 +8,9 @@ continue, never the rendered video:
     story.json            format, id, kind (video, or text for testing),
                           the quest's id, which playthrough of it this is
     quest/                the quest it began from (its quest file and the
-                          images it names), copied once
+                          images it names), copied once, with its rendered
+                          intro's last frames (`intro/last_frames.mp4`),
+                          which a video playthrough's first clip continues
     player.jsonl          the player's memory (`src/story/player_memory.py`)
     clips.jsonl           every clip the player saw, one per line
     history.jsonl         Editor's summaries and checkpoints, one per line
@@ -41,6 +43,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from src import intro
 from src.models.quest import QUEST_FILE, Quest
 from src.story.history import History
 from src.story.player_memory import PlayerMemory
@@ -144,6 +147,10 @@ class Playthrough:
         for name in {quest.start.reference_image, quest.still} - {""}:
             (copy / name).parent.mkdir(parents=True, exist_ok=True)
             write_synced(copy / name, quest.image(name).read_bytes())
+        intro_frames = intro.frames(quest)
+        if intro_frames is not None:
+            (copy / intro.FOLDER).mkdir()
+            write_synced(copy / intro.FOLDER / intro.LAST_FRAMES, intro_frames.read_bytes())
         manifest = Manifest(id=uuid.uuid4().hex, kind=kind, quest=quest.id, number=number)
         write_synced(building / "story.json", manifest.model_dump_json(indent=2).encode("utf-8"))
         if root.exists():
@@ -182,6 +189,13 @@ class Playthrough:
         self.last = self.world.clips[-1] if self.world.clips else None
         if self.finished:
             self._record_score(self.world.scoreboard, clips=self.last.clip if self.last else 0)
+
+    def intro_frames(self) -> Path | None:
+        """The rendered intro's last frames, which a video playthrough's first
+        clip continues from (None: the quest had no rendered intro when the
+        playthrough began)."""
+        path = self.quest.folder / intro.FOLDER / intro.LAST_FRAMES if self.quest.folder is not None else None
+        return path if path is not None and path.exists() and self.manifest.kind == "video" else None
 
     def start_image(self) -> Path | None:
         """The quest's first picture, as it was copied into the playthrough."""

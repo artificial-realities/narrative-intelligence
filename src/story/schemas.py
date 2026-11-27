@@ -99,7 +99,8 @@ class ClipSpec(BaseModel):
 
     For the scoreboard: `objectives_done` and `deeds` in this clip, and
     `ending` when the quest is won or lost in it, with `ending_why` (how
-    the goal was reached, or which way it was lost)."""
+    the goal was reached, or which way it was lost) and, for a loss,
+    `ending_loss`: the id of the quest's way to lose that it shows."""
 
     cut_to: str = ""
     minutes_pass: int = 0
@@ -114,6 +115,7 @@ class ClipSpec(BaseModel):
     deeds: list[DeedClaim] = Field(default_factory=list)
     ending: Literal["none", "won", "lost"] = "none"
     ending_why: str = ""
+    ending_loss: str = ""
 
     def action_text(self) -> str:
         text = " ".join(self.action.split())

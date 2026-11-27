@@ -233,8 +233,11 @@ class LtxvI2V(I2VBackend):
             window = self._tail_frames(self._last_clip, self.continuity_frames) if self._last_clip else []
             if window:
                 payload["window_frames"] = window
-            else:
+            elif self._seed_image_path:
                 payload["reference_image"] = self._encode_reference(self._seed_image_path)
+            else:
+                # No picture to begin from (an intro rendered from its words).
+                payload["text_only"] = True
         if clip_id is not None:
             payload["clip_id"] = clip_id
         if parent_clip_id is not None:

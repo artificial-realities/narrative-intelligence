@@ -28,6 +28,7 @@ Routes:
     POST /restart           {}: a new playthrough of the open quest (Restart, Play again)
     POST /stop              {}: stop the film, saved as of the clip on air
     POST /input             {"text": "..."} (at most MAX_INPUT_CHARS) → the next plan
+    POST /skip              {}: skip the rest of the intro (once the player has seen it)
     GET  /clips/N.mp4       the clip that played as clip N (Range requests supported)
 
 A quest id from a request is only ever looked up among the loaded quests;
@@ -100,6 +101,7 @@ class WebScreen(Screen):
             web.post("/restart", self._restart),
             web.post("/stop", self._stop),
             web.post("/input", self._input),
+            web.post("/skip", self._skip_intro),
             web.get("/clips/{clip}.mp4", self._clip),
         ])
         self._runner = web.AppRunner(app, access_log=None)
@@ -122,6 +124,7 @@ class WebScreen(Screen):
         self._clips = {}
         self._inputs = asyncio.Queue()
         self._arrived.clear()
+        self._skip.clear()
         self.taken = []
         self._ended = False
         self.status_changed()
@@ -151,7 +154,7 @@ class WebScreen(Screen):
         self.started_at = time.time()
         self.played += 1
         self._broadcast("playing", self._item_json(item, started_at=self.started_at))
-        await self._hold(item.duration)
+        await self._hold(item.duration, skippable=item.intro)
 
     async def stop(self) -> None:
         """The film ended; the server stays up for the next one."""
@@ -245,6 +248,12 @@ class WebScreen(Screen):
         self.push_input(text)
         logger.info("player input: %s", text)
         return web.json_response({"ok": True})
+
+    async def _skip_intro(self, request: web.Request) -> web.Response:
+        body = await _json_object(request)
+        if isinstance(body, web.Response):
+            return body
+        return _answer(self.app.skip_intro())
 
     async def _clip(self, request: web.Request) -> web.StreamResponse:
         try:

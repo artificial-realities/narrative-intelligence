@@ -10,23 +10,25 @@ Project facts and rules for coding agents (and humans). The plan everything foll
 
 It is built on the engine of Freedom from Finality (FFF), an endless film steered by typing. Two LLM roles carry over: **Writer** (the creative voice and, here, the fair game master: one beat per call on the critical path) and **Editor** (memory and intuition, off the critical path on a slow clock). They write the story over a typed world model; a deterministic engine validates and applies what they write; LTX-2.5 renders each 6-second clip, with its sound, just in time on a GPU server. The orchestration is one mechanism under exploration, not the definition of the project: treat it as replaceable.
 
-**Where the work stands.** The code is being changed from FFF's endless film into quests, in the order of work in [docs/BLUEPRINT.md](docs/BLUEPRINT.md) (group 8). Stages 1-6 are done: the docs, the quest folder, the scoreboard (the clock, objectives, deeds and outcome, and the Writer's ruling and claims), the prompts (the Writer as a fair game master, the Editor's quest duties), endings with a live epilogue, the idle pause, saves per quest with score history, and the page (catalog, clock and score, deed pop-ups, end card). Stage 7's first round is done: sixteen text films of the draft knight quest, the prompts tuned from them, and what they found and what is still open in docs/decisions.md (above all a veto: the protagonist refuses to break a vow at no reasoning). Stages 8 and 9 need a rented GPU. Each stage updates this file.
+**Where the work stands.** The code is being changed from FFF's endless film into quests, in the order of work in [docs/BLUEPRINT.md](docs/BLUEPRINT.md) (group 8). Stages 1-6 are done: the docs, the quest folder, the scoreboard (the clock, objectives, deeds and outcome, and the Writer's ruling and claims), the prompts (the Writer as a fair game master, the Editor's quest duties), endings with a live epilogue, the idle pause, saves per quest with score history, and the page (catalog, clock and score, deed pop-ups, end card). Stage 7 has had two rounds of text films of the draft knight quest, the prompts tuned from them; what they found and what is still open is in docs/decisions.md (above all: at no reasoning the protagonist can refuse an order that breaks a vow; at `low` he does not, at some latency, which waits for the owner). Stage 8's code is done (the intro script, `main.py intro`, playing it, skipping it once seen, live play continuing from it), checked with text films and a stand-in renderer; rendering the knight's intro and stage 9's video playthroughs need a rented GPU and the owner's OK. Each stage updates this file.
 
 `configs/video.yaml` is how it is played (it needs the LTX-2.5 server on an 80 GB NVIDIA GPU, best with the client on the same machine). `configs/text.yaml` is a testing tool, never for players: the story as text, no GPU, only an OpenAI key, played in its own test folder under `logs/`, never the player's.
 
 ## Repository map
 
 ```
-main.py                    # check | play (the page: the catalog, a quest, Begin or Continue) | adopt; --config,
-                           # --saves, --quests, --quest, --clips, --log-dir, --host, --port
+main.py                    # check | play (the page: the catalog, a quest, Begin or Continue) | adopt | intro
+                           # (status, show, render, keep); --config, --saves, --quests, --quest, --clips, --log-dir,
+                           # --host, --port
 src/
   app.py                   # the session: the open quest, Begin or Continue, Stop, Restart, the idle pause, the end
                            # card, a stop with no page open
   saves.py                 # the player's saves: each quest's score history and current playthrough, the lock, adopt
   playthrough.py           # one playthrough on disk: begin, resume, commit as of each aired clip, crash recovery,
                            # its score record when it finishes
-  runner.py                # run_live: the film loop (just-in-time render, the player's interrupts, commit on air,
-                           # the ending and the idle pause)
+  runner.py                # run_live: the film loop (the intro first, just-in-time render, the player's
+                           # interrupts, commit on air, the ending and the idle pause)
+  intro.py                 # a quest's intro: its prompts, rendering takes and keeping the best, playing it
   engine.py                # Engine: plan a beat, emit its clips, roll back, the epilogue, the Editor clock
   agents/                  # writer.py (BeatPlan per beat), editor.py (EditorUpdate)
   prompts/                 # writer.*.md, editor.*.md, policy.md (the content policy, the same in every quest)
@@ -36,13 +38,14 @@ src/
   i2v/                     # the renderer boundary, the LTX-2.5 HTTP client, the clip shape
   llm/                     # the OpenAI backend
   playback/screen.py       # Playable + Screen: the loop's boundary to the page
-  web/                     # WebScreen (aiohttp: SSE, catalog, open/play/restart/stop, /input, stills, clips) +
+  web/                     # WebScreen (aiohttp: SSE, catalog, open/play/restart/stop, /input, /skip, stills, clips) +
                            # page.html (the catalog, the film, the clock and score, deed pop-ups, the end card)
   preflight.py             # setup checks (`main.py check`)
   util/                    # durable writes, media probe, prompt loader, transcript, timing log
 configs/                   # text.yaml · video.yaml
 quests/<id>/quest.yaml     # a quest: one file (truths, rules, objectives, hints, scoring, clock, protagonist, cast,
-                           # places, things) in a folder with its images; knight/ is a draft to be rewritten
+                           # places, things, the intro's script) in a folder with its images and its rendered intro
+                           # (intro/); knight/ is a draft to be rewritten
 docs/                      # BLUEPRINT.md (the plan) · ARCHITECTURE.md (how) · decisions.md (why)
 SETUP.md                   # for an agent setting someone up: keys, renting the GPU, what it costs
 server/                    # the LTX-2.5 server for the GPU box, and vast_run.sh to rent one; see server/README.md
@@ -60,11 +63,16 @@ python main.py check                                   # the setup, the quests a
                                                        # probes the LTX-2.5 server's /health (free); exit 1
                                                        # names what is missing
 python main.py check --config configs/text.yaml        # the same without a server (text, for testing)
+python main.py intro show --quest quests/knight        # the intro's compiled prompts (free); `status` what is kept
 
 # Paid once a film starts: these call OpenAI (see the rules below)
 python main.py play                                    # the page at http://127.0.0.1:8765/; a film (video)
                                                        # starts when Begin or Continue is pressed
 python main.py play --config configs/text.yaml         # testing: the quests as text, in logs/test-saves
+
+# Needs the LTX-2.5 server (a rented GPU: see the rules below)
+python main.py intro render --clip 1 --takes 3         # takes of an intro clip, each with a strip of its frames
+python main.py intro keep --clip 1 --take 2            # keep one; the next clip's takes continue from it
 ```
 
 `--clips N` bounds each film; Stop ends one (as do the quest's epilogue, the idle pause and a minute with no page open), Ctrl+C the session. Python 3.11+. There is no formatter or type checker; don't reformat files you aren't changing.
@@ -93,7 +101,7 @@ python main.py play --config configs/text.yaml         # testing: the quests as 
 - **The story follows the protagonist.** The camera stays with them; other characters still want things and act on their own, because the world is the opponent.
 - **Input is an instruction to the protagonist, judged honestly by the world.** The protagonist always tries what the player says, in their own manner, and never makes a big choice alone; the world decides whether it works, and the story must be able to say no. Input aimed at the game rather than the protagonist ("give me points") gets a puzzled, in-character reaction and changes nothing.
 - **The author describes the world's truths, not the solutions.** Any plan that uses the truths can work, planned or not; a wild plan is paid for within the world. Secrets (truths, hidden objectives) come out only through the world, never in the narration.
-- **The quest folder holds everything specific to a quest** (its one quest file, its images, later its intro). Prompts, schemas, compiler and engine are story-agnostic; what holds in every quest is the content policy (`src/prompts/policy.md`).
+- **The quest folder holds everything specific to a quest** (its one quest file, its images, its rendered intro). Prompts, schemas, compiler and engine are story-agnostic; what holds in every quest is the content policy (`src/prompts/policy.md`).
 - **Playthroughs and score history.** Each playthrough starts fresh and can be stopped and continued; nothing carries over between playthroughs except the player's score history (each past playthrough's outcome, score and deed log). No checkpoints or rewinding.
 - **State & responses**: Pydantic v2 `BaseModel`, not `TypedDict` or raw dicts. The world model (`src/story/world.py`) is the system of record for the story. Structure lives in fields (ids, kind, presence, place, gone); an entity's pose and condition are one line of prose by decision (decisions.md, "One line of prose per entity"), which code never parses.
 - **Agents** are async functions, not classes. They read prompt sections from `src/story/context.py` and return schema instances; only `src/story/validator.py` mutates the world.
@@ -106,7 +114,7 @@ python main.py play --config configs/text.yaml         # testing: the quests as 
 - **A product, not a research harness.** Experiments, benchmarks and evaluation tooling stay out of the repository; what one decides goes into `docs/decisions.md` in a few lines with its numbers. Comments say why in plain words, without tracker IDs or dates.
 - **Safe by default.** The page and the LTX-2.5 server listen on `127.0.0.1` and have no login; never change that default or document public hosting as safe. The app writes only under `--log-dir` and the saves folder, and prunes only `logs/films/` (the newest 20 films are kept); a value from a request never becomes a path. No telemetry or third-party calls.
 - **Many players later, one now.** The first version runs like FFF, on the owner's computer with a GPU rented while playing; don't build hosting yet, but don't assume there is only ever one player either.
-- **One clip shape, one continuous picture.** `clip_seconds` becomes the run's one shape (`src/i2v/shape.py`), which every consumer reads and the server must have warmed. Only a playthrough's first clip is seeded from an image; a resume continues from the frames saved with the last clip; never re-seed mid-film (it resets costume, props and position).
+- **One clip shape, one continuous picture.** `clip_seconds` becomes the run's one shape (`src/i2v/shape.py`), which every consumer reads and the server must have warmed. Only a playthrough's first clip is seeded from an image, or continues the quest's rendered intro; a resume continues from the frames saved with the last clip; never re-seed mid-film (it resets costume, props and position).
 - **Saves belong to the player.** They hold the story as of the last clip the player saw, never the rendered video (clips are deleted once played; only the frames the next clip continues from are kept). Only the saves code and the player's memory write to them, durably (`src/util/durable.py`); keep them portable (relative paths, JSON, JSON lines, a format number).
 
 ## Definition of done

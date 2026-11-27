@@ -34,6 +34,8 @@ class Playable(BaseModel):
     # What the page shows over the clip once it is on air (`scoreboard.Overlay`):
     # the clock, the score, the deeds this clip scored, the outcome.
     overlay: dict = Field(default_factory=dict)
+    # Part of the quest's intro, played before the first live clip (`src.intro`).
+    intro: bool = False
 
 
 class Screen(ABC):
@@ -48,6 +50,8 @@ class Screen(ABC):
         self.taken: list[int] = []
         # Set by the live loop: a non-blank input arrived (id, text).
         self.on_input: Callable[[int, str], None] | None = None
+        # Set when the player skips the intro: the intro item on air ends.
+        self._skip = asyncio.Event()
 
     async def start(self) -> None:
         """Bring the surface up before the first clip."""
@@ -98,5 +102,19 @@ class Screen(ABC):
         if self.on_input is not None and text.strip():
             self.on_input(self._input_no, text.strip())
 
-    async def _hold(self, seconds: float) -> None:
-        await asyncio.sleep(max(0.0, seconds))
+    def skip_intro(self) -> None:
+        """The player skips the intro: what is left of it does not play."""
+        self._skip.set()
+
+    @property
+    def intro_skipped(self) -> bool:
+        return self._skip.is_set()
+
+    async def _hold(self, seconds: float, *, skippable: bool = False) -> None:
+        if not skippable:
+            await asyncio.sleep(max(0.0, seconds))
+            return
+        try:
+            await asyncio.wait_for(self._skip.wait(), max(0.0, seconds))
+        except asyncio.TimeoutError:
+            pass

@@ -23,9 +23,10 @@ import logging
 import mimetypes
 from pathlib import Path
 
+from src import intro
 from src.agents.writer import WriterFailed
 from src.i2v.ltxv import ReferenceRefused
-from src.i2v.shape import RendererNotReady
+from src.i2v.shape import ClipShape, RendererNotReady
 from src.models.config import Config
 from src.models.quest import Quest, QuestError, span
 from src.playthrough import Playthrough, SavesError
@@ -115,6 +116,7 @@ class App:
         last = p.last if p is not None else None
         out.update({
             "quest": quest.id, "title": quest.title, "briefing": quest.briefing, "protagonist": quest.protagonist.name,
+            "intro": bool(self._intro(quest, p)), "intro_skippable": self.saves.intro_seen(quest.id),
             "clip": last.clip if last else 0, "still": self.config.video_enabled,
             "last": last.action if last else "",
             "overlay": overlay(world.scoreboard, quest).model_dump(),
@@ -149,6 +151,7 @@ class App:
         frames = self.playthrough.last_frames if self.playthrough is not None else None
         if frames is None:
             path = self.playthrough.start_image() if self.playthrough is not None else self.quest.reference_image()
+            path = path or self.quest.still_image()
             return (path, _image_type(path)) if path is not None and path.exists() else None
         try:
             key = (str(frames), frames.stat().st_mtime)
@@ -212,6 +215,16 @@ class App:
         self.screen.status_changed()
         return None
 
+    def skip_intro(self) -> tuple[int, str] | None:
+        """The player skips the rest of the intro: only once they have
+        watched it to its end before."""
+        if self.film not in ON_FILM or self.quest is None:
+            return 409, "no film is playing"
+        if not self.saves.intro_seen(self.quest.id):
+            return 409, "the intro can be skipped once it has been watched"
+        self.screen.skip_intro()
+        return None
+
     def stop(self) -> None:
         """The film ends, saved as of the clip on air."""
         self._stop_asked = True
@@ -251,7 +264,9 @@ class App:
             self._back(f"Could not open your playthrough: {exc}")
             return
         playthrough = self.playthrough
-        findings = check_setup(self.config, probe_server=False) + check_quest(self.config, playthrough.quest)
+        findings = check_setup(self.config, probe_server=False) + check_quest(
+            self.config, playthrough.quest,
+            continues=playthrough.intro_frames() is not None or playthrough.last_frames is not None)
         errors = [f.message for f in findings if f.level == "error"]
         if errors:
             self._back("The film cannot start: " + " ".join(errors))
@@ -262,8 +277,16 @@ class App:
         self.film = "playing"
         self.screen.status_changed()
         self.pages_changed(self.screen.pages)
+        opening = self._intro(quest, playthrough)
+
+        def intro_end(completed: bool) -> None:
+            if completed:
+                self.saves.mark_intro_seen(quest.id)
+                self.screen.status_changed()
+
         film = asyncio.create_task(run_live(config=self.config, playthrough=playthrough, log_dir=self.log_dir,
-                                            screen=self.screen, max_clips=self.max_clips, first_input=first_input))
+                                            screen=self.screen, max_clips=self.max_clips, first_input=first_input,
+                                            intro=opening, on_intro_end=intro_end))
         self._film = film
         try:
             await asyncio.wait({film})
@@ -280,6 +303,11 @@ class App:
         if playthrough.finished:
             # The epilogue's last clip aired and was saved.
             self._back("", film="ended")
+        elif ended == "paused" and not self._stop_asked and self.screen.has_input():
+            # The player typed while the pause was settling: the film goes on
+            # at once, and what they typed is owed to it.
+            self._back("", film="paused")
+            self.play()
         elif ended == "paused" and not self._stop_asked:
             self._back("Paused: nobody was steering. Type to continue.", film="paused")
         elif isinstance(exc, (RendererNotReady, ReferenceRefused)):
@@ -295,6 +323,23 @@ class App:
                        "your playthrough is saved as of the clip on air.")
         else:
             self._back("")
+
+    def _intro(self, quest: Quest, playthrough: Playthrough | None) -> list:
+        """What a playthrough's first film plays before live play: the
+        quest's rendered intro, when the playthrough began from it (video),
+        or its words (text); nothing once the playthrough has a clip."""
+        if quest.intro is None or (playthrough is not None and playthrough.last is not None):
+            return []
+        shape = ClipShape.from_config(self.config)
+        if not self.config.video_enabled:
+            return intro.playables(quest, video=False, seconds=shape.delivered_seconds)
+        made = intro.frames(quest)
+        # Before the first Begin, what a playthrough beginning now would play.
+        began = playthrough.intro_frames() if playthrough is not None else made
+        if began is None or made is None or began.read_bytes() != made.read_bytes():
+            return []
+        return intro.playables(quest, video=True, seconds=shape.delivered_seconds,
+                               overlap_seconds=shape.overlap_seconds)
 
     def _reload(self) -> None:
         """The playthrough as saved, for what the page shows between films."""

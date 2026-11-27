@@ -216,6 +216,13 @@ def _check_quest(clips: list[ClipSpec], world: WorldModel, quest: Quest, r: Repo
                     "The world's rules make the goal unreachable without it: rule the attempt again by them, "
                     "and neither show nor claim the win",
                 )
+        if clip.ending == "lost" and quest.loss(clip.ending_loss) is None:
+            r.violations.append(
+                f"{where}: a loss is claimed as {clip.ending_loss or 'nothing'!r}, which is not one of the "
+                "quest's ways to lose. Name the way it shows by its id; running out of time is not one: code "
+                "ends the quest by itself when the clock reaches the deadline, so neither show nor claim it early",
+            )
+            continue
         if clip.ending != "none":
             ended = True
             if ci < len(clips):
@@ -553,6 +560,8 @@ def _apply_quest(clip: ClipSpec, world: WorldModel, quest: Quest, r: Report, *, 
             board.end("won", clip=clip_no, why=why)
             r.ended = "won"
             r.applied.append("the quest is won" + (f": {why}" if why else ""))
+    elif clip.ending == "lost" and quest.loss(clip.ending_loss) is None:
+        r.warnings.append(f"loss refused: {clip.ending_loss or 'no way to lose'!r} is not one of the quest's")
     elif clip.ending == "lost":
         board.end("lost", clip=clip_no, why=why)
         r.ended = "lost"

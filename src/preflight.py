@@ -17,6 +17,7 @@ import sys
 import tempfile
 from dataclasses import dataclass
 
+from src import intro
 from src.models.config import Config
 from src.models.quest import Quest
 
@@ -58,14 +59,25 @@ def check_setup(config: Config, *, probe_server: bool = True) -> list[Finding]:
     return found
 
 
-def check_quest(config: Config, quest: Quest, *, probe_server: bool = False) -> list[Finding]:
+def check_quest(config: Config, quest: Quest, *, probe_server: bool = False,
+                continues: bool | None = None) -> list[Finding]:
     """What a film of `quest` needs beyond the setup: for video, its first
-    picture, fitted to the server's frame when `probe_server`."""
+    picture, fitted to the server's frame when `probe_server`, unless it
+    `continues` a rendered intro's picture (default: the quest has one)."""
     found = [Finding("ok", f"quest {quest.id}: {quest.title} ({quest.protagonist.name}, {len(quest.objectives)} "
                            f"objectives, {len(quest.truths)} truths, {len(quest.hints)} hints)")]
+    if quest.intro is not None:
+        made = intro.rendered(quest)
+        found.append(Finding("ok", f"quest {quest.id}: its intro is rendered ({len(made.clips)} clips)" if made
+                             else f"quest {quest.id}: its intro is not rendered yet (`main.py intro`); a video "
+                                  "playthrough begins without it, and text plays its words"))
     if not config.video_enabled:
         return found
+    if continues is None:
+        continues = intro.frames(quest) is not None
     reference = quest.reference_image()
+    if continues:
+        return found
     if reference is None:
         found.append(Finding("error", f"quest {quest.id} has no `start.reference_image` yet; a video playthrough "
                                       "starts from one (until it has one, play it as text)"))

@@ -351,6 +351,6 @@ stage ends with `ruff check .` and its docs updated.
 | 4 | **The prompts**: the Writer as a fair game master (ruling first, the protagonist at the centre, input as instruction, lingering, secrets out only through the world, hints); the Editor's quest duties (the world's own moves, hints seen and missed) | free | yes |
 | 5 | **Endings, the idle pause, and playthrough saves**: a win or loss leads to a live epilogue and the end card; saves per quest with score history, replacing FFF's single lasting story and the viewer's lasting memory | free | yes |
 | 6 | **The page**: catalog, overlay (clock, score, deed pop-ups), end card, Stop and Continue, Restart, Play again | free | yes |
-| 7 | **Text films of the knight quest**: does the honest world hold, do win, loss and deadline work, is scoring consistent; tune the prompts; record what decides the design in decisions.md | paid, small, owner's OK for each run | first round |
-| 8 | **The intro**: script it, render takes on the GPU, keep the best; live play continues from its last frames; skip once seen | GPU, owner's OK |  |
+| 7 | **Text films of the knight quest**: does the honest world hold, do win, loss and deadline work, is scoring consistent; tune the prompts; record what decides the design in decisions.md | paid, small, owner's OK for each run | two rounds |
+| 8 | **The intro**: script it, render takes on the GPU, keep the best; live play continues from its last frames; skip once seen | GPU, owner's OK | code; not rendered |
 | 9 | **Full video playthroughs** of the knight quest | GPU, owner's OK |  |

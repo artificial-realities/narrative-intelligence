@@ -363,8 +363,9 @@ class Engine:
             intent, done, total = self._last_beat
             # A beat that answers the player is kept short for speed and was
             # told the next beat continues it; this is that beat.
-            answer = (" It answered the player's instruction, kept short so it reached the screen quickly; "
-                      "this beat carries on with it, until it is done or needs the player's decision."
+            answer = (f' It answered the player\'s instruction, "{self._beat_input}", and was kept short so it '
+                      "reached the screen quickly; this beat carries on with it: the protagonist does what of it "
+                      "the screen has not shown yet, until it is all done or needs the player's decision."
                       if self._beat_input else "")
             return (f'The previous beat "{intent}" ({done} clip{"s" if done != 1 else ""}) was written in full; '
                     f"its last clip ends on: {self._last_end_state.rstrip('.')}.{answer}")

@@ -15,6 +15,7 @@ import hashlib
 import logging
 import shutil
 import time
+from collections.abc import Callable, Sequence
 from datetime import datetime
 from pathlib import Path
 
@@ -151,6 +152,8 @@ async def run_live(
     log_dir: Path | str = "logs",
     max_clips: int | None = None,
     first_input: str = "",
+    intro: Sequence[Playable] = (),
+    on_intro_end: Callable[[bool], None] | None = None,
 ) -> str:
     """Live loop: a producer generating clips, a screen showing them.
 
@@ -188,6 +191,13 @@ async def run_live(
     typed to continue a paused film, taken as the first input. While the
     quest's ending plays, the player's input is closed.
 
+    A playthrough's first film plays the quest's `intro` first (`src.intro`)
+    while the producer writes and renders the first live clips behind it,
+    so live play follows with no loading; the player can skip what is left
+    of it (`Screen.skip_intro`), and `on_intro_end` hears whether it played
+    to the end. A video playthrough with a rendered intro continues from
+    the intro's last frames instead of the quest's first picture.
+
     The film's records go to `logs/films/<id>/`: the transcript, the
     models' raw outputs and the timing log (fires, renders, the queue, air
     time, player inputs, Writer calls; see `src.util.timing_log`). The story
@@ -212,7 +222,14 @@ async def run_live(
         startup_clips=config.startup_clips, queue_size=queue_size,
         buffer_seconds=config.buffer_seconds, jit_margin=JIT_MARGIN_S,
     )
-    _check_reference(i2v, reference, timing)
+    # A new playthrough of a quest with a rendered intro continues the
+    # intro's picture, and needs no first picture of its own.
+    intro_frames = playthrough.intro_frames() if i2v is not None and playthrough.last is None else None
+    # The first picture is needed only when nothing else continues the
+    # picture: a new playthrough without an intro, or a resume with no frames.
+    if (intro_frames is None and playthrough.last is None) or (playthrough.last is not None
+                                                                and playthrough.last_frames is None):
+        _check_reference(i2v, reference, timing)
     _check_shape(i2v, shape, timing)
     engine = Engine(config=config, playthrough=playthrough, film_dir=film_dir, timing=timing, shape=shape)
     resumed_at = engine.world.clip
@@ -223,6 +240,8 @@ async def run_live(
             # Nothing saved to continue the picture from: it starts again
             # from the first frame, and Writer hears so.
             engine.from_start()
+    elif intro_frames is not None:
+        i2v.resume_from(intro_frames)
     timing.write("story", id=playthrough.id, resumed_at=resumed_at, last_frames=playthrough.last_frames is not None)
     print(("Your story continues from clip %d." % resumed_at if resumed_at else "Your story begins.")
           + f" It plays as {'video' if i2v is not None else 'text'}.", flush=True)
@@ -698,6 +717,20 @@ async def run_live(
     async def consumer() -> None:
         nonlocal commit_task
         try:
+            if intro and not resumed_at:
+                # The intro plays while the producer builds the lead behind
+                # it; it is never saved, and a skip ends it.
+                for i, item in enumerate(intro):
+                    if stop_event.is_set() or screen.intro_skipped:
+                        break
+                    if i + 1 < len(intro):
+                        screen.prepare(intro[i + 1])
+                    timing.write("intro", clip=item.clip, duration=item.duration)
+                    await screen.play(item)
+                completed = not screen.intro_skipped and not stop_event.is_set()
+                timing.write("intro_end", completed=completed)
+                if on_intro_end is not None:
+                    on_intro_end(completed)
             # Startup gate: wait until `startup_clips + 1` items are queued (or
             # the producer is already done). At 0 this is just "wait for the
             # first clip."

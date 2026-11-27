@@ -28,7 +28,8 @@ request (`start`) begins a new session from either the reference image (a
 new story) or the client's copy of the frames to continue from
 (`window_frames`: a story resuming, or this server restarted), and
 nothing from an earlier session carries over: neither its picture nor its
-clip ids.
+clip ids. A quest's intro may also begin from its words alone
+(`text_only`): its first clip then has no condition at all.
 
 Warm-up
 -------
@@ -112,6 +113,9 @@ class GenerateRequest(BaseModel):
     # from `window_frames`.
     start: bool = False
     reference_image: str | None = None  # base64 PNG: seeds a new session
+    # A new session from the prompt alone (an intro's first clip, rendered
+    # from words when its quest has no opening image).
+    text_only: bool = False
     continuity_strength: float = Field(default=1.0, ge=0.0, le=1.0)
     continuity_frames: int = Field(default=9, ge=1)
     seed: int | None = None
@@ -326,11 +330,12 @@ def _run_pipeline(req: GenerateRequest) -> dict:
     from diffusers.pipelines.ltx2.pipeline_ltx2_condition import LTX2VideoCondition
 
     if req.start:
-        if req.reference_image is None and not req.window_frames:
+        if req.reference_image is None and not req.window_frames and not req.text_only:
             raise HTTPException(400, "a new session needs reference_image or window_frames")
         session.clear()
-        session.update(window=None, turn_count=0, tails={})
-        logger.info("New session from %s", "the client's frames" if req.window_frames else "the reference image")
+        session.update(window=None, turn_count=0, tails={}, text_only=req.text_only)
+        logger.info("New session from %s", "the client's frames" if req.window_frames
+                    else "the reference image" if req.reference_image is not None else "the prompt alone")
     elif "turn_count" not in session:
         raise HTTPException(400, "no session: start one with reference_image or window_frames "
                                  "(send it again if the server was restarted)")
@@ -352,7 +357,7 @@ def _run_pipeline(req: GenerateRequest) -> dict:
                 f"unknown_parent: parent_clip_id={req.parent_clip_id} not among the held tails "
                 f"{sorted(tails)}; resend with window_frames from the client's copy",
             )
-    if session["window"] is None and "ref_image" not in session:
+    if session["window"] is None and "ref_image" not in session and not session.get("text_only"):
         raise HTTPException(400, "nothing to continue from: start the session with reference_image")
 
     session["turn_count"] += 1
@@ -362,7 +367,10 @@ def _run_pipeline(req: GenerateRequest) -> dict:
     # Exactly one condition at index 0: the reference (the first clip) or
     # the previous clip's tail. Two index-0 conditions would overwrite each
     # other's leading tokens.
-    if session["window"] is None:
+    if session["window"] is None and "ref_image" not in session:
+        conditions = None
+        cond_desc = "the prompt alone"
+    elif session["window"] is None:
         conditions = [LTX2VideoCondition(frames=session["ref_image"], index=0, strength=1.0)]
         cond_desc = "reference image"
     else:

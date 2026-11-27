@@ -61,6 +61,8 @@
 
   .start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); z-index: 8; }
   .start button { width: 72px; height: 72px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .9); color: #000; font-size: 26px; padding-left: 6px; }
+  .skip { position: absolute; right: 14px; bottom: 40px; padding: 6px 14px; color: #eee; background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .35); border-radius: 6px; z-index: 7; }
+  .skip:hover { background: rgba(0, 0, 0, .8); }
   .spinner { position: absolute; right: 14px; bottom: 14px; width: 18px; height: 18px; border: 2px solid rgba(255, 255, 255, .25); border-top-color: #fff; border-radius: 50%; animation: spin .9s linear infinite; z-index: 3; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -117,6 +119,7 @@
     </div>
     <div class="pops" id="pops" aria-live="polite"></div>
     <div class="spinner" id="spinner" hidden></div>
+    <button class="skip" id="skip" type="button" hidden>Skip intro</button>
     <div class="start" id="start" hidden><button type="button" aria-label="Play">▶</button></div>
     <div class="door" id="door">
       <img id="still" alt="" hidden>
@@ -288,6 +291,8 @@
     now = item;
     if (item.url) cutTo(item); else showText(item);
     onAir(item);
+    // The intro can be skipped once the player has watched it to its end.
+    $('skip').hidden = !(item.intro && session.intro_skippable);
   }
 
   // The spinner shows while the picture waits: before the first clip,
@@ -305,6 +310,7 @@
     active = outgoing = incoming = null; now = null; waiting.length = 0;
     $('text').classList.remove('on');
     $('start').hidden = true;
+    $('skip').hidden = true;
   }
 
   // ── What is drawn over the film ────────────────────────────────
@@ -390,8 +396,8 @@
     $('go').disabled = !(film === 'stopped' || film === 'paused');
     $('restart').hidden = fresh || starting;
     $('notice').textContent = s.notice || '';
-    // Until the quest has its rendered intro, the door tells what it would.
-    $('briefing').textContent = fresh ? (s.briefing || '') : '';
+    // Until the quest has its intro, the door tells what it would.
+    $('briefing').textContent = fresh && !s.intro ? (s.briefing || '') : '';
     $('still').hidden = !s.still;
     if (s.still) $('still').src = '/still?' + Date.now();
     $('last').textContent = s.still || fresh ? '' : (s.last || '');
@@ -514,6 +520,11 @@
   const toCatalog = () => post('/open', { quest: null });
   $('back').addEventListener('click', toCatalog);
   $('endBack').addEventListener('click', toCatalog);
+
+  $('skip').addEventListener('click', async () => {
+    $('skip').hidden = true;
+    try { await said(await post('/skip', {})); } catch (e) { console.warn('skip refused:', e); }
+  });
 
   $('stop').addEventListener('click', async () => {
     $('stop').disabled = true;

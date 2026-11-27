@@ -4,6 +4,8 @@
     python main.py play                      # the catalog in the browser: pick a quest, Begin or
                                              # Continue
     python main.py adopt saves.incoming      # take back a copy of your saves (from the GPU box)
+    python main.py intro status              # a quest's intro: show its prompts, render takes of a
+                                             # clip on the LTX-2.5 server, keep the best (src/intro.py)
 
 `--config configs/text.yaml` is a testing tool, not for players: the
 quests as text, no GPU, in their own test saves (logs/test-saves), never
@@ -20,9 +22,11 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from src import intro
 from src.app import App
+from src.i2v.shape import DEFAULT_FPS
 from src.models.config import Config
-from src.models.quest import QuestError, catalog
+from src.models.quest import Quest, QuestError, catalog
 from src.playthrough import SavesError
 from src.preflight import check_quest, check_setup
 from src.saves import Saves, adopt, describe_saves
@@ -74,6 +78,19 @@ def build_parser() -> argparse.ArgumentParser:
     take.add_argument("incoming", type=Path, help="the copy, next to the saves folder (saves.incoming)")
     take.add_argument("--saves", type=Path, default=DEFAULT_SAVES)
     take.add_argument("-v", "--verbose", action="store_true")
+
+    made = sub.add_parser("intro", help="Make a quest's intro: show its prompts, render takes of a clip on the "
+                                        "LTX-2.5 server, keep the best")
+    made.add_argument("action", choices=("status", "show", "render", "keep"),
+                      help="status: what is kept; show: each clip's prompt; render: --takes more takes of "
+                           "--clip; keep: keep --take of --clip")
+    made.add_argument("--quest", type=Path, default=DEFAULT_QUESTS / "knight", help="the quest's folder")
+    made.add_argument("--clip", type=int, default=1)
+    made.add_argument("--takes", type=int, default=3)
+    made.add_argument("--take", type=int, default=None)
+    made.add_argument("--config", type=Path, default=DEFAULT_CONFIG,
+                      help="the video config whose server, clip length and settings the intro is rendered with")
+    made.add_argument("-v", "--verbose", action="store_true")
 
     return parser
 
@@ -179,6 +196,35 @@ def cmd_adopt(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_intro(args: argparse.Namespace) -> int:
+    try:
+        quest = Quest.load(args.quest)
+        if quest.intro is None:
+            print(f"Quest {quest.id} has no `intro` in its quest file.", file=sys.stderr)
+            return 1
+        if args.action == "status":
+            print(*intro.status(quest), sep="\n")
+        elif args.action == "show":
+            for n, prompt in enumerate(intro.prompts(quest), start=1):
+                print(f"── clip {n}\n{prompt}\n")
+        else:
+            config = load_config(args)
+            if not config.video_enabled:
+                print(f"{args.config} renders no video; the intro is made with the video config.", file=sys.stderr)
+                return 1
+            if args.action == "render":
+                intro.render_takes(quest, config, args.clip, max(1, args.takes))
+            else:
+                if args.take is None:
+                    print("Say which take to keep: --take N.", file=sys.stderr)
+                    return 1
+                print(*intro.keep(quest, args.clip, args.take, fps=DEFAULT_FPS), sep="\n")
+    except (QuestError, intro.IntroError, OSError) as exc:
+        print(f"The intro: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main() -> None:
     # .env fills in what the shell has not set; the shell's values win.
     load_dotenv(override=False)
@@ -188,6 +234,8 @@ def main() -> None:
         sys.exit(cmd_check(args))
     if args.command == "adopt":
         sys.exit(cmd_adopt(args))
+    if args.command == "intro":
+        sys.exit(cmd_intro(args))
     try:
         sys.exit(asyncio.run(cmd_play(args)))
     except KeyboardInterrupt:

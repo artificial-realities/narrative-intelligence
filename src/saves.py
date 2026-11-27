@@ -8,6 +8,8 @@ One portable folder (`saves/` by default, git-ignored; a test folder under
     <quest>/                one folder per quest played, named by its id
         scores.jsonl        the score history: each finished playthrough's
                             outcome, score, deeds and story time
+        intro_seen          there once the player has watched the quest's
+                            intro to its end: from then on it can be skipped
         playthrough/        the current playthrough (`src/playthrough.py`)
 
 Each quest has at most one playthrough at a time, which is saved after
@@ -44,6 +46,7 @@ FORMAT = 1
 MANIFEST = "saves.json"
 PLAYTHROUGH = "playthrough"
 SCORES = "scores.jsonl"
+INTRO_SEEN = "intro_seen"
 
 
 class SavesManifest(BaseModel):
@@ -119,6 +122,17 @@ class Saves:
             logger.warning("The playthrough of %s cannot be read: %s", quest_id, exc)
             current = None
         return QuestStanding(scores=len(scores), best=max((r.score for r in scores), default=None), current=current)
+
+    def intro_seen(self, quest_id: str) -> bool:
+        """Whether the player has watched the quest's intro to its end once."""
+        return (self._quest_root(quest_id) / INTRO_SEEN).exists()
+
+    def mark_intro_seen(self, quest_id: str) -> None:
+        root = self._quest_root(quest_id)
+        root.mkdir(parents=True, exist_ok=True)
+        if not (root / INTRO_SEEN).exists():
+            write_synced(root / INTRO_SEEN, b"")
+            sync_dir(root)
 
     def playthrough(self, quest_id: str) -> Playthrough | None:
         """The quest's current playthrough, or None when it has none."""

@@ -2,7 +2,8 @@
 author.
 
 A quest lives in its own folder, `quests/<id>/`, whose name is its id: one
-quest file (`quest.yaml`) and the images it names (and, later, its intro).
+quest file (`quest.yaml`), the images it names, and its rendered intro
+(`intro/`, made on the GPU by `main.py intro`; see `src/intro.py`).
 The quest file fixes what decides the win or the loss: the goal, the
 objectives and where they are, the world's truths and rules, the deadline
 and the ways to lose, and how deeds are scored. It also gives the protagonist,
@@ -236,11 +237,53 @@ def span(seconds: int) -> str:
 class Start(_Part):
     """The picture the player takes over on: where the intro ends. `scene`
     is what it shows; `reference_image` is that picture for the renderer
-    (16:9; only a video playthrough needs it)."""
+    (16:9), which a video playthrough starts from when the quest has no
+    rendered intro to continue from."""
 
     place: str
     scene: str
     reference_image: str = ""
+
+
+class IntroLine(_Part):
+    """A line spoken in the intro: `speaker` is the id of the protagonist or
+    someone in the cast, or who speaks in a few words ("a fleeing farmer")."""
+
+    speaker: str
+    line: str
+    delivery: str = ""
+
+
+class IntroClip(_Part):
+    """One clip of the intro, written as Writer writes a clip and compiled
+    by the same compiler: where it happens (`place`), who and what is in
+    the picture (`on_screen`, ids), the shot it cuts to (`cut_to`, never
+    on the first), what the camera sees, the image it ends on, the camera
+    move, the sound and the lines."""
+
+    place: str
+    on_screen: list[str] = Field(default_factory=list)
+    cut_to: str = ""
+    action: str
+    end_state: str
+    camera_motion: str = "static"
+    ambient_sound: str = ""
+    dialogue: list[IntroLine] = Field(default_factory=list)
+
+
+class Intro(_Part):
+    """The intro: scripted clips that show the world, the goal and the
+    stakes before the player takes over, made with the engine itself,
+    rendered once on the GPU and kept (`src/intro.py`). Every playthrough
+    continues live from its last frames, so its last clip ends on
+    `start.scene`. `opening` is what its first picture shows and `framing`
+    the shot it opens on; `opening_image` is that picture (16:9), or empty
+    to render the first clip from its words alone."""
+
+    opening: str
+    framing: str = "wide shot"
+    opening_image: str = ""
+    clips: list[IntroClip] = Field(min_length=1)
 
 
 class Quest(_Part):
@@ -270,6 +313,7 @@ class Quest(_Part):
     scoring: Scoring
     world_waits: bool = True
     world_moves: str = ""
+    intro: Intro | None = None
     still: str = ""
 
     _id: str = PrivateAttr(default="")
@@ -326,9 +370,21 @@ class Quest(_Part):
                 problems.append(f"clock.{which}: day 1 or later, time as HH:MM")
         if not problems and self.clock.deadline is not None and (self.clock.limit() or 0) <= 0:
             problems.append("clock.deadline must come after clock.start")
-        for which, name in (("start.reference_image", self.start.reference_image), ("still", self.still)):
+        opening_image = self.intro.opening_image if self.intro is not None else ""
+        for which, name in (("start.reference_image", self.start.reference_image), ("still", self.still),
+                            ("intro.opening_image", opening_image)):
             if name and (Path(name).is_absolute() or ".." in Path(name).parts):
                 problems.append(f"{which}: a path inside the quest's folder")
+        if self.intro is not None:
+            shown = {self.protagonist.id} | {c.id for c in self.cast} | {t.id for t in self.things}
+            for n, clip in enumerate(self.intro.clips, start=1):
+                if clip.place not in places:
+                    problems.append(f"intro clip {n}: place {clip.place!r} is not one of the places")
+                for ref in clip.on_screen:
+                    if ref not in shown:
+                        problems.append(f"intro clip {n}: on_screen {ref!r} is not the protagonist, the cast or a thing")
+                if n == 1 and clip.cut_to:
+                    problems.append("intro clip 1 opens on the intro's first picture, so it cannot cut")
         s = self.scoring
         for size in ("small", "large", "huge"):
             if s.good.points(size) <= 0:
@@ -366,7 +422,8 @@ class Quest(_Part):
         except ValidationError as exc:
             raise QuestError(f"{path}: {_errors(exc)}") from None
         quest._id, quest._folder = ident, folder
-        for name in (quest.start.reference_image, quest.still):
+        for name in (quest.start.reference_image, quest.still,
+                     quest.intro.opening_image if quest.intro is not None else ""):
             if name:
                 _check_image(quest.image(name))
         return quest
@@ -380,9 +437,13 @@ class Quest(_Part):
         return self.image(self.start.reference_image) if self.start.reference_image else None
 
     def still_image(self) -> Path | None:
-        """The catalog card's picture: `still`, or else the reference image."""
+        """The catalog card's picture: `still`, or else the reference image,
+        or else the picture the rendered intro ends on."""
         name = self.still or self.start.reference_image
-        return self.image(name) if name else None
+        if name:
+            return self.image(name)
+        takeover = self.image("intro/takeover.png")
+        return takeover if takeover.exists() else None
 
     # ── Lookup ──────────────────────────────────────────────────────
 
@@ -391,6 +452,9 @@ class Quest(_Part):
 
     def required(self) -> list[Objective]:
         return [o for o in self.objectives if o.required]
+
+    def loss(self, ident: str) -> Loss | None:
+        return next((w for w in self.ways_to_lose if w.id == ident), None)
 
     def hint(self, ident: str) -> Hint | None:
         return next((h for h in self.hints if h.id == ident), None)

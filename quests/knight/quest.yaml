@@ -54,15 +54,66 @@ protagonist:
   personality: Earnest, courteous and stubbornly brave, he lives by the Knightly Code; what he wants most is to prove that the kingdom still needs a knight.
   voice: deep, formal, a little pompous; it cracks into a squeak when he is startled
   state: standing on the village green in his armour, hands on his sword belt, looking up at the hill
-  quirk: A hopeless liar. Whenever he says something untrue his moustache twitches and his voice squeaks, and everyone can tell.
+  quirk: A hopeless liar. Whenever he says something untrue, and only then, his voice squeaks and his moustache twitches, and everyone can tell; when he tells the truth, neither happens.
 
 # The picture the player takes over on, where the intro ends.
 start:
   place: green
-  scene: Sir Humphrey stands on the muddy village green of Puddlecombe in his dented armour, villagers hurrying past behind him with their belongings, a scorched bare hill rising beyond the thatched roofs.
-  # The first frame for the renderer (16:9). Made with the intro on the
-  # GPU; until then the quest plays as text only.
+  scene: Sir Humphrey stands on the muddy village green of Puddlecombe in his dented armour, hands on his sword belt, looking up at the scorched bare hill beyond the thatched roofs, villagers hurrying past behind him with their belongings.
+  # A first frame for the renderer (16:9), for a video playthrough of a
+  # quest whose intro is not rendered yet. Leave it empty once it is.
   reference_image: ""
+
+# The intro: what the player watches before they take over, written as
+# clips like the Writer's (place, who is on screen, an optional cut, what
+# the camera sees, the final image, the camera move, the sound, the lines)
+# and rendered once on the GPU with `python main.py intro`. Each line must
+# fit its clip (about 2.5 words a second). Its last clip ends on `start`.
+# Without `opening_image` its first clip is rendered from its words alone.
+intro:
+  opening: the dragon's lair, an enormous dark-green dragon asleep on its belly on a heap of gold coins, smoke curling from its nostrils, a few cow bones scattered across the cavern floor
+  framing: wide shot
+  clips:
+    - place: lair
+      on_screen: [dragon]
+      action: The dragon snores in a slow rumble, puffing smoke. A brass cowbell slides down the heap of gold and clinks to a stop beside a bone.
+      end_state: The dragon sleeps on its gold, the cowbell lying beside a bone.
+      camera_motion: slowly pushes in
+      ambient_sound: deep rumbling snores, coins clinking
+    - place: green
+      cut_to: wide shot of a muddy village green below a scorched bare hill
+      action: Villagers hurry across the green loading carts with bedding, pots and goats, while thin smoke rises from the bare hill beyond the thatched roofs.
+      end_state: A cart creaks away across the green, the smoking hill behind it.
+      camera_motion: slowly pans right
+      ambient_sound: cart wheels, bleating goats, hurried voices
+      dialogue:
+        - {speaker: a fleeing farmer, line: "It sleeps till dawn, then it burns the lot of us!", delivery: "shouted, frantic"}
+    - place: green
+      on_screen: [mags]
+      cut_to: medium shot of an innkeeper in the doorway of a thatched inn on the green
+      action: Mags stands in the inn doorway with her ladle, watching the carts go, and shakes her head.
+      end_state: Mags folds her arms in the doorway.
+      ambient_sound: carts passing, a goat bleating
+      dialogue:
+        - {speaker: mags, line: "The king's sending a knight, they say. His last one.", delivery: "dry, loud"}
+    - place: green
+      on_screen: [humphrey]
+      cut_to: wide shot of the muddy lane into the village
+      action: Sir Humphrey strides into the village along the muddy lane, armour clanking, while villagers with bundles hurry past him the other way.
+      end_state: Sir Humphrey reaches the edge of the green, chest out.
+      camera_motion: tracks backward
+      ambient_sound: clanking armour, squelching mud
+      dialogue:
+        - {speaker: humphrey, line: "Fear not, good people! Sir Humphrey is here!", delivery: "booming, pompous"}
+    - place: green
+      on_screen: [humphrey]
+      cut_to: medium shot of Sir Humphrey in the middle of the village green
+      action: Sir Humphrey unrolls a small scroll with the king's seal and reads it aloud, then rolls it up, tucks it into his belt and looks up at the hill.
+      end_state: Sir Humphrey stands on the muddy green in his dented armour, hands on his sword belt, looking up at the scorched hill beyond the thatched roofs, villagers hurrying past behind him.
+      camera_motion: slowly pushes in
+      ambient_sound: wind, distant cart wheels
+      dialogue:
+        - {speaker: humphrey, line: "'The wizard Mortimer keeps Dawnbrand, the only blade for dragons.'", delivery: "slow, careful"}
 
 # The story clock. It moves with what happens on screen: a clip of action
 # is a few seconds of story, a cut to later skips the time between. When
@@ -77,27 +128,27 @@ places:
   - id: green
     name: Puddlecombe green
     look: a muddy village green ringed by crooked thatched cottages; a stone well in the middle, chickens pecking about, a scorched bare hill rising beyond the roofs, real English countryside in grey afternoon light
-    about: The heart of the village. The inn is beside it, the wizard's tower a ten-minute walk away, the Whispering Woods an hour's walk, the dragon's door two hours' climb up the hill road.
+    about: The heart of the village. On foot from here, the inn is next door, the wizard's tower 10 minutes, the Whispering Woods 1 hour, the dragon's door 2 hours' climb up the hill road.
   - id: inn
     name: The Drowsy Goose
     look: the low smoky taproom of an old village inn; dark oak beams, a crackling fireplace, long scrubbed tables, a stuffed goose above the bar
-    about: Mags's inn, on the green. Overrun with mice since the cat ran off. The few villagers who have not fled drink and gossip here.
+    about: Mags's inn, on the green, so as far from everywhere as the green is. Overrun with mice since the cat ran off. The few villagers who have not fled drink and gossip here.
   - id: tower
     name: Mortimer's tower
     look: the cluttered round room inside a wizard's leaning stone tower; books, jars, candles and stuffed animals piled to the ceiling, a stuffed crocodile hanging from the rafters
-    about: Ten minutes' walk from the green. Mortimer lives here, among a lifetime of clutter.
+    about: Mortimer lives here, among a lifetime of clutter. On foot from here, the green is 10 minutes, the Whispering Woods 1 hour 10 minutes, the dragon's door 2 hours 10 minutes.
   - id: woods
     name: the Whispering Woods
     look: a dark mossy forest of twisted old oaks beside a stream; a tiny turf-roofed hut with a crooked chimney, herbs drying by its door
-    about: An hour's walk from the green, an hour and a half from the dragon's door. Old Nell's hut is here.
+    about: Old Nell's hut is here. On foot from here, the green is 1 hour, the wizard's tower 1 hour 10 minutes, the dragon's door 1 hour 30 minutes by a path that joins the hill road near the top.
   - id: road
     name: the hill road
     look: a rutted dirt road climbing a bare scorched hill; blackened gorse, burnt fence posts, ash drifting in the wind
-    about: The way up to the dragon's door, two hours' climb from the green.
+    about: The way up to the dragon's door. The whole climb from the green to the top takes 2 hours, and the way back down 1 hour 30 minutes.
   - id: door_ledge
     name: the dragon's door
     look: a bare black ledge of ash and rock high on the hill; a sheer cliff face behind it, smoke seeping from cracks, the valley far below
-    about: The top of the hill road. The dragon's stone door is set into the cliff here.
+    about: The top of the hill road. The dragon's stone door is set into the cliff here. On foot from here, the green is 1 hour 30 minutes downhill, the wizard's tower 1 hour 40 minutes, the Whispering Woods 1 hour 30 minutes.
   - id: lair
     name: the dragon's lair
     look: a vast dark cavern heaped with gold coins and goblets; red glowing embers, scattered bones, smoke curling along the rocky roof
