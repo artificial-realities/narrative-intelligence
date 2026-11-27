@@ -1,9 +1,8 @@
 from src.models.config import Config
-from src.models.frame_zero import FrameZero, StartingCharacter, StartingLocation
+from src.models.quest import Quest, QuestError
 
 __all__ = [
     "Config",
-    "FrameZero",
-    "StartingCharacter",
-    "StartingLocation",
+    "Quest",
+    "QuestError",
 ]

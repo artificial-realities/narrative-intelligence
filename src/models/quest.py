@@ -327,6 +327,9 @@ class Quest(_Part):
                 problems.append(f"clock.{which}: day 1 or later, time as HH:MM")
         if not problems and self.clock.deadline is not None and (self.clock.limit() or 0) <= 0:
             problems.append("clock.deadline must come after clock.start")
+        for which, name in (("start.reference_image", self.start.reference_image), ("still", self.still)):
+            if name and (Path(name).is_absolute() or ".." in Path(name).parts):
+                problems.append(f"{which}: a path inside the quest's folder")
         s = self.scoring
         for size in ("small", "large", "huge"):
             if s.good.points(size) <= 0:

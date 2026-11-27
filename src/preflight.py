@@ -18,7 +18,7 @@ import tempfile
 from dataclasses import dataclass
 
 from src.models.config import Config
-from src.models.frame_zero import FrameZero
+from src.models.quest import Quest
 
 OPENAI_KEYS_URL = "https://platform.openai.com/api-keys"
 
@@ -29,7 +29,7 @@ class Finding:
     message: str
 
 
-def check_setup(config: Config, frame_zero: FrameZero, *, probe_server: bool = True) -> list[Finding]:
+def check_setup(config: Config, quest: Quest, *, probe_server: bool = True) -> list[Finding]:
     found: list[Finding] = []
 
     def add(level: str, message: str) -> None:
@@ -41,7 +41,8 @@ def check_setup(config: Config, frame_zero: FrameZero, *, probe_server: bool = T
 
     _check_llm(config, add)
 
-    add("ok", f"Frame Zero: {frame_zero.character.name} in {frame_zero.location.name}")
+    add("ok", f"quest {quest.id}: {quest.title} ({quest.hero.name}, {len(quest.objectives)} objectives, "
+              f"{len(quest.truths)} truths)")
     if not config.video_enabled:
         add("ok", "text mode, a testing tool: the story as text in a test story, no GPU or ffmpeg needed")
         return found
@@ -52,10 +53,12 @@ def check_setup(config: Config, frame_zero: FrameZero, *, probe_server: bool = T
                      f"(apt install ffmpeg, brew install ffmpeg, or ffmpeg.org)")
     else:
         add("ok", "ffmpeg and ffprobe found")
-    if not frame_zero.reference_image:
-        add("error", "Frame Zero has no `reference_image`; a video run starts from one")
+    reference = quest.reference_image()
+    if reference is None:
+        add("error", f"quest {quest.id} has no `start.reference_image` yet; a video playthrough starts from one "
+                     "(until it has one, play it as text)")
     if probe_server:
-        _check_server(config, frame_zero, add)
+        _check_server(config, reference, add)
     return found
 
 
@@ -70,7 +73,7 @@ def _check_llm(config: Config, add) -> None:
                      f"(cp .env.example .env)")
 
 
-def _check_server(config: Config, frame_zero: FrameZero, add) -> None:
+def _check_server(config: Config, reference, add) -> None:
     from src.i2v.ltxv import LtxvI2V, ReferenceRefused
     from src.i2v.shape import ClipShape, RendererNotReady
 
@@ -86,8 +89,10 @@ def _check_server(config: Config, frame_zero: FrameZero, add) -> None:
         gpu = (health or {}).get("gpu") or "unknown GPU"
         add("ok", f"LTX-2.5 server at {config.ltxv_server_url}: ready on {gpu}, "
                   f"{(health or {}).get('width')}x{(health or {}).get('height')}, warm [{shape.render_frames}] frames")
+        if reference is None:
+            return
         try:
-            verdict = client.check_reference(frame_zero.reference_image)
+            verdict = client.check_reference(reference)
         except ReferenceRefused as exc:
             add("error", f"reference image refused: {exc}")
             return

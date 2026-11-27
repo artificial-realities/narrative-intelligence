@@ -76,12 +76,12 @@ class App:
 
     def still(self) -> tuple[Path | bytes, str] | None:
         """The picture the story stopped on: the last of the frames saved
-        with the last clip seen, or Frame Zero's image before the first."""
+        with the last clip seen, or the quest's first picture before the first."""
         if not self.config.video_enabled:
             return None
         frames = self.folder.last_frames
         if frames is None:
-            path = self.folder.frame_zero_image()
+            path = self.folder.start_image()
             return (path, mimetypes.guess_type(path.name)[0] or "image/png") if path is not None else None
         try:
             key = (str(frames), frames.stat().st_mtime)
@@ -138,7 +138,7 @@ class App:
         except (StoryFolderError, OSError, ValueError) as exc:
             self._back(f"Could not open your story: {exc}")
             return
-        errors = [f.message for f in check_setup(self.config, self.folder.frame_zero, probe_server=False)
+        errors = [f.message for f in check_setup(self.config, self.folder.quest, probe_server=False)
                   if f.level == "error"]
         if errors:
             self._back("The film cannot start: " + " ".join(errors))

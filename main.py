@@ -22,18 +22,16 @@ from dotenv import load_dotenv
 
 from src.app import App
 from src.models.config import Config
-from src.models.frame_zero import FrameZero
+from src.models.quest import Quest, QuestError
 from src.preflight import Finding, check_setup
 from src.story_folder import StoryFolder, StoryFolderError, adopt, describe
 
 DEFAULT_CONFIG = Path("configs/video.yaml")
-DEFAULT_FRAME_ZERO = Path("frame_zero.json")
+DEFAULT_QUEST = Path("quests/knight")
 DEFAULT_LOG_DIR = Path("logs")
 DEFAULT_STORY = Path("story")
 TEST_STORY = DEFAULT_LOG_DIR / "test-story"
-# Where an older FFF kept the story, in a format this one cannot continue.
-OLD_ADVENTURE = Path("adventure")
-FRAME_ZERO_HELP = "the Frame Zero a new story begins from (read only when it begins)"
+QUEST_HELP = f"the quest folder a new story begins from (default {DEFAULT_QUEST}; read only when it begins)"
 STORY_HELP = f"the story folder (default {DEFAULT_STORY}; text mode: {TEST_STORY})"
 
 
@@ -54,7 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
     play = sub.add_parser("play", help="Open your story in the browser: Begin, or Continue where you left it")
     play.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     play.add_argument("--story", type=Path, default=None, help=STORY_HELP)
-    play.add_argument("--frame-zero", type=Path, default=DEFAULT_FRAME_ZERO, help=FRAME_ZERO_HELP)
+    play.add_argument("--quest", type=Path, default=DEFAULT_QUEST, help=QUEST_HELP)
     play.add_argument("--log-dir", type=Path, default=DEFAULT_LOG_DIR)
     play.add_argument("--host", default="127.0.0.1",
                       help="Player bind address (default 127.0.0.1: this computer only; the player has no login)")
@@ -66,7 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
     check = sub.add_parser("check", help="Check the setup and your story without paid calls")
     check.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     check.add_argument("--story", type=Path, default=None, help=STORY_HELP)
-    check.add_argument("--frame-zero", type=Path, default=DEFAULT_FRAME_ZERO, help=FRAME_ZERO_HELP)
+    check.add_argument("--quest", type=Path, default=DEFAULT_QUEST, help=QUEST_HELP)
     check.add_argument("-v", "--verbose", action="store_true")
 
     take = sub.add_parser("adopt", help="Make a copy of your story brought back from another machine yours, "
@@ -98,15 +96,6 @@ def story_path(args: argparse.Namespace, config: Config) -> Path:
     return path
 
 
-def old_adventure(root: Path) -> str:
-    """A note when the default story is new but an older FFF's adventure
-    is still here: it cannot be continued, and is left as it is."""
-    if root == DEFAULT_STORY and not (root / "story.json").exists() and (OLD_ADVENTURE / "adventure.json").exists():
-        return (f"{OLD_ADVENTURE}/ holds a story from an older FFF, which this one cannot continue; "
-                f"a new story begins in {DEFAULT_STORY}/ ({OLD_ADVENTURE}/ is left as it is)")
-    return ""
-
-
 def cmd_check(args: argparse.Namespace) -> int:
     config = load_config(args)
     root = story_path(args, config)
@@ -114,20 +103,18 @@ def cmd_check(args: argparse.Namespace) -> int:
     print(f"Setup check for {args.config} (no paid calls):")
     try:
         contents = describe(root)
-        frame_zero = FrameZero.from_json(root / "frame_zero" / "frame_zero.json" if contents else args.frame_zero)
-    except (StoryFolderError, ValueError, OSError) as exc:
+        quest = Quest.load(root / "quest", quest_id=contents.quest) if contents else Quest.load(args.quest)
+    except (StoryFolderError, QuestError, OSError) as exc:
         print(f"  {'error':<8}the story in {root} cannot be read: {exc}")
         return 1
     if contents is None:
-        found = [Finding("ok", f"no story in {root} yet: the first Begin starts it from {args.frame_zero}")]
-        if old_adventure(root):
-            found.append(Finding("warning", old_adventure(root)))
+        found = [Finding("ok", f"no story in {root} yet: the first Begin starts it from {args.quest}")]
     elif contents.kind != kind:
         found = [Finding("error", f"{root} is a {contents.kind} story; {args.config} plays {kind}")]
     else:
         found = [Finding("ok", f"story in {root}: continues after clip {contents.clip}"
                                + ("" if contents.clip else " (nothing played yet)"))]
-    findings = found + check_setup(config, frame_zero, probe_server=True)
+    findings = found + check_setup(config, quest, probe_server=True)
     for finding in findings:
         print(f"  {finding.level:<8}{finding.message}")
     errors = sum(f.level == "error" for f in findings)
@@ -138,17 +125,14 @@ def cmd_check(args: argparse.Namespace) -> int:
 async def cmd_play(args: argparse.Namespace) -> int:
     config = load_config(args)
     root = story_path(args, config)
-    note = old_adventure(root)
-    if note:
-        print(f"Note: {note}.", file=sys.stderr)
     try:
-        folder = StoryFolder.open(root, kind="video" if config.video_enabled else "text", frame_zero=args.frame_zero)
-    except (StoryFolderError, ValueError, OSError) as exc:
+        folder = StoryFolder.open(root, kind="video" if config.video_enabled else "text", quest=args.quest)
+    except (StoryFolderError, QuestError, OSError) as exc:
         print(f"Cannot open the story in {root}: {exc}", file=sys.stderr)
         return 1
     try:
         # The page needs none of this; a film does, and is refused without it.
-        errors = [f.message for f in check_setup(config, folder.frame_zero, probe_server=False) if f.level == "error"]
+        errors = [f.message for f in check_setup(config, folder.quest, probe_server=False) if f.level == "error"]
         if errors:
             print("The page opens, but no film can play until this is fixed:", *(f"  - {e}" for e in errors),
                   sep="\n", file=sys.stderr)

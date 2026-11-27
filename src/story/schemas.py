@@ -35,8 +35,8 @@ class EntityOp(BaseModel):
     when given, is what it is called). Empty strings mean "unchanged".
     `look` is how a new thing looks (introduce), or the whole new look of
     an existing character, prop or place whose appearance changes for good
-    (update); a new character also gives its `personality`, as Frame Zero
-    gives its character's, and how its `voice` sounds, so it is registered
+    (update); a new character also gives its `personality`, as the quest
+    gives its cast, and how its `voice` sounds, so it is registered
     once and stays the same. An update may give a character the voice it
     lacks, or a new one; personality is Editor's to rewrite. `state` is the
     entity at the end of the clip, in prose, replacing its last one. An

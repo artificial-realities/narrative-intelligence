@@ -6,7 +6,7 @@ action, dialogue in quotes and the image the clip ends on. Every clip
 continues the previous one, so the prompt describes the next few seconds
 of motion, not the picture the conditioning frames already carry: the
 full look of each character goes only on the opening clip, which opens
-on Frame Zero's scene; an entity's description goes on
+on the quest's first picture; an entity's description goes on
 the clip in which it enters the picture (introduced, or back after an
 absence), and an entering entity is never listed as already on screen,
 because the conditioning frames do not have it. Later clips carry the
@@ -157,12 +157,12 @@ def previous_picture(world: WorldModel, clip_no: int, *, opening: bool = False) 
     """The entities in the picture at the end of the previous clip: that
     clip's `on_screen` plus whatever entered during it (introduced then),
     so an entity described as entering once is not described as entering
-    again on the next clip. A clip that opens on Frame Zero's picture
-    (`opening`) has in it what Frame Zero shows: the entities the world
-    began with. None when the picture before is not known (a replay with
-    a gap)."""
+    again on the next clip. A clip that opens on the quest's first picture
+    (`opening`) has in it what that picture shows (`first_frame`: the hero,
+    and whoever the quest puts beside them). None when the picture before
+    is not known (a replay with a gap)."""
     if opening:
-        return {e.id for e in world.entities.values() if e.first_seen == 0 and e.kind != "location" and not e.gone}
+        return {e for e in world.first_frame if e in world.entities and not world.entities[e].gone}
     if not world.clips:
         return None
     prev = world.clips[-1]
@@ -194,7 +194,7 @@ def compile_clip(
     clip_no: int = 0,
 ) -> str:
     """The prompt for clip `index` of `beat`. `opening` marks a clip the
-    renderer seeds from the reference image (the story's first, or the
+    renderer seeds from the reference image (a playthrough's first, or the
     first after a resume with no frames to continue from), so it carries
     the full looks and opens on `scene`, what that image shows.
     `clip_no` is the clip's number: an entity introduced in it, or on

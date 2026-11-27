@@ -25,7 +25,7 @@ from src.i2v.base import I2VBackend
 from src.i2v.ltxv import cut_last_frames
 from src.i2v.shape import DEFAULT_FPS, ClipShape
 from src.models.config import Config
-from src.models.frame_zero import FrameZero
+from src.models.quest import Quest
 from src.playback import Playable, Player
 from src.story_folder import StoryFolder
 from src.util.media import probe_duration
@@ -66,12 +66,12 @@ def _prune_films(films: Path, keep: int) -> None:
         shutil.rmtree(d, ignore_errors=True)
 
 
-def _start_timing(config: Config, frame_zero: FrameZero, film_id: str, film_dir: Path, *,
+def _start_timing(config: Config, quest: Quest, film_id: str, film_dir: Path, *,
                   shape: ClipShape, **fields) -> TimingLog:
     timing = TimingLog(film_dir / "timing.jsonl")
     revision, dirty = git_revision()
     timing.write(
-        "film_start", film=film_id, config=config.name, first_frame=frame_zero.scene,
+        "film_start", film=film_id, config=config.name, quest=quest.id, first_frame=quest.start.scene,
         revision=revision, dirty=dirty,
         writer_model=config.writer_model,
         writer_reasoning_effort=config.writer_reasoning_effort or None,
@@ -114,14 +114,14 @@ def _check_shape(i2v: I2VBackend | None, shape: ClipShape, timing: TimingLog) ->
 def _check_reference(i2v: I2VBackend | None, seed_image: str, timing: TimingLog) -> None:
     """Validate the reference against the render frame before anything
     renders; the verdict goes to the timing log. A refusal stops the run
-    here, not at the first render, and so does a Frame Zero without a
+    here, not at the first render, and so does a quest without a
     reference: the renderer starts every story from one."""
     if i2v is None:
         return
     try:
         if not seed_image:
-            raise ValueError("Frame Zero has no `reference_image`; the renderer starts "
-                             "the story from one, so a video run needs it")
+            raise ValueError("the quest has no `start.reference_image` yet; the renderer starts "
+                             "a story from one, so it plays as text only until it has one")
         verdict = i2v.check_reference(seed_image)
     except Exception as exc:
         timing.write("reference", image=seed_image, refused=str(exc))
@@ -185,23 +185,24 @@ async def run_live(
     film stopped or killed anywhere resumes from the last clip the viewer
     saw.
     """
-    frame_zero = folder.frame_zero
+    quest = folder.quest
+    reference = str(quest.reference_image() or "")
     film_id = _make_film_id(config.name)
     _prune_films(Path(log_dir) / "films", FILMS_KEPT - 1)
     film_dir = Path(log_dir) / "films" / film_id
     transcript = Transcript(film_dir / "transcript.md", film_id=film_id, config_name=config.name,
-                            first_frame=frame_zero.scene)
+                            first_frame=quest.start.scene)
 
     queue_size = max(1, config.startup_clips + 1)
     clips_dir = film_dir / "clips"
     i2v = _maybe_i2v(config, clips_dir, folder.id)
     shape = ClipShape.from_config(config, fps=i2v.frame_rate if i2v is not None else DEFAULT_FPS)
     timing = _start_timing(
-        config, frame_zero, film_id, film_dir, shape=shape,
+        config, quest, film_id, film_dir, shape=shape,
         startup_clips=config.startup_clips, queue_size=queue_size,
         buffer_seconds=config.buffer_seconds, jit_margin=JIT_MARGIN_S,
     )
-    _check_reference(i2v, frame_zero.reference_image, timing)
+    _check_reference(i2v, reference, timing)
     _check_shape(i2v, shape, timing)
     engine = Engine(config=config, folder=folder, film_dir=film_dir, timing=timing, shape=shape)
     resumed_at = engine.world.clip
@@ -211,7 +212,7 @@ async def run_live(
         else:
             # Nothing saved to continue the picture from: it starts again
             # from the first frame, and Writer hears so.
-            engine.from_frame_zero()
+            engine.from_start()
     timing.write("story", id=folder.id, resumed_at=resumed_at, last_frames=folder.last_frames is not None)
     print(("Your story continues from clip %d." % resumed_at if resumed_at else "Your story begins.")
           + f" It plays as {'video' if i2v is not None else 'text'}.", flush=True)
@@ -385,7 +386,7 @@ async def run_live(
         return True
 
     async def producer() -> None:
-        seed_image = frame_zero.reference_image
+        seed_image = reference
         clip_no = resumed_at
         # Background render task for pipelining, and the hold of the clip it
         # renders (the shape's delivered seconds on the player's clock).

@@ -27,7 +27,7 @@ from typing import Literal
 
 from pydantic import AliasChoices, BaseModel, Field
 
-from src.models.frame_zero import FrameZero
+from src.models.quest import Quest
 from src.story.schemas import Notebook
 
 EntityKind = Literal["character", "prop", "location"]
@@ -80,7 +80,7 @@ class Entity(BaseModel):
 
     A character also carries who it is, on the entity so that it outlives
     the notebook: `personality` (who it is at heart: the one it came with,
-    from Frame Zero or Writer's introduce, until Editor rewrites it, at clip
+    from the quest or Writer's introduce, until Editor rewrites it, at clip
     `personality_since` and `personality_because` of what the story
     showed) and `lately` (how it has been behaving and why, as Editor last
     wrote it, at clip `lately_at`). A character Editor drops from the
@@ -164,8 +164,14 @@ class ClipRecord(BaseModel):
 
 
 class WorldModel(BaseModel):
+    """`hero` is the id of the quest's protagonist, and `first_frame` the
+    ids of what the picture the player takes over on shows (the hero, and
+    whoever the quest puts beside them)."""
+
     clip: int = 0
     camera_location: str = ""
+    hero: str = ""
+    first_frame: list[str] = Field(default_factory=list)
 
     entities: dict[str, Entity] = Field(default_factory=dict)
     inputs: list[OpenInput] = Field(default_factory=list)
@@ -192,24 +198,34 @@ class WorldModel(BaseModel):
     # ── Construction ────────────────────────────────────────────────
 
     @classmethod
-    def from_frame_zero(cls, frame_zero: FrameZero) -> "WorldModel":
-        """A fresh world from Frame Zero: its place and its character,
-        built as Writer's introduce builds them, ordinary entities from here on."""
+    def from_quest(cls, quest: Quest) -> "WorldModel":
+        """A fresh world from the quest: every place, the hero in the place
+        the player takes over in, and the cast and things where the quest
+        puts them, built as Writer's introduce builds entities, and ordinary
+        entities from here on (a place can be left, a look changed). Only
+        what the first picture shows is in the scene."""
         world = cls()
-        place, ch = frame_zero.location, frame_zero.character
-        lid = slugify(place.name)
-        look = " ".join(place.look.split())
-        world.entities[lid] = Entity(id=lid, name=place.name.strip(), kind="location",
-                                     look=look, look_short=short_look(look), present=True)
-        world.camera_location = lid
-        cid = world._unique_id(slugify(ch.name))
-        look = " ".join(ch.look.split())
-        world.entities[cid] = Entity(
-            id=cid, name=ch.name.strip(), kind="character",
-            look=look, look_short=short_look(look), personality=" ".join(ch.personality.split()),
-            voice=" ".join(ch.voice.split()),
-            state=" ".join(ch.state.split()), present=True, location=lid,
-        )
+        start = quest.start.place
+        for p in quest.places:
+            world.entities[p.id] = Entity(id=p.id, name=p.name, kind="location", look=p.look,
+                                          look_short=short_look(p.look), present=p.id == start)
+        world.camera_location = start
+        h = quest.hero
+        world.entities[h.id] = Entity(id=h.id, name=h.name, kind="character", look=h.look,
+                                      look_short=short_look(h.look), personality=h.personality, voice=h.voice,
+                                      state=h.state, present=True, location=start)
+        world.hero = h.id
+        world.first_frame = [h.id]
+        for c in quest.cast:
+            world.entities[c.id] = Entity(id=c.id, name=c.name, kind="character", look=c.look,
+                                          look_short=short_look(c.look), personality=c.personality, voice=c.voice,
+                                          state=c.state, present=c.in_first_frame,
+                                          location=start if c.in_first_frame else c.place)
+        for t in quest.things:
+            world.entities[t.id] = Entity(id=t.id, name=t.name, kind="prop", look=t.look,
+                                          look_short=short_look(t.look), state=t.state, present=t.in_first_frame,
+                                          location=start if t.in_first_frame else t.place)
+        world.first_frame += [e.id for e in [*quest.cast, *quest.things] if e.in_first_frame]
         return world
 
     def _unique_id(self, base: str) -> str:

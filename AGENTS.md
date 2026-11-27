@@ -10,7 +10,7 @@ Project facts and rules for coding agents (and humans). The plan everything foll
 
 It is built on the engine of Freedom from Finality (FFF), an endless film steered by typing. Two LLM roles carry over: **Writer** (the creative voice and, here, the fair game master: one beat per call on the critical path) and **Editor** (memory and intuition, off the critical path on a slow clock). They write the story over a typed world model; a deterministic engine validates and applies what they write; LTX-2.5 renders each 6-second clip, with its sound, just in time on a GPU server. The orchestration is one mechanism under exploration, not the definition of the project: treat it as replaceable.
 
-**Where the work stands.** The code is being changed from FFF's endless film into quests, in the order of work in [docs/BLUEPRINT.md](docs/BLUEPRINT.md) (group 8). Stage 1 (these docs) is done; the code below is still FFF's in what later stages change: it starts from Frame Zero (`frame_zero.json`), keeps one lasting story per viewer in `story/`, and its prompts tell an endless story with no protagonist. Each stage updates this file.
+**Where the work stands.** The code is being changed from FFF's endless film into quests, in the order of work in [docs/BLUEPRINT.md](docs/BLUEPRINT.md) (group 8). Stages 1 (these docs) and 2 (the quest folder, which a story now begins from) are done; the code is still FFF's in what later stages change: it keeps one lasting story per player in `story/`, has no scoreboard yet, and its prompts tell an endless story with no protagonist. Each stage updates this file.
 
 `configs/video.yaml` is how it is played (it needs the LTX-2.5 server on an 80 GB NVIDIA GPU, best with the client on the same machine). `configs/text.yaml` is a testing tool, never for players: the story as text, no GPU, only an OpenAI key, played in its own test folder under `logs/`, never the player's.
 
@@ -18,7 +18,7 @@ It is built on the engine of Freedom from Finality (FFF), an endless film steere
 
 ```
 main.py                    # check | play (the film page: Begin or Continue) | adopt; --config, --story,
-                           # --frame-zero, --clips, --log-dir, --host, --port
+                           # --quest, --clips, --log-dir, --host, --port
 src/
   app.py                   # the session: the film page, Begin or Continue, Stop, a stop with no page open
   story_folder.py          # the story on disk: begin, resume, commit as of each aired clip, crash recovery, adopt
@@ -28,7 +28,7 @@ src/
   prompts/                 # writer.*.md, editor.*.md, policy.md (the content policy, the same in every quest)
   story/                   # typed world model, the player's memory (viewer.py), schemas, validator (per clip),
                            # context assembler, prompt compiler
-  models/                  # config (Config, every field commented), frame_zero (FrameZero)
+  models/                  # config (Config, every field commented), quest (Quest: the quest file, checked)
   i2v/                     # the renderer boundary, the LTX-2.5 HTTP client, the clip shape
   llm/                     # the OpenAI backend
   playback/player.py       # Playable + Player: the loop's boundary to the page
@@ -36,7 +36,8 @@ src/
   preflight.py             # setup checks (`main.py check`)
   util/                    # durable writes, media probe, prompt loader, transcript, timing log
 configs/                   # text.yaml · video.yaml
-frame_zero.json            # FFF's first frame (replaced by the quest folder in stage 2)
+quests/<id>/quest.yaml     # a quest: one file (truths, rules, objectives, hints, scoring, clock, hero, cast,
+                           # places, things) in a folder with its images; knight/ is a draft to be rewritten
 docs/                      # BLUEPRINT.md (the plan) · ARCHITECTURE.md (how) · decisions.md (why)
 SETUP.md                   # for an agent setting someone up: keys, renting the GPU, what it costs
 server/                    # the LTX-2.5 server for the GPU box, and vast_run.sh to rent one; see server/README.md
@@ -66,7 +67,7 @@ python main.py play --config configs/text.yaml         # testing: the story as t
 
 - Secrets are environment variables, from the shell or from `.env` in the repo root (`.env.example` is the template). `.env` is git-ignored. `OPENAI_API_KEY` is required for every config; `HF_TOKEN` is for the GPU machine (the gated weights); `VAST_API_KEY` only for `server/vast_run.sh`; `LTXV_SERVER_URL` overrides the config's server address.
 - **Never print, log, commit, echo or paste a key or the contents of `.env`.** `python main.py check` reports only whether a key is set. If one is missing, tell the human where to create it and to put it in `.env` themselves.
-- Everything else is in the config YAML (`Config` in `src/models/config.py`; an unknown key is an error) and the story's own definition (today `frame_zero.json`; from stage 2 the quest folder). Both roles are `gpt-5.6-luna` at no reasoning; don't switch models without the owner's agreement and a real test.
+- Everything else is in the config YAML (`Config` in `src/models/config.py`; an unknown key is an error) and the quest file (`Quest` in `src/models/quest.py`; an unknown key is an error too). Both roles are `gpt-5.6-luna` at no reasoning; don't switch models without the owner's agreement and a real test.
 
 ## Paid calls and rented GPUs: rules
 

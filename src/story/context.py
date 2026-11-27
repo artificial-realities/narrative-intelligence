@@ -180,8 +180,13 @@ def format_world_now(world: WorldModel, recall: list[Entity] = ()) -> str:
 
     def where(e) -> str:
         if here is not None and e.location == here.id:
-            return "left here"
+            return "left here" if e.last_seen else "here"
         return f"at `{e.location}`" if e.location else ""
+
+    def seen(e) -> str:
+        # The quest's own cast and things are in the world from the start,
+        # before the picture has ever shown them.
+        return f"last seen clip {e.last_seen}" if e.last_seen else "not seen yet"
 
     away = [e for e in world.by_kind("character") if not e.present and not e.gone]
     full_ids = {e.id for e in recall}
@@ -190,7 +195,7 @@ def format_world_now(world: WorldModel, recall: list[Entity] = ()) -> str:
         out.append("Characters not in the scene that the story is pointing at (named in what you read, "
                    "or left where the picture is):")
         for e in full:
-            lead = [f"last seen clip {e.last_seen}", where(e)]
+            lead = [seen(e), where(e)]
             if e.state:
                 lead.append(f"then: {e.state}")
             out.append(_character(e, portrayed, [b for b in lead if b]))
@@ -199,7 +204,7 @@ def format_world_now(world: WorldModel, recall: list[Entity] = ()) -> str:
         # Who each one is, at a glance, so the story can bring back someone
         # it has rather than invent someone like them.
         def about(e) -> str:
-            bits = [f"last seen clip {e.last_seen}", where(e), e.state and f"then: {e.state}",
+            bits = [seen(e), where(e), e.state and f"then: {e.state}",
                     e.personality and _first_sentence(e.personality),
                     e.lately and f"lately (clip {e.lately_at}): {_first_sentence(e.lately)}"]
             return " · ".join(b for b in bits if b)
@@ -212,9 +217,10 @@ def format_world_now(world: WorldModel, recall: list[Entity] = ()) -> str:
     dormant = sorted(world.dormant_props(), key=lambda e: -e.last_seen)
     if dormant:
         out.append(
-            "Dormant props (introduced earlier, not in the scene; fair game for callbacks): "
-            + ", ".join(f"`{e.id}` (last seen clip {e.last_seen}"
-                        + (f", left at `{elsewhere(e)}`" if elsewhere(e) else "") + ")" for e in dormant[:AWAY_LISTED])
+            "Props not in the scene (the quest's own, or introduced earlier; fair game for callbacks): "
+            + ", ".join(f"`{e.id}` ({seen(e)}"
+                        + (f", {'left' if e.last_seen else 'kept'} at `{elsewhere(e)}`" if elsewhere(e) else "") + ")"
+                        for e in dormant[:AWAY_LISTED])
             + _more(dormant, AWAY_LISTED, "seen longer ago")
         )
     gone = world.gone()

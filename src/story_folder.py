@@ -1,12 +1,14 @@
 """The viewer's story on disk: everything needed to go on telling it.
 
-A story begins once, from Frame Zero, and goes on for good. It lives in
-one portable folder that a copy backs up or moves to another computer,
-and holds what the story needs to continue, never the rendered video:
+A story begins once, from a quest, and goes on until it is replaced. It
+lives in one portable folder that a copy backs up or moves to another
+computer, and holds what the story needs to continue, never the rendered
+video:
 
     story.json            format, id, kind (video, or text for a test
-                          story)
-    frame_zero/           the Frame Zero it began from, copied once
+                          story), the quest's id
+    quest/                the quest it began from (its quest file and the
+                          images it names), copied once
     viewer.jsonl          the viewer's memory (`src/story/viewer.py`)
     clips.jsonl           every clip the viewer saw, one per line
     history.jsonl         Editor's summaries and checkpoints, one per line
@@ -27,6 +29,7 @@ agree with it, so a crash anywhere costs at most the clips not yet seen.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import shutil
@@ -37,7 +40,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from src.models.frame_zero import FrameZero
+from src.models.quest import QUEST_FILE, Quest
 from src.story.history import History
 from src.story.viewer import ViewerMemory
 from src.story.world import ClipRecord, WorldModel
@@ -45,7 +48,7 @@ from src.util.durable import append_line, read_jsonl, replace, sync_dir, write_s
 
 logger = logging.getLogger(__name__)
 
-FORMAT = 3
+FORMAT = 4
 Kind = Literal["video", "text"]
 
 
@@ -59,6 +62,7 @@ class Manifest(BaseModel):
     format: int = FORMAT
     id: str
     kind: Kind
+    quest: str
 
 
 class Contents(BaseModel):
@@ -67,20 +71,21 @@ class Contents(BaseModel):
 
     id: str
     kind: Kind
+    quest: str
     clip: int
 
 
 class StoryFolder:
-    """An open story: its Frame Zero, the viewer's memory, and the story as
+    """An open story: its quest, the viewer's memory, and the story as
     of the last clip the viewer saw: its world as it was loaded (a film's
     engine owns the live one), that clip (`last`) and, for video, the
     frames the picture continues from (`last_frames`). One process opens
     it at a time."""
 
-    def __init__(self, root: Path, manifest: Manifest, frame_zero: FrameZero, viewer: ViewerMemory) -> None:
+    def __init__(self, root: Path, manifest: Manifest, quest: Quest, viewer: ViewerMemory) -> None:
         self.root = root
         self.manifest = manifest
-        self.frame_zero = frame_zero
+        self.quest = quest
         self.viewer = viewer
         self.world = WorldModel()
         self.history = History(root / "history.jsonl")
@@ -92,14 +97,15 @@ class StoryFolder:
         return self.manifest.id
 
     @classmethod
-    def open(cls, root: Path | str, *, kind: Kind, frame_zero: Path | str) -> "StoryFolder":
-        """The story in `root`, begun from `frame_zero` when there is none
-        yet: the only time Frame Zero is read. `kind` must be the one it
-        began as, so a test story and the viewer's never mix."""
+    def open(cls, root: Path | str, *, kind: Kind, quest: Path | str) -> "StoryFolder":
+        """The story in `root`, begun from the quest in the folder `quest`
+        when there is none yet: the only time the quest folder is read.
+        `kind` must be the one it began as, so a test story and the
+        viewer's never mix."""
         root = Path(root)
         _finish_adoption(root)
         if not (root / "story.json").exists():
-            _create(root, kind=kind, frame_zero=frame_zero)
+            _create(root, kind=kind, quest=quest)
         manifest = _manifest(root)
         if manifest.kind != kind:
             raise StoryFolderError(f"{root} is a {manifest.kind} story; it cannot be played as {kind}")
@@ -112,8 +118,8 @@ class StoryFolder:
 
     @classmethod
     def _load(cls, root: Path, manifest: Manifest) -> "StoryFolder":
-        frame_zero = FrameZero.from_json(root / "frame_zero" / "frame_zero.json")
-        folder = cls(root, manifest, frame_zero, ViewerMemory.load(root / "viewer.jsonl"))
+        quest = Quest.load(root / "quest", quest_id=manifest.quest)
+        folder = cls(root, manifest, quest, ViewerMemory.load(root / "viewer.jsonl"))
         folder.reload()
         return folder
 
@@ -123,7 +129,7 @@ class StoryFolder:
         over."""
         newest = _newest(self.root / "state", clean=True)
         if newest is None:
-            self.world, self.last_frames = WorldModel.from_frame_zero(self.frame_zero), None
+            self.world, self.last_frames = WorldModel.from_quest(self.quest), None
         else:
             state, self.world = newest
             self.last_frames = state / "last_frames.mp4" if (state / "last_frames.mp4").exists() else None
@@ -132,10 +138,9 @@ class StoryFolder:
         self.world.history_count = len(self.history.records)
         self.last = self.world.clips[-1] if self.world.clips else None
 
-    def frame_zero_image(self) -> Path | None:
-        """The image Frame Zero shows, as it was copied into the story."""
-        name = self.frame_zero.reference_image
-        path = self.root / "frame_zero" / Path(name).name if name else None
+    def start_image(self) -> Path | None:
+        """The quest's first picture, as it was copied into the story."""
+        path = self.quest.reference_image()
         return path if path is not None and path.exists() else None
 
     def commit(self, clip_no: int, world_json: str, clip_json: str, last_frames: Path | None, *,
@@ -178,7 +183,7 @@ def describe(root: Path | str) -> Contents | None:
     manifest = _manifest(root)
     newest = _newest(root / "state", clean=False)
     clip = newest[1].clips[-1].clip if newest is not None and newest[1].clips else 0
-    return Contents(id=manifest.id, kind=manifest.kind, clip=clip)
+    return Contents(id=manifest.id, kind=manifest.kind, quest=manifest.quest, clip=clip)
 
 
 def adopt(incoming: Path | str, root: Path | str) -> str:
@@ -198,7 +203,7 @@ def adopt(incoming: Path | str, root: Path | str) -> str:
         if new.clip < old.clip:
             raise StoryFolderError(f"the copy is behind yours (clip {new.clip}, yours {old.clip}); yours was kept")
         if _held(root / ".lock"):
-            raise StoryFolderError("your story is open in FFF on this computer; close it first")
+            raise StoryFolderError("your story is open in another session on this computer; close it first")
     (incoming / ".lock").unlink(missing_ok=True)
     previous = root.with_name(root.name + ".previous")
     shutil.rmtree(previous, ignore_errors=True)
@@ -212,36 +217,43 @@ def adopt(incoming: Path | str, root: Path | str) -> str:
 # ── On disk ─────────────────────────────────────────────────────────
 
 def _manifest(root: Path) -> Manifest:
+    """The folder's manifest; its format is read first, so a folder another
+    version wrote says so instead of failing on its fields."""
     try:
-        manifest = Manifest.model_validate_json((root / "story.json").read_bytes())
+        raw = json.loads((root / "story.json").read_bytes())
+        found = raw.get("format") if isinstance(raw, dict) else None
+    except ValueError:
+        found = None
+    if isinstance(found, int) and found != FORMAT:
+        newer = found > FORMAT
+        raise StoryFolderError(f"{root} was written by {'a newer' if newer else 'an older'} version "
+                               f"(format {found})" + ("; update to open it" if newer
+                                                      else "; move it aside to begin a new one"))
+    try:
+        return Manifest.model_validate_json((root / "story.json").read_bytes())
     except ValidationError as exc:
         raise StoryFolderError(f"{root / 'story.json'} is not readable: {exc}") from None
-    if manifest.format != FORMAT:
-        newer = manifest.format > FORMAT
-        raise StoryFolderError(f"{root} was written by {'a newer' if newer else 'an older'} FFF "
-                               f"(format {manifest.format})" + ("; update FFF to open it" if newer else ""))
-    return manifest
 
 
-def _create(root: Path, *, kind: Kind, frame_zero: Path | str) -> None:
-    """Begin a story in `root` from `frame_zero`. It is built under
-    `<root>.creating` and renamed into place, so a crash leaves either
-    nothing or a whole story."""
+def _create(root: Path, *, kind: Kind, quest: Path | str) -> None:
+    """Begin a story in `root` from the quest in the folder `quest`, copied
+    into it (its quest file and the images it names), so the story keeps
+    playing the quest it began as. It is built under `<root>.creating` and
+    renamed into place, so a crash leaves either nothing or a whole story."""
     if root.exists() and any(root.iterdir()):
         raise StoryFolderError(f"{root} is not empty and holds no story (no story.json); "
                                "choose another --story or move it aside")
-    fz = FrameZero.from_json(frame_zero)
+    source = Quest.load(quest)
     building = root.with_name(root.name + ".creating")
     shutil.rmtree(building, ignore_errors=True)
-    copy = building / "frame_zero"
+    copy = building / "quest"
     copy.mkdir(parents=True)
-    if fz.reference_image:
-        image = Path(fz.reference_image)
-        shutil.copyfile(image, copy / image.name)
-        fz.reference_image = image.name
-    write_synced(copy / "frame_zero.json", fz.model_dump_json(indent=2).encode("utf-8"))
-    write_synced(building / "story.json",
-                 Manifest(id=uuid.uuid4().hex, kind=kind).model_dump_json(indent=2).encode("utf-8"))
+    write_synced(copy / QUEST_FILE, (Path(quest) / QUEST_FILE).read_bytes())
+    for name in {source.start.reference_image, source.still} - {""}:
+        (copy / name).parent.mkdir(parents=True, exist_ok=True)
+        write_synced(copy / name, source.image(name).read_bytes())
+    write_synced(building / "story.json", Manifest(id=uuid.uuid4().hex, kind=kind, quest=source.id)
+                 .model_dump_json(indent=2).encode("utf-8"))
     if root.exists():
         root.rmdir()
     building.rename(root)
@@ -313,7 +325,7 @@ def _lock(root: Path) -> None:
             fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
         except FileExistsError:
             if _held(path):
-                raise StoryFolderError(f"the story in {root} is open in another FFF "
+                raise StoryFolderError(f"the story in {root} is open in another session "
                                        f"({path.read_text(errors='replace').strip()}); close it first") from None
             logger.warning("Replacing a stale lock on %s", root)
             path.unlink(missing_ok=True)
@@ -326,7 +338,7 @@ def _lock(root: Path) -> None:
 
 def _held(path: Path) -> bool:
     """Whether the lock at `path` belongs to a live process on this machine
-    (on Windows, any lock from this machine: delete `.lock` if no FFF runs)."""
+    (on Windows, any lock from this machine: delete `.lock` if nothing runs)."""
     try:
         host, pid = path.read_text(errors="replace").split()
     except (OSError, ValueError):

@@ -99,7 +99,7 @@ class Engine:
         self.folder = folder
         self.world = folder.world
         self.history = folder.history
-        self.frame_zero = folder.frame_zero
+        self.quest = folder.quest
         self.viewer = folder.viewer
         # Writer's own attempts are its retries (`writer_agent.ATTEMPTS`); Editor
         # is off the critical path, so the SDK may retry it.
@@ -143,9 +143,9 @@ class Engine:
         self._last_beat: tuple[str, int, int] | None = None
         self._pending_note: str = ""
         self._reseed_note: str = ""
-        # The next clip opens on Frame Zero's picture, which the renderer
-        # seeds it from: the story's first clip, or the first after a
-        # resume with no frames to continue from.
+        # The next clip opens on the quest's first picture, which the
+        # renderer seeds it from: the story's first clip, or the first
+        # after a resume with no frames to continue from.
         self._opening = not self.world.clips
         self._last_spawn = self.world.last_editor
         self._resume()
@@ -298,9 +298,10 @@ class Engine:
         )
         return dropped
 
-    def from_frame_zero(self) -> None:
+    def from_start(self) -> None:
         """The film resumes with no frames to continue the picture from: its
-        first clip opens on Frame Zero's picture again, and Writer hears so."""
+        first clip opens on the quest's first picture again, and Writer
+        hears so."""
         self._opening = True
         self.note_reseed(self.world.clip + 1)
 
@@ -310,9 +311,9 @@ class Engine:
                              "Bring back in this beat whatever the story needs on screen. ")
 
     def _scene(self) -> str:
-        """What Frame Zero's first frame shows. Writer hears it only when the
-        picture is that frame: at the opening, or after a re-seed."""
-        return " ".join(self.frame_zero.scene.split()).rstrip(".")
+        """What the quest's first picture shows. Writer hears it only when
+        the picture is that frame: at the opening, or after a re-seed."""
+        return " ".join(self.quest.start.scene.split()).rstrip(".")
 
     def _unplayed(self) -> str:
         return f"The picture is still the first frame: {self._scene()}."
@@ -469,7 +470,7 @@ class Engine:
         staged = [o.model_copy(update={"clip": clip_no}) for o in self._staged]
         heard = staged + [Outcome(inputs=ids, clip=clip_no, outcome=how, reason=why, beat=beat.intent)
                           for ids, how, why in report.outcomes if ids]
-        prompt = compile_clip(beat, i, world, scene=self.frame_zero.scene, opening=self._opening, clip_no=clip_no)
+        prompt = compile_clip(beat, i, world, scene=self.quest.start.scene, opening=self._opening, clip_no=clip_no)
         self._opening = False
         duration = self.shape.delivered_seconds
         said = [f"{world.resolve(d.speaker).name}: {d.line}" for d in spec.dialogue]
@@ -599,7 +600,7 @@ class Engine:
         update = None
         try:
             update = await editor_agent.run(
-                world=world, history=history, viewer=self.viewer, upto=upto, scene=self.frame_zero.scene,
+                world=world, history=history, viewer=self.viewer, upto=upto, scene=self.quest.start.scene,
                 llm=self.llm_editor, config=self.config, mode=mode, clip_seconds=self.shape.delivered_seconds,
             )
             return update
