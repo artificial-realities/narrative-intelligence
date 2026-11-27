@@ -33,7 +33,8 @@ player input ─▶ Engine (deterministic, asyncio)
 | Component | File | Responsibility |
 |---|---|---|
 | Live loop | `src/runner.py` | Producer (plan, emit, render just in time, interrupt, roll back) and consumer (clips → the page, commit on air, delete played clips) |
-| Story folder | `src/story_folder.py` | *(FFF)* The player's one story on disk: begin once, resume, commit as of each aired clip, crash recovery, adopt a copy brought home |
+| Saves | `src/saves.py` | The player's saves: every quest's score history and current playthrough, begin and start over, the lock, adopt a copy brought home |
+| Playthrough | `src/playthrough.py` | One playthrough on disk: begin, resume, commit as of each aired clip, crash recovery, the score record when it finishes |
 | Engine | `src/engine.py` | Plan a beat, emit its clips, cut it short, the Editor clock, the transcript notes |
 | Writer | `src/agents/writer.py`, `src/prompts/writer.*.md` | One `BeatPlan` per beat; one re-ask on hard violations |
 | Editor | `src/agents/editor.py`, `src/prompts/editor.*.md` | One `EditorUpdate` per run: memory and intuition |
@@ -74,7 +75,7 @@ Code owns how the quest stands (`src/story/scoreboard.py`). The scoreboard lives
 
 ## The player's memory
 
-*(FFF: the memory lasts as long as the story; from stage 5 it lasts one playthrough.)* The world model is rolled back when a clip never reaches the screen; the player's memory (`src/story/player_memory.py`) is the person playing, and it never is. It is append-only, `player.jsonl`, and every record carries the clip it happened at. Code writes the facts: each input as it arrives, with the clip on air then, what that clip showed and who was in it; what the story did with it (absorbed, deferred, declined, later delivered or let go), recorded when the clip that did it reaches the screen, so a clip rolled back never counts. Editor writes the interpretation: an understanding of the player (a few readings, at most six, each citing the inputs it rests on, which code checks and counts; what they lean toward lately; what is unknown) and their marks, the names, decisions, relationships and changes that came from them, each citing its inputs; when the player changes their mind, a new mark replaces the old one, which stays in the memory and is no longer shown. Nothing about attention is recorded: silence stays unknown.
+The world model is rolled back when a clip never reaches the screen; the player's memory (`src/story/player_memory.py`) is the person playing, and it never is. It is append-only, `player.jsonl`, kept with the playthrough (a new playthrough starts with a new memory), and every record carries the clip it happened at. Code writes the facts: each input as it arrives, with the clip on air then, what that clip showed and who was in it; what the story did with it (absorbed, deferred, declined, later delivered or let go), recorded when the clip that did it reaches the screen, so a clip rolled back never counts. Editor writes the interpretation: an understanding of the player (a few readings, at most six, each citing the inputs it rests on, which code checks and counts; what they lean toward lately; what is unknown) and their marks, the names, decisions, relationships and changes that came from them, each citing its inputs; when the player changes their mind, a new mark replaces the old one, which stays in the memory and is no longer shown. Nothing about attention is recorded: silence stays unknown.
 
 All of it is kept, little of it is sent. Writer reads the player's latest inputs (4) with how long ago each came and how the story took it, Editor's understanding with each reading's evidence counted, and the marks that touch the moment (an entity in the scene, recalled or named) plus the most recent. Editor reads its last understanding, the inputs new since its last run (or newly answered) in full, earlier inputs its readings cite or the moment touches, the marks that touch the moment, and how many more are kept. Retrieval is name matching, the same as recalling absent characters; there are no scores or embeddings. Names match as whole words, so a place named like an everyday phrase (The White) is also named by "the white" in the player's words; recall is capped at 6, and a wrong match costs one line of context.
 
@@ -96,29 +97,36 @@ Rewriting the story so far only at checkpoints keeps it from drifting run by run
 
 The records live outside the world, in `history.jsonl`, so the world saved with every clip stays small however long the story runs; the world counts how many it has seen (`history_count`). A rolled-back clip takes the records landed since it back with the world and lands them again.
 
-## The story
+## Playthroughs and saves
 
-*(FFF: replaced by playthroughs and score history in stage 5.)* Each player has one story, and it never ends: it begins once from a quest, and every film continues it from the last clip they saw. It is one portable folder (`story/` by default, git-ignored) that a copy backs up or moves to another computer:
+Each quest is played in **playthroughs**: one begins from the quest, is saved after every clip, can be stopped and continued, and ends in a win or a loss. Starting the quest over (Restart, or Play again after the end card) replaces it with a new one. There are no checkpoints and no rewinding: a loss means starting over. Nothing carries over between playthroughs except the player's **score history**. All of it is one portable folder, the player's **saves** (`saves/` by default, git-ignored; text films use `logs/test-saves`), that a copy backs up or moves to another computer (`src/saves.py`, `src/playthrough.py`):
 
 ```
-story.json                format, id, kind (video; text only for a test story in logs/test-story), quest id
-quest/                    the quest it began from (its file and images), copied once
-player.jsonl              the player's memory
-clips.jsonl               every clip the player saw, one per line
-history.jsonl             Editor's summaries and checkpoints, one per line
-state/<clip>/             the saved state, the newest only
-  world.json              the world as of that clip
-  last_frames.mp4         the frames the next clip continues from
+saves.json                format, id, kind (video; text only for test saves)
+.lock                     held while a session has the saves open
+<quest>/                  one folder per quest played, named by its id
+  scores.jsonl            the score history: each finished playthrough's outcome and why, score, win
+                          points, every deed, story time and clips, and when it ended
+  playthrough/            the current playthrough:
+    story.json            format, id, kind, quest id, which playthrough of the quest it is
+    quest/                the quest it began from (its file and images), copied once
+    player.jsonl          the player's memory, for this playthrough
+    clips.jsonl           every clip the player saw, one per line
+    history.jsonl         Editor's summaries and checkpoints, one per line
+    state/<clip>/         the saved state, the newest only
+      world.json          the world as of that clip, the scoreboard with it
+      last_frames.mp4     the frames the next clip continues from
 ```
 
 **Saved as of the last clip the player saw.** When a clip goes on air the history records its world has seen are appended, its state is written under `state/<clip>.tmp/`, synced and renamed into place (the commit), the state before it is let go and the clip is appended to the clip log; then the player's memory records of that clip are written. The world committed is the one serialised right after the clip was emitted, so it holds nothing the producer prepared later; whatever was emitted but not yet seen is never saved. Every write is durable: append-only lines are synced and each starts on a line of its own, whole files are renamed into place.
 
+**The score history.** When the clip that commits is the last of the quest's epilogue, the playthrough is finished and its record goes into the quest's score history, once (a crash between the commit and the record is caught the next time the playthrough is read). Only finished playthroughs are recorded: one abandoned by starting over leaves nothing. The best score in the history is the one the catalog shows; a later shared leaderboard would read these records.
+
 **What continues the picture.** LTX-2.5 conditions each clip on exactly one thing, the previous clip's last 9 frames (8k+1 frames, two latent frames; no audio or other state carries over), so that is all the saved state keeps: the last 9 frames of the aired clip, cut losslessly into a 112-275 KB file that decodes to exactly the frames a server restart would restore from. The clip itself is deleted once the next one has replaced it on screen. A clip whose frames cannot be cut keeps the previous ones.
 
-**Resuming.** Opening takes the lock (one process per story; a lock left by a dead process or another machine is replaced), removes unfinished commits, loads the newest complete state (setting aside one that does not load), makes the clip log and the history agree with it and loads the player's memory, skipping a line a crash cut off. Each film reads the story from disk again, so nothing an earlier film prepared beyond the screen carries over. Writer is told where the picture ends, and the inputs the player typed after the story last answered them become owed inputs, recorded as deferred with the first clip that airs (a film stopped before that leaves them unanswered for the next). In memory the world keeps only the recent clips the prompts read; the clip log keeps them all. A crash anywhere costs at most the clips prepared but not yet seen, and an Editor run in flight, which runs again.
+**Resuming.** Opening the saves takes the lock (one session at a time; a lock left by a dead process or another machine is replaced). Opening a playthrough removes unfinished commits, loads the newest complete state (setting aside one that does not load), makes the clip log and the history agree with it and loads the player's memory, skipping a line a crash cut off. Each film reads the playthrough from disk again, so nothing an earlier film prepared beyond the screen carries over. Writer is told where the picture ends, and the inputs the player typed after the story last answered them become owed inputs, recorded as deferred with the first clip that airs (a film stopped before that leaves them unanswered for the next). A playthrough whose quest was won or lost but whose epilogue never finished airing continues with the epilogue. In memory the world keeps only the recent clips the prompts read; the clip log keeps them all. A crash anywhere costs at most the clips prepared but not yet seen, and an Editor run in flight, which runs again.
 
-**On a rented GPU.** The film runs on the box; `server/vast_run.sh` copies the story there first, brings it home every minute and when the film stops, and before `down` destroys the box. A copy brought home replaces the player's only if it is the same story and not behind (`main.py adopt`); the replaced one is kept as `story.previous`. The pull sends only what changed, using the player's copy as the basis (rsync `--copy-dest`). An adoption cut short is undone on the next start rather than beginning a new story. Two machines must not play the same story at once: the lock holds only on one machine, and `run` replaces the box's copy with yours once yours is the newer.
-
+**On a rented GPU.** The film runs on the box; `server/vast_run.sh` copies the saves there first, brings them home every minute and when the film stops, and before `down` destroys the box. A copy brought home replaces the player's only if it is the same saves (their id) and behind in no quest: no fewer finished playthroughs, and a current playthrough that is not an earlier one or further back in the same one (`main.py adopt`); the replaced saves are kept as `saves.previous`. The pull sends only what changed, using the player's copy as the basis (rsync `--copy-dest`). An adoption cut short is undone on the next start rather than beginning new saves. Two machines must not play the same saves at once: the lock holds only on one machine, and `run` replaces the box's copy with yours once yours is the newer.
 
 ## The film page
 
@@ -142,6 +150,10 @@ A producer and a consumer on a small queue. The consumer hands rendered clips to
 
 The producer renders **just in time**. It builds a lead first (`startup_clips` + 1 clips), then fires each render its estimated render time plus `buffer_seconds` (4.7 s) before the clip is due on air, and asks Writer for the next beat as soon as the current one has no clip left. Until the fire it listens: a player's input cuts the beat short and Writer writes the next beat from it at once, so an input typed during clip N reaches the screen at clip N+2. A beat that answers an input has at most `answer_max_clips` (2) clips, since that call is on the critical path and its latency tracks its length. Writer's latency tail is the main remaining stall risk.
 
+**The ending.** When a clip wins or loses the quest (Writer's claim, or the deadline passing), the rest of its beat is dropped and the next plan is the **epilogue**: one Writer beat of up to `max_clips_per_beat` clips, told the quest is over, how and why, that closes the story from where the picture is; it rules nothing, claims nothing, and takes no input (what the player types meanwhile is kept in their memory but planned into nothing, and no Editor runs). When its last clip is emitted the scoreboard is marked finished, the producer stops, and once that clip has aired and been saved the film ends and the page shows the end card. A clip that never airs takes the ending back with it, like any other claim.
+
+**The idle pause.** The film runs on while the hero waits, which costs Writer calls and GPU time with nobody steering. So it pauses itself, as a cost guard, when the hero has waited for the player (Writer's ruling says so) for `idle_pause_s` (120 s) of film in a row with no input, or when nobody has typed for `quiet_pause_s` (300 s) whatever the rulings say. The producer stops, what is rendered plays out, and the page says "Paused: type to continue"; what the player types then starts the next film with it as its first input. Neither counts during the ending.
+
 **Failures.** A failed render is retried once if the retry can still land in time; otherwise the world and the beat are restored to before the clip and the clip is replanned from the clip before, its player input answered again. An exception while emitting takes the same route. Three failed clips in a row stop the film. Writer has 20 s per call (`writer_timeout_s`); a call that fails (it timed out, was refused, came back cut off at its 4,096-token cap or not as a beat) is made once more, and when that fails too the film stops: the clips already rendered play out, and the page says why. Code never writes a clip of its own, and the player's input stays unanswered, owed at the next Continue. Editor has 90 s and two retries, and a run that fails changes nothing. Three failed saves in a row also stop the film, at once, rather than let it play on unsaved. Stopping a film cancels a Writer call in flight, so nothing runs or bills after it.
 
 **Records.** Every film writes technical records the story never needs, in `logs/films/<id>/`: the transcript (`transcript.md`), the models' raw outputs (`plans.jsonl`, `editor.jsonl`) and a timing log (`timing.jsonl`: fires, renders, queue margins, stalls, player inputs, Writer calls, commits, and what stopped the film). Rendered clips wait in its `clips/` until they have played, and are then deleted: the film is never kept or replayed. The records hold the player's words, so only the newest 20 films' are kept; nothing else in `logs/` is ever removed.
@@ -164,9 +176,9 @@ The blueprint's order of work, and what each stage changes here:
 
 1. **The docs** reframed for quests (done).
 2. **The quest folder** replaces Frame Zero (done): one quest file with the world's truths and rules, the objectives (hard or intended, visible or hidden), hints, losses, the scoring guide, the clock, the hero and the cast with their looks. The first quest is the knight and the dragon.
-3. **The scoreboard in code** (done): the story clock and deadline, objectives done, the outcome, the deed log and its points; the Writer's ruling, claims and deeds; the validator's checks. Until stage 5 nothing ends the film: after a win or a loss it plays on, the outcome kept and further claims ignored.
+3. **The scoreboard in code** (done): the story clock and deadline, objectives done, the outcome, the deed log and its points; the Writer's ruling, claims and deeds; the validator's checks.
 4. **The prompts** (done): the Writer as a fair game master, the hero as protagonist, input as an instruction; the Editor's quest duties (the world's own moves, hints seen and missed).
-5. **Endings, the idle pause and playthroughs**: a win or a loss leads to a live epilogue and the end card; saves per quest with score history replace the one lasting story.
+5. **Endings, the idle pause and playthroughs** (done): a win or a loss leads to a live epilogue and the end card; saves per quest with score history replace the one lasting story.
 6. **The page**: the catalog, the clock and score on top of the film, deed pop-ups, the end card, Restart and Play again.
 
 Stages 7-9 need paid text films and a rented GPU (the intro, full video playthroughs).

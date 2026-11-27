@@ -71,6 +71,14 @@ class Config(BaseModel):
     editor_every: int = 10
     editor_min_gap: int = 4
 
+    # ── The idle pause (a cost guard) ──────────────────────────────
+    # The film pauses itself ("Paused, type to continue") after the hero has
+    # waited for the player this many seconds of film with no input, as
+    # Writer's rulings say, or after this many with no input at all, whatever
+    # the rulings say. Typing continues it.
+    idle_pause_s: float = 120.0
+    quiet_pause_s: float = 300.0
+
     @classmethod
     def from_yaml(cls, path: Path | str) -> "Config":
         data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}

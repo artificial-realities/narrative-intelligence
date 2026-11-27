@@ -201,6 +201,12 @@ class WebScreen(Screen):
         if len(text) > MAX_INPUT_CHARS:
             return web.json_response({"error": f"at most {MAX_INPUT_CHARS} characters"}, status=413)
         if self._ended:
+            if self.app.film == "paused":
+                # Typing continues a film that paused itself.
+                refused = self.app.play(first_input=text)
+                if refused is not None:
+                    return web.json_response({"error": refused[1]}, status=refused[0])
+                return web.json_response({"ok": True})
             return web.json_response({"error": "no film is playing"}, status=409)
         self.push_input(text)
         logger.info("player input: %s", text)

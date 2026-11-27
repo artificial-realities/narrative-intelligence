@@ -21,4 +21,4 @@ Clip {clip}
 ## Where the picture is
 {beat_status}
 
-Continue the story now, starting at clip {clip}, as a single JSON object.
+{task}

@@ -10,20 +10,24 @@ Project facts and rules for coding agents (and humans). The plan everything foll
 
 It is built on the engine of Freedom from Finality (FFF), an endless film steered by typing. Two LLM roles carry over: **Writer** (the creative voice and, here, the fair game master: one beat per call on the critical path) and **Editor** (memory and intuition, off the critical path on a slow clock). They write the story over a typed world model; a deterministic engine validates and applies what they write; LTX-2.5 renders each 6-second clip, with its sound, just in time on a GPU server. The orchestration is one mechanism under exploration, not the definition of the project: treat it as replaceable.
 
-**Where the work stands.** The code is being changed from FFF's endless film into quests, in the order of work in [docs/BLUEPRINT.md](docs/BLUEPRINT.md) (group 8). Stages 1 (these docs), 2 (the quest folder, which a story now begins from), 3 (the scoreboard: the clock, objectives, deeds and outcome, and the Writer's ruling and claims) and 4 (the prompts: the Writer as a fair game master, the Editor's quest duties) are done; the code is still FFF's in what later stages change: an outcome does not end the film yet, and it keeps one lasting story per player in `story/`. Each stage updates this file.
+**Where the work stands.** The code is being changed from FFF's endless film into quests, in the order of work in [docs/BLUEPRINT.md](docs/BLUEPRINT.md) (group 8). Stages 1 (these docs), 2 (the quest folder), 3 (the scoreboard: the clock, objectives, deeds and outcome, and the Writer's ruling and claims), 4 (the prompts: the Writer as a fair game master, the Editor's quest duties) and 5 (endings with a live epilogue, the idle pause, saves per quest with score history) are done; the page is still FFF's single film page until stage 6 (until then, open a quest with `play --quest knight`). Each stage updates this file.
 
 `configs/video.yaml` is how it is played (it needs the LTX-2.5 server on an 80 GB NVIDIA GPU, best with the client on the same machine). `configs/text.yaml` is a testing tool, never for players: the story as text, no GPU, only an OpenAI key, played in its own test folder under `logs/`, never the player's.
 
 ## Repository map
 
 ```
-main.py                    # check | play (the film page: Begin or Continue) | adopt; --config, --story,
-                           # --quest, --clips, --log-dir, --host, --port
+main.py                    # check | play (the page: a quest, Begin or Continue) | adopt; --config, --saves,
+                           # --quests, --quest, --clips, --log-dir, --host, --port
 src/
-  app.py                   # the session: the film page, Begin or Continue, Stop, a stop with no page open
-  story_folder.py          # the story on disk: begin, resume, commit as of each aired clip, crash recovery, adopt
-  runner.py                # run_live: the film loop (just-in-time render, the player's interrupts, commit on air)
-  engine.py                # Engine: plan a beat, emit its clips, roll back, the Editor clock
+  app.py                   # the session: the open quest, Begin or Continue, Stop, Restart, the idle pause, the end
+                           # card, a stop with no page open
+  saves.py                 # the player's saves: each quest's score history and current playthrough, the lock, adopt
+  playthrough.py           # one playthrough on disk: begin, resume, commit as of each aired clip, crash recovery,
+                           # its score record when it finishes
+  runner.py                # run_live: the film loop (just-in-time render, the player's interrupts, commit on air,
+                           # the ending and the idle pause)
+  engine.py                # Engine: plan a beat, emit its clips, roll back, the epilogue, the Editor clock
   agents/                  # writer.py (BeatPlan per beat), editor.py (EditorUpdate)
   prompts/                 # writer.*.md, editor.*.md, policy.md (the content policy, the same in every quest)
   story/                   # typed world model, the quest's scoreboard, the player's memory (player_memory.py), schemas,
@@ -41,8 +45,8 @@ quests/<id>/quest.yaml     # a quest: one file (truths, rules, objectives, hints
 docs/                      # BLUEPRINT.md (the plan) · ARCHITECTURE.md (how) · decisions.md (why)
 SETUP.md                   # for an agent setting someone up: keys, renting the GPU, what it costs
 server/                    # the LTX-2.5 server for the GPU box, and vast_run.sh to rent one; see server/README.md
-story/                     # the player's saves (git-ignored, personal): see src/story_folder.py
-logs/                      # technical run output (git-ignored): films/<id>/, test-story/
+saves/                     # the player's saves (git-ignored, personal): see src/saves.py
+logs/                      # technical run output (git-ignored): films/<id>/, test-saves/
 ```
 
 ## Commands
@@ -51,17 +55,18 @@ logs/                      # technical run output (git-ignored): films/<id>/, te
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt                    # runtime + ruff
 ruff check .                                           # lint (rules in pyproject.toml)
-python main.py check                                   # setup check, no paid calls; probes the LTX-2.5
-                                                       # server's /health (free); exit 1 names what is missing
+python main.py check                                   # the setup, the quests and the saves, no paid calls;
+                                                       # probes the LTX-2.5 server's /health (free); exit 1
+                                                       # names what is missing
 python main.py check --config configs/text.yaml        # the same without a server (text, for testing)
 
 # Paid once a film starts: these call OpenAI (see the rules below)
-python main.py play                                    # the film page at http://127.0.0.1:8765/; a film
-                                                       # (video) starts when Begin or Continue is pressed
-python main.py play --config configs/text.yaml         # testing: the story as text, in a test folder
+python main.py play                                    # the page at http://127.0.0.1:8765/; a film (video)
+                                                       # starts when Begin or Continue is pressed
+python main.py play --config configs/text.yaml         # testing: the quests as text, in logs/test-saves
 ```
 
-`--clips N` bounds each film; Stop ends one (as does a minute with no page open), Ctrl+C the session. Python 3.11+. There is no formatter or type checker; don't reformat files you aren't changing.
+`--clips N` bounds each film; Stop ends one (as do the quest's epilogue, the idle pause and a minute with no page open), Ctrl+C the session. Python 3.11+. There is no formatter or type checker; don't reformat files you aren't changing.
 
 ## Secrets and configuration
 

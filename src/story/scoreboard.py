@@ -15,6 +15,8 @@ The Writer claims; code checks the mechanics and keeps the record
   and the clip it happened in. The same deed counts once.
 - **the outcome**: ongoing, won or lost, at which clip and why. No win
   while a hard objective is not done; a finished quest stays finished.
+  After it comes the epilogue; once its last clip is emitted the
+  playthrough is `finished`.
 
 Code never judges whether a deed was good or a claim deserved: that is the
 Writer's ruling. The scoreboard lives in the world model, so a clip that
@@ -71,7 +73,8 @@ class Deed(BaseModel):
 
 class Scoreboard(BaseModel):
     """`seconds` is the story clock; `outcome_at` the story time the quest
-    ended at, for the end card."""
+    ended at, for the end card; `finished` that the epilogue has been
+    emitted, after which nothing more is played."""
 
     seconds: int = 0
     done: list[Done] = Field(default_factory=list)
@@ -80,6 +83,7 @@ class Scoreboard(BaseModel):
     outcome_clip: int = 0
     outcome_at: int = 0
     outcome_why: str = ""
+    finished: bool = False
 
     @property
     def ended(self) -> bool:

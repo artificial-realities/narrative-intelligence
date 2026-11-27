@@ -1,13 +1,13 @@
 """Entry point.
 
-    python main.py check                     # the setup and your story, without paid calls
-    python main.py play                      # your story in the browser: Begin, or Continue
-                                             # from the last clip you saw
-    python main.py adopt story.incoming      # take back a copy of your story (from the GPU box)
+    python main.py check                     # the setup, the quests and your saves, without paid calls
+    python main.py play                      # the catalog in the browser: pick a quest, Begin or
+                                             # Continue
+    python main.py adopt saves.incoming      # take back a copy of your saves (from the GPU box)
 
-`--config configs/text.yaml` is a testing tool, not for players: the story
-as text, no GPU, in its own test story (logs/test-story), never the
-player's.
+`--config configs/text.yaml` is a testing tool, not for players: the
+quests as text, no GPU, in their own test saves (logs/test-saves), never
+the player's.
 """
 
 from __future__ import annotations
@@ -22,17 +22,18 @@ from dotenv import load_dotenv
 
 from src.app import App
 from src.models.config import Config
-from src.models.quest import Quest, QuestError
-from src.preflight import Finding, check_setup
-from src.story_folder import StoryFolder, StoryFolderError, adopt, describe
+from src.models.quest import QuestError, catalog
+from src.playthrough import SavesError
+from src.preflight import check_quest, check_setup
+from src.saves import Saves, adopt, describe_saves
 
 DEFAULT_CONFIG = Path("configs/video.yaml")
-DEFAULT_QUEST = Path("quests/knight")
+DEFAULT_QUESTS = Path("quests")
 DEFAULT_LOG_DIR = Path("logs")
-DEFAULT_STORY = Path("story")
-TEST_STORY = DEFAULT_LOG_DIR / "test-story"
-QUEST_HELP = f"the quest folder a new story begins from (default {DEFAULT_QUEST}; read only when it begins)"
-STORY_HELP = f"the story folder (default {DEFAULT_STORY}; text mode: {TEST_STORY})"
+DEFAULT_SAVES = Path("saves")
+TEST_SAVES = DEFAULT_LOG_DIR / "test-saves"
+SAVES_HELP = f"the saves folder (default {DEFAULT_SAVES}; text mode: {TEST_SAVES})"
+QUESTS_HELP = f"the folder of quest folders (default {DEFAULT_QUESTS})"
 
 
 def setup_logging(verbose: bool) -> None:
@@ -49,10 +50,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="working title: short quests, each a film made while you play")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    play = sub.add_parser("play", help="Open your story in the browser: Begin, or Continue where you left it")
+    play = sub.add_parser("play", help="Open the catalog in the browser: pick a quest, Begin or Continue")
     play.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
-    play.add_argument("--story", type=Path, default=None, help=STORY_HELP)
-    play.add_argument("--quest", type=Path, default=DEFAULT_QUEST, help=QUEST_HELP)
+    play.add_argument("--saves", type=Path, default=None, help=SAVES_HELP)
+    play.add_argument("--quests", type=Path, default=DEFAULT_QUESTS, help=QUESTS_HELP)
+    play.add_argument("--quest", default=None, help="open this quest (its id) instead of the catalog")
     play.add_argument("--log-dir", type=Path, default=DEFAULT_LOG_DIR)
     play.add_argument("--host", default="127.0.0.1",
                       help="The page's bind address (default 127.0.0.1: this computer only; the page has no login)")
@@ -61,16 +63,16 @@ def build_parser() -> argparse.ArgumentParser:
                       help="End each film after this many clips (default: when you stop it)")
     play.add_argument("-v", "--verbose", action="store_true")
 
-    check = sub.add_parser("check", help="Check the setup and your story without paid calls")
+    check = sub.add_parser("check", help="Check the setup, the quests and your saves without paid calls")
     check.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
-    check.add_argument("--story", type=Path, default=None, help=STORY_HELP)
-    check.add_argument("--quest", type=Path, default=DEFAULT_QUEST, help=QUEST_HELP)
+    check.add_argument("--saves", type=Path, default=None, help=SAVES_HELP)
+    check.add_argument("--quests", type=Path, default=DEFAULT_QUESTS, help=QUESTS_HELP)
     check.add_argument("-v", "--verbose", action="store_true")
 
-    take = sub.add_parser("adopt", help="Make a copy of your story brought back from another machine yours, "
-                                        "if it is the same story and not behind")
-    take.add_argument("incoming", type=Path, help="the copy, next to the story folder (story.incoming)")
-    take.add_argument("--story", type=Path, default=DEFAULT_STORY)
+    take = sub.add_parser("adopt", help="Make a copy of your saves brought back from another machine yours, "
+                                        "if they are the same saves and behind in no quest")
+    take.add_argument("incoming", type=Path, help="the copy, next to the saves folder (saves.incoming)")
+    take.add_argument("--saves", type=Path, default=DEFAULT_SAVES)
     take.add_argument("-v", "--verbose", action="store_true")
 
     return parser
@@ -84,71 +86,95 @@ def load_config(args: argparse.Namespace) -> Config:
         raise SystemExit(f"Cannot load the config {args.config}: {exc}") from None
 
 
-def story_path(args: argparse.Namespace, config: Config) -> Path:
-    """The story a config plays: the player's for video; for text, a
-    testing tool, a test story that is never the player's."""
+def saves_path(args: argparse.Namespace, config: Config) -> Path:
+    """The saves a config plays: the player's for video; for text, a testing
+    tool, test saves that are never the player's."""
     if config.video_enabled:
-        return args.story or DEFAULT_STORY
-    path = args.story or TEST_STORY
-    if path.resolve() == DEFAULT_STORY.resolve():
-        raise SystemExit(f"Text mode is a testing tool and never plays the player's story; "
-                         f"it uses {TEST_STORY} (or another --story)")
+        return args.saves or DEFAULT_SAVES
+    path = args.saves or TEST_SAVES
+    if path.resolve() == DEFAULT_SAVES.resolve():
+        raise SystemExit(f"Text mode is a testing tool and never plays the player's saves; "
+                         f"it uses {TEST_SAVES} (or another --saves)")
     return path
 
 
 def cmd_check(args: argparse.Namespace) -> int:
     config = load_config(args)
-    root = story_path(args, config)
+    root = saves_path(args, config)
     kind = "video" if config.video_enabled else "text"
     print(f"Setup check for {args.config} (no paid calls):")
+    quests, problems = catalog(args.quests)
+    found: list[tuple[str, str]] = [("error", p) for p in problems]
+    if not quests:
+        found.append(("error", f"no quest in {args.quests}"))
     try:
-        contents = describe(root)
-        quest = Quest.load(root / "quest", quest_id=contents.quest) if contents else Quest.load(args.quest)
-    except (StoryFolderError, QuestError, OSError) as exc:
-        print(f"  {'error':<8}the story in {root} cannot be read: {exc}")
-        return 1
-    if contents is None:
-        found = [Finding("ok", f"no story in {root} yet: the first Begin starts it from {args.quest}")]
-    elif contents.kind != kind:
-        found = [Finding("error", f"{root} is a {contents.kind} story; {args.config} plays {kind}")]
+        saves = describe_saves(root)
+    except (SavesError, QuestError, OSError) as exc:
+        saves = None
+        found.append(("error", f"the saves in {root} cannot be read: {exc}"))
     else:
-        found = [Finding("ok", f"story in {root}: continues after clip {contents.clip}"
-                               + ("" if contents.clip else " (nothing played yet)"))]
-    findings = found + check_setup(config, quest, probe_server=True)
-    for finding in findings:
-        print(f"  {finding.level:<8}{finding.message}")
-    errors = sum(f.level == "error" for f in findings)
+        if saves is None:
+            found.append(("ok", f"no saves in {root} yet: the first Begin makes them"))
+        elif saves[0].kind != kind:
+            found.append(("error", f"{root} holds {saves[0].kind} saves; {args.config} plays {kind}"))
+        else:
+            found.append(("ok", f"saves in {root}: " + (", ".join(
+                f"{q} ({s.scores} finished" + (f", best {s.best}" if s.best is not None else "")
+                + (f", playthrough {s.current.number} at clip {s.current.clip}" if s.current else "") + ")"
+                for q, s in saves[1].items()) or "no quest played yet")))
+    setup = check_setup(config, probe_server=True)
+    found += [(f.level, f.message) for f in setup]
+    ready = not any(f.level == "error" and "LTX-2.5 server" in f.message for f in setup)
+    for quest in quests.values():
+        found += [(f.level, f.message) for f in check_quest(config, quest, probe_server=ready)]
+    for level, message in found:
+        print(f"  {level:<8}{message}")
+    errors = sum(level == "error" for level, _ in found)
     print(f"{errors} problem(s) to fix before `python main.py play`." if errors else "Ready to play.")
     return 1 if errors else 0
 
 
 async def cmd_play(args: argparse.Namespace) -> int:
     config = load_config(args)
-    root = story_path(args, config)
+    root = saves_path(args, config)
+    quests, problems = catalog(args.quests)
+    for problem in problems:
+        print(f"A quest is left out: {problem}", file=sys.stderr)
+    if not quests:
+        print(f"No quest to play in {args.quests}.", file=sys.stderr)
+        return 1
+    if args.quest is not None and args.quest not in quests:
+        print(f"No quest {args.quest!r} in {args.quests} (there are: {', '.join(quests)}).", file=sys.stderr)
+        return 1
     try:
-        folder = StoryFolder.open(root, kind="video" if config.video_enabled else "text", quest=args.quest)
-    except (StoryFolderError, QuestError, OSError) as exc:
-        print(f"Cannot open the story in {root}: {exc}", file=sys.stderr)
+        saves = Saves.open(root, kind="video" if config.video_enabled else "text")
+    except (SavesError, OSError) as exc:
+        print(f"Cannot open the saves in {root}: {exc}", file=sys.stderr)
         return 1
     try:
         # The page needs none of this; a film does, and is refused without it.
-        errors = [f.message for f in check_setup(config, folder.quest, probe_server=False) if f.level == "error"]
+        findings = check_setup(config, probe_server=False)
+        findings += [f for q in quests.values() for f in check_quest(config, q)]
+        errors = {f.message for f in findings if f.level == "error"}
         if errors:
-            print("The page opens, but no film can play until this is fixed:", *(f"  - {e}" for e in errors),
-                  sep="\n", file=sys.stderr)
+            print("The page opens, but these keep a film from playing until they are fixed:",
+                  *(f"  - {e}" for e in sorted(errors)), sep="\n", file=sys.stderr)
             print(f"`python main.py check --config {args.config}` checks the whole setup.", file=sys.stderr)
-        await App(config=config, folder=folder, log_dir=args.log_dir, host=args.host, port=args.port,
-                  max_clips=args.clips).run()
+        app = App(config=config, saves=saves, quests=quests, log_dir=args.log_dir, host=args.host,
+                  port=args.port, max_clips=args.clips)
+        if args.quest is not None:
+            app.open_quest(args.quest)
+        await app.run()
     finally:
-        folder.close()
+        saves.close()
     return 0
 
 
 def cmd_adopt(args: argparse.Namespace) -> int:
     try:
-        print(adopt(args.incoming, args.story))
-    except (StoryFolderError, OSError) as exc:
-        print(f"Kept your story as it was: {exc}", file=sys.stderr)
+        print(adopt(args.incoming, args.saves))
+    except (SavesError, QuestError, OSError) as exc:
+        print(f"Kept your saves as they were: {exc}", file=sys.stderr)
         return 1
     return 0
 
@@ -165,7 +191,7 @@ def main() -> None:
     try:
         sys.exit(asyncio.run(cmd_play(args)))
     except KeyboardInterrupt:
-        print("\nThe session ended; your story is saved as of the last clip you saw.")
+        print("\nThe session ended; your playthrough is saved as of the last clip you saw.")
 
 
 if __name__ == "__main__":

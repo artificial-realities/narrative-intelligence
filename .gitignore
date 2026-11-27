@@ -22,9 +22,11 @@ ENV/
 .env.*
 !.env.example
 
-# The viewer's story: personal data, never committed (story.previous,
-# .incoming and .creating are its copies during a swap or a beginning), and
-# an older FFF's adventure folder
+# The player's saves: personal data, never committed (saves.previous and
+# .incoming are their copies during a swap), and FFF's story and adventure
+# folders, if an old checkout left them
+/saves/
+/saves.*/
 /story/
 /story.*/
 /adventure/

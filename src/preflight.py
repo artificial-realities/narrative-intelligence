@@ -29,7 +29,9 @@ class Finding:
     message: str
 
 
-def check_setup(config: Config, quest: Quest, *, probe_server: bool = True) -> list[Finding]:
+def check_setup(config: Config, *, probe_server: bool = True) -> list[Finding]:
+    """What every film needs: Python, the models and the key, and for video
+    ffmpeg and (with `probe_server`) a ready LTX-2.5 server."""
     found: list[Finding] = []
 
     def add(level: str, message: str) -> None:
@@ -41,10 +43,8 @@ def check_setup(config: Config, quest: Quest, *, probe_server: bool = True) -> l
 
     _check_llm(config, add)
 
-    add("ok", f"quest {quest.id}: {quest.title} ({quest.hero.name}, {len(quest.objectives)} objectives, "
-              f"{len(quest.truths)} truths)")
     if not config.video_enabled:
-        add("ok", "text mode, a testing tool: the story as text in a test story, no GPU or ffmpeg needed")
+        add("ok", "text mode, a testing tool: the quests as text in test saves, no GPU or ffmpeg needed")
         return found
 
     missing = [tool for tool in ("ffmpeg", "ffprobe") if not shutil.which(tool)]
@@ -53,12 +53,24 @@ def check_setup(config: Config, quest: Quest, *, probe_server: bool = True) -> l
                      f"(apt install ffmpeg, brew install ffmpeg, or ffmpeg.org)")
     else:
         add("ok", "ffmpeg and ffprobe found")
+    if probe_server:
+        _check_server(config, add)
+    return found
+
+
+def check_quest(config: Config, quest: Quest, *, probe_server: bool = False) -> list[Finding]:
+    """What a film of `quest` needs beyond the setup: for video, its first
+    picture, fitted to the server's frame when `probe_server`."""
+    found = [Finding("ok", f"quest {quest.id}: {quest.title} ({quest.hero.name}, {len(quest.objectives)} "
+                           f"objectives, {len(quest.truths)} truths, {len(quest.hints)} hints)")]
+    if not config.video_enabled:
+        return found
     reference = quest.reference_image()
     if reference is None:
-        add("error", f"quest {quest.id} has no `start.reference_image` yet; a video playthrough starts from one "
-                     "(until it has one, play it as text)")
-    if probe_server:
-        _check_server(config, reference, add)
+        found.append(Finding("error", f"quest {quest.id} has no `start.reference_image` yet; a video playthrough "
+                                      "starts from one (until it has one, play it as text)"))
+    elif probe_server:
+        _check_reference(config, quest.id, reference, lambda level, msg: found.append(Finding(level, msg)))
     return found
 
 
@@ -73,8 +85,8 @@ def _check_llm(config: Config, add) -> None:
                      f"(cp .env.example .env)")
 
 
-def _check_server(config: Config, reference, add) -> None:
-    from src.i2v.ltxv import LtxvI2V, ReferenceRefused
+def _check_server(config: Config, add) -> None:
+    from src.i2v.ltxv import LtxvI2V
     from src.i2v.shape import ClipShape, RendererNotReady
 
     with tempfile.TemporaryDirectory() as scratch:
@@ -89,12 +101,17 @@ def _check_server(config: Config, reference, add) -> None:
         gpu = (health or {}).get("gpu") or "unknown GPU"
         add("ok", f"LTX-2.5 server at {config.ltxv_server_url}: ready on {gpu}, "
                   f"{(health or {}).get('width')}x{(health or {}).get('height')}, warm [{shape.render_frames}] frames")
-        if reference is None:
-            return
+
+
+def _check_reference(config: Config, quest_id: str, reference, add) -> None:
+    from src.i2v.ltxv import LtxvI2V, ReferenceRefused
+
+    with tempfile.TemporaryDirectory() as scratch:
+        client = LtxvI2V(server_url=config.ltxv_server_url, output_dir=scratch)
         try:
             verdict = client.check_reference(reference)
         except ReferenceRefused as exc:
-            add("error", f"reference image refused: {exc}")
+            add("error", f"quest {quest_id}: reference image refused: {exc}")
             return
         for note in verdict.get("warnings", []):
-            add("warning", f"reference image: {note}")
+            add("warning", f"quest {quest_id}: reference image: {note}")

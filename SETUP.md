@@ -66,7 +66,7 @@ server/vast_run.sh up      # rent and start the server: 5-20 min, mostly the dow
 server/vast_run.sh run     # then open http://127.0.0.1:8765/ and press Begin
 ```
 
-`up` takes a while. Let it finish. `run` stays open while they watch, so run it in the background or have them run it in their own terminal. Ending it (Ctrl+C) brings their story home.
+`up` takes a while. Let it finish. `run` stays open while they watch, so run it in the background or have them run it in their own terminal. Ending it (Ctrl+C) brings their saves home.
 
 On the page:
 
@@ -77,18 +77,18 @@ On the page:
 ## 6. Always stop the meter
 
 ```bash
-server/vast_run.sh down     # brings their story home, then destroys the box
+server/vast_run.sh down     # brings their saves home, then destroys the box
 server/vast_run.sh status   # should say "no instance recorded"
 ```
 
-Run `down` when they're done for the day. Their story lives in `story/` on their own computer, so nothing is lost. If anything fails halfway through `up`, the box may already be billing: run `down`.
+Run `down` when they're done for the day. Their saves live in `saves/` on their own computer, so nothing is lost. If anything fails halfway through `up`, the box may already be billing: run `down`.
 
 ## If something breaks
 
 - **"no offers match"**: no H100 is free right now. Try again in a while.
 - **Stuck at "waiting for boot", or ssh fails**: some networks block Vast's ports. Try a VPN or another network, then `down` and `up` again.
 - **The server never gets ready**: the script prints where the logs are. Read them. `down` if it's stuck.
-- **`down` says the story couldn't come home**: run `server/vast_run.sh pull` first, then `down`.
+- **`down` says the saves couldn't come home**: run `server/vast_run.sh pull` first, then `down`.
 
 ## Your own GPU
 

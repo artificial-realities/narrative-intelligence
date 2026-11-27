@@ -3,7 +3,7 @@
 `run_live` is a producer emitting and rendering clips just in time and a
 `Screen` (the web screen) showing them while the player steers mid-stream.
 It plays the player's story on from where they left it: every clip that
-goes on air is committed to the story folder, and its file is deleted
+goes on air is committed to the playthrough, and its file is deleted
 once it has played, so nothing of the film is kept but the story and the
 frames that continue it.
 """
@@ -27,7 +27,7 @@ from src.i2v.shape import DEFAULT_FPS, ClipShape
 from src.models.config import Config
 from src.models.quest import Quest
 from src.playback import Playable, Screen
-from src.story_folder import StoryFolder
+from src.playthrough import Playthrough
 from src.util.media import probe_duration
 from src.util.transcript import Transcript
 from src.util.timing_log import TimingLog, git_revision
@@ -146,11 +146,12 @@ def _maybe_i2v(config: Config, clips_dir: Path, seed_key: str) -> I2VBackend | N
 async def run_live(
     *,
     config: Config,
-    folder: StoryFolder,
+    playthrough: Playthrough,
     screen: Screen,
     log_dir: Path | str = "logs",
     max_clips: int | None = None,
-) -> None:
+    first_input: str = "",
+) -> str:
     """Live loop: a producer generating clips, a screen showing them.
 
     The producer emits one clip at a time from Writer's current beat and
@@ -178,6 +179,15 @@ async def run_live(
     on air, so the page can say why; clips already rendered play out
     first, unless saving is what failed.
 
+    The film also ends by itself, once what is rendered has played: when
+    the quest's epilogue has been emitted (returns "finished"), and when
+    the player has been idle (returns "paused": the hero has waited for
+    them `idle_pause_s` seconds of film with no input, as Writer's rulings
+    say, or nobody has typed for `quiet_pause_s`). Otherwise it returns ""
+    (stopped, or `max_clips` played). `first_input` is what the player
+    typed to continue a paused film, taken as the first input. While the
+    quest's ending plays, the player's input is closed.
+
     The film's records go to `logs/films/<id>/`: the transcript, the
     models' raw outputs and the timing log (fires, renders, the queue, air
     time, player inputs, Writer calls; see `src.util.timing_log`). The story
@@ -185,7 +195,7 @@ async def run_live(
     film stopped or killed anywhere resumes from the last clip the player
     saw.
     """
-    quest = folder.quest
+    quest = playthrough.quest
     reference = str(quest.reference_image() or "")
     film_id = _make_film_id(config.name)
     _prune_films(Path(log_dir) / "films", FILMS_KEPT - 1)
@@ -195,7 +205,7 @@ async def run_live(
 
     queue_size = max(1, config.startup_clips + 1)
     clips_dir = film_dir / "clips"
-    i2v = _maybe_i2v(config, clips_dir, folder.id)
+    i2v = _maybe_i2v(config, clips_dir, playthrough.id)
     shape = ClipShape.from_config(config, fps=i2v.frame_rate if i2v is not None else DEFAULT_FPS)
     timing = _start_timing(
         config, quest, film_id, film_dir, shape=shape,
@@ -204,16 +214,16 @@ async def run_live(
     )
     _check_reference(i2v, reference, timing)
     _check_shape(i2v, shape, timing)
-    engine = Engine(config=config, folder=folder, film_dir=film_dir, timing=timing, shape=shape)
+    engine = Engine(config=config, playthrough=playthrough, film_dir=film_dir, timing=timing, shape=shape)
     resumed_at = engine.world.clip
     if i2v is not None and resumed_at:
-        if folder.last_frames is not None:
-            i2v.resume_from(folder.last_frames)
+        if playthrough.last_frames is not None:
+            i2v.resume_from(playthrough.last_frames)
         else:
             # Nothing saved to continue the picture from: it starts again
             # from the first frame, and Writer hears so.
             engine.from_start()
-    timing.write("story", id=folder.id, resumed_at=resumed_at, last_frames=folder.last_frames is not None)
+    timing.write("story", id=playthrough.id, resumed_at=resumed_at, last_frames=playthrough.last_frames is not None)
     print(("Your story continues from clip %d." % resumed_at if resumed_at else "Your story begins.")
           + f" It plays as {'video' if i2v is not None else 'text'}.", flush=True)
 
@@ -232,6 +242,8 @@ async def run_live(
     failed: list[BaseException] = []
     saves = {"failed": 0}
     tasks: list[asyncio.Task] = []
+    # How the film ended by itself, if it did: "finished" or "paused".
+    ended = {"why": ""}
 
     def _fail_writer(exc: BaseException) -> None:
         """Stop the film at once: it cannot go on safely."""
@@ -286,11 +298,17 @@ async def run_live(
     # The screen's input id → the input's id in the player's memory.
     memory_ids: dict[int, int] = {}
 
+    # Clips emitted since the player last typed: all of them, and those in a
+    # row in which the hero waits for the player (the idle pause).
+    idle = {"quiet": 0, "waiting": 0}
+
     def _on_input(input_id: int, text: str) -> None:
         into = time.monotonic() - air["start"] if air["start"] is not None else None
         timing.write("input_received", input=input_id, on_air=air["clip"],
                      into=round(into, 4) if into is not None else None, **_input_fields(text))
-        memory_ids[input_id] = engine.heard(text, air["clip"])
+        idle["quiet"] = idle["waiting"] = 0
+        on_air = air["clip"] if air["clip"] is not None else (resumed_at or None)
+        memory_ids[input_id] = engine.heard(text, on_air)
 
     screen.on_input = _on_input
 
@@ -460,6 +478,13 @@ async def run_live(
             clip). The inputs join the next plan."""
             nonlocal carry_text
             text = await screen.next_input()
+            if engine.ending:
+                # The quest is won or lost: the player's input is closed.
+                if screen.taken:
+                    timing.write("input_closed", clip=clip_no, inputs=list(screen.taken))
+                plan_inputs.clear()
+                carry_text = ""
+                return ""
             if screen.taken:
                 plan_inputs.extend(screen.taken)
                 timing.write("input_taken", clip=clip_no, inputs=list(screen.taken))
@@ -483,6 +508,13 @@ async def run_live(
             everything the player typed. A film stopped meanwhile cancels
             the call too: nothing keeps running, or billing, after it."""
             nonlocal planned_text
+            if engine.ending:
+                # The epilogue: no input cuts it or joins it.
+                await engine.plan(clip_no, "", [])
+                plan_inputs.clear()
+                beat_inputs.clear()
+                planned_text = ""
+                return
             while True:
                 ids = [memory_ids[i] for i in plan_inputs if i in memory_ids]
                 call = asyncio.create_task(engine.plan(clip_no, text, ids))
@@ -620,6 +652,23 @@ async def run_live(
                     _prev_hold = shape.delivered_seconds
 
                 transcript.clip(emitted)
+                if engine.finished:
+                    # The epilogue is out: the film ends once it has played.
+                    ended["why"] = "finished"
+                    timing.write("finished", clip=clip_no, outcome=engine.world.scoreboard.outcome)
+                    break
+                last = engine.world.clips[-1]
+                idle["quiet"] += 1
+                idle["waiting"] = idle["waiting"] + 1 if last.waits else 0
+                waited, quiet = idle["waiting"] * last.duration, idle["quiet"] * last.duration
+                if not engine.ending and (waited >= config.idle_pause_s or quiet >= config.quiet_pause_s):
+                    # A cost guard: nobody is steering, so nothing more is
+                    # written or rendered until the player types.
+                    ended["why"] = "paused"
+                    timing.write("paused", clip=clip_no, waited_s=round(waited, 1), quiet_s=round(quiet, 1))
+                    transcript.note(f"The film paused itself after clip {clip_no}: the hero waited "
+                                    f"{waited:.0f} s, and nobody typed for {quiet:.0f} s.")
+                    break
             # A bounded run: let the last render land before signalling the end.
             if not await _drain_prev():
                 timing.write("render_skipped", clip=clip_no, reason="the last render failed at the end of a bounded run")
@@ -688,6 +737,8 @@ async def run_live(
             _fail_writer(exc)
 
     await screen.start()
+    if first_input.strip():
+        screen.push_input(first_input)
     producer_task = asyncio.create_task(producer())
     consumer_task = asyncio.create_task(consumer())
     tasks += [producer_task, consumer_task]
@@ -718,6 +769,7 @@ async def run_live(
         timing.close()
     if failed:
         raise failed[0]
+    return ended["why"]
 
 
 def _playable(emitted: Emitted) -> Playable:

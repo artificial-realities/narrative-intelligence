@@ -17,10 +17,15 @@
   rewrites its understanding of the player, and may name a checkpoint
   where the story turned.
 
+When a clip wins or loses the quest, the rest of its beat is dropped and
+the next plan is the quest's **epilogue**: one beat, no input taken, no
+claims counted; once its last clip is emitted the playthrough is
+finished, and the film ends when that clip has aired.
+
 Code owns the rest: the typed `WorldModel`, validation and apply, the
 prompt compiler, the player's memory (each input as it arrives, and what
 the story did with it once that clip is on air, never rolled back with
-the world), and the story folder: it is saved as of each clip the player
+the world), and the playthrough: it is saved as of each clip the player
 sees (`commit`) and resumed from the last one.
 """
 
@@ -46,7 +51,7 @@ from src.story.validator import Report, apply_clip, apply_editor
 from src.story.player_memory import Input, Outcome
 from src.story.history import History
 from src.story.world import ClipRecord, WorldModel
-from src.story_folder import StoryFolder
+from src.playthrough import Playthrough
 from src.util.timing_log import TimingLog
 
 logger = logging.getLogger(__name__)
@@ -89,7 +94,7 @@ class Engine:
         self,
         *,
         config: Config,
-        folder: StoryFolder,
+        playthrough: Playthrough,
         film_dir: Path | str | None = None,
         timing: TimingLog | None = None,
         shape: ClipShape | None = None,
@@ -98,11 +103,11 @@ class Engine:
         self.shape = shape or ClipShape.from_config(config)
         self.film_dir = Path(film_dir) if film_dir else None
         self.timing = timing or TimingLog(None)
-        self.folder = folder
-        self.world = folder.world
-        self.history = folder.history
-        self.quest = folder.quest
-        self.memory = folder.memory
+        self.playthrough = playthrough
+        self.world = playthrough.world
+        self.history = playthrough.history
+        self.quest = playthrough.quest
+        self.memory = playthrough.memory
         # Writer's own attempts are its retries (`writer_agent.ATTEMPTS`); Editor
         # is off the critical path, so the SDK may retry it.
         self.llm_writer = OpenAIBackend(model=config.writer_model, reasoning_effort=config.writer_reasoning_effort,
@@ -149,6 +154,8 @@ class Engine:
         # renderer seeds it from: the story's first clip, or the first
         # after a resume with no frames to continue from.
         self._opening = not self.world.clips
+        # The current beat is the quest's epilogue.
+        self._epilogue = False
         self._last_spawn = self.world.last_editor
         self._resume()
         self._base_json = self.world.model_dump_json()
@@ -185,6 +192,17 @@ class Engine:
     def has_next_clip(self) -> bool:
         return self._beat is not None and self._clip_index < len(self._beat.clips)
 
+    @property
+    def ending(self) -> bool:
+        """The quest is won or lost: what is left is its epilogue, and the
+        player's input is closed."""
+        return self.world.scoreboard.ended
+
+    @property
+    def finished(self) -> bool:
+        """The epilogue's last clip has been emitted: nothing comes after it."""
+        return self.world.scoreboard.finished
+
     def beat_unplayed(self) -> bool:
         return self._beat is not None and self._clip_index == 0
 
@@ -219,6 +237,12 @@ class Engine:
         self._editor_notes = []
 
         world.clip = clip_no
+        # Once the quest is won or lost, the next beat is its epilogue: the
+        # player's input is closed (what they typed stays in their memory).
+        epilogue = world.scoreboard.ended
+        if epilogue and text:
+            notes.append(f"player input during the ending, not taken: {text!r}")
+            text = ""
         if text:
             world.add_input(clip_no, text, inputs=inputs)
 
@@ -227,7 +251,7 @@ class Engine:
             beat, dnotes, calls = await writer_agent.run(
                 world=world, history=self.history, memory=self.memory, quest=self.quest, text=text,
                 llm=self.llm_writer,
-                config=self.config,
+                config=self.config, epilogue=epilogue,
                 beat_status=self._beat_status(), clip_seconds=self.shape.delivered_seconds,
             )
         except BaseException:
@@ -243,6 +267,7 @@ class Engine:
         world.beats += 1
         self._beat, self._clip_index, self._beat_no = beat, 0, world.beats
         self._beat_input = text
+        self._epilogue = epilogue
         self._pending_note = ""
 
         # A run that finished during the Writer call lands before the clock is
@@ -323,6 +348,10 @@ class Engine:
 
     def _beat_status(self) -> str:
         status = self._reseed_note + self._beat_status_plain()
+        board = self.world.scoreboard
+        if board.ended:
+            status = (f"The quest is over: it was {board.outcome} at clip {board.outcome_clip}. "
+                      f"{board.outcome_why} ".replace("  ", " ") + status)
         if self.world.shot:
             status += f" The picture is in this shot: {self.world.shot}."
         return status
@@ -395,7 +424,7 @@ class Engine:
             "plan_notes": list(self._plan_notes), "plan_meta": dict(self._plan_meta),
             "last_end_state": self._last_end_state, "last_beat": self._last_beat,
             "pending_note": self._pending_note, "pending_spawn": self._pending_spawn,
-            "opening": self._opening,
+            "opening": self._opening, "epilogue": self._epilogue,
         }
 
     def _record_plan(self, clip_no: int, beat: BeatPlan, meta: dict) -> None:
@@ -442,7 +471,7 @@ class Engine:
         self._beat_input, self._plan_notes, self._plan_meta = snap["beat_input"], snap["plan_notes"], snap["plan_meta"]
         self._last_end_state, self._last_beat = snap["last_end_state"], snap["last_beat"]
         self._pending_note, self._pending_spawn = snap["pending_note"], snap["pending_spawn"]
-        self._opening = snap["opening"]
+        self._opening, self._epilogue = snap["opening"], snap["epilogue"]
 
     def _cut_after_failure(self, snap: dict, reason: str) -> None:
         beat = self._beat
@@ -473,6 +502,10 @@ class Engine:
 
         report = apply_clip(beat, i, world, clip_no=clip_no, quest=self.quest,
                             clip_seconds=self.shape.delivered_seconds)
+        if self._epilogue and i == len(beat.clips) - 1:
+            # The epilogue's last clip: once it airs, the playthrough is over.
+            world.scoreboard.finished = True
+            report.applied.append("the epilogue ends: the playthrough is finished")
         staged = [o.model_copy(update={"clip": clip_no}) for o in self._staged]
         heard = staged + [Outcome(inputs=ids, clip=clip_no, outcome=how, reason=why, beat=beat.intent)
                           for ids, how, why in report.outcomes if ids]
@@ -505,7 +538,8 @@ class Engine:
         ))
         world.trim_clips()
         world_json = world.model_dump_json()
-        self._on_air[clip_no] = (world_json, world.clips[-1].model_dump_json(), heard, staged, world.history_count)
+        self._on_air[clip_no] = (world_json, world.clips[-1].model_dump_json(), heard, staged, world.history_count,
+                                 world.scoreboard.finished)
         self._staged = []
         self._base_json, self._base_landed = world_json, []
         if first and self._pending_spawn is not None:
@@ -527,6 +561,15 @@ class Engine:
         self._clip_index += 1
         if self._clip_index >= len(beat.clips):
             self._last_beat = (beat.intent, len(beat.clips), len(beat.clips))
+            self._beat = None
+            self._clip_index = 0
+        elif report.ended:
+            # The quest ended mid-beat: what the beat planned after it is
+            # dropped, and the epilogue starts from this clip's image.
+            self._pending_note = (f'The beat "{beat.intent}" ended the quest in its clip {i + 1} of '
+                                  f"{len(beat.clips)}; the rest of it was dropped. The picture ends on: "
+                                  f"{spec.end_state}")
+            self._last_beat = (beat.intent, i + 1, len(beat.clips))
             self._beat = None
             self._clip_index = 0
         return emitted
@@ -553,9 +596,9 @@ class Engine:
         pending = self._on_air.pop(clip_no, None)
         if pending is None:
             return False
-        world_json, clip_json, heard, _, history_count = pending
-        await asyncio.to_thread(self.folder.commit, clip_no, world_json, clip_json, last_frames,
-                                history_upto=history_count)
+        world_json, clip_json, heard, _, history_count, finished = pending
+        await asyncio.to_thread(self.playthrough.commit, clip_no, world_json, clip_json, last_frames,
+                                history_upto=history_count, finished=finished)
         for record in heard:
             self.memory.add(record)
         return True
@@ -572,6 +615,8 @@ class Engine:
     # ── Editor clock ─────────────────────────────────────────────────
 
     def _trigger(self) -> str | None:
+        if self.world.scoreboard.ended:
+            return None     # the epilogue needs no more memory
         if self.world.clip - self.world.last_summary >= self.config.editor_every:
             return f"every {self.config.editor_every} clips"
         # The notebook was written before the player's latest input, and Writer

@@ -1,12 +1,19 @@
-"""The app: the film page, and a film each time the player begins or
-continues the story.
+"""The app: the catalog of quests, the film page, and a film each time the
+player begins or continues a quest.
 
-`python main.py play` opens the player's story and serves the film page.
-Nothing renders and no model is called until the player presses Begin
-(the first time) or Continue. The film plays until the player stops it,
-no page has been open for PAGELESS_STOP_S seconds, it has played
-`--clips` clips or it fails; then the page offers Continue again. Ctrl+C
-ends the session; the story is saved as of the clip on air.
+`python main.py play` opens the player's saves and serves the page.
+Nothing renders and no model is called until the player opens a quest
+and presses Begin (a new playthrough) or Continue (the one they stopped).
+The film plays until the player stops it, the quest's epilogue has
+played, nobody has steered for a while (the idle pause: typing continues
+it), no page has been open for PAGELESS_STOP_S seconds, it has played
+`--clips` clips or it fails. A finished playthrough shows its end card;
+Restart or Play again begins a new one. Ctrl+C ends the session; the
+playthrough is saved as of the clip on air.
+
+One player per session, as the first version runs on the player's own
+computer; the session is one object, so serving several later means one
+of these each.
 """
 
 from __future__ import annotations
@@ -20,9 +27,13 @@ from src.agents.writer import WriterFailed
 from src.i2v.ltxv import ReferenceRefused
 from src.i2v.shape import RendererNotReady
 from src.models.config import Config
-from src.preflight import check_setup
+from src.models.quest import Quest, QuestError, span
+from src.playthrough import Playthrough, SavesError
+from src.preflight import check_quest, check_setup
 from src.runner import run_live
-from src.story_folder import StoryFolder, StoryFolderError
+from src.saves import Saves
+from src.story.scoreboard import hud
+from src.story.world import WorldModel
 from src.util.media import last_frame_png
 from src.web import WebScreen
 
@@ -32,24 +43,32 @@ logger = logging.getLogger(__name__)
 # a closed tab does not keep it running (and calling Writer). It says nothing
 # about the player: nothing of it reaches the story or their memory.
 PAGELESS_STOP_S = 60.0
+ON_FILM = ("starting", "playing")
 
 
 class App:
-    """One session of the player's story. `film` is where it is: `stopped`
-    (the page offers Begin or Continue), `starting` (set up, checked) or
-    `playing`; `notice` what the page says about the last film (empty:
-    nothing to say)."""
+    """One session of the player's saves. `quest` is the quest the page has
+    open (None: the catalog) and `playthrough` its current playthrough (None
+    until the first Begin). `film` is where it is: `stopped` (the page
+    offers Begin or Continue), `starting` (set up, checked), `playing`,
+    `paused` (the film paused itself because nobody was steering; typing
+    continues it) or `ended` (the epilogue has played: the playthrough is
+    over); `notice` what the page says about the last film (empty: nothing
+    to say)."""
 
-    def __init__(self, *, config: Config, folder: StoryFolder, log_dir: Path | str,
+    def __init__(self, *, config: Config, saves: Saves, quests: dict[str, Quest], log_dir: Path | str,
                  host: str, port: int, max_clips: int | None = None) -> None:
         self.config = config
-        self.folder = folder
+        self.saves = saves
+        self.quests = quests
         self.log_dir = Path(log_dir)
         self.max_clips = max_clips
         self.screen = WebScreen(host=host, port=port, app=self)
+        self.quest: Quest | None = None
+        self.playthrough: Playthrough | None = None
         self.film = "stopped"
         self.notice = ""
-        self._requests: asyncio.Queue[None] = asyncio.Queue()
+        self._requests: asyncio.Queue[str] = asyncio.Queue()
         self._film: asyncio.Task | None = None
         self._stop_asked = False
         self._pageless: asyncio.TimerHandle | None = None
@@ -59,30 +78,78 @@ class App:
 
     async def run(self) -> None:
         await self.screen.serve()
-        print("Press Begin (or Continue) on that page to play your story. Ctrl+C ends the session.", flush=True)
+        print("Pick a quest on that page and press Begin. Ctrl+C ends the session.", flush=True)
         try:
             while True:
-                await self._requests.get()
-                await self._play()
+                first_input = await self._requests.get()
+                await self._play(first_input)
         finally:
             await self.screen.close()
 
     # ── What the page asks ──────────────────────────────────────────
 
-    def status(self) -> dict:
-        last = self.folder.last
-        return {"film": self.film, "notice": self.notice, "clip": last.clip if last else 0,
-                "still": self.config.video_enabled, "last": last.action if last else ""}
+    def catalog(self) -> list[dict]:
+        """One card per quest: its title, premise and picture, the player's
+        best score and how many playthroughs they finished, and whether one
+        is under way."""
+        cards = []
+        for quest in self.quests.values():
+            standing = self.saves.standing(quest.id)
+            current = standing.current
+            cards.append({"id": quest.id, "title": quest.title, "premise": quest.premise,
+                          "still": quest.still_image() is not None, "score_name": quest.scoring.name,
+                          "best": standing.best, "finished": standing.scores,
+                          "under_way": current is not None and current.clip > 0 and not current.finished})
+        return cards
 
-    def still(self) -> tuple[Path | bytes, str] | None:
-        """The picture the story stopped on: the last of the frames saved
-        with the last clip seen, or the quest's first picture before the first."""
-        if not self.config.video_enabled:
+    def status(self) -> dict:
+        """Where the session is, for the page: the open quest (None: the
+        catalog), the film, the picture or words the playthrough stopped on,
+        what is shown over it, and the end card once it is over."""
+        out: dict = {"quest": None, "film": self.film, "notice": self.notice}
+        quest = self.quest
+        if quest is None:
+            return out
+        p = self.playthrough
+        world = p.world if p is not None else WorldModel.from_quest(quest)
+        last = p.last if p is not None else None
+        out.update({
+            "quest": quest.id, "title": quest.title, "briefing": quest.briefing,
+            "clip": last.clip if last else 0, "still": self.config.video_enabled,
+            "last": last.action if last else "",
+            "hud": hud(world.scoreboard, quest).model_dump(),
+            "best": self.saves.standing(quest.id).best,
+            "end": self._end_card(p) if p is not None and p.finished else None,
+        })
+        return out
+
+    def _end_card(self, p: Playthrough) -> dict:
+        """The end card: won or lost and why, the final score with every
+        deed, and the story time taken."""
+        record = p.score()
+        board = p.world.scoreboard
+        deeds = record.deeds if record is not None else board.deeds
+        return {"outcome": board.outcome, "why": board.outcome_why, "score_name": p.quest.scoring.name,
+                "score": record.score if record is not None else board.score(p.quest),
+                "win": p.quest.scoring.win if board.outcome == "won" else 0,
+                "deeds": [d.label() for d in deeds], "time": span(board.outcome_at),
+                "number": p.manifest.number}
+
+    def still(self, quest_id: str | None = None) -> tuple[Path | bytes, str] | None:
+        """A picture for the page: the catalog card of quest `quest_id`, or
+        else the picture the open playthrough stopped on (the last of the
+        frames saved with the last clip seen, or the quest's first picture
+        before the first)."""
+        if quest_id is not None:
+            quest = self.quests.get(quest_id)
+            path = quest.still_image() if quest is not None else None
+            return (path, _image_type(path)) if path is not None and path.exists() else None
+        if not self.config.video_enabled or self.quest is None:
             return None
-        frames = self.folder.last_frames
+        frames = self.playthrough.last_frames if self.playthrough is not None else None
         if frames is None:
-            path = self.folder.start_image()
-            return (path, mimetypes.guess_type(path.name)[0] or "image/png") if path is not None else None
+            path = self.playthrough.start_image() if self.playthrough is not None else self.quest.reference_image()
+            return (path, _image_type(path)) if path is not None and path.exists() else None
         try:
             key = (str(frames), frames.stat().st_mtime)
         except OSError:
@@ -95,13 +162,53 @@ class App:
                 return None
         return self._still[1], "image/png"
 
-    def play(self) -> tuple[int, str] | None:
-        """The player pressed Begin or Continue: refused (a status and why)
-        while a film is already on."""
-        if self.film != "stopped":
+    def open_quest(self, quest_id: str | None) -> tuple[int, str] | None:
+        """The page opens a quest (None: back to the catalog): refused while
+        a film is on."""
+        if self.film in ON_FILM:
+            return 409, "a film is playing; stop it first"
+        if quest_id is not None and quest_id not in self.quests:
+            return 404, "no such quest"
+        self.quest, self.playthrough, self.notice = None, None, ""
+        self.film = "stopped"
+        if quest_id is not None:
+            self.quest = self.quests[quest_id]
+            try:
+                self.playthrough = self.saves.playthrough(quest_id)
+            except (SavesError, QuestError, OSError) as exc:
+                self.notice = f"Your playthrough of this quest cannot be read: {exc}. Restart begins a new one."
+            if self.playthrough is not None and self.playthrough.finished:
+                self.film = "ended"
+        self.screen.status_changed()
+        return None
+
+    def play(self, first_input: str = "") -> tuple[int, str] | None:
+        """The player pressed Begin or Continue, or typed `first_input` into
+        a paused film: refused (a status and why) with no quest open, while
+        a film is already on, or once the playthrough is over."""
+        if self.quest is None:
+            return 409, "no quest is open"
+        if self.film == "ended":
+            return 409, "this playthrough is over; Play again begins a new one"
+        if self.film not in ("stopped", "paused"):
             return 409, "the film is already playing"
         self.film, self.notice, self._stop_asked, self._pageless_stop = "starting", "", False, False
-        self._requests.put_nowait(None)
+        self._requests.put_nowait(first_input)
+        self.screen.status_changed()
+        return None
+
+    def restart(self) -> tuple[int, str] | None:
+        """Restart, or Play again after the end card: a new playthrough of
+        the open quest replaces the current one. Refused while a film is on."""
+        if self.quest is None:
+            return 409, "no quest is open"
+        if self.film in ON_FILM:
+            return 409, "a film is playing; stop it first"
+        try:
+            self.playthrough = self.saves.begin(self.quest)
+        except (SavesError, QuestError, OSError) as exc:
+            return 500, f"a new playthrough could not begin: {exc}"
+        self.film, self.notice = "stopped", ""
         self.screen.status_changed()
         return None
 
@@ -112,9 +219,9 @@ class App:
             self._film.cancel()
 
     def pages_changed(self, pages: int) -> None:
-        """A film page connected or went away. With none left the film
-        stops after PAGELESS_STOP_S, unless one comes back first."""
-        if pages > 0 or self.film == "stopped":
+        """A page connected or went away. With none left a film stops after
+        PAGELESS_STOP_S, unless one comes back first."""
+        if pages > 0 or self.film not in ON_FILM:
             if self._pageless is not None:
                 self._pageless.cancel()
                 self._pageless = None
@@ -124,22 +231,28 @@ class App:
 
     def _nobody_watching(self) -> None:
         self._pageless = None
-        if self.film != "stopped":
+        if self.film in ON_FILM:
             logger.info("No page has been open for %.0f s; stopping the film", PAGELESS_STOP_S)
             self._pageless_stop = True
             self.stop()
 
     # ── A film ──────────────────────────────────────────────────────
 
-    async def _play(self) -> None:
+    async def _play(self, first_input: str = "") -> None:
+        quest = self.quest
+        assert quest is not None
         try:
-            # From disk: nothing a film prepared beyond the screen carries over.
-            self.folder.reload()
-        except (StoryFolderError, OSError, ValueError) as exc:
-            self._back(f"Could not open your story: {exc}")
+            if self.playthrough is None:
+                self.playthrough = self.saves.begin(quest)
+            else:
+                # From disk: nothing a film prepared beyond the screen carries over.
+                self.playthrough.reload()
+        except (SavesError, QuestError, OSError, ValueError) as exc:
+            self._back(f"Could not open your playthrough: {exc}")
             return
-        errors = [f.message for f in check_setup(self.config, self.folder.quest, probe_server=False)
-                  if f.level == "error"]
+        playthrough = self.playthrough
+        findings = check_setup(self.config, probe_server=False) + check_quest(self.config, playthrough.quest)
+        errors = [f.message for f in findings if f.level == "error"]
         if errors:
             self._back("The film cannot start: " + " ".join(errors))
             return
@@ -149,8 +262,8 @@ class App:
         self.film = "playing"
         self.screen.status_changed()
         self.pages_changed(self.screen.pages)
-        film = asyncio.create_task(run_live(config=self.config, folder=self.folder, log_dir=self.log_dir,
-                                            screen=self.screen, max_clips=self.max_clips))
+        film = asyncio.create_task(run_live(config=self.config, playthrough=playthrough, log_dir=self.log_dir,
+                                            screen=self.screen, max_clips=self.max_clips, first_input=first_input))
         self._film = film
         try:
             await asyncio.wait({film})
@@ -162,23 +275,42 @@ class App:
         finally:
             self._film = None
         exc = None if film.cancelled() else film.exception()
-        if isinstance(exc, (RendererNotReady, ReferenceRefused)):
+        ended = film.result() if not film.cancelled() and exc is None else ""
+        self._reload()
+        if ended == "finished" or playthrough.finished:
+            self._back("", film="ended")
+        elif ended == "paused":
+            self._back("Paused: nobody was steering. Type to continue.", film="paused")
+        elif isinstance(exc, (RendererNotReady, ReferenceRefused)):
             self._back(f"The film cannot start: {exc}")
         elif isinstance(exc, WriterFailed):
-            self._back(f"The film stopped. {exc}. Your story is saved as of the clip on screen; "
+            self._back(f"The film stopped. {exc}. Your playthrough is saved as of the clip on screen; "
                        "Continue goes on from there.")
         elif exc is not None:
             logger.error("The film stopped", exc_info=exc)
             self._back(f"The film stopped: {exc}")
         elif self._pageless_stop:
             self._back(f"The film stopped after {PAGELESS_STOP_S:.0f} s with no page open; "
-                       "your story is saved as of the clip on air.")
+                       "your playthrough is saved as of the clip on air.")
         else:
             self._back("")
 
-    def _back(self, notice: str) -> None:
-        self.film, self.notice = "stopped", notice
+    def _reload(self) -> None:
+        """The playthrough as saved, for what the page shows between films."""
+        if self.playthrough is None:
+            return
+        try:
+            self.playthrough.reload()
+        except (SavesError, OSError, ValueError) as exc:
+            logger.warning("Could not read the playthrough back: %s", exc)
+
+    def _back(self, notice: str, *, film: str = "stopped") -> None:
+        self.film, self.notice = film, notice
         if notice:
             print(notice, flush=True)
         self.pages_changed(self.screen.pages)
         self.screen.status_changed()
+
+
+def _image_type(path: Path) -> str:
+    return mimetypes.guess_type(path.name)[0] or "image/png"

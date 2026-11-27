@@ -56,6 +56,15 @@ USER_PATH: Path = prompt_path("writer.user.md")
 ATTEMPTS = 2
 
 
+NEXT_TASK = "Continue the story now, starting at clip {clip}, as a single JSON object."
+EPILOGUE_TASK = (
+    "The quest is over. Write its epilogue now, starting at clip {clip}: one beat of two to {max_clips} clips "
+    "that closes the story from where the picture is, in the quest's tone, showing what the ending means for "
+    "the hero and the world. Rule `nothing attempted`, claim nothing (no objectives, deeds or ending), and take "
+    "no input. Return it as a single JSON object."
+)
+
+
 class WriterFailed(RuntimeError):
     """Writer could not write the beat: every attempt failed; the message says why."""
 
@@ -97,12 +106,14 @@ async def run(
     config: Config,
     beat_status: str,
     clip_seconds: float,
+    epilogue: bool = False,
 ) -> tuple[BeatPlan, list[str], int]:
     """Return (beat, notes, calls): `calls` is how many LLM calls it took
     (a failed attempt and the validator's re-ask each add one). Raises
     `WriterFailed` when no attempt gave a beat. `text` is the player's input
-    this beat answers ("" for none) and `clip_seconds` the delivered
-    length of the run's clip shape."""
+    this beat answers ("" for none), `clip_seconds` the delivered length of
+    the run's clip shape, and `epilogue` that the quest is won or lost and
+    this beat closes it."""
     system_prompt = load_prompt(
         SYSTEM_PATH,
         policy=format_policy(),
@@ -127,6 +138,7 @@ async def run(
         summaries=format_memory(world, history, back, recent=SUMMARIES_FOR_WRITER, caps=PAST_FOR_WRITER),
         recent=format_recent(world, config.recent_clips, quest.clock),
         beat_status=beat_status,
+        task=(EPILOGUE_TASK if epilogue else NEXT_TASK).format(clip=world.clip, max_clips=config.max_clips_per_beat),
     )
 
     notes: list[str] = []

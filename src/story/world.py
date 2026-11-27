@@ -14,8 +14,8 @@ What the player said and put into the story, and Editor's understanding of
 them, belong to the person and live outside it, in the player's memory
 (`player_memory.py`).
 
-Only validated deltas mutate it (see `validator.py`). The story folder
-(`src/story_folder.py`) saves it as of every clip the player sees and
+Only validated deltas mutate it (see `validator.py`). The playthrough
+(`src/playthrough.py`) saves it as of every clip the player sees and
 loads it to resume; in memory it keeps only the recent clips the prompts
 read (`trim_clips`), while the folder's clip log keeps them all.
 """
