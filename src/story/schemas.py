@@ -6,9 +6,12 @@ plain type, list or nested model. Validation against the world happens
 in `src/story/validator.py`, not here.
 
 Writer writes a **beat**: one action or state of the story that lasts a
-few clips. Each clip carries its own picture and the world changes that
-happen in it, so a beat can be cut short by the viewer after any clip
-and the world stays true to what was rendered.
+few clips. It rules first (what the hero attempts, whether it works, and
+which of the world's truths decide that), then writes the clips. Each
+clip carries its own picture, the world changes that happen in it and
+what it claims for the quest's scoreboard (time skipped, objectives done,
+deeds, an ending), so a beat can be cut short by the player after any
+clip and the world and the scoreboard stay true to what was rendered.
 
 Editor writes a **notebook update**: a summary of the clips since its last
 run, the story since the last checkpoint, the rewritten notebook
@@ -63,17 +66,43 @@ class DialogueLine(BaseModel):
     delivery: str = ""
 
 
+class ObjectiveClaim(BaseModel):
+    """An objective of the quest done in this clip (its id), and what on
+    screen shows it."""
+
+    objective: str
+    evidence: str
+
+
+class DeedClaim(BaseModel):
+    """A deed the hero does in this clip, judged against the quest's
+    scoring guide: `deed` is how the player sees it ("saved the miller's
+    chicken"), `kind` good or bad, `size` the guide's tier (code turns it
+    into points), `evidence` what on screen shows it."""
+
+    deed: str
+    kind: Literal["good", "bad"]
+    size: Literal["small", "large", "huge"]
+    evidence: str
+
+
 class ClipSpec(BaseModel):
     """One clip of a beat: the next few seconds of continuous picture.
-    `action` is the only prose the story has; the transcript, the player
-    and Editor's log all read it.
+    `action` is the only prose the story has; the transcript, the page and
+    Editor's log all read it.
 
-    `cut_to` (only where the story allows cuts; "" = the clip
-    continues the shot): the shot the clip cuts to, at its start; the
-    clip's action, end state and camera move then belong to that shot,
-    which holds after the clip until a camera move or another cut."""
+    `cut_to` ("" = the clip continues the shot): the shot the clip cuts
+    to, at its start; the clip's action, end state and camera move then
+    belong to that shot, which holds after the clip until a camera move or
+    another cut. `minutes_pass`: story minutes skipped at the clip's start,
+    beyond its own few seconds (a cut to later).
+
+    For the scoreboard: `objectives_done` and `deeds` in this clip, and
+    `ending` when the quest is won or lost in it, with `ending_why` (how
+    the goal was reached, or which way it was lost)."""
 
     cut_to: str = ""
+    minutes_pass: int = 0
     action: str
     end_state: str
     camera_motion: str = "static"
@@ -81,6 +110,10 @@ class ClipSpec(BaseModel):
     on_screen: list[str] = Field(default_factory=list)
     dialogue: list[DialogueLine] = Field(default_factory=list)
     entity_ops: list[EntityOp] = Field(default_factory=list)
+    objectives_done: list[ObjectiveClaim] = Field(default_factory=list)
+    deeds: list[DeedClaim] = Field(default_factory=list)
+    ending: Literal["none", "won", "lost"] = "none"
+    ending_why: str = ""
 
     def action_text(self) -> str:
         text = " ".join(self.action.split())
@@ -102,10 +135,36 @@ class OwedOutcome(BaseModel):
     reason: str
 
 
-class BeatPlan(BaseModel):
-    """Writer's whole output: one beat, one to a few clips. `input` is how the
-    beat takes the viewer's input, and `owed` the owed inputs it resolves."""
+class Ruling(BaseModel):
+    """What the Writer decides before it writes a beat: what the hero
+    `attempt`s in it (the player's instruction, or what they are still
+    doing; "" when they only wait), whether it works (`verdict`), and which
+    of the world's truths and rules decide that (`because`).
+    `waits_for_player`: by the beat's end the hero has done what they were
+    told, or reached a moment that needs the player's decision, and waits."""
 
+    attempt: str
+    verdict: Literal["works", "partly", "fails", "nothing attempted"]
+    because: str
+    waits_for_player: bool
+
+    def text(self) -> str:
+        attempt = " ".join(self.attempt.split()).rstrip(".")
+        because = " ".join(self.because.split()).rstrip(".")
+        head = f"{attempt}: {self.verdict}" if attempt else self.verdict
+        return head + (f" ({because})" if because else "") + ("; then waits for the player" if self.waits_for_player else "")
+
+
+def _no_ruling() -> Ruling:
+    return Ruling(attempt="", verdict="nothing attempted", because="", waits_for_player=False)
+
+
+class BeatPlan(BaseModel):
+    """Writer's whole output: one beat, one to a few clips, after its
+    `ruling`. `input` is how the beat takes the player's input, and `owed`
+    the owed inputs it resolves."""
+
+    ruling: Ruling = Field(default_factory=_no_ruling)
     intent: str
     framing: str
     clips: list[ClipSpec]

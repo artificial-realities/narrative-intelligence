@@ -29,6 +29,7 @@ from pydantic import AliasChoices, BaseModel, Field
 
 from src.models.quest import Quest
 from src.story.schemas import Notebook
+from src.story.scoreboard import Scoreboard
 
 EntityKind = Literal["character", "prop", "location"]
 
@@ -141,9 +142,11 @@ class OpenInput(BaseModel):
 
 class ClipRecord(BaseModel):
     """One clip of the story as it was emitted: the `beat_clip`th of the
-    `beat_clips` clips of beat `beat`, the viewer's input on its first clip
-    and how the beat took it, what the camera saw and the world changes
-    applied."""
+    `beat_clips` clips of beat `beat`, the player's input on its first clip
+    and how the beat took it, the beat's `ruling` (on its first clip) and
+    whether the hero then `waits` for the player, what the camera saw, the
+    world and scoreboard changes applied, and the story clock at its end
+    (`time`, story seconds since the quest began)."""
 
     clip: int
     clip_id: int = 0
@@ -154,6 +157,8 @@ class ClipRecord(BaseModel):
     input: str = ""
     taken: str = "none"
     taken_why: str = ""
+    ruling: str = ""
+    waits: bool = False
     action: str
     changes: list[str] = Field(default_factory=list)
     on_screen: list[str] = Field(default_factory=list)
@@ -161,17 +166,20 @@ class ClipRecord(BaseModel):
     dialogue: list[str] = Field(default_factory=list)
     location: str = ""
     duration: float = 0.0
+    time: int = 0
 
 
 class WorldModel(BaseModel):
     """`hero` is the id of the quest's protagonist, and `first_frame` the
     ids of what the picture the player takes over on shows (the hero, and
-    whoever the quest puts beside them)."""
+    whoever the quest puts beside them). `scoreboard` is how the quest
+    stands (`scoreboard.py`), rolled back with the rest."""
 
     clip: int = 0
     camera_location: str = ""
     hero: str = ""
     first_frame: list[str] = Field(default_factory=list)
+    scoreboard: Scoreboard = Field(default_factory=Scoreboard)
 
     entities: dict[str, Entity] = Field(default_factory=dict)
     inputs: list[OpenInput] = Field(default_factory=list)

@@ -1,5 +1,8 @@
 Clip {clip}
 
+## The quest now
+{scoreboard}
+
 ## The notebook
 {notebook}
 

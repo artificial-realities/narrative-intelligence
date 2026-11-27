@@ -23,6 +23,7 @@ from src.agents._common import call_llm_structured
 from src.i2v.shape import seconds_label
 from src.llm.base import LLMBackend
 from src.models.config import Config
+from src.models.quest import Quest
 from src.story.context import (
     PAST_FOR_WRITER,
     SUMMARIES_FOR_WRITER,
@@ -30,7 +31,9 @@ from src.story.context import (
     format_memory,
     format_notebook,
     format_policy,
+    format_quest,
     format_recent,
+    format_scoreboard,
     format_viewer,
     format_world_now,
     in_play,
@@ -88,6 +91,7 @@ async def run(
     world: WorldModel,
     history: History,
     viewer: ViewerMemory,
+    quest: Quest,
     text: str,
     llm: LLMBackend,
     config: Config,
@@ -96,12 +100,13 @@ async def run(
 ) -> tuple[BeatPlan, list[str], int]:
     """Return (beat, notes, calls): `calls` is how many LLM calls it took
     (a failed attempt and the validator's re-ask each add one). Raises
-    `WriterFailed` when no attempt gave a beat. `text` is the viewer's input
+    `WriterFailed` when no attempt gave a beat. `text` is the player's input
     this beat answers ("" for none) and `clip_seconds` the delivered
     length of the run's clip shape."""
     system_prompt = load_prompt(
         SYSTEM_PATH,
         policy=format_policy(),
+        quest=format_quest(quest),
         clip_seconds=seconds_label(clip_seconds),
         beat_seconds=seconds_label(round(clip_seconds * config.max_clips_per_beat)),
         typical_seconds=f"{round(2 * clip_seconds)} to {round(3 * clip_seconds)}",
@@ -115,11 +120,12 @@ async def run(
     user_prompt = load_prompt(
         USER_PATH,
         clip=world.clip,
+        scoreboard=format_scoreboard(world, quest),
         notebook=format_notebook(world),
         world_now=format_world_now(world, recall),
         viewer=format_viewer(world, viewer, text, answer_clips=config.answer_max_clips, recall=recall),
         summaries=format_memory(world, history, back, recent=SUMMARIES_FOR_WRITER, caps=PAST_FOR_WRITER),
-        recent=format_recent(world, config.recent_clips),
+        recent=format_recent(world, config.recent_clips, quest.clock),
         beat_status=beat_status,
     )
 
@@ -137,7 +143,7 @@ async def run(
         raise WriterFailed("Writer could not write the next beat: "
                         + (f"{failures[0]}, twice" if len(set(failures)) == 1 else "; then ".join(failures)))
 
-    report = check(beat, world, max_clips=clip_cap(config, text))
+    report = check(beat, world, max_clips=clip_cap(config, text), quest=quest, clip_seconds=clip_seconds)
     if report.violations:
         calls += 1
         notes.append("writer: first proposal rejected: " + "; ".join(report.violations))
@@ -152,7 +158,7 @@ async def run(
         if second is None:
             notes.append(f"writer: retry failed ({why}); the first beat is used, its invalid ops dropped")
         else:
-            report2 = check(second, world, max_clips=clip_cap(config, text))
+            report2 = check(second, world, max_clips=clip_cap(config, text), quest=quest, clip_seconds=clip_seconds)
             if len(report2.violations) <= len(report.violations):
                 beat = second
             if report2.violations:

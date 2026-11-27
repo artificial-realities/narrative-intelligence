@@ -41,6 +41,7 @@ from src.llm import OpenAIBackend
 from src.models.config import Config
 from src.story.compiler import compile_clip
 from src.story.schemas import BeatPlan, EditorUpdate
+from src.story.scoreboard import Hud, hud
 from src.story.validator import Report, apply_clip, apply_editor
 from src.story.viewer import Input, Outcome
 from src.story.history import History
@@ -80,6 +81,7 @@ class Emitted(BaseModel):
     duration: float
     input: str = ""
     notes: str = ""
+    hud: Hud = Field(default_factory=Hud)
 
 
 class Engine:
@@ -223,7 +225,8 @@ class Engine:
         called = time.monotonic()
         try:
             beat, dnotes, calls = await writer_agent.run(
-                world=world, history=self.history, viewer=self.viewer, text=text, llm=self.llm_writer,
+                world=world, history=self.history, viewer=self.viewer, quest=self.quest, text=text,
+                llm=self.llm_writer,
                 config=self.config,
                 beat_status=self._beat_status(), clip_seconds=self.shape.delivered_seconds,
             )
@@ -466,7 +469,8 @@ class Engine:
         parent_clip_id = world.last_clip_id
         clip_id = world.next_clip_id()
 
-        report = apply_clip(beat, i, world, clip_no=clip_no)
+        report = apply_clip(beat, i, world, clip_no=clip_no, quest=self.quest,
+                            clip_seconds=self.shape.delivered_seconds)
         staged = [o.model_copy(update={"clip": clip_no}) for o in self._staged]
         heard = staged + [Outcome(inputs=ids, clip=clip_no, outcome=how, reason=why, beat=beat.intent)
                           for ids, how, why in report.outcomes if ids]
@@ -486,6 +490,8 @@ class Engine:
             input=text,
             taken=beat.input if first else "none",
             taken_why=beat.input_reason if first and text else "",
+            ruling=beat.ruling.text() if first else "",
+            waits=beat.ruling.waits_for_player,
             action=spec.action_text(),
             changes=list(report.applied),
             on_screen=list(spec.on_screen),
@@ -493,6 +499,7 @@ class Engine:
             dialogue=said,
             location=here.id if here else "",
             duration=duration,
+            time=world.scoreboard.seconds,
         ))
         world.trim_clips()
         world_json = world.model_dump_json()
@@ -511,6 +518,7 @@ class Engine:
             on_screen=[e.name if (e := world.resolve(eid)) else eid for eid in spec.on_screen],
             camera=world.shot or beat.framing, motion=spec.camera_motion, duration=duration, input=text,
             notes=self._format_notes(beat, i, report, notes, first=first),
+            hud=hud(world.scoreboard, self.quest, report.deeds),
         )
 
         self._last_end_state = spec.end_state
@@ -665,6 +673,12 @@ class Engine:
         meta = self._plan_meta
         out = ["**World**\n"]
         out.append(f"- Beat {self._beat_no} \"{beat.intent}\" · clip {index + 1} of {len(beat.clips)}")
+        if first:
+            out.append(f"- Ruling: {beat.ruling.text()}")
+        board = world.scoreboard
+        out.append(f"- Quest: {self.quest.clock.label(board.seconds)} · {self.quest.scoring.name} "
+                   f"{board.score(self.quest)} · {board.outcome}"
+                   + (f" ({board.outcome_why})" if board.ended and board.outcome_clip == world.clip else ""))
         if report.applied:
             out.append("- Applied: " + "; ".join(report.applied))
         else:

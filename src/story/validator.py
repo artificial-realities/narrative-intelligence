@@ -12,8 +12,16 @@ introduced again is someone new, and an update that puts it back in the
 scene brings it back.
 
 `check` looks at the whole beat before any of it plays. `apply_clip`
-applies one clip when it is emitted, so a beat the viewer cuts short
+applies one clip when it is emitted, so a beat the player cuts short
 leaves the world exactly as far along as the picture.
+
+The quest's scoreboard (`scoreboard.py`) is applied here too, from what
+each clip claims: the time it skips, the objectives done and deeds in it,
+an ending. Code checks only the mechanics: an objective or a deed the
+quest does not know or has already counted, a win while a hard objective
+is not done, a claim after the quest ended, the deadline passing. A win
+with a hard objective missing is a hard violation (one re-ask), and is
+never applied.
 """
 
 from __future__ import annotations
@@ -21,22 +29,27 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from src.models.quest import Quest, span
 from src.story.compiler import shot_before
-from src.story.schemas import BeatPlan, EntityOp, EditorUpdate
+from src.story.schemas import BeatPlan, ClipSpec, EntityOp, EditorUpdate
 from src.story.history import Checkpoint, History, Summary
+from src.story.scoreboard import MAX_SKIP_MINUTES, Deed, Done, Scoreboard, deed_words
 from src.story.world import Entity, OpenInput, WorldModel, short_look, slugify
 
 
 @dataclass
 class Report:
     """What a check or an apply found. `outcomes` are what became of the
-    viewer's inputs in the clip (the ids of the inputs, the outcome, why),
-    for the viewer's memory once the clip airs."""
+    player's inputs in the clip (the ids of the inputs, the outcome, why),
+    for the player's memory once the clip airs; `deeds` the deeds the clip
+    scored, and `ended` "won" or "lost" when the quest ended in it."""
 
     violations: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     applied: list[str] = field(default_factory=list)
     outcomes: list[tuple[list[int], str, str]] = field(default_factory=list)
+    deeds: list[Deed] = field(default_factory=list)
+    ended: str = ""
 
 
 _LOCATION_PREFIXES = ("at ", "in ", "on ", "inside ", "the ")
@@ -114,7 +127,8 @@ def _check_op(op: EntityOp, world: WorldModel, introduced: set[str], r: Report, 
             )
 
 
-def check(beat: BeatPlan, world: WorldModel, *, max_clips: int = 4) -> Report:
+def check(beat: BeatPlan, world: WorldModel, *, max_clips: int = 4, quest: Quest | None = None,
+          clip_seconds: float = 6.0) -> Report:
     """Pure check of the whole beat: nothing is mutated."""
     r = Report()
     if not beat.clips:
@@ -145,7 +159,71 @@ def check(beat: BeatPlan, world: WorldModel, *, max_clips: int = 4) -> Report:
         if _owed_item(world.owed(), o.input) is None:
             r.warnings.append(f"owed input #{o.input} is not owed; ignored")
 
+    if quest is not None:
+        _check_quest(beat.clips[:max_clips], world, quest, r, clip_seconds=clip_seconds)
     return r
+
+
+def _claims(clip: ClipSpec) -> bool:
+    return bool(clip.objectives_done or clip.deeds or clip.ending != "none")
+
+
+def _check_quest(clips: list[ClipSpec], world: WorldModel, quest: Quest, r: Report, *, clip_seconds: float) -> None:
+    """The beat's claims against the scoreboard, clip by clip, as they would
+    land: a claim on an objective or deed the quest does not know, a win
+    while a hard objective is not done, and what an ending or the deadline
+    leaves unplayed."""
+    board = world.scoreboard
+    done = {d.objective for d in board.done}
+    deeds = {deed_words(d.deed) for d in board.deeds}
+    ended = board.ended
+    seconds = board.seconds
+    limit = quest.clock.limit()
+    for ci, clip in enumerate(clips, start=1):
+        where = f"clip {ci}"
+        if ended:
+            if _claims(clip):
+                r.warnings.append(f"{where}: the quest has ended; its claims are ignored")
+            continue
+        seconds += max(0, min(clip.minutes_pass, MAX_SKIP_MINUTES)) * 60
+        if limit is not None and seconds >= limit:
+            r.warnings.append(f"{where}: the deadline passes at its start ({clip.minutes_pass} minutes skipped): "
+                              "the quest is lost there, and nothing after it counts")
+            ended = True
+            continue
+        for c in clip.objectives_done:
+            if quest.objective(c.objective) is None:
+                r.violations.append(f"{where}: objective '{c.objective}' is not one of the quest's; use an id "
+                                    "from the quest's objectives")
+            elif c.objective in done:
+                r.warnings.append(f"{where}: objective '{c.objective}' is already done; ignored")
+            else:
+                done.add(c.objective)
+        for d in clip.deeds:
+            said = deed_words(d.deed)
+            if not said:
+                r.warnings.append(f"{where}: a deed with no words; ignored")
+            elif said in deeds:
+                r.warnings.append(f"{where}: the deed '{d.deed}' has already been counted; ignored")
+            else:
+                deeds.add(said)
+        if clip.ending == "won":
+            unmet = [o.id for o in quest.hard() if o.id not in done]
+            if unmet:
+                r.violations.append(
+                    f"{where}: a win is claimed while the hard objective{'s' if len(unmet) > 1 else ''} "
+                    f"{', '.join(repr(u) for u in unmet)} {'are' if len(unmet) > 1 else 'is'} not done. "
+                    "The world's rules make the goal unreachable without it: rule the attempt again by them, "
+                    "and neither show nor claim the win",
+                )
+        if clip.ending != "none":
+            ended = True
+            if ci < len(clips):
+                r.warnings.append(f"{where}: the quest ends here; the clips after it are not played")
+            continue
+        seconds += round(clip_seconds)
+        if limit is not None and seconds >= limit:
+            ended = True
 
 
 def _same_shot(a: str, b: str) -> bool:
@@ -204,11 +282,13 @@ def _alias(beat: BeatPlan, index: int, introduce: EntityOp, gone_id: str, new_id
                 op.entity = new_id
 
 
-def apply_clip(beat: BeatPlan, index: int, world: WorldModel, *, clip_no: int) -> Report:
+def apply_clip(beat: BeatPlan, index: int, world: WorldModel, *, clip_no: int, quest: Quest | None = None,
+               clip_seconds: float = 0.0) -> Report:
     """Apply clip `index` of `beat` to `world`, in place: its entity ops,
-    presence from its `on_screen`, its dialogue filter. The first clip
-    also lands how the beat takes the viewer's input and resolves the owed
-    inputs Writer names.
+    presence from its `on_screen`, its dialogue filter, and with a `quest`
+    its claims on the scoreboard and the story clock (`clip_seconds` is
+    the clip's own length). The first clip also lands how the beat takes
+    the player's input and resolves the owed inputs Writer names.
 
     Normalises the clip: `on_screen` references become entity ids,
     invalid dialogue is dropped, and a cut on the story's first clip (or
@@ -409,7 +489,84 @@ def apply_clip(beat: BeatPlan, index: int, world: WorldModel, *, clip_no: int) -
             r.applied.append(f"owed input #{item.id} (clip {item.clip}) {o.outcome}: {item.text!r}"
                              + (f" ({why})" if why else ""))
 
+    if quest is not None:
+        _apply_quest(clip, world, quest, r, clip_no=clip_no, clip_seconds=clip_seconds)
     return r
+
+
+def _apply_quest(clip: ClipSpec, world: WorldModel, quest: Quest, r: Report, *, clip_no: int,
+                 clip_seconds: float) -> None:
+    """Land the clip's claims on the scoreboard, in the order they happen:
+    the time skipped at its start (the deadline may pass there, and then
+    nothing in the clip counts), the objectives done and the deeds, the
+    ending, then the clip's own seconds (the deadline may pass at its end,
+    after what the clip showed)."""
+    board = world.scoreboard
+    limit = quest.clock.limit()
+    if board.ended:
+        if _claims(clip):
+            r.warnings.append("the quest has ended; the clip's claims are ignored")
+        board.seconds += round(clip_seconds)
+        return
+    skip = clip.minutes_pass
+    if skip < 0 or skip > MAX_SKIP_MINUTES:
+        r.warnings.append(f"minutes_pass {skip} is outside 0-{MAX_SKIP_MINUTES}; kept within it")
+        skip = max(0, min(skip, MAX_SKIP_MINUTES))
+    if skip:
+        board.seconds += skip * 60
+        r.applied.append(f"time passes: {span(skip * 60)} (now {quest.clock.label(board.seconds)})")
+    if limit is not None and board.seconds >= limit:
+        _time_runs_out(board, quest, r, clip_no=clip_no)
+        if _claims(clip):
+            r.warnings.append("the deadline passed at the clip's start; its claims are ignored")
+        board.seconds += round(clip_seconds)
+        return
+    for c in clip.objectives_done:
+        if quest.objective(c.objective) is None:
+            r.warnings.append(f"objective '{c.objective}' is not one of the quest's; ignored")
+        elif board.is_done(c.objective):
+            r.warnings.append(f"objective '{c.objective}' is already done; ignored")
+        else:
+            evidence = " ".join(c.evidence.split())
+            board.done.append(Done(objective=c.objective, clip=clip_no, evidence=evidence))
+            r.applied.append(f"objective {c.objective} done" + (f": {evidence}" if evidence else ""))
+    for d in clip.deeds:
+        text = " ".join(d.deed.split()).rstrip(".")
+        before = board.counted(text) if text else None
+        if not deed_words(text):
+            r.warnings.append("a deed with no words; ignored")
+        elif before is not None:
+            r.warnings.append(f"the deed '{text}' was already counted at clip {before.clip}; ignored")
+        else:
+            tiers = quest.scoring.good if d.kind == "good" else quest.scoring.bad
+            deed = Deed(clip=clip_no, deed=text, kind=d.kind, size=d.size, points=tiers.points(d.size),
+                        evidence=" ".join(d.evidence.split()))
+            board.deeds.append(deed)
+            r.deeds.append(deed)
+            r.applied.append(f"deed {deed.label()} ({d.size} {d.kind})")
+    why = " ".join(clip.ending_why.split())
+    if clip.ending == "won":
+        unmet = board.unmet(quest)
+        if unmet:
+            r.warnings.append(f"win refused: the hard objective(s) {', '.join(unmet)} not done")
+        else:
+            board.end("won", clip=clip_no, why=why)
+            r.ended = "won"
+            r.applied.append("the quest is won" + (f": {why}" if why else ""))
+    elif clip.ending == "lost":
+        board.end("lost", clip=clip_no, why=why)
+        r.ended = "lost"
+        r.applied.append("the quest is lost" + (f": {why}" if why else ""))
+    board.seconds += round(clip_seconds)
+    if not board.ended and limit is not None and board.seconds >= limit:
+        _time_runs_out(board, quest, r, clip_no=clip_no)
+
+
+def _time_runs_out(board: Scoreboard, quest: Quest, r: Report, *, clip_no: int) -> None:
+    """The deadline ends the quest by itself: lost, as the quest says."""
+    board.end("lost", clip=clip_no, why=f"The deadline passed. {quest.clock.when_time_runs_out}")
+    r.ended = "lost"
+    r.applied.append(f"the deadline passed ({quest.clock.label(board.seconds)}): the quest is lost")
 
 
 def involved(world: WorldModel, first: int, last: int) -> set[str]:

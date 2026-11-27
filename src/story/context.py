@@ -15,7 +15,9 @@ included, goes into the user prompt.
 
 from __future__ import annotations
 
+from src.models.quest import Clock, Quest
 from src.story.history import Checkpoint, History, Summary
+from src.story.scoreboard import left_label
 from src.story.viewer import Input, Outcome, ViewerMemory
 from src.story.world import Entity, WorldModel
 from src.util.prompt_loader import load_prompt, prompt_path
@@ -24,8 +26,103 @@ from src.util.prompt_loader import load_prompt, prompt_path
 # ── System-prompt sections (cached; stable across a run) ───────────
 
 def format_policy() -> str:
-    """The content policy, the same in every story, for both system prompts."""
+    """The content policy, the same in every quest, for both system prompts."""
     return load_prompt(prompt_path("policy.md"))
+
+
+def _points(n: int) -> str:
+    return f"{n:+d}"
+
+
+def format_quest(quest: Quest) -> str:
+    """The quest as its author wrote it, for both system prompts: it never
+    changes during a playthrough, so it is cached with the roles' craft.
+    Looks are not here: the world model carries them, and World now shows
+    them. Secrets are marked as such."""
+    out = [f"## {quest.title}", "",
+           f"**What the player was told** (the intro, before they took over): {quest.briefing}"]
+    if quest.tone:
+        out.append(f"**Tone:** {quest.tone}")
+    out.append(f"**The goal:** {quest.goal}")
+    hero = quest.hero
+    out.append(f"**The hero:** `{hero.id}` {hero.name}, whom the player guides."
+               + (f" Quirk: {hero.quirk}" if hero.quirk else ""))
+    out += ["", "**Places** (each drawn from its look in World now):"]
+    out += [f"- `{p.id}` {p.name}" + (f": {p.about}" if p.about else "") for p in quest.places]
+    told = [t for t in quest.things if t.about]
+    if told:
+        out += ["", "**Things that matter:**"]
+        out += [f"- `{t.id}` {t.name}: {t.about}" for t in told]
+    if quest.truths:
+        out += ["", "**The world's truths** (secret: never said by the narration; they come out only through "
+                    "the world, when someone who knows says it or something seen shows it):"]
+        out += [f"- `{t.id}`: {t.text}" for t in quest.truths]
+    if quest.rules:
+        out += ["", "**The world's rules:**"]
+        out += [f"- `{r.id}`: {r.text}" for r in quest.rules]
+    if quest.objectives:
+        out += ["", "**Objectives** (steps towards the win):"]
+        for o in quest.objectives:
+            kind = (f"hard: no win without it, by rule `{o.rule}`" if o.kind == "hard"
+                    else "intended: the path the author had in mind; any other way to the goal counts")
+            seen = ("hidden: never told to the player; only the hints point to it" if o.hidden
+                    else "known: the player may have been told of it")
+            out.append(f"- `{o.id}` ({kind}; {seen}): {o.text}" + (f" Where: {o.where}" if o.where else ""))
+    if quest.hints:
+        out += ["", "**Hints** (what the world can show a careful player, and what each points to):"]
+        out += [f"- `{h.id}` → {', '.join(f'`{x}`' for x in h.points_to) or 'nothing named'}: {h.text}"
+                + (f" Where: {h.where}" if h.where else "") for h in quest.hints]
+    out += ["", "**Ways to lose:**"]
+    out += [f"- `{loss.id}`: {loss.text}" for loss in quest.losses]
+    clock = quest.clock
+    if clock.deadline is not None:
+        out.append(f"- the deadline, {clock.label(clock.limit())}: "
+                   + (f"{clock.when_time_runs_out} " if clock.when_time_runs_out else "")
+                   + "Code ends the quest by itself when the story clock gets there.")
+    sc = quest.scoring
+    out += ["", f"**The score: {sc.name}.** {sc.about}".rstrip()]
+    for kind, tiers in (("good", sc.good), ("bad", sc.bad)):
+        for size in ("small", "large", "huge"):
+            tier = getattr(tiers, size)
+            out.append(f"- {size} {kind} deed ({_points(tier.points)}): " + ("; ".join(tier.examples) or "—"))
+    out.append(f"- winning the quest: {_points(sc.win)}")
+    out += ["", "**The world waits for the hero.**" if quest.world_waits else
+            f"**The world does not wait for the hero.** {quest.world_moves}".rstrip()]
+    return "\n".join(out)
+
+
+def format_scoreboard(world: WorldModel, quest: Quest) -> str:
+    """How the quest stands now, from the scoreboard code keeps: the story
+    clock and the time left, the objectives done and not, the deed log
+    and the score, the outcome."""
+    board, clock = world.scoreboard, quest.clock
+    out = [f"Story time: {clock.label(board.seconds)} (the quest began {clock.label(0)})."]
+    left = clock.left(board.seconds)
+    if left is not None:
+        out[0] += (f" Deadline {clock.label(clock.limit())}: {left_label(left)}." if left
+                   else f" The deadline, {clock.label(clock.limit())}, has passed.")
+    if quest.objectives:
+        out.append("Objectives:")
+        for o in quest.objectives:
+            done = next((d for d in board.done if d.objective == o.id), None)
+            if done is not None:
+                out.append(f"- `{o.id}`: done at clip {done.clip}" + (f" ({done.evidence})" if done.evidence else ""))
+            else:
+                out.append(f"- `{o.id}`: not done ({'hard' if o.kind == 'hard' else 'intended'}"
+                           f"{', hidden' if o.hidden else ''})")
+    name = quest.scoring.name
+    if board.deeds:
+        out.append(f"Deeds so far ({name} {board.deed_points():+d}; each counts once, and the same deed again "
+                   "earns nothing):")
+        out += [f"- clip {d.clip}: {d.label()} ({d.size} {d.kind})" for d in board.deeds]
+    else:
+        out.append(f"No deeds yet ({name} 0).")
+    if board.ended:
+        out.append(f"Outcome: the quest was {board.outcome} at clip {board.outcome_clip}."
+                   + (f" {board.outcome_why}" if board.outcome_why else ""))
+    else:
+        out.append("Outcome: ongoing.")
+    return "\n".join(out)
 
 
 # ── User-prompt sections (change every call) ───────────────────────
@@ -512,19 +609,21 @@ def format_memory(world: WorldModel, history: History, back: list[str], *, recen
     return "\n\n".join(out) if out else "(nothing summarised yet; the recent clips are the whole story)"
 
 
-def _clip_label(c) -> str:
+def _clip_label(c, clock: Clock | None = None) -> str:
     beat = f" · beat {c.beat} \"{c.beat_intent}\" clip {c.beat_clip}/{c.beat_clips}" if c.beat else ""
-    return f"[clip {c.clip}{beat}]"
+    when = f" · {clock.label(c.time)}" if clock is not None else ""
+    return f"[clip {c.clip}{when}{beat}]"
 
 
-def format_recent(world: WorldModel, count: int) -> str:
+def format_recent(world: WorldModel, count: int, clock: Clock | None = None) -> str:
     clips = world.clips[-count:] if count > 0 else []
     if not clips:
         return "(no clips yet; you are opening the story)"
     lines = []
     for c in clips:
+        ruling = f"ruling: {c.ruling}\n  " if c.ruling else ""
         lines.append(
-            f"{_clip_label(c)} {c.action}\n"
+            f"{_clip_label(c, clock)} {ruling}{c.action}\n"
             f"  on screen: {', '.join(c.on_screen) or '(none)'} · ends on: {c.end_state or '(unspecified)'}"
             + (" · said: " + " / ".join(c.dialogue) if c.dialogue else "")
         )
@@ -561,15 +660,17 @@ def format_checkpoints(world: WorldModel, history: History) -> str:
     return "\n".join(out)
 
 
-def format_clips(world: WorldModel, since: int) -> str:
+def format_clips(world: WorldModel, since: int, clock: Clock | None = None) -> str:
     clips = world.clips_since(since)
     if not clips:
         return "(no clips since the last summary)"
     lines = []
     for c in clips:
-        bits = [f"{_clip_label(c)} {c.action}"]
+        bits = [f"{_clip_label(c, clock)} {c.action}"]
         if c.input:
-            bits.append(f'  viewer: "{c.input}" → {c.taken}')
+            bits.append(f'  player: "{c.input}" → {c.taken}')
+        if c.ruling:
+            bits.append(f"  ruling: {c.ruling}")
         if c.changes:
             bits.append("  world: " + "; ".join(c.changes))
         if c.dialogue:

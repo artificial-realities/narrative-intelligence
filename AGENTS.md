@@ -10,7 +10,7 @@ Project facts and rules for coding agents (and humans). The plan everything foll
 
 It is built on the engine of Freedom from Finality (FFF), an endless film steered by typing. Two LLM roles carry over: **Writer** (the creative voice and, here, the fair game master: one beat per call on the critical path) and **Editor** (memory and intuition, off the critical path on a slow clock). They write the story over a typed world model; a deterministic engine validates and applies what they write; LTX-2.5 renders each 6-second clip, with its sound, just in time on a GPU server. The orchestration is one mechanism under exploration, not the definition of the project: treat it as replaceable.
 
-**Where the work stands.** The code is being changed from FFF's endless film into quests, in the order of work in [docs/BLUEPRINT.md](docs/BLUEPRINT.md) (group 8). Stages 1 (these docs) and 2 (the quest folder, which a story now begins from) are done; the code is still FFF's in what later stages change: it keeps one lasting story per player in `story/`, has no scoreboard yet, and its prompts tell an endless story with no protagonist. Each stage updates this file.
+**Where the work stands.** The code is being changed from FFF's endless film into quests, in the order of work in [docs/BLUEPRINT.md](docs/BLUEPRINT.md) (group 8). Stages 1 (these docs), 2 (the quest folder, which a story now begins from) and 3 (the scoreboard: the clock, objectives, deeds and outcome, and the Writer's ruling and claims) are done; the code is still FFF's in what later stages change: an outcome does not end the film yet, it keeps one lasting story per player in `story/`, and the prompts' craft still tells an endless story with no protagonist. Each stage updates this file.
 
 `configs/video.yaml` is how it is played (it needs the LTX-2.5 server on an 80 GB NVIDIA GPU, best with the client on the same machine). `configs/text.yaml` is a testing tool, never for players: the story as text, no GPU, only an OpenAI key, played in its own test folder under `logs/`, never the player's.
 
@@ -26,8 +26,8 @@ src/
   engine.py                # Engine: plan a beat, emit its clips, roll back, the Editor clock
   agents/                  # writer.py (BeatPlan per beat), editor.py (EditorUpdate)
   prompts/                 # writer.*.md, editor.*.md, policy.md (the content policy, the same in every quest)
-  story/                   # typed world model, the player's memory (viewer.py), schemas, validator (per clip),
-                           # context assembler, prompt compiler
+  story/                   # typed world model, the quest's scoreboard, the player's memory (viewer.py), schemas,
+                           # validator (per clip, scoreboard included), context assembler, prompt compiler
   models/                  # config (Config, every field commented), quest (Quest: the quest file, checked)
   i2v/                     # the renderer boundary, the LTX-2.5 HTTP client, the clip shape
   llm/                     # the OpenAI backend
