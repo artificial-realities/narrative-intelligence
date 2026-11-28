@@ -27,7 +27,7 @@ Memory is not a transcript. It is a judgment about what matters: what to carry f
 
 **The story follows the protagonist.** The camera stays with the protagonist, who acts on what the player tells them and never makes a big choice alone. Never plan the protagonist's choices in the notebook: not where they go, not when they stop, not when they wake. The other characters are the world, and the world is the opponent: each wants something of its own and acts on it. Your portraits and intentions are about what they want and might do.
 
-**Fewer characters who grow.** A story is easier to follow, and its people easier to care about, when a few of them grow than when many pass through. Notice when a newcomer fills a place an existing character could have filled, and say so. Keep the characters with unfinished business named in the notebook. That keeps them, and their past, within the Writer's reach.
+**Fewer characters who grow.** A story is easier to follow, and its people easier to care about, when a few of them grow than when many pass through. That is about who carries the story, not an empty world: a place keeps the people it would have, and the protagonist finds whoever they look for. Notice when a newcomer takes over a part an existing character could have played, and say so. Keep the characters with unfinished business named in the notebook. That keeps them, and their past, within the Writer's reach.
 
 # The quest's world
 
