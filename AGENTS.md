@@ -1,8 +1,8 @@
 # AGENTS.md: working on Artificial Realities
 
-Project facts and rules for coding agents (and humans). The plan everything follows is [docs/BLUEPRINT.md](docs/BLUEPRINT.md); how the film behaves is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and why it is built that way in [docs/decisions.md](docs/decisions.md).
+Project facts and rules for coding agents (and humans): what this is, how it works, the repository map, the commands, the rules on paid calls and rented GPUs, and the conventions. Why it is built this way, with the numbers, is in [docs/decisions.md](docs/decisions.md). The code's module docstrings say the rest.
 
-**Someone wants to set it up and play?** Follow [SETUP.md](SETUP.md) and walk them through it: the keys, renting the GPU, what it costs.
+**Someone wants to set it up and play?** Walk them through [README.md](README.md#setup), with two rules: they paste their keys into `.env` themselves (never read, print or copy that file; `check` says whether a key works without showing it), and money needs a yes (tell them the price `server/vast_run.sh check` prints and wait for a clear yes before `up` or a film, every time). Keep it short and friendly; you run the commands, they do the sign-ups and the keys.
 
 ## What this is
 
@@ -10,7 +10,7 @@ Project facts and rules for coding agents (and humans). The plan everything foll
 
 It is built on the engine of Freedom from Finality (FFF), an endless film steered by typing. Two LLM roles carry over: **Writer** (the creative voice and, here, the fair game master: one beat per call on the critical path) and **Editor** (memory and intuition, off the critical path on a slow clock). They write the story over a typed world model; a deterministic engine validates and applies what they write; LTX-2.5 renders each 6-second clip, with its sound, just in time on a GPU server. The orchestration is one mechanism under exploration, not the definition of the project: treat it as replaceable.
 
-**Where the work stands.** Every stage of the blueprint's order of work ([docs/BLUEPRINT.md](docs/BLUEPRINT.md), group 8) has been through once: the quest layer on FFF's engine (scoreboard, rulings, endings, saves, the page), the prompts tuned in text films (Writer at `low` reasoning), the knight's intro rendered on a GPU, and two video playthroughs. Then the project became Artificial Realities: realities that each hold quests. What is still open is in docs/decisions.md. Bramblemoor and its dragon quest are the owner's to rewrite; re-render the intro (`main.py intro`) after. Each change updates this file.
+**Where the work stands.** The quest layer on FFF's engine is built and has played: the scoreboard, rulings, endings, saves, the page, prompts tuned in text films (Writer at `low` reasoning), the knight's intro rendered on a GPU, and two video playthroughs. What is still open is at the end of docs/decisions.md. Bramblemoor and its dragon quest are drafts for the owner to rewrite; re-render the intro (`main.py intro`) after.
 
 `configs/video.yaml` is how it is played (it needs the LTX-2.5 server on an 80 GB NVIDIA GPU, best with the client on the same machine). `configs/text.yaml` is a testing tool, never for players: the story as text, no GPU, only an OpenAI key, played in its own test folder under `logs/`, never the player's.
 
@@ -47,9 +47,8 @@ realities/<id>/            # a reality: reality.yaml (its places, cast, things, 
 realities/<id>/quests/<q>/ # a quest in it: quest.yaml (goal, protagonist, start, clock, objectives, hints, scoring,
                            # the intro's script, and what it adds to the reality), its images, its rendered intro
                            # (intro/); bramblemoor/ and its dragon quest are drafts to be rewritten
-docs/                      # BLUEPRINT.md (the plan) · ARCHITECTURE.md (how) · decisions.md (why)
-SETUP.md                   # for an agent setting someone up: keys, renting the GPU, what it costs
-server/                    # the LTX-2.5 server for the GPU box, and vast_run.sh to rent one; see server/README.md
+docs/decisions.md          # why it is built this way, with the numbers (FFF's first, then this project's)
+server/                    # the LTX-2.5 server for the GPU box, and vast_run.sh to rent one (below)
 saves/                     # the player's saves (git-ignored, personal): see src/saves.py
 logs/                      # technical run output (git-ignored): films/<id>/, test-saves/
 ```
@@ -83,6 +82,26 @@ python main.py intro keep --clip 1 --take 2            # keep one; the next clip
 - Secrets are environment variables, from the shell or from `.env` in the repo root (`.env.example` is the template). `.env` is git-ignored. `OPENAI_API_KEY` is required for every config; `HF_TOKEN` is for the GPU machine (the gated weights); `VAST_API_KEY` only for `server/vast_run.sh`; `LTXV_SERVER_URL` overrides the config's server address.
 - **Never print, log, commit, echo or paste a key or the contents of `.env`.** `python main.py check` reports only whether a key is set. If one is missing, tell the human where to create it and to put it in `.env` themselves.
 - Everything else is in the config YAML (`Config` in `src/models/config.py`; an unknown key is an error) and the quest file (`Quest` in `src/models/quest.py`; an unknown key is an error too). Both roles are `gpt-5.6-luna`, Writer at `low` reasoning and Editor at none; don't switch models without the owner's agreement and a real test.
+
+## How it works
+
+**The design.** A reality is a world; its quests are independent stories in it. Each quest has a fixed goal and an open method: the author fixes the goal, the objectives and where they are, the world's truths and rules, the deadline and the ways to lose, and how deeds score; everything else (side characters, conversations, events, jokes) is invented live. The player guides the protagonist, who always tries what they say, in their own manner, and never makes a big choice alone; the world is the opponent and answers honestly, so the story can say no. Every playthrough starts the same, so what a player learns from a loss counts, and only the score history carries over. A loss keeps its points; winning is worth the most.
+
+**A beat, then its clips.** Writer is called once per beat (1-4 clips of 6 s): a cached system prompt (its craft, the content policy, the quest as written with its secrets marked, the output contract) and a user prompt (the quest now: clock, objectives, deed log, hints' standing; Editor's notebook; the world as it is now; the player's inputs and how the story took them; the story's past; the recent clips; where the picture is). It returns a `BeatPlan`: first its `ruling` (what the protagonist attempts, whether it works, which truths and rules decide it, whether they then wait for the player), then the clips, each with its world changes (ops) and its claims (time skipped, objectives done with evidence, deeds with kind and size, an ending with a way to lose). `src/story/validator.py` checks the beat (one re-ask on a hard violation) and applies it clip by clip as each is emitted; `src/story/compiler.py` turns each clip into the video model's prompt. The player's input cuts the beat in progress short, and Writer writes the next beat from it at once (it reaches the screen about two clips later); a beat that answers an input is kept to two clips, and the next one is told what it carries on.
+
+**Code owns the scoreboard** (`src/story/scoreboard.py`, in the world model, so a clip that never airs takes its claims back): the story clock (each clip adds its length, a cut to later adds the minutes Writer claims, at most a day), objectives done, the deed log (the Writer picks a tier against the quest's scoring guide; code turns it into fixed points and counts each deed once), and the outcome. Code checks only the mechanics: no win while a required objective is not done, a loss must name one of the quest's ways to lose, the deadline ends the quest by itself (at the deadline's time), and a finished quest stays finished. After a win or loss, one epilogue beat closes the story, then the end card.
+
+**Editor** runs off the critical path, every ten clips and soon after the player types, and never holds the picture. It summarises the story (summaries, checkpoints, the story so far), keeps the notebook (character portraits, what is alive, seeds, intentions, and the world's own moves when the quest says the world does not wait), tracks which hints the player has seen or missed, and keeps an understanding of the player and their marks, within the playthrough only.
+
+**The world model** (`src/story/world.py`) is the system of record: entities (characters, props, locations) with ids, looks, one line of `state` prose, presence and place; the scoreboard; the open inputs; the notebook; the recent clips. Only the validator mutates it.
+
+**The film loop** (`src/runner.py`): a producer plans and renders just in time (each render fired its estimated time plus a buffer before its clip is due) and a consumer hands clips to the page, whose server holds each for its length: the server is the clock. A playthrough's first film plays the quest's intro while the producer builds its lead. The film pauses itself when the protagonist has waited about two minutes with nobody typing, stops a minute after the last page closed, and every aired clip is committed to the saves (`src/playthrough.py`), so a film stopped anywhere resumes from the last clip the player saw.
+
+**Picture and sound.** LTX-2.5 renders each clip with all its sound, voices included. Every clip is conditioned on the last 9 frames of the one before (a playthrough's first on the intro's last frames, or the quest's first picture), so the film is one continuous picture; the saves keep only those frames. A cut repaints the picture (and can repaint faces), so the Writer cuts only to change place or reveal. Style lives in the looks: "real" and "photorealistic live action" keep a live-action reality from turning into a cartoon. The page draws the clock, score, deed pop-ups and end card over the film, never into it.
+
+**The intro** (`src/intro.py`) is a script of clips in the quest file, compiled like live clips, rendered once on the GPU (`main.py intro`: takes per clip, the best kept, each continuing from the last kept), and kept in the quest's `intro/` folder. It is used only while every clip's prompt still matches the script; its first clip can render from words alone.
+
+**The GPU server** (`server/ltx2_server.py`) holds the distilled LTX-2.5 (8 steps, unguided, fp8, compiled; the full recipe made figures drift) resident on an 80 GB card, at 512×288 and 24 fps, and keeps the sliding window: a session starts from the reference image, from the client's saved frames, or from the prompt alone (`text_only`, for an intro). It downloads only the weights it loads (about 72 GB of a 165 GB repository; some rented boxes give 100 GB of disk whatever is asked). Under fp8 every frame count compiles for minutes, so a run has one clip shape (`src/i2v/shape.py`), the server warms it at startup (`/health` lists `warm_frames`), and the client refuses a server that has not. It listens on `127.0.0.1` with no authentication. `server/vast_run.sh` rents a box (`check`, `up`, `run`, `pull`, `restart`, `status`, `down`): it runs the film on the box next to the server (`run` sends the tracked working tree and the OpenAI key, copies the saves there and brings them home every minute), and tunnels the page back to `localhost:8765`. Never edit `vast_run.sh` while it runs.
 
 ## Paid calls and rented GPUs: rules
 
@@ -123,5 +142,5 @@ python main.py intro keep --clip 1 --take 2            # keep one; the next clip
 - A focused diff, with no unrelated reformatting.
 - `ruff check .` passes.
 - No secrets in code, logs, test fixtures or commit messages, and no paid calls or GPU rentals unless the human authorised them.
-- Docs updated when behaviour, configuration or setup changes: README.md, SETUP.md, docs/, `.env.example`, `server/README.md` and this file.
+- Docs updated when behaviour, configuration or setup changes: README.md (for people), this file (for agents), docs/decisions.md (why, with numbers) and `.env.example`.
 - State plainly what was verified and what wasn't (for example "ruff and check pass; not run on a GPU; no paid film").

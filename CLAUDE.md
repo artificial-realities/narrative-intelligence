@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-**Read [AGENTS.md](AGENTS.md) first.** It is the source of truth for this project: what it is, the repository map, setup and lint commands, secrets handling, the rules on paid OpenAI calls and rented GPUs, and the conventions; how the film behaves is in docs/ARCHITECTURE.md. This file only adds Claude Code workflow preferences on top of it.
+**Read [AGENTS.md](AGENTS.md) first.** It is the source of truth for this project: what it is, how it works, the repository map, the commands, secrets handling, the rules on paid OpenAI calls and rented GPUs, and the conventions. README.md is for people (setup and play); docs/decisions.md says why, with the numbers. This file only adds Claude Code workflow preferences on top of it.
 
 ## Workflow
 
