@@ -1,4 +1,4 @@
-# AGENTS.md: working on Artificial Realities
+# AGENTS.md: working on Quests
 
 Rules and orientation for coding agents. The code's module docstrings say how each part works.
 
@@ -6,11 +6,11 @@ Rules and orientation for coding agents. The code's module docstrings say how ea
 
 ## What this is
 
-**Artificial Realities** is a catalog of realities (worlds with their own places, people and rules), each holding short, game-like quests. A quest is a film made live while the player watches. The player guides the protagonist by typing; the protagonist tries it in their own manner, and the world decides honestly whether it works. Every quest ends in a win or a loss, with its own pressure and score. The first reality is Bramblemoor (medieval, live action); its first quest is a knight and a dragon.
+**Quests** (a working name) is a catalog of short, game-like quests, each with its own world. A quest is a film made live while the player watches. The player guides the protagonist by typing; the protagonist tries it in their own manner, and the world decides honestly whether it works. Every quest ends in a win or a loss, with its own pressure and score. The first quest is a knight and a dragon (medieval, live action).
 
 It is built on the engine of Freedom from Finality (FFF). Two LLM roles, **Writer** (one beat per call, on the critical path; the fair game master) and **Editor** (memory, off the critical path), write over a typed world model; code validates and applies; LTX-2.5 renders each 6 s clip with sound, just in time, on a GPU server. Treat the orchestration as replaceable.
 
-**Where the work stands.** The quest layer is built and has played: text films, the knight's intro rendered on a GPU, two video playthroughs. Still open: scoring sometimes counts a promise, plain talk or an unasked act; characters sometimes hand out unasked hints, stall at a decision or repeat a line; travel times go wrong when a quest does not give the time between places; pacing, win rate and long-film picture quality are unmeasured. Bramblemoor and its dragon quest are drafts for the owner to rewrite; re-render the intro (`main.py intro`) after.
+**Where the work stands.** The quest layer is built and has played: text films, the knight's intro rendered on a GPU, two video playthroughs. Still open: scoring sometimes counts a promise, plain talk or an unasked act; characters sometimes hand out unasked hints, stall at a decision or repeat a line; travel times go wrong when a quest does not give the time between places; pacing, win rate and long-film picture quality are unmeasured. The knight quest is a draft for the owner to rewrite; re-render the intro (`main.py intro`) after.
 
 `configs/video.yaml` is how it is played. `configs/text.yaml` is a testing tool only (text, no GPU), played in its own folder under `logs/`, never the player's saves.
 
@@ -31,7 +31,7 @@ src/
   i2v/               # renderer boundary, LTX-2.5 client, clip shape
   llm/ web/ playback/ util/ preflight.py
 configs/             # text.yaml, video.yaml
-realities/<id>/      # reality.yaml; quests/<q>/quest.yaml, images, rendered intro/
+quests/<id>/         # quest.yaml (its world and its quest), images, rendered intro/
 server/              # the LTX-2.5 server and vast_run.sh (rents a GPU)
 saves/ logs/         # git-ignored: the player's saves; run output
 ```
@@ -43,7 +43,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 ruff check .                                           # the only gate
 python main.py check [--config configs/text.yaml]      # setup, quests, saves; free
-python main.py intro show --quest realities/bramblemoor/quests/dragon   # free
+python main.py intro show --quest quests/knight   # free
 
 # Paid once a film starts (OpenAI)
 python main.py play [--config configs/text.yaml]       # the page at http://127.0.0.1:8765/
@@ -66,7 +66,7 @@ Python 3.11+. No formatter or type checker; don't reformat files you aren't chan
 - **Writer** returns a `BeatPlan` per beat (1-4 clips): a `ruling` on what the protagonist attempts and whether it works, then clips with world changes and claims. The validator checks and applies it clip by clip; the compiler turns each clip into the video prompt. Player input cuts the beat short.
 - **Editor** runs every ten clips and after input, never blocking: summaries, the notebook, hints seen, an understanding of the player.
 - **Code owns the scoreboard** (`src/story/scoreboard.py`): clock, objectives, deeds (Writer picks a tier, code gives fixed points), outcome. It checks only mechanics.
-- **Picture:** each clip continues from the last 9 frames of the one before, so the film is one picture. A cut repaints faces, so Writer cuts only to change place or reveal. Style lives in the looks: a live-action reality needs "real" and "photorealistic live action" in them or it turns cartoon.
+- **Picture:** each clip continues from the last 9 frames of the one before, so the film is one picture. A cut repaints faces, so Writer cuts only to change place or reveal. Style lives in the looks: a live-action quest needs "real" and "photorealistic live action" in them or it turns cartoon.
 - **GPU server** (`server/ltx2_server.py`, `server/vast_run.sh`): see their docstrings. Never edit `vast_run.sh` while it runs.
 
 ## Rules

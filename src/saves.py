@@ -5,8 +5,7 @@ One portable folder (`saves/` by default, git-ignored; a test folder under
 
     saves.json              format, id, kind (video, or text for testing)
     .lock                   held while a session has the saves open
-    <reality>/<quest>/      one folder per quest played, by its reality and
-                            quest ids
+    <quest>/                one folder per quest played, named by its id
         scores.jsonl        the score history: each finished playthrough's
                             outcome, score, deeds and story time
         intro_seen          there once the player has watched the quest's
@@ -37,14 +36,13 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from src.models.quest import QUEST_ID, Quest, valid_id
+from src.models.quest import QUEST_ID, Quest
 from src.playthrough import Contents, Kind, Playthrough, SavesError, ScoreRecord, describe, read_scores
 from src.util.durable import sync_dir, write_synced
 
 logger = logging.getLogger(__name__)
 
-# 2: quests in realities (<reality>/<quest>/).
-FORMAT = 2
+FORMAT = 1
 MANIFEST = "saves.json"
 PLAYTHROUGH = "playthrough"
 SCORES = "scores.jsonl"
@@ -106,12 +104,11 @@ class Saves:
     # ── One quest ───────────────────────────────────────────────────
 
     def _quest_root(self, quest_id: str) -> Path:
-        # Quest ids (`<reality>/<quest>`) come from the catalog, never from a
-        # request as such; a name that is no quest id never becomes a path.
-        if not valid_id(quest_id) or "/" not in quest_id:
-            raise SavesError(f"{quest_id!r} is not a quest id (<reality>/<quest>)")
-        reality, quest = quest_id.split("/")
-        return self.root / reality / quest
+        # Quest ids come from the catalog, never from a request as such; a
+        # name that is no quest id never becomes a path.
+        if not QUEST_ID.match(quest_id):
+            raise SavesError(f"{quest_id!r} is not a quest id")
+        return self.root / quest_id
 
     def scores(self, quest_id: str) -> list[ScoreRecord]:
         """The quest's score history, oldest first."""
@@ -166,9 +163,8 @@ def describe_saves(root: Path | str) -> tuple[SavesManifest, dict[str, QuestStan
         return None
     manifest = _manifest(root)
     saves = Saves(root, manifest)
-    quests = {f"{r.name}/{q.name}": saves.standing(f"{r.name}/{q.name}")
-              for r in sorted(root.iterdir()) if r.is_dir() and QUEST_ID.match(r.name)
-              for q in sorted(r.iterdir()) if q.is_dir() and QUEST_ID.match(q.name)}
+    quests = {d.name: saves.standing(d.name) for d in sorted(root.iterdir())
+              if d.is_dir() and QUEST_ID.match(d.name)}
     return manifest, quests
 
 

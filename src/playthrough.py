@@ -7,9 +7,8 @@ continue, never the rendered video:
 
     story.json            format, id, kind (video, or text for testing),
                           the quest's id, which playthrough of it this is
-    quest/                the quest it began from, merged with its reality
-                          into one whole quest file, and the images it
-                          names, copied once, with its rendered
+    quest/                the quest it began from (its quest file and the
+                          images it names), copied once, with its rendered
                           intro's last frames (`intro/last_frames.mp4`),
                           which a video playthrough's first clip continues
     player.jsonl          the player's memory (`src/story/player_memory.py`)
@@ -42,7 +41,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from src import intro
@@ -145,10 +143,7 @@ class Playthrough:
         shutil.rmtree(building, ignore_errors=True)
         copy = building / "quest"
         copy.mkdir(parents=True)
-        # The quest as it began, merged with its reality: one whole file, so
-        # an edit to either later does not change a playthrough under way.
-        write_synced(copy / QUEST_FILE, yaml.safe_dump(quest.data(), sort_keys=False, allow_unicode=True,
-                                                       width=1000).encode("utf-8"))
+        write_synced(copy / QUEST_FILE, (source / QUEST_FILE).read_bytes())
         for name in {quest.start.reference_image, quest.still} - {""}:
             (copy / name).parent.mkdir(parents=True, exist_ok=True)
             write_synced(copy / name, quest.image(name).read_bytes())

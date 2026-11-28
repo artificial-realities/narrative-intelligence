@@ -1,25 +1,15 @@
-"""Realities and their quests: everything written ahead of time by their
+"""A quest: everything specific to one story, written ahead of time by its
 author.
 
-A reality is a world: its title, tone, places, cast, things, and the
-truths and rules that hold in it, in `realities/<id>/reality.yaml`. Its
-quests live under it, each in its own folder, `realities/<reality>/quests/
-<quest>/`: one quest file (`quest.yaml`), the images it names, and its
-rendered intro (`intro/`, made on the GPU by `main.py intro`; see
-`src/intro.py`). Quests in one reality share its world and are otherwise
-independent: each starts from the reality as written, and nothing one
-does carries over to another. A quest's id is `<reality>/<quest>`.
-
+A quest lives in its own folder, `quests/<id>/`, whose name is its id: one
+quest file (`quest.yaml`), the images it names, and its rendered intro
+(`intro/`, made on the GPU by `main.py intro`; see `src/intro.py`).
 The quest file fixes what decides the win or the loss: the goal, the
-objectives and where they are, the deadline and the ways to lose, and how
-deeds are scored. It names its protagonist, anyone in the reality's cast
-(or someone of its own), and the picture the player takes over on. It may
-add truths, rules, places, people and things of its own, and say where the
-reality's people and things are, and what they are doing, when it begins
-(a cast or thing entry with an id the reality has changes only the fields
-it gives). Loading it merges the two into one `Quest`, which is all the
-engine reads. Everything else (side characters, conversations, events,
-jokes) is invented live.
+objectives and where they are, the world's truths and rules, the deadline
+and the ways to lose, and how deeds are scored. It also gives the protagonist,
+the cast, the places and the things that matter, each with its look, and
+the picture the player takes over on. Everything else (side characters,
+conversations, events, jokes) is invented live.
 
 The author describes the world's truths, not the solutions: what is true
 about what stands in the way, so that any plan that uses those truths can
@@ -27,10 +17,9 @@ work, planned or not. Code reads only the structure (ids, places, the
 clock, the scoring tiers and the kind of each objective); the prose is for
 the two roles, and the looks are for the video model.
 
-An unknown key is an error, every id is unique across the whole quest (its
-reality included), and everything that names an id must name one the
-quest has, so a typo is caught when the quest is loaded rather than in a
-film.
+An unknown key is an error, every id is unique across the whole quest, and
+everything that names an id must name one the quest has, so a typo is
+caught when the quest is loaded rather than in a film.
 """
 
 from __future__ import annotations
@@ -43,8 +32,6 @@ from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, ValidationError, model_validator
 
 QUEST_FILE = "quest.yaml"
-REALITY_FILE = "reality.yaml"
-QUESTS = "quests"
 QUEST_ID = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 ENTITY_ID = re.compile(r"^[a-z0-9][a-z0-9_]*$")
 TIME = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
@@ -101,14 +88,11 @@ class Person(_Part):
 class Protagonist(_Part):
     """The protagonist the player guides. A `quirk` colours how the protagonist
     does things (slow, clumsy, a hopeless liar) but never stops them doing
-    what the player says. In a quest file, `id` may name someone in the
-    reality's cast, who then is the protagonist (the fields given here,
-    such as the quirk or what they are doing, are added to theirs);
-    otherwise the quest gives the whole character."""
+    what the player says."""
 
     id: str
-    name: str = ""
-    look: str = ""
+    name: str
+    look: str
     personality: str = ""
     voice: str = ""
     state: str = ""
@@ -331,13 +315,9 @@ class Quest(_Part):
     world_moves: str = ""
     intro: Intro | None = None
     still: str = ""
-    # The title of the reality the quest belongs to (set when it is loaded
-    # in one; a copy kept with a playthrough carries it).
-    reality: str = ""
 
     _id: str = PrivateAttr(default="")
     _folder: Path | None = PrivateAttr(default=None)
-    _data: dict = PrivateAttr(default_factory=dict)
 
     @property
     def id(self) -> str:
@@ -360,9 +340,6 @@ class Quest(_Part):
             else:
                 seen[ident] = kind
 
-        if not (self.protagonist.name and self.protagonist.look):
-            problems.append(f"protagonist {self.protagonist.id!r}: give a name and a look, or name someone in the "
-                            "reality's cast")
         own("protagonist", self.protagonist.id)
         for kind, items in (("place", self.places), ("cast", self.cast), ("thing", self.things),
                             ("truth", self.truths), ("rule", self.rules), ("objective", self.objectives),
@@ -423,36 +400,33 @@ class Quest(_Part):
     # ── Loading ─────────────────────────────────────────────────────
 
     @classmethod
-    def load(cls, folder: Path | str, *, quest_id: str | None = None, reality: "Reality | None" = None) -> "Quest":
-        """The quest in `folder` (its quest file and images): in `reality`,
-        merged with it, with the id `<reality>/<folder name>`; without one, a
-        whole quest file (a copy kept with a playthrough, under `quest_id`).
-        Raises `QuestError` with what is wrong."""
+    def load(cls, folder: Path | str, *, quest_id: str | None = None) -> "Quest":
+        """The quest in `folder` (its quest file and images). Its id is the
+        folder's name unless `quest_id` says otherwise (a copy kept with a
+        playthrough). Raises `QuestError` with what is wrong."""
         folder = Path(folder)
         path = folder / QUEST_FILE
-        if reality is not None:
-            ident = f"{reality.id}/{folder.name}"
-        else:
-            ident = quest_id or folder.name
-        if not valid_id(ident):
+        ident = quest_id or folder.name
+        if not QUEST_ID.match(ident):
             raise QuestError(f"{folder}: a quest's folder name is its id: lowercase letters, digits, _ and - only")
-        data = _read_yaml(path, "a quest")
-        if reality is not None:
-            data = merge(reality, data)
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except OSError as exc:
+            raise QuestError(f"{path} cannot be read: {exc}") from None
+        except yaml.YAMLError as exc:
+            raise QuestError(f"{path} is not valid YAML: {exc}") from None
+        if not isinstance(data, dict):
+            raise QuestError(f"{path} does not hold a quest")
         try:
             quest = cls.model_validate(data)
         except ValidationError as exc:
             raise QuestError(f"{path}: {_errors(exc)}") from None
-        quest._id, quest._folder, quest._data = ident, folder, data
+        quest._id, quest._folder = ident, folder
         for name in (quest.start.reference_image, quest.still,
                      quest.intro.opening_image if quest.intro is not None else ""):
             if name:
                 _check_image(quest.image(name))
         return quest
-
-    def data(self) -> dict:
-        """The quest as loaded: its file's data, merged with its reality's."""
-        return self._data
 
     def image(self, name: str) -> Path:
         """An image the quest names, in its folder."""
@@ -486,187 +460,22 @@ class Quest(_Part):
         return next((h for h in self.hints if h.id == ident), None)
 
 
-class Reality(_Part):
-    """A world its quests share: `premise` is the one line on its card,
-    `tone` how its stories are told (a quest may give its own), and its
-    places, cast, things, truths and rules hold in every quest in it.
-    `still` is its card's picture."""
-
-    title: str
-    premise: str = ""
-    tone: str = ""
-    places: list[Place] = Field(default_factory=list)
-    cast: list[Person] = Field(default_factory=list)
-    things: list[Thing] = Field(default_factory=list)
-    truths: list[Fact] = Field(default_factory=list)
-    rules: list[Fact] = Field(default_factory=list)
-    still: str = ""
-
-    _id: str = PrivateAttr(default="")
-    _folder: Path | None = PrivateAttr(default=None)
-    _data: dict = PrivateAttr(default_factory=dict)
-    _quests: dict = PrivateAttr(default_factory=dict)
-
-    @property
-    def id(self) -> str:
-        return self._id
-
-    @property
-    def quests(self) -> dict:
-        """Its quests, by id, in the order of their titles (set by `catalog`)."""
-        return self._quests
-
-    @property
-    def folder(self) -> Path | None:
-        return self._folder
-
-    @model_validator(mode="after")
-    def _consistent(self) -> "Reality":
-        problems: list[str] = []
-        seen: set[str] = set()
-        for items in (self.places, self.cast, self.things, self.truths, self.rules):
-            for item in items:
-                if not ENTITY_ID.match(item.id):
-                    problems.append(f"id {item.id!r}: lowercase letters, digits and _ only")
-                elif item.id in seen:
-                    problems.append(f"id {item.id!r} is used twice; every id in a reality is unique")
-                seen.add(item.id)
-        places = {p.id for p in self.places}
-        for item in [*self.cast, *self.things]:
-            if item.place and item.place not in places:
-                problems.append(f"{item.id}: place {item.place!r} is not one of the places")
-        if self.still and (Path(self.still).is_absolute() or ".." in Path(self.still).parts):
-            problems.append("still: a path inside the reality's folder")
-        if problems:
-            raise ValueError("; ".join(problems))
-        return self
-
-    @classmethod
-    def load(cls, folder: Path | str) -> "Reality":
-        """The reality in `folder` (its reality file and images), whose name is
-        its id. Its quests are loaded by `catalog`."""
-        folder = Path(folder)
-        if not QUEST_ID.match(folder.name):
-            raise QuestError(f"{folder}: a reality's folder name is its id: lowercase letters, digits, _ and - "
-                             "only")
-        path = folder / REALITY_FILE
-        data = _read_yaml(path, "a reality")
-        try:
-            reality = cls.model_validate(data)
-        except ValidationError as exc:
-            raise QuestError(f"{path}: {_errors(exc)}") from None
-        reality._id, reality._folder, reality._data = folder.name, folder, data
-        if reality.still:
-            _check_image(folder / reality.still)
-        return reality
-
-    def still_image(self) -> Path | None:
-        """The card's picture: `still`, or else the first quest's that has one."""
-        if self.still and self._folder is not None:
-            return self._folder / self.still
-        return next((p for q in self.quests.values() if (p := q.still_image()) is not None), None)
-
-
-# What a quest file may add to its reality's lists (each id once in all).
-_ADDED = ("places", "truths", "rules")
-# What it may add to, or change the given fields of, by id.
-_CHANGED = ("cast", "things")
-
-
-def merge(reality: Reality, quest: dict) -> dict:
-    """A quest file's data in its reality: one whole quest. The reality's
-    places, truths and rules come first, then the quest's own; a cast or
-    thing entry with an id the reality has changes the fields it gives
-    (where they are, what they are doing), and a new id adds one. The
-    protagonist, when its id names someone in the cast, is that person with
-    the quest's fields added, and leaves the cast. The quest's tone, when it
-    gives one, replaces the reality's."""
-    world = reality._data
-    out = {k: v for k, v in quest.items() if k not in (*_ADDED, *_CHANGED, "protagonist")}
-    out["reality"] = reality.title
-    if "tone" not in quest and world.get("tone"):
-        out["tone"] = world["tone"]
-    for key in _ADDED:
-        out[key] = [dict(x) for x in world.get(key) or []] + [dict(x) for x in quest.get(key) or []]
-    for key in _CHANGED:
-        items = [dict(x) for x in world.get(key) or []]
-        by_id = {x.get("id"): x for x in items}
-        for entry in quest.get(key) or []:
-            entry = dict(entry)
-            if entry.get("id") in by_id:
-                by_id[entry["id"]].update(entry)
-            else:
-                items.append(entry)
-                by_id[entry.get("id")] = entry
-        out[key] = items
-    hero = dict(quest.get("protagonist") or {})
-    person = next((x for x in out["cast"] if x.get("id") == hero.get("id")), None)
-    if person is not None:
-        out["cast"] = [x for x in out["cast"] if x is not person]
-        base = {k: v for k, v in person.items() if k not in ("place", "in_first_frame")}
-        hero = {**base, **hero}
-    if hero:
-        out["protagonist"] = hero
-    return out
-
-
-def valid_id(ident: str) -> bool:
-    """A quest id: a folder name, or `<reality>/<quest>`."""
-    parts = ident.split("/")
-    return 1 <= len(parts) <= 2 and all(QUEST_ID.match(p) for p in parts)
-
-
-def catalog(root: Path | str) -> tuple[dict[str, Reality], dict[str, Quest], list[str]]:
-    """Every reality under `root` (a folder of reality folders) and every
-    quest in them, by id, each in the order of their titles; and what is
-    wrong with any that does not load."""
+def catalog(root: Path | str) -> tuple[dict[str, Quest], list[str]]:
+    """Every quest under `root` (a folder of quest folders), by id, in the
+    order of their titles; and what is wrong with any that does not load."""
     root = Path(root)
-    realities: dict[str, Reality] = {}
-    quests: dict[str, Quest] = {}
+    found: dict[str, Quest] = {}
     problems: list[str] = []
     if not root.is_dir():
-        return realities, quests, [f"no realities folder at {root}"]
-    for folder in sorted(p for p in root.iterdir() if (p / REALITY_FILE).is_file()):
+        return found, [f"no quests folder at {root}"]
+    for folder in sorted(p for p in root.iterdir() if (p / QUEST_FILE).is_file()):
         try:
-            reality = Reality.load(folder)
+            quest = Quest.load(folder)
         except QuestError as exc:
             problems.append(str(exc))
             continue
-        found: dict[str, Quest] = {}
-        quest_root = folder / QUESTS
-        for qf in sorted(p for p in quest_root.iterdir() if (p / QUEST_FILE).is_file()) if quest_root.is_dir() else []:
-            try:
-                quest = Quest.load(qf, reality=reality)
-            except QuestError as exc:
-                problems.append(str(exc))
-                continue
-            found[quest.id] = quest
-        reality._quests = dict(sorted(found.items(), key=lambda kv: kv[1].title.lower()))
-        realities[reality.id] = reality
-        quests.update(reality.quests)
-    return dict(sorted(realities.items(), key=lambda kv: kv[1].title.lower())), quests, problems
-
-
-def load_quest(folder: Path | str) -> Quest:
-    """The quest in `folder`, in the reality it sits in
-    (`<reality>/quests/<quest>`), or a whole quest file on its own."""
-    folder = Path(folder)
-    home = folder.parent.parent
-    if folder.parent.name == QUESTS and (home / REALITY_FILE).is_file():
-        return Quest.load(folder, reality=Reality.load(home))
-    return Quest.load(folder)
-
-
-def _read_yaml(path: Path, what: str) -> dict:
-    try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except OSError as exc:
-        raise QuestError(f"{path} cannot be read: {exc}") from None
-    except yaml.YAMLError as exc:
-        raise QuestError(f"{path} is not valid YAML: {exc}") from None
-    if not isinstance(data, dict):
-        raise QuestError(f"{path} does not hold {what}")
-    return data
+        found[quest.id] = quest
+    return dict(sorted(found.items(), key=lambda kv: kv[1].title.lower())), problems
 
 
 def _errors(exc: ValidationError) -> str:

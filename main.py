@@ -26,18 +26,18 @@ from src import intro
 from src.app import App
 from src.i2v.shape import DEFAULT_FPS
 from src.models.config import Config
-from src.models.quest import QuestError, catalog, load_quest
+from src.models.quest import Quest, QuestError, catalog
 from src.playthrough import SavesError
 from src.preflight import check_quest, check_setup
 from src.saves import Saves, adopt, describe_saves
 
 DEFAULT_CONFIG = Path("configs/video.yaml")
-DEFAULT_REALITIES = Path("realities")
+DEFAULT_QUESTS = Path("quests")
 DEFAULT_LOG_DIR = Path("logs")
 DEFAULT_SAVES = Path("saves")
 TEST_SAVES = DEFAULT_LOG_DIR / "test-saves"
 SAVES_HELP = f"the saves folder (default {DEFAULT_SAVES}; text mode: {TEST_SAVES})"
-REALITIES_HELP = f"the folder of reality folders, each with its quests (default {DEFAULT_REALITIES})"
+QUESTS_HELP = f"the folder of quest folders (default {DEFAULT_QUESTS})"
 
 
 def setup_logging(verbose: bool) -> None:
@@ -51,15 +51,14 @@ def setup_logging(verbose: bool) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Artificial Realities: worlds and their quests, each a film made "
-                                                 "while you play")
+    parser = argparse.ArgumentParser(description="Quests: short quests, each a film made while you play")
     sub = parser.add_subparsers(dest="command", required=True)
 
     play = sub.add_parser("play", help="Open the catalog in the browser: pick a quest, Begin or Continue")
     play.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     play.add_argument("--saves", type=Path, default=None, help=SAVES_HELP)
-    play.add_argument("--realities", type=Path, default=DEFAULT_REALITIES, help=REALITIES_HELP)
-    play.add_argument("--quest", default=None, help="open this quest (its id, REALITY/QUEST) instead of the catalog")
+    play.add_argument("--quests", type=Path, default=DEFAULT_QUESTS, help=QUESTS_HELP)
+    play.add_argument("--quest", default=None, help="open this quest (its id) instead of the catalog")
     play.add_argument("--log-dir", type=Path, default=DEFAULT_LOG_DIR)
     play.add_argument("--host", default="127.0.0.1",
                       help="The page's bind address (default 127.0.0.1: this computer only; the page has no login)")
@@ -71,7 +70,7 @@ def build_parser() -> argparse.ArgumentParser:
     check = sub.add_parser("check", help="Check the setup, the quests and your saves without paid calls")
     check.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     check.add_argument("--saves", type=Path, default=None, help=SAVES_HELP)
-    check.add_argument("--realities", type=Path, default=DEFAULT_REALITIES, help=REALITIES_HELP)
+    check.add_argument("--quests", type=Path, default=DEFAULT_QUESTS, help=QUESTS_HELP)
     check.add_argument("-v", "--verbose", action="store_true")
 
     take = sub.add_parser("adopt", help="Make a copy of your saves brought back from another machine yours, "
@@ -85,8 +84,7 @@ def build_parser() -> argparse.ArgumentParser:
     made.add_argument("action", choices=("status", "show", "render", "keep"),
                       help="status: what is kept; show: each clip's prompt; render: --takes more takes of "
                            "--clip; keep: keep --take of --clip")
-    made.add_argument("--quest", type=Path, default=DEFAULT_REALITIES / "bramblemoor" / "quests" / "dragon",
-                      help="the quest's folder (realities/REALITY/quests/QUEST)")
+    made.add_argument("--quest", type=Path, default=DEFAULT_QUESTS / "knight", help="the quest's folder")
     made.add_argument("--clip", type=int, default=1)
     made.add_argument("--takes", type=int, default=3)
     made.add_argument("--take", type=int, default=None)
@@ -122,10 +120,10 @@ def cmd_check(args: argparse.Namespace) -> int:
     root = saves_path(args, config)
     kind = "video" if config.video_enabled else "text"
     print(f"Setup check for {args.config} (no paid calls):")
-    _, quests, problems = catalog(args.realities)
+    quests, problems = catalog(args.quests)
     found: list[tuple[str, str]] = [("error", p) for p in problems]
     if not quests:
-        found.append(("error", f"no quest in {args.realities}"))
+        found.append(("error", f"no quest in {args.quests}"))
     try:
         saves = describe_saves(root)
     except (SavesError, QuestError, OSError) as exc:
@@ -156,14 +154,14 @@ def cmd_check(args: argparse.Namespace) -> int:
 async def cmd_play(args: argparse.Namespace) -> int:
     config = load_config(args)
     root = saves_path(args, config)
-    realities, quests, problems = catalog(args.realities)
+    quests, problems = catalog(args.quests)
     for problem in problems:
-        print(f"Left out: {problem}", file=sys.stderr)
+        print(f"A quest is left out: {problem}", file=sys.stderr)
     if not quests:
-        print(f"No quest to play in {args.realities}.", file=sys.stderr)
+        print(f"No quest to play in {args.quests}.", file=sys.stderr)
         return 1
     if args.quest is not None and args.quest not in quests:
-        print(f"No quest {args.quest!r} in {args.realities} (there are: {', '.join(quests)}).", file=sys.stderr)
+        print(f"No quest {args.quest!r} in {args.quests} (there are: {', '.join(quests)}).", file=sys.stderr)
         return 1
     try:
         saves = Saves.open(root, kind="video" if config.video_enabled else "text")
@@ -179,7 +177,7 @@ async def cmd_play(args: argparse.Namespace) -> int:
             print("The page opens, but these keep a film from playing until they are fixed:",
                   *(f"  - {e}" for e in sorted(errors)), sep="\n", file=sys.stderr)
             print(f"`python main.py check --config {args.config}` checks the whole setup.", file=sys.stderr)
-        app = App(config=config, saves=saves, realities=realities, log_dir=args.log_dir, host=args.host,
+        app = App(config=config, saves=saves, quests=quests, log_dir=args.log_dir, host=args.host,
                   port=args.port, max_clips=args.clips)
         if args.quest is not None:
             app.open_quest(args.quest)
@@ -200,7 +198,7 @@ def cmd_adopt(args: argparse.Namespace) -> int:
 
 def cmd_intro(args: argparse.Namespace) -> int:
     try:
-        quest = load_quest(args.quest)
+        quest = Quest.load(args.quest)
         if quest.intro is None:
             print(f"Quest {quest.id} has no `intro` in its quest file.", file=sys.stderr)
             return 1

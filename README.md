@@ -1,12 +1,12 @@
-# Artificial Realities
+# Quests
 
-Worlds made while you play. Each reality is a world of its own, with its places, its people and its rules, and in it are short, game-like quests, each one a film made while you play. You guide the protagonist on screen by typing: what to do, what to say. The protagonist tries it in their own manner, and the world decides whether it works. A wild plan can work, but usually won't. A sensible one can fail. Every quest ends in a win or a loss, and winning is hard.
+Short, game-like quests, each one a film made while you play. You guide the protagonist on screen by typing: what to do, what to say. The protagonist tries it in their own manner, and the world decides whether it works. A wild plan can work, but usually won't. A sensible one can fail. Every quest ends in a win or a loss, and winning is hard.
 
-The first reality is Bramblemoor, a little medieval kingdom in live action, and its first quest is a knight and a dragon: played straight while ridiculous things happen.
+The first quest is a knight and a dragon, in live action: played straight while ridiculous things happen.
 
 ## How it plays
 
-- **Pick a reality, then a quest** in it. An intro shows the world, the goal and the stakes, then you take over with no loading in between. Once you've watched an intro, you can skip it.
+- **Pick a quest** from the catalog. An intro shows the world, the goal and the stakes, then you take over with no loading in between. Once you've watched an intro, you can skip it.
 - **Tell the protagonist what to do.** "Climb the tree." "Ask the innkeeper about the dragon." The protagonist carries it out until it's done or something needs a decision, then waits for you. You can interrupt at any time.
 - **Try anything.** The author wrote down the world's truths (the dragon's scales turn every blade but one; its belly is soft; it is terrified of mice), not the solutions. Any plan that uses them can work, planned or not. Shortcuts cost something in the world.
 - **Watch the clock and the score.** Each quest has its own pressure, like a deadline at dawn, and its own score, like knightliness for the knight. Good deeds add points, bad ones take them away, and a loss keeps its points.
@@ -67,7 +67,7 @@ server/vast_run.sh down      # always: brings your saves home, then destroys the
 server/vast_run.sh status    # should say "no instance recorded"
 ```
 
-On the page: pick a reality and a quest, then **Begin**. **Stop** saves the film; **Continue** picks it up, no new rental needed. **Restart** starts the quest over. If nobody types for a couple of minutes the film pauses itself to save money; typing continues it.
+On the page: pick a quest, then **Begin**. **Stop** saves the film; **Continue** picks it up, no new rental needed. **Restart** starts the quest over. If nobody types for a couple of minutes the film pauses itself to save money; typing continues it.
 
 **If something breaks.** "no offers match": no H100 is free, try later. Stuck at "waiting for boot" or ssh fails: some networks block Vast's ports; try another network, then `down` and `up`. The server never gets ready: the script says where its logs are; `down` if it's stuck. `down` says the saves couldn't come home: `server/vast_run.sh pull`, then `down`.
 
@@ -90,16 +90,16 @@ The server and the page listen on `127.0.0.1` with no login; reach them through 
 
 `python main.py play --config configs/text.yaml` plays the quests as text, with only an OpenAI key. It's a testing tool for authors and developers, kept in its own test saves.
 
-## Making a reality
+## Making a quest
 
-A reality is a folder: `realities/<id>/reality.yaml` holds its world (places, people, things, truths, rules, tone), and each quest is `realities/<id>/quests/<quest>/quest.yaml` (its goal, protagonist, clock, objectives, hints, scoring and intro script). Bramblemoor and its dragon quest are commented templates: copy them. `python main.py check --config configs/text.yaml` catches typos; play it as text first.
+A quest is a folder: `quests/<id>/quest.yaml` holds its world (places, people, things, truths, rules, tone) and its goal, protagonist, clock, objectives, hints, scoring and intro script. The knight quest is a commented template: copy it. `python main.py check --config configs/text.yaml` catches typos; play it as text first.
 
-The video model draws everything from its look, so each look says "real" and each place "photorealistic live action" if the reality is live action; otherwise it can come out as a cartoon. Once a quest's script is settled, render its intro with the GPU running (`up`):
+The video model draws everything from its look, so each look says "real" and each place "photorealistic live action" if the quest is live action; otherwise it can come out as a cartoon. Once a quest's script is settled, render its intro with the GPU running (`up`):
 
 ```bash
-python main.py intro show --quest realities/<id>/quests/<quest>                       # the prompts (free)
-python main.py intro render --quest realities/<id>/quests/<quest> --clip 1 --takes 3  # takes, each with a strip of frames
-python main.py intro keep --quest realities/<id>/quests/<quest> --clip 1 --take 2     # keep the best; then the next clip
+python main.py intro show --quest quests/<id>                       # the prompts (free)
+python main.py intro render --quest quests/<id> --clip 1 --takes 3  # takes, each with a strip of frames
+python main.py intro keep --quest quests/<id> --clip 1 --take 2     # keep the best; then the next clip
 ```
 
 Commit the kept intro with the quest (`run` sends only what git tracks).
