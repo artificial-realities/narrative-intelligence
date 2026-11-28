@@ -111,7 +111,6 @@ While a film plays, Writer and Editor call OpenAI with your key, sending the sto
 ## More
 
 - [AGENTS.md](AGENTS.md): working on the code: how it works, the rules, the conventions. `ruff check .` is the only gate; there's no test suite, on purpose.
-- [docs/decisions.md](docs/decisions.md): why it's built this way, with the numbers.
 - [src/prompts/policy.md](src/prompts/policy.md): what a quest will never show.
 
 ## License

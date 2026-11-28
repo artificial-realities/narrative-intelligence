@@ -367,8 +367,7 @@ def apply_clip(beat: BeatPlan, index: int, world: WorldModel, *, clip_no: int, q
             # The new look is restated whole on every clip, not cut short:
             # a costume change has to win over the picture, and a short look
             # cut from the new one lets the old appearance back. With the
-            # whole new look on every clip a helmet stayed on in 20 of 22
-            # (decisions.md, "A costume changes the wearer's look").
+            # whole new look on every clip a helmet stayed on in 20 of 22.
             ent.look = ent.look_short = look
             ent.look_since = clip_no
             changes.append(f"look={look}")
