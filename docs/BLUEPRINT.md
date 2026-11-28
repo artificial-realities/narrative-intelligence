@@ -320,7 +320,8 @@ the order of the work. This group turns the decisions above into steps.
   pipeline, saving and the page work; most of this blueprint is added (a
   quest file, the scoreboard, rulings, endings) or a changed brief (the
   prompts). A rewrite would throw away measured fixes.
-- **The project is called "working title"** for now.
+- **The project is called "Artificial Realities"** (renamed from "working title" by the owner, November 2026).
+- **Realities hold quests** (the owner, November 2026): a reality is a world (places, cast, things, truths, rules, tone); each quest in it picks its protagonist from the cast and adds what is its own. Quests are independent (nothing carries over between them), all open, and the front page lists realities, then a reality's quests.
 - **Cleanup:**
   - Delete `docs/quest-architecture.md` (this blueprint replaces it) and
     `frame_zero.json` / `frame_zero.png` (a quest folder replaces them).

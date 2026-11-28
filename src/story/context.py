@@ -39,7 +39,7 @@ def format_quest(quest: Quest) -> str:
     changes during a playthrough, so it is cached with the roles' craft.
     Looks are not here: the world model carries them, and World now shows
     them. Secrets are marked as such."""
-    out = [f"## {quest.title}", "",
+    out = [f"## {quest.reality}: {quest.title}" if quest.reality else f"## {quest.title}", "",
            f"**What the player was told** (the intro, before they took over): {quest.briefing}"]
     if quest.tone:
         out.append(f"**Tone:** {quest.tone}")

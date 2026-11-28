@@ -28,7 +28,7 @@ from src.agents.writer import WriterFailed
 from src.i2v.ltxv import ReferenceRefused
 from src.i2v.shape import ClipShape, RendererNotReady
 from src.models.config import Config
-from src.models.quest import Quest, QuestError, span
+from src.models.quest import Quest, QuestError, Reality, span
 from src.playthrough import Playthrough, SavesError
 from src.preflight import check_quest, check_setup
 from src.runner import run_live
@@ -57,11 +57,12 @@ class App:
     over); `notice` what the page says about the last film (empty: nothing
     to say)."""
 
-    def __init__(self, *, config: Config, saves: Saves, quests: dict[str, Quest], log_dir: Path | str,
+    def __init__(self, *, config: Config, saves: Saves, realities: dict[str, Reality], log_dir: Path | str,
                  host: str, port: int, max_clips: int | None = None) -> None:
         self.config = config
         self.saves = saves
-        self.quests = quests
+        self.realities = realities
+        self.quests = {qid: q for r in realities.values() for qid, q in r.quests.items()}
         self.log_dir = Path(log_dir)
         self.max_clips = max_clips
         self.screen = WebScreen(host=host, port=port, app=self)
@@ -90,18 +91,29 @@ class App:
     # ── What the page asks ──────────────────────────────────────────
 
     def catalog(self) -> list[dict]:
-        """One card per quest: its title, premise and picture, the player's
+        """One card per reality (its title, premise and picture), each with a
+        card per quest in it: its title, premise and picture, the player's
         best score and how many playthroughs they finished, and whether one
         is under way."""
-        cards = []
-        for quest in self.quests.values():
-            standing = self.saves.standing(quest.id)
-            current = standing.current
-            cards.append({"id": quest.id, "title": quest.title, "premise": quest.premise,
-                          "still": quest.still_image() is not None, "score_name": quest.scoring.name,
-                          "best": standing.best, "finished": standing.scores,
-                          "under_way": current is not None and current.clip > 0 and not current.finished})
-        return cards
+        out = []
+        for reality in self.realities.values():
+            cards = []
+            for quest in reality.quests.values():
+                standing = self.saves.standing(quest.id)
+                current = standing.current
+                cards.append({"id": quest.id, "title": quest.title, "premise": quest.premise,
+                              "still": quest.still_image() is not None, "score_name": quest.scoring.name,
+                              "best": standing.best, "finished": standing.scores,
+                              "under_way": current is not None and current.clip > 0 and not current.finished})
+            out.append({"id": reality.id, "title": reality.title, "premise": reality.premise,
+                        "still": reality.still_image() is not None, "quests": cards})
+        return out
+
+    def reality_still(self, reality_id: str) -> tuple[Path, str] | None:
+        """A reality's card picture."""
+        reality = self.realities.get(reality_id)
+        path = reality.still_image() if reality is not None else None
+        return (path, _image_type(path)) if path is not None and path.exists() else None
 
     def status(self) -> dict:
         """Where the session is, for the page: the open quest (None: the
@@ -115,7 +127,8 @@ class App:
         world = p.world if p is not None else WorldModel.from_quest(quest)
         last = p.last if p is not None else None
         out.update({
-            "quest": quest.id, "title": quest.title, "briefing": quest.briefing, "protagonist": quest.protagonist.name,
+            "quest": quest.id, "title": quest.title, "reality": quest.reality, "reality_id": quest.id.split("/")[0],
+            "briefing": quest.briefing, "protagonist": quest.protagonist.name,
             "intro": bool(self._intro(quest, p)), "intro_skippable": self.saves.intro_seen(quest.id),
             "clip": last.clip if last else 0, "still": self.config.video_enabled,
             "last": last.action if last else "",

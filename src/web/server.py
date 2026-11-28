@@ -19,11 +19,12 @@ connected (`pages_changed`), so a film nobody is watching can stop.
 
 Routes:
     GET  /                  the page
-    GET  /catalog           the quests, one card each (JSON)
-    GET  /quests/ID/still   a quest's card picture
+    GET  /catalog           the realities, each with its quests, one card each (JSON)
+    GET  /realities/ID/still          a reality's card picture
+    GET  /quests/REALITY/QUEST/still  a quest's card picture
     GET  /still             the picture the open playthrough stopped on (video)
     GET  /events            server-sent events: hello, status, queued, playing, ended, closed
-    POST /open              {"quest": "ID"} opens a quest, {"quest": null} goes back to the catalog
+    POST /open              {"quest": "REALITY/QUEST"} opens a quest, {"quest": null} goes back to the catalog
     POST /play              {}: begin the open quest, or continue it from the last clip seen
     POST /restart           {}: a new playthrough of the open quest (Restart, Play again)
     POST /stop              {}: stop the film, saved as of the clip on air
@@ -31,8 +32,8 @@ Routes:
     POST /skip              {}: skip the rest of the intro (once the player has seen it)
     GET  /clips/N.mp4       the clip that played as clip N (Range requests supported)
 
-A quest id from a request is only ever looked up among the loaded quests;
-it never becomes a path.
+A reality or quest id from a request is only ever looked up among the
+loaded ones; it never becomes a path.
 
 Every POST takes application/json only. While the screen listens on
 this computer only (the default), it answers only requests addressed to
@@ -93,7 +94,8 @@ class WebScreen(Screen):
         app.add_routes([
             web.get("/", self._page),
             web.get("/catalog", self._catalog),
-            web.get("/quests/{quest}/still", self._quest_still),
+            web.get("/realities/{reality}/still", self._reality_still),
+            web.get("/quests/{reality}/{quest}/still", self._quest_still),
             web.get("/still", self._still),
             web.get("/events", self._events),
             web.post("/open", self._open),
@@ -184,10 +186,17 @@ class WebScreen(Screen):
     async def _catalog(self, request: web.Request) -> web.Response:
         # It reads each quest's saves from disk, off the loop the film runs on.
         cards = await asyncio.to_thread(self.app.catalog)
-        return web.json_response({"quests": cards}, headers={"Cache-Control": "no-store"})
+        return web.json_response({"realities": cards}, headers={"Cache-Control": "no-store"})
 
     async def _quest_still(self, request: web.Request) -> web.StreamResponse:
-        return await self._picture(request.match_info["quest"])
+        return await self._picture(f'{request.match_info["reality"]}/{request.match_info["quest"]}')
+
+    async def _reality_still(self, request: web.Request) -> web.StreamResponse:
+        found = await asyncio.to_thread(self.app.reality_still, request.match_info["reality"])
+        if found is None:
+            raise web.HTTPNotFound()
+        path, content_type = found
+        return web.FileResponse(path, headers={"Content-Type": content_type, "Cache-Control": "no-store"})
 
     async def _still(self, request: web.Request) -> web.StreamResponse:
         return await self._picture(None)

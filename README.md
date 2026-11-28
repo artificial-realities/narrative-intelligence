@@ -1,12 +1,12 @@
-# working title
+# Artificial Realities
 
-Short, game-like quests, each one a film made while you play. You guide the protagonist on screen by typing: what to do, what to say. The protagonist tries it in their own manner, and the world decides whether it works. A wild plan can work, but usually won't. A sensible one can fail. Every quest ends in a win or a loss, and winning is hard.
+Worlds made while you play. Each reality is a world of its own, with its places, its people and its rules, and in it are short, game-like quests, each one a film made while you play. You guide the protagonist on screen by typing: what to do, what to say. The protagonist tries it in their own manner, and the world decides whether it works. A wild plan can work, but usually won't. A sensible one can fail. Every quest ends in a win or a loss, and winning is hard.
 
-The first quest is a knight and a dragon, in live action: played straight while ridiculous things happen.
+The first reality is Bramblemoor, a little medieval kingdom in live action, and its first quest is a knight and a dragon: played straight while ridiculous things happen.
 
 ## How it plays
 
-- **Pick a quest** from the catalog. An intro shows the world, the goal and the stakes, then you take over with no loading in between.
+- **Pick a reality, then a quest** in it. An intro shows the world, the goal and the stakes, then you take over with no loading in between.
 - **Tell the protagonist what to do.** "Climb the tree." "Ask the innkeeper about the dragon." The protagonist carries it out until it's done or something needs a decision, then waits for you. You can interrupt at any time.
 - **Try anything.** The quest's author wrote down the world's truths (the dragon's scales turn every blade but one; its belly is soft; it is terrified of mice), not the solutions. Any plan that uses them can work, planned or not. Shortcuts cost something in the world.
 - **Watch the clock and the score.** Each quest has its own pressure, like a deadline at dawn, and its own score, like knightliness for the knight. Good deeds add points, bad ones take them away, and a loss keeps its points.

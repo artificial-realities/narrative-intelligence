@@ -1,6 +1,6 @@
-# Setting up working title
+# Setting up Artificial Realities
 
-For the coding agent helping someone run working title. They cloned the repo and asked you to set it up. Here's how.
+For the coding agent helping someone run Artificial Realities. They cloned the repo and asked you to set it up. Here's how.
 
 Keep it short and friendly with them. Plain words, no jargon. You run the commands. They do the sign-ups, the clicking and the keys.
 
@@ -70,7 +70,7 @@ server/vast_run.sh run     # then open http://127.0.0.1:8765/, pick a quest and 
 
 On the page:
 
-- **Pick a quest** from the catalog, then **Begin**. A quest whose intro has been rendered plays it first; after they've watched it once, **Skip intro** shows on it. They tell the protagonist what to do or say by typing, any time.
+- **Pick a reality, then a quest** in it, then **Begin**. A quest whose intro has been rendered plays it first; after they've watched it once, **Skip intro** shows on it. They tell the protagonist what to do or say by typing, any time.
 - **Stop** ends the film and saves it. **Continue** picks it up again, no new rental needed. **Restart** starts the quest over.
 - If nobody types for a couple of minutes, the film pauses itself to save money. Typing continues it.
 - A quest ends in a win or a loss, then an end card with their score. **Play again** starts a new playthrough.
@@ -90,10 +90,10 @@ Run `down` when they're done for the day. Their saves live in `saves/` on their 
 This is the quest author's job, not a player's, but it uses the same rented box. While `up` has the server running (it is tunnelled to `localhost:8000`), on their own computer:
 
 ```bash
-python main.py intro show --quest quests/knight                       # the prompts (free)
-python main.py intro render --quest quests/knight --clip 1 --takes 3  # three takes of clip 1 (seconds each)
-python main.py intro keep --quest quests/knight --clip 1 --take 2     # keep the best; repeat for every clip
-python main.py intro status --quest quests/knight                     # "complete" once every clip is kept
+python main.py intro show --quest realities/bramblemoor/quests/dragon                       # the prompts (free)
+python main.py intro render --quest realities/bramblemoor/quests/dragon --clip 1 --takes 3  # three takes of clip 1 (seconds each)
+python main.py intro keep --quest realities/bramblemoor/quests/dragon --clip 1 --take 2     # keep the best; repeat for every clip
+python main.py intro status --quest realities/bramblemoor/quests/dragon                     # "complete" once every clip is kept
 ```
 
 Each take comes with a strip of four of its frames (`take_N.jpg` next to it) to choose from by eye. The next clip's takes continue from the one kept, so go in order. The kept intro lives in the quest's `intro/` folder: commit it with the quest (`run` sends only what git tracks), then `run` to play it, or `down`.

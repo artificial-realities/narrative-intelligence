@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>working title</title>
+<title>Artificial Realities</title>
 <style>
   :root { color-scheme: dark; --ink: #eee; --dim: #9a9a9a; --line: #333; --good: #9fd9a6; --bad: #f0a3a3; --gold: #e8c872; }
   html, body { height: 100%; margin: 0; background: #000; color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -101,8 +101,9 @@
 </head>
 <body>
 <section class="catalog" id="catalog" hidden>
-  <h1>working title</h1>
-  <p class="tag">Short quests, each a film made while you play. Pick one.</p>
+  <div class="bar" id="realityBar" hidden><button class="link" id="toRealities" type="button">← Realities</button></div>
+  <h1 id="catalogTitle">Artificial Realities</h1>
+  <p class="tag" id="catalogTag">Worlds made while you play, each with its quests. Pick one.</p>
   <div class="cards" id="cards"></div>
   <p class="notice" id="catalogNotice"></p>
 </section>
@@ -379,7 +380,8 @@
     session = s; film = s.film;
     if (!s.quest) return showCatalog(s);
     $('catalog').hidden = true; $('quest').hidden = false;
-    $('qtitle').textContent = s.title || '';
+    $('qtitle').textContent = (s.reality ? s.reality + ' · ' : '') + (s.title || '');
+    if (s.reality_id) openReality = s.reality_id;
     const playing = film === 'playing', starting = film === 'starting';
     $('back').hidden = playing || starting;
     $('stop').hidden = !playing; $('stop').disabled = false;
@@ -427,33 +429,59 @@
     $('time').textContent = e.time ? `Story time taken: ${e.time}` : '';
   }
 
+  // The front page lists the realities; opening one lists its quests (on
+  // the page only: the server hears of a quest when one is opened).
+  let openReality = null;
+
+  function card(still, titleText, premiseText, extra, onClick) {
+    const c = document.createElement('button');
+    c.type = 'button'; c.className = 'card';
+    const pic = document.createElement('div'); pic.className = 'pic';
+    if (still) { const img = document.createElement('img'); img.alt = ''; img.src = still; pic.appendChild(img); }
+    else { const name = document.createElement('span'); name.className = 'name'; name.textContent = titleText; pic.appendChild(name); }
+    const body = document.createElement('div'); body.className = 'body';
+    const title = document.createElement('span'); title.className = 'title'; title.textContent = titleText;
+    const premise = document.createElement('span'); premise.className = 'premise'; premise.textContent = premiseText;
+    body.append(title, premise, ...extra);
+    c.append(pic, body);
+    c.addEventListener('click', onClick);
+    return c;
+  }
+
   async function showCatalog(s) {
     clear();
     $('quest').hidden = true; $('catalog').hidden = false;
     $('catalogNotice').textContent = s.notice || '';
-    let quests = [];
-    try { quests = (await (await fetch('/catalog')).json()).quests || []; } catch (e) {}
+    let realities = [];
+    try { realities = (await (await fetch('/catalog')).json()).realities || []; } catch (e) {}
+    const reality = realities.find(r => r.id === openReality);
     const cards = $('cards');
     cards.replaceChildren();
+    $('realityBar').hidden = !reality;
+    $('catalogTitle').textContent = reality ? reality.title : 'Artificial Realities';
+    $('catalogTag').textContent = reality ? reality.premise : 'Worlds made while you play, each with its quests. Pick one.';
+    if (!reality) {
+      realities.forEach(r => {
+        const count = document.createElement('span'); count.className = 'best';
+        count.textContent = `${r.quests.length} quest${r.quests.length === 1 ? '' : 's'}`;
+        cards.appendChild(card(r.still ? `/realities/${encodeURIComponent(r.id)}/still` : null, r.title, r.premise,
+          [count], () => { openReality = r.id; showCatalog(s); }));
+      });
+      if (!realities.length) $('catalogNotice').textContent = 'No realities to play.';
+      return;
+    }
+    const quests = reality.quests;
     quests.forEach(q => {
-      const card = document.createElement('button');
-      card.type = 'button'; card.className = 'card';
-      const pic = document.createElement('div'); pic.className = 'pic';
-      if (q.still) { const img = document.createElement('img'); img.alt = ''; img.src = `/quests/${encodeURIComponent(q.id)}/still`; pic.appendChild(img); }
-      else { const name = document.createElement('span'); name.className = 'name'; name.textContent = q.title; pic.appendChild(name); }
-      const body = document.createElement('div'); body.className = 'body';
-      const title = document.createElement('span'); title.className = 'title'; title.textContent = q.title;
-      const premise = document.createElement('span'); premise.className = 'premise'; premise.textContent = q.premise;
       const best = document.createElement('span');
       best.className = 'best' + (q.best == null ? ' none' : '');
       best.textContent = q.best == null ? 'Not finished yet' : `Best ${q.score_name}: ${q.best} (${q.finished} finished)`;
-      body.append(title, premise, best);
-      if (q.under_way) { const u = document.createElement('span'); u.className = 'under'; u.textContent = 'Under way'; body.appendChild(u); }
-      card.append(pic, body);
-      card.addEventListener('click', () => post('/open', { quest: q.id }));
-      cards.appendChild(card);
+      const extra = [best];
+      if (q.under_way) { const u = document.createElement('span'); u.className = 'under'; u.textContent = 'Under way'; extra.push(u); }
+      const [rid, qid] = q.id.split('/');
+      cards.appendChild(card(q.still ? `/quests/${encodeURIComponent(rid)}/${encodeURIComponent(qid)}/still` : null,
+        q.title, q.premise, extra, () => post('/open', { quest: q.id })));
     });
-    if (!quests.length) $('catalogNotice').textContent = 'No quests to play.';
+    if (!quests.length) $('catalogNotice').textContent = 'No quests in this reality yet.';
   }
 
   // ── Events ─────────────────────────────────────────────────────
@@ -518,6 +546,7 @@
   });
 
   const toCatalog = () => post('/open', { quest: null });
+  $('toRealities').addEventListener('click', () => { openReality = null; showCatalog(session); });
   $('back').addEventListener('click', toCatalog);
   $('endBack').addEventListener('click', toCatalog);
 

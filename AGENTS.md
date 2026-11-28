@@ -1,4 +1,4 @@
-# AGENTS.md: working on working title
+# AGENTS.md: working on Artificial Realities
 
 Project facts and rules for coding agents (and humans). The plan everything follows is [docs/BLUEPRINT.md](docs/BLUEPRINT.md); how the film behaves is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and why it is built that way in [docs/decisions.md](docs/decisions.md).
 
@@ -6,11 +6,11 @@ Project facts and rules for coding agents (and humans). The plan everything foll
 
 ## What this is
 
-**working title** (the name for now) is a catalog of short, game-like quests, each a film made live while the player watches. The player guides the protagonist on screen by typing (what to do, what to say), the protagonist tries it in their own manner, and the world decides honestly whether it works: a wild plan can work but usually won't, and a sensible one can fail. Every quest ends in a win or a loss, has its own pressure (a deadline, or something else that suits it) and its own score. The first quest is a knight and a dragon, in live action.
+**Artificial Realities** is a catalog of realities, worlds each with its own places, people and rules, and in each reality short, game-like quests, each a film made live while the player watches. Quests in one reality share its world and are otherwise independent: each starts from the reality as written, and nothing carries over between them. The player guides the protagonist on screen by typing (what to do, what to say), the protagonist tries it in their own manner, and the world decides honestly whether it works: a wild plan can work but usually won't, and a sensible one can fail. Every quest ends in a win or a loss, has its own pressure (a deadline, or something else that suits it) and its own score. The first reality is Bramblemoor, a little medieval kingdom in live action, and its first quest is a knight and a dragon.
 
 It is built on the engine of Freedom from Finality (FFF), an endless film steered by typing. Two LLM roles carry over: **Writer** (the creative voice and, here, the fair game master: one beat per call on the critical path) and **Editor** (memory and intuition, off the critical path on a slow clock). They write the story over a typed world model; a deterministic engine validates and applies what they write; LTX-2.5 renders each 6-second clip, with its sound, just in time on a GPU server. The orchestration is one mechanism under exploration, not the definition of the project: treat it as replaceable.
 
-**Where the work stands.** The code is being changed from FFF's endless film into quests, in the order of work in [docs/BLUEPRINT.md](docs/BLUEPRINT.md) (group 8). Stages 1-6 are done: the docs, the quest folder, the scoreboard (the clock, objectives, deeds and outcome, and the Writer's ruling and claims), the prompts (the Writer as a fair game master, the Editor's quest duties), endings with a live epilogue, the idle pause, saves per quest with score history, and the page (catalog, clock and score, deed pop-ups, end card). Stage 7 has had two rounds of text films of the draft knight quest, the prompts tuned from them; what they found and what is still open is in docs/decisions.md (above all: at no reasoning the protagonist can refuse an order that breaks a vow; at `low` he does not, at some latency, which waits for the owner). Stages 8 and 9 are done: the knight's intro is rendered on the GPU and kept in `quests/knight/intro/` (redo it with `main.py intro` when the quest is rewritten), and two video films of it played on a rented H100 (decisions.md); Writer now runs at `low` reasoning. Every stage of the blueprint has been through once; what is still open is in decisions.md. Each stage updates this file.
+**Where the work stands.** Every stage of the blueprint's order of work ([docs/BLUEPRINT.md](docs/BLUEPRINT.md), group 8) has been through once: the quest layer on FFF's engine (scoreboard, rulings, endings, saves, the page), the prompts tuned in text films (Writer at `low` reasoning), the knight's intro rendered on a GPU, and two video playthroughs. Then the project became Artificial Realities: realities that each hold quests. What is still open is in docs/decisions.md. Bramblemoor and its dragon quest are the owner's to rewrite; re-render the intro (`main.py intro`) after. Each change updates this file.
 
 `configs/video.yaml` is how it is played (it needs the LTX-2.5 server on an 80 GB NVIDIA GPU, best with the client on the same machine). `configs/text.yaml` is a testing tool, never for players: the story as text, no GPU, only an OpenAI key, played in its own test folder under `logs/`, never the player's.
 
@@ -18,7 +18,7 @@ It is built on the engine of Freedom from Finality (FFF), an endless film steere
 
 ```
 main.py                    # check | play (the page: the catalog, a quest, Begin or Continue) | adopt | intro
-                           # (status, show, render, keep); --config, --saves, --quests, --quest, --clips, --log-dir,
+                           # (status, show, render, keep); --config, --saves, --realities, --quest, --clips, --log-dir,
                            # --host, --port
 src/
   app.py                   # the session: the open quest, Begin or Continue, Stop, Restart, the idle pause, the end
@@ -43,9 +43,10 @@ src/
   preflight.py             # setup checks (`main.py check`)
   util/                    # durable writes, media probe, prompt loader, transcript, timing log
 configs/                   # text.yaml · video.yaml
-quests/<id>/quest.yaml     # a quest: one file (truths, rules, objectives, hints, scoring, clock, protagonist, cast,
-                           # places, things, the intro's script) in a folder with its images and its rendered intro
-                           # (intro/); knight/ is a draft to be rewritten
+realities/<id>/            # a reality: reality.yaml (its places, cast, things, truths, rules, tone) and quests/
+realities/<id>/quests/<q>/ # a quest in it: quest.yaml (goal, protagonist, start, clock, objectives, hints, scoring,
+                           # the intro's script, and what it adds to the reality), its images, its rendered intro
+                           # (intro/); bramblemoor/ and its dragon quest are drafts to be rewritten
 docs/                      # BLUEPRINT.md (the plan) · ARCHITECTURE.md (how) · decisions.md (why)
 SETUP.md                   # for an agent setting someone up: keys, renting the GPU, what it costs
 server/                    # the LTX-2.5 server for the GPU box, and vast_run.sh to rent one; see server/README.md
@@ -63,7 +64,7 @@ python main.py check                                   # the setup, the quests a
                                                        # probes the LTX-2.5 server's /health (free); exit 1
                                                        # names what is missing
 python main.py check --config configs/text.yaml        # the same without a server (text, for testing)
-python main.py intro show --quest quests/knight        # the intro's compiled prompts (free); `status` what is kept
+python main.py intro show --quest realities/bramblemoor/quests/dragon   # the intro's prompts (free); `status`
 
 # Paid once a film starts: these call OpenAI (see the rules below)
 python main.py play                                    # the page at http://127.0.0.1:8765/; a film (video)
@@ -101,7 +102,7 @@ python main.py intro keep --clip 1 --take 2            # keep one; the next clip
 - **The story follows the protagonist.** The camera stays with them; other characters still want things and act on their own, because the world is the opponent.
 - **Input is an instruction to the protagonist, judged honestly by the world.** The protagonist always tries what the player says, in their own manner, and never makes a big choice alone; the world decides whether it works, and the story must be able to say no. Input aimed at the game rather than the protagonist ("give me points") gets a puzzled, in-character reaction and changes nothing.
 - **The author describes the world's truths, not the solutions.** Any plan that uses the truths can work, planned or not; a wild plan is paid for within the world. Secrets (truths, hidden objectives) come out only through the world, never in the narration.
-- **The quest folder holds everything specific to a quest** (its one quest file, its images, its rendered intro). Prompts, schemas, compiler and engine are story-agnostic; what holds in every quest is the content policy (`src/prompts/policy.md`).
+- **A reality holds its world, a quest what is its own.** The reality's folder holds what is true in every quest set in it (places, cast, things, truths, rules, tone); each quest's folder holds its quest file, its images and its rendered intro. Quests in one reality are independent. Prompts, schemas, compiler and engine are story-agnostic; what holds in every quest is the content policy (`src/prompts/policy.md`).
 - **Playthroughs and score history.** Each playthrough starts fresh and can be stopped and continued; nothing carries over between playthroughs except the player's score history (each past playthrough's outcome, score and deed log). No checkpoints or rewinding.
 - **State & responses**: Pydantic v2 `BaseModel`, not `TypedDict` or raw dicts. The world model (`src/story/world.py`) is the system of record for the story. Structure lives in fields (ids, kind, presence, place, gone); an entity's pose and condition are one line of prose by decision (decisions.md, "One line of prose per entity"), which code never parses.
 - **Agents** are async functions, not classes. They read prompt sections from `src/story/context.py` and return schema instances; only `src/story/validator.py` mutates the world.
