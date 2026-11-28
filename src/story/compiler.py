@@ -13,9 +13,17 @@ because the conditioning frames do not have it. Later clips carry the
 short look of each character and prop, which holds identity over long
 chains: a prop named alone gets redrawn within a few clips. There is no
 style paragraph: how anything is drawn is in its look, so the picture's
-style changes when looks do. A clip that cuts opens on the shot the
-picture is in and says "The view cuts to …" before its action, LTX-2.5's
-convention for a cut in prose; the clips after it open on the new shot.
+style changes when looks do. The shot size is said only where the
+frames do not carry it: on the opening clip, and on a clip that cuts,
+which opens on the shot the picture is in and says "The view cuts to …"
+before its action, LTX-2.5's convention for a cut in prose. A clip that
+continues gets only its camera move: after a push-in the beat's framing
+no longer matches the frames, and restating it asks the model to pull
+back out (a likely cause of the in-and-out zooms seen on the GPU).
+Each character still in the picture is named with where it stands in
+the frame (as the clip before ended), which is how the model tells two
+people apart; and the final frame says who is left in it, so someone who
+walks out is not drawn into the next clip as whoever stayed.
 A location with a look is named the same way as a character: in full on
 the opening clip and on the clip the picture arrives there (after its
 cut, or after the action that gets it there), by its short look on the
@@ -157,31 +165,37 @@ def previous_picture(world: WorldModel, clip_no: int, *, opening: bool = False) 
     """The entities in the picture at the end of the previous clip: that
     clip's `on_screen` plus whatever entered during it (introduced then),
     so an entity described as entering once is not described as entering
-    again on the next clip. A clip that opens on the quest's first picture
-    (`opening`) has in it what that picture shows (`first_frame`: the protagonist,
-    and whoever the quest puts beside them). None when the picture before
-    is not known (a replay with a gap)."""
+    again on the next clip; when that clip said who was in its final
+    image (`frame`), its characters are those. A clip that opens on the
+    quest's first picture (`opening`) has in it what that picture shows
+    (`first_frame`: the protagonist, and whoever the quest puts beside
+    them). None when the picture before is not known (a replay with a gap)."""
     if opening:
         return {e for e in world.first_frame if e in world.entities and not world.entities[e].gone}
-    if not world.clips:
-        return None
-    prev = world.clips[-1]
-    if prev.clip != clip_no - 1:
+    prev = _previous_clip(world, clip_no)
+    if prev is None:
         return None
     picture = set(prev.on_screen)
     picture |= {e.id for e in world.entities.values() if e.first_seen == prev.clip}
+    if prev.frame is not None:
+        picture = {e for e in picture if e not in world.entities or world.entities[e].kind != "character"}
+        picture |= set(prev.frame)
     return picture
+
+
+def _previous_clip(world: WorldModel, clip_no: int):
+    """The record of clip `clip_no - 1`, or None when it is not the last
+    one recorded (the opening clip, or a replay with a gap)."""
+    if not world.clips or world.clips[-1].clip != clip_no - 1:
+        return None
+    return world.clips[-1]
 
 
 def previous_location(world: WorldModel, clip_no: int) -> str | None:
     """The location the previous clip ended in, or None when it is not
     known (the opening clip, or a replay with a gap)."""
-    if not world.clips:
-        return None
-    prev = world.clips[-1]
-    if prev.clip != clip_no - 1 or not prev.location:
-        return None
-    return prev.location
+    prev = _previous_clip(world, clip_no)
+    return prev.location if prev is not None and prev.location else None
 
 
 def compile_clip(
@@ -216,8 +230,10 @@ def compile_clip(
         # The clip opens on the shot the picture is in and cuts at once;
         # the camera move belongs to the new shot.
         parts.append(_sentence(framing))
-    else:
+    elif opening:
         parts.append(_sentence(f"{framing}; {camera_clause(clip.camera_motion)}"))
+    else:
+        parts.append(_sentence(camera_clause(clip.camera_motion)))
 
     seen: set[str] = set()
     ents: list[Entity] = []
@@ -258,7 +274,11 @@ def compile_clip(
             return e.name          # the action already carries the look
         return describe(e, full=True)
 
-    named = [describe(e, full=opening) if described[e.id] else e.name for e in staying]
+    # Where each one stands as the clip before ended, when it said.
+    prev = None if opening else _previous_clip(world, clip_no)
+    stood = prev.frame if prev is not None and prev.frame else {}
+    named = [(describe(e, full=opening) if described[e.id] else e.name) + (f", {stood[e.id]}" if e.id in stood else "")
+             for e in staying]
     if named:
         parts.append("On screen: " + "; ".join(named) + ".")
     # The first clip starts from the reference image, so it must open from
@@ -283,4 +303,12 @@ def compile_clip(
                             voice=speaker.voice if speaker is not None else ""))
     if clip.end_state.strip():
         parts.append("Final frame: " + _tail(clip.end_state))
+    if clip.in_frame:
+        framed = [(world.resolve(f.entity), f.place()) for f in clip.in_frame]
+        framed = [(e.name, where) for e, where in framed if e is not None]
+        # Someone on screen who is not in the final image walked out of it.
+        gone = any(e.kind == "character" and e.id not in {f.entity for f in clip.in_frame} for e in ents + entering)
+        if framed:
+            parts.append("In the final picture: " + ("only " if gone else "")
+                         + "; ".join(f"{name}, {where}" for name, where in framed) + ".")
     return " ".join(p for p in parts if p)

@@ -86,10 +86,26 @@ class DeedClaim(BaseModel):
     evidence: str
 
 
+class InFrame(BaseModel):
+    """A character in a clip's final image, and where it stands in the
+    frame. The video model tells people apart by where they are, so the
+    next clip names each one by its place."""
+
+    entity: str
+    side: Literal["left", "centre", "right"]
+    depth: Literal["foreground", "background"]
+
+    def place(self) -> str:
+        side = {"left": "on the left", "centre": "in the middle", "right": "on the right"}[self.side]
+        return side + (", in the background" if self.depth == "background" else "")
+
+
 class ClipSpec(BaseModel):
     """One clip of a beat: the next few seconds of continuous picture.
     `action` is the only prose the story has; the transcript, the page and
-    Editor's log all read it.
+    Editor's log all read it. `in_frame`: the characters in its final
+    image and where each stands; one who leaves the picture during the
+    clip is in `on_screen` but not here.
 
     `cut_to` ("" = the clip continues the shot): the shot the clip cuts
     to, at its start; the clip's action, end state and camera move then
@@ -109,6 +125,7 @@ class ClipSpec(BaseModel):
     camera_motion: str = "static"
     ambient_sound: str = ""
     on_screen: list[str] = Field(default_factory=list)
+    in_frame: list[InFrame] = Field(default_factory=list)
     dialogue: list[DialogueLine] = Field(default_factory=list)
     entity_ops: list[EntityOp] = Field(default_factory=list)
     objectives_done: list[ObjectiveClaim] = Field(default_factory=list)

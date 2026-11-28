@@ -155,7 +155,11 @@ class ClipRecord(BaseModel):
     and how the beat took it, the beat's `ruling` (on its first clip) and
     whether the protagonist then `waits` for the player, what the camera saw, the
     world and scoreboard changes applied, and the story clock at its end
-    (`time`, story seconds since the quest began)."""
+    (`time`, story seconds since the quest began). `camera` is its camera
+    move, and `frame` the characters in its final image with where each
+    stands ("on the left"); None when that is not known (an intro clip,
+    an older save, or a clip that did not say), and then everyone on
+    screen counts as still in the picture."""
 
     clip: int
     clip_id: int = 0
@@ -172,6 +176,8 @@ class ClipRecord(BaseModel):
     changes: list[str] = Field(default_factory=list)
     on_screen: list[str] = Field(default_factory=list)
     end_state: str = ""
+    camera: str = ""
+    frame: dict[str, str] | None = None
     dialogue: list[str] = Field(default_factory=list)
     location: str = ""
     duration: float = 0.0

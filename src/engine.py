@@ -353,7 +353,8 @@ class Engine:
             status = (f"The quest is over: it was {board.outcome} at clip {board.outcome_clip}. "
                       f"{board.outcome_why} ".replace("  ", " ") + status)
         if self.world.shot:
-            status += f" The picture is in this shot: {self.world.shot}."
+            status += (f" The picture was last framed as {self.world.shot}; any camera move in the recent clips "
+                       "since then has changed it.")
         return status
 
     def _beat_status_plain(self) -> str:
@@ -532,6 +533,8 @@ class Engine:
             changes=list(report.applied),
             on_screen=list(spec.on_screen),
             end_state=spec.end_state,
+            camera=" ".join(spec.camera_motion.split()) or "static",
+            frame={f.entity: f.place() for f in spec.in_frame} or None,
             dialogue=said,
             location=here.id if here else "",
             duration=duration,

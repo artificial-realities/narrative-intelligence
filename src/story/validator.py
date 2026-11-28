@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 
 from src.models.quest import Quest, span
 from src.story.compiler import shot_before
-from src.story.schemas import BeatPlan, ClipSpec, EntityOp, EditorUpdate
+from src.story.schemas import BeatPlan, ClipSpec, EntityOp, EditorUpdate, InFrame
 from src.story.history import Checkpoint, History, Summary
 from src.story.scoreboard import MAX_SKIP_MINUTES, Deed, Done, Scoreboard, deed_words
 from src.story.world import Entity, HintState, OpenInput, WorldModel, short_look, slugify
@@ -281,6 +281,9 @@ def _alias(beat: BeatPlan, index: int, introduce: EntityOp, gone_id: str, new_id
 
     for clip in beat.clips[index:]:
         clip.on_screen = [new_id if means(ref) else ref for ref in clip.on_screen]
+        for f in clip.in_frame:
+            if means(f.entity):
+                f.entity = new_id
         for line in clip.dialogue:
             if means(line.speaker):
                 line.speaker = new_id
@@ -430,8 +433,15 @@ def apply_clip(beat: BeatPlan, index: int, world: WorldModel, *, clip_no: int, q
                 place.present = place.id == dest.id
             r.applied.append(f"the cut lands in {dest.id}")
 
+    # Whoever is in the final image is on screen too, listed or not.
+    framed: list[InFrame] = []
+    for f in clip.in_frame:
+        ent = world.resolve(f.entity)
+        if ent is not None and not ent.gone and ent.kind != "location" and all(x.entity != ent.id for x in framed):
+            framed.append(f.model_copy(update={"entity": ent.id}))
+    clip.in_frame = framed
     kept: list[str] = []
-    for ref in clip.on_screen:
+    for ref in [*clip.on_screen, *(f.entity for f in framed)]:
         ent = world.resolve(ref)
         if ent is None or ent.gone:
             continue

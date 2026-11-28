@@ -639,9 +639,12 @@ def format_recent(world: WorldModel, count: int, clock: Clock | None = None) -> 
     lines = []
     for c in clips:
         ruling = f"ruling: {c.ruling}\n  " if c.ruling else ""
+        frame = " · in the final frame: " + "; ".join(f"{e} {where}" for e, where in c.frame.items()) if c.frame else ""
         lines.append(
             f"{_clip_label(c, clock)} {ruling}{c.action}\n"
-            f"  on screen: {', '.join(c.on_screen) or '(none)'} · ends on: {c.end_state or '(unspecified)'}"
+            + (f"  camera: {c.camera} · " if c.camera else "  ")
+            + f"on screen: {', '.join(c.on_screen) or '(none)'} · ends on: {c.end_state or '(unspecified)'}"
+            + frame
             + (" · said: " + " / ".join(c.dialogue) if c.dialogue else "")
         )
     return "\n\n".join(lines)
