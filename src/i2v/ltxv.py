@@ -43,7 +43,7 @@ PROBE_TIMEOUT_S = 10
 
 # Fallbacks when the server can't be probed.
 DEFAULT_FRAME_RATE = 24.0
-DEFAULT_SIZE = (512, 288)
+DEFAULT_SIZE = (672, 384)
 # The server's per-clip response headers, as `last_render` keys for the
 # run's timing log.
 RENDER_HEADERS: dict[str, tuple[str, type]] = {
@@ -374,34 +374,43 @@ def derive_seed(key: str, clip_no: int) -> int:
 
 
 class ReferenceRefused(ValueError):
-    """The reference image is not at the render aspect."""
+    """The reference image is not near the render aspect."""
 
 
-def exact_aspect(src_w: int, src_h: int, width: int, height: int) -> bool:
-    """The render aspect to the pixel: the reference's height is its width
-    at the render aspect, within one pixel of rounding (1920x1080 or
-    1672x941 for a 512x288 frame, not 1672x930)."""
-    return abs(src_h - src_w * height / width) <= 1.0
+# How far a reference's aspect may stray from the render's: a 16:9 picture
+# for a 7:4 frame (672x384) is 1.6% wide, and the sliver is cropped from its
+# sides. Further off, a crop would cut the subject and padding would be
+# painted as a picture frame.
+ASPECT_SLACK = 0.02
+
+
+def near_aspect(src_w: int, src_h: int, width: int, height: int) -> bool:
+    """Within ASPECT_SLACK of the render aspect (1920x1080 for a 672x384
+    frame; not 1440x1080)."""
+    return abs((src_w / src_h) / (width / height) - 1) <= ASPECT_SLACK
 
 
 def fit_reference(path: Path | str, width: int, height: int) -> tuple[bytes, list[str]]:
-    """The reference resized whole to a `width`x`height` render frame, as
-    PNG bytes, and what is wrong with it. It must be at the render aspect
-    to the pixel (`exact_aspect`): a crop would cut the subject and padding
-    would be painted as a picture frame, so any other aspect raises
-    `ReferenceRefused`. A reference smaller than the frame is upscaled with
-    a warning."""
+    """The reference fitted to a `width`x`height` render frame, as PNG
+    bytes, and what is wrong with it. It must be near the render aspect
+    (`near_aspect`), or it raises `ReferenceRefused`; the few pixels it is
+    off by are cropped from the middle. A reference smaller than the frame
+    is upscaled with a warning."""
     notes: list[str] = []
     with Image.open(path) as img:
         img.load()
         src_w, src_h = img.size
-        if not exact_aspect(src_w, src_h, width, height):
+        if not near_aspect(src_w, src_h, width, height):
             raise ReferenceRefused(
-                f"{src_w}x{src_h} is not at the render aspect {width}x{height} (to the pixel): "
-                f"supply the reference at that aspect, e.g. {round(1080 * width / height)}x1080")
+                f"{src_w}x{src_h} is not near the render aspect {width}x{height}: "
+                f"supply the reference at 16:9 (e.g. 1920x1080) or at {round(1080 * width / height)}x1080")
         if src_w < width or src_h < height:
             notes.append(f"{src_w}x{src_h} is smaller than the render size {width}x{height}; upscaled")
         rgb = Image.alpha_composite(Image.new("RGBA", img.size, "white"), img.convert("RGBA")).convert("RGB")
+    crop_w = min(src_w, round(src_h * width / height))
+    crop_h = min(src_h, round(src_w * height / width))
+    left, top = (src_w - crop_w) // 2, (src_h - crop_h) // 2
+    rgb = rgb.crop((left, top, left + crop_w, top + crop_h))
     buf = io.BytesIO()
     rgb.resize((width, height), Image.LANCZOS).save(buf, format="PNG")
     return buf.getvalue(), notes

@@ -52,16 +52,16 @@ Vast also needs your ssh public key under **SSH Keys** on the same page (`ssh-ke
 
 **4. What it costs.** The video needs an NVIDIA GPU with 80 GB of memory, rented on [Vast.ai](https://vast.ai) for the session:
 
-- **The box:** about $2.50-3.50 an hour, from `up` until `down`; startup (5-20 min) counts.
+- **The box:** about $3.50-5 an hour (an H100 or H200, late 2026), from `up` until `down`; startup (5-20 min) counts.
 - **The download:** a fresh box pulls about 95 GB; some hosts charge for it, once per box. `check` shows it.
 - **OpenAI:** about $0.50 an hour of film.
 
-Thirty minutes of play is about $2.50-4 all in. The expensive mistake is forgetting `down`: the box bills every hour it exists.
+Thirty minutes of play is about $3-4.50 all in. The expensive mistake is forgetting `down`: the box bills every hour it exists.
 
 **5. Play.**
 
 ```bash
-server/vast_run.sh up        # rent an H100 and start the video server (5-20 min)
+server/vast_run.sh up        # rent an H100 or H200 and start the video server (5-20 min)
 server/vast_run.sh run       # open http://127.0.0.1:8765/ (Ctrl+C ends it and brings your saves home)
 server/vast_run.sh down      # always: brings your saves home, then destroys the box
 server/vast_run.sh status    # should say "no instance recorded"
@@ -69,7 +69,7 @@ server/vast_run.sh status    # should say "no instance recorded"
 
 On the page: pick a quest, then **Begin**. **Stop** saves the film; **Continue** picks it up, no new rental needed. **Restart** starts the quest over. If nobody types for a couple of minutes the film pauses itself to save money; typing continues it.
 
-**If something breaks.** "no offers match": no H100 is free, try later. Stuck at "waiting for boot" or ssh fails: some networks block Vast's ports; try another network, then `down` and `up`. The server never gets ready: the script says where its logs are; `down` if it's stuck. `down` says the saves couldn't come home: `server/vast_run.sh pull`, then `down`.
+**If something breaks.** "no offers match": no H100 or H200 is free, try later. Stuck at "waiting for boot" or ssh fails: some networks block Vast's ports; try another network, then `down` and `up`. The server never gets ready: the script says where its logs are; `down` if it's stuck. `down` says the saves couldn't come home: `server/vast_run.sh pull`, then `down`.
 
 ### Your own GPU
 

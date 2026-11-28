@@ -4,7 +4,7 @@
 #
 #   server/vast_run.sh check                       keys, credit and ssh key ready? and what renting costs now;
 #                                                  rents nothing
-#   server/vast_run.sh up [OFFER_ID]               rent (the cheapest matching H100 unless given), install,
+#   server/vast_run.sh up [OFFER_ID]               rent (the cheapest matching H100 or H200 unless given), install,
 #                                                  start the server, open the tunnel, wait until it is ready
 #   server/vast_run.sh run [config] [args...]      your saves ON the box; its page comes back on localhost:8765
 #   server/vast_run.sh pull [local_dir]            bring your saves home, and fetch the run's logs
@@ -36,8 +36,9 @@ CONFIG=configs/video.yaml
 SAVES=saves
 PY=$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)
 IMAGE=pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel
-# H100 SXM and NVL: cheaper than the PCIe on Vast and ~1.3x faster on this compute-bound model.
-QUERY=${VAST_QUERY:-'gpu_name in [H100_SXM,H100_NVL] gpu_ram>=80 num_gpus=1 disk_space>=180 inet_down>=800 rentable=true verified=true reliability>0.98'}
+# H100 SXM/NVL or H200/H200 NVL, whichever is cheapest (the PCIe H100 is ~1.3x slower). A 512x288 clip took
+# 2.1 s on an H200 NVL and 2.6 s on an H100 SXM; 672x384 peaks at 75 GB. On 2026-11-28 the H200 NVL was cheaper.
+QUERY=${VAST_QUERY:-'gpu_name in [H100_SXM,H100_NVL,H200,H200_NVL] gpu_ram>=80 num_gpus=1 disk_space>=180 inet_down>=800 rentable=true verified=true reliability>0.98'}
 DISK=200
 # What a fresh box downloads (the image, the packages, the 72 GB of weights
 # the server loads). Some hosts bill it per GB, and the hourly price leaves it out.

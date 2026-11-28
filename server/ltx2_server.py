@@ -12,8 +12,13 @@ forward each). The full model's recipe on these weights (15 steps, CFG 3,
 STG) made the figure drift within every clip; the distilled recipe holds
 it. Everything is resident on an 80 GB card (about 72 GB), the DiT's large
 Linear layers run as fp8 matmuls (torchao; Hopper or newer, bf16 on older
-cards), its transformer blocks are compiled, and clips render at 512x288,
-exactly 16:9. The frames become uint8 and planar YUV on the GPU and are
+cards), its transformer blocks are compiled, and clips render at 672x384
+(LTX2_SIZE). Both sides must be multiples of 32, so no 16:9 size lies
+between 512x288 and 1024x576; 672x384 is 7:4, within 2% of 16:9. On an
+H200 NVL a 6 s clip takes 2.1 s at 512x288, 3.6 s at 672x384 (75 GB),
+5.0 s at 800x448 (83 GB) and 7.5 s at 960x544: 672x384 is the largest
+that keeps ahead of playback with room to spare, and it is visibly
+sharper than 512x288. The frames become uint8 and planar YUV on the GPU and are
 piped into ffmpeg (libx264), and every clip's audio is padded to the
 video and held under -18 LUFS (`audio_ceiling.py`).
 
@@ -42,6 +47,8 @@ when its shape is not among them.
 Environment:
     HF_TOKEN             Hugging Face token (required: the weights are gated)
     LTX2_WARMUP_FRAMES   frame counts to warm (`python -m src.i2v.shape <config>` prints them)
+    LTX2_SIZE            the render size, WIDTHxHEIGHT, each a multiple of 32 (default 672x384);
+                         a rendered intro must be made again at a new size
     LTX2_HOST/PORT       bind address (default 127.0.0.1:8000: reach it through an ssh
                          tunnel or from the same machine; it has no authentication)
 """
@@ -83,10 +90,12 @@ logger = logging.getLogger("ltx2_server")
 # "Lightricks/LTX-2.5" is the ComfyUI layout with no model_index.json;
 # "-Diffusers" is the same weights in the layout from_pretrained() expects.
 MODEL_ID = "Lightricks/LTX-2.5-Diffusers"
-WIDTH, HEIGHT = 512, 288
+WIDTH, HEIGHT = (int(x) for x in os.getenv("LTX2_SIZE", "672x384").lower().split("x"))
+if WIDTH % 32 or HEIGHT % 32:
+    raise SystemExit(f"LTX2_SIZE {WIDTH}x{HEIGHT}: both sides must be multiples of 32")
 FRAME_RATE = 24.0
 AUDIO_CEILING_LUFS = -18.0
-X264_THREADS = 8   # ffmpeg's own choice spawns far more threads than a 512x288 clip can use
+X264_THREADS = 8   # ffmpeg's own choice spawns far more threads than a clip this small can use
 
 # ── Server state ──────────────────────────────────────────────────
 app = FastAPI(title="LTX-2.5 Inference Server")
