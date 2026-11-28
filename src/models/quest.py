@@ -34,6 +34,9 @@ from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, ValidationError,
 QUEST_FILE = "quest.yaml"
 QUEST_ID = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 ENTITY_ID = re.compile(r"^[a-z0-9][a-z0-9_]*$")
+# A look's first phrase (before its first semicolon) is restated on every
+# clip, cut to this many words: past it, what tells two people apart is lost.
+SHORT_LOOK_WORDS = 14
 TIME = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
 DAY_S = 86400
 
@@ -326,6 +329,18 @@ class Quest(_Part):
     @property
     def folder(self) -> Path | None:
         return self._folder
+
+    def long_looks(self) -> list[str]:
+        """The looks whose first phrase runs past what every clip restates.
+        A warning, not a refusal: a playthrough's own copy of an older quest
+        must still load."""
+        out = []
+        for item in (self.protagonist, *self.places, *self.cast, *self.things):
+            words = len(re.split(r"; |\. ", " ".join(item.look.split()), maxsplit=1)[0].split())
+            if words > SHORT_LOOK_WORDS:
+                out.append(f"{item.id}: its look's first phrase is {words} words, and every clip restates only the "
+                           f"first {SHORT_LOOK_WORDS}; end it with a semicolon by then")
+        return out
 
     @model_validator(mode="after")
     def _consistent(self) -> "Quest":

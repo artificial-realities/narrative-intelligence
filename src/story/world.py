@@ -27,7 +27,7 @@ from typing import Literal
 
 from pydantic import AliasChoices, BaseModel, Field
 
-from src.models.quest import Quest
+from src.models.quest import SHORT_LOOK_WORDS, Quest
 from src.story.schemas import Notebook
 from src.story.scoreboard import Scoreboard
 
@@ -45,7 +45,6 @@ def slugify(name: str) -> str:
     return slug or "entity"
 
 
-SHORT_LOOK_WORDS = 14
 KEEP_CLIPS = 24       # clips kept in memory: at least the last ones the prompts read
 MOST_CLIPS = 200      # and at most this many, however long Editor goes without summarising
 

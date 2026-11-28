@@ -71,6 +71,7 @@ def check_quest(config: Config, quest: Quest, *, probe_server: bool = False,
         found.append(Finding("ok", f"quest {quest.id}: its intro is rendered ({len(made.clips)} clips)" if made
                              else f"quest {quest.id}: its intro is not rendered yet (`main.py intro`); a video "
                                   "playthrough begins without it, and text plays its words"))
+    found += [Finding("warning", f"quest {quest.id}: {note}") for note in quest.long_looks()]
     if not config.video_enabled:
         return found
     if continues is None:

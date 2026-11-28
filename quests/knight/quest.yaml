@@ -53,7 +53,7 @@ goal: >
 protagonist:
   id: humphrey
   name: Sir Humphrey
-  look: a broad, ginger-moustached real man of forty, a knight in dented, rusty plate armour and a blue surcoat; a white goose embroidered on the surcoat, thinning ginger hair, no helmet, a plain steel sword at his hip
+  look: a ginger-moustached real knight of forty in dented rusty plate armour, blue surcoat; broad-shouldered, a white goose embroidered on the surcoat, thinning ginger hair, no helmet, a plain steel sword at his hip
   personality: Earnest, courteous and stubbornly brave, he lives by the Knightly Code; what he wants most is to prove that the kingdom still needs a knight.
   voice: deep, formal, a little pompous; it cracks into a squeak when he is startled
   state: standing on the village green in his armour, hands on his sword belt, looking up at the hill
@@ -167,7 +167,7 @@ cast:
     place: lair
   - id: mortimer
     name: Mortimer
-    look: a very old real man, a wizard with a long white beard and a bent pointed hat; a crumpled starry blue robe, half-moon spectacles pushed up on his forehead, the beard tucked into his belt
+    look: an old real wizard with a long white beard and a bent pointed hat; very old and stooped, a crumpled starry blue robe, half-moon spectacles pushed up on his forehead, the beard tucked into his belt
     personality: Kind, scatterbrained and wildly enthusiastic, he wants someone to finally appreciate his magic, and he forgets what he was doing every few minutes.
     voice: reedy, quavering, easily distracted
     state: pottering among his clutter, looking for his spectacles, which are on his forehead
@@ -181,7 +181,7 @@ cast:
     place: woods
   - id: mags
     name: Mags
-    look: a stout, weathered real woman of fifty, an innkeeper in a stained apron with her sleeves rolled up; a wooden ladle tucked in her belt, brown hair in a messy bun
+    look: a stout, weathered real woman of fifty, an innkeeper in a stained apron; sleeves rolled up, a wooden ladle tucked in her belt, brown hair in a messy bun
     personality: Practical, loud and big-hearted, she wants her inn and her village to survive, and she knows every piece of gossip for miles.
     voice: loud, warm, broad West Country
     state: behind the bar of her inn, swatting at a mouse with her ladle
@@ -197,7 +197,7 @@ things:
     about: The only blade that cuts the dragon's scales. Mortimer lost track of it years ago.
   - id: stone_door
     name: the stone door
-    look: a huge round stone door set into a cliff, carved with a snarling dragon's face; above it the carved words SPEAK MY NAME AND ENTER
+    look: a huge round stone door in a cliff, carved with a snarling dragon's face; above it the carved words SPEAK MY NAME AND ENTER
     state: shut fast
     place: door_ledge
     about: Old dwarf-work. It opens only to the dragon's true name.
