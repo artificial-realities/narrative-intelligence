@@ -2,7 +2,7 @@
 
 working title plays a quest as a sequence of 6-second clips, made while the player watches and steers the protagonist by typing. The plan is [BLUEPRINT.md](BLUEPRINT.md); why it is built this way, with the evidence, is in [decisions.md](decisions.md).
 
-**Where this stands.** This document describes the code as it runs. The engine is Freedom from Finality's (FFF's), carried over, with the quest layer the blueprint's stages 1-6 added: the quest folder, the scoreboard, rulings, endings, playthroughs and the catalog. It has run with real models as text only (stage 7's text films, in decisions.md), and on video only against a stand-in renderer; [Being built](#being-built) lists what follows.
+**Where this stands.** This document describes the code as it runs. The engine is Freedom from Finality's (FFF's), carried over, with the quest layer the blueprint's stages 1-6 added: the quest folder, the scoreboard, rulings, endings, playthroughs and the catalog. It has run with real models in text films and in two video films on a rented GPU (decisions.md); [Being built](#being-built) lists what follows.
 
 ## In one paragraph
 
@@ -193,7 +193,7 @@ The blueprint's order of work, and what each stage changes here:
 
 8. **The intro** (done): the intro script in the quest file, `main.py intro` to render takes and keep the best, playing it before live play with a skip once seen, and live play continuing from its last frames. The knight's is rendered.
 
-Stage 9, full video playthroughs, needs a rented GPU.
+9. **Full video playthroughs** (first two, on an H100): the intro hands over to live play with no wait, and Writer at `low` held the picture with one 1-second wait in 80 clips; see decisions.md.
 
 ## Not built yet
 

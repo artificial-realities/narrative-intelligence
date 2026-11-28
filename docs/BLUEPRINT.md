@@ -353,4 +353,4 @@ stage ends with `ruff check .` and its docs updated.
 | 6 | **The page**: catalog, overlay (clock, score, deed pop-ups), end card, Stop and Continue, Restart, Play again | free | yes |
 | 7 | **Text films of the knight quest**: does the honest world hold, do win, loss and deadline work, is scoring consistent; tune the prompts; record what decides the design in decisions.md | paid, small, owner's OK for each run | two rounds |
 | 8 | **The intro**: script it, render takes on the GPU, keep the best; live play continues from its last frames; skip once seen | GPU, owner's OK | yes |
-| 9 | **Full video playthroughs** of the knight quest | GPU, owner's OK |  |
+| 9 | **Full video playthroughs** of the knight quest | GPU, owner's OK | first two |
