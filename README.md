@@ -8,7 +8,7 @@ The first quest is a knight and a dragon, in live action: played straight while 
 
 - **Pick a quest** from the catalog. An intro shows the world, the goal and the stakes, then you take over with no loading in between. Once you've watched an intro, you can skip it.
 - **Tell the protagonist what to do.** "Climb the tree." "Ask the innkeeper about the dragon." The protagonist carries it out until it's done or something needs a decision, then waits for you. You can interrupt at any time.
-- **Try anything.** The author wrote down the world's truths (the dragon's scales turn every blade but one; its belly is soft; it is terrified of mice), not the solutions. Any plan that uses them can work, planned or not. Shortcuts cost something in the world.
+- **Try anything.** The author wrote down the world's truths (the dragon's scales turn every blade but one), not the solutions. Any plan that uses them can work, planned or not. Shortcuts cost something in the world.
 - **Watch the clock and the score.** Each quest has its own pressure, like a deadline at dawn, and its own score, like knightliness for the knight. Good deeds add points, bad ones take them away, and a loss keeps its points.
 - **It ends.** A win or a loss, an epilogue, and an end card with your score and every deed that earned it. Then play again: every playthrough starts the same, so what you learned counts.
 

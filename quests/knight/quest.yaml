@@ -7,6 +7,10 @@
 # the template for every quest after it: each field is explained where it
 # first appears, and `src/models/quest.py` says what code reads.
 #
+# It is small on purpose, the quest the engine is tested against: one
+# thing stands between the knight and the win (the sword), with one way to
+# it (the wizard's riddle), so what a playthrough did is easy to judge.
+#
 # Looks: the video model draws everything from its look, and the part
 # before the first semicolon is restated on every clip the thing is in, so
 # keep that part to one short phrase (14 words at most) that identifies it.
@@ -25,13 +29,11 @@ premise: A dragon is asleep above the village, and the kingdom's last knight has
 # player has seen this when they take over, so the writers may assume it.
 briefing: >
   In the little kingdom of Bramblemoor, a dragon ate forty of the mayor's
-  cows and fell asleep in the hill above the village of Puddlecombe.
-  Dragons sleep off a feast and wake up hungry: at dawn tomorrow it will
-  wake and burn the village to the ground. The king has sent his last
-  knight, Sir Humphrey Bramble, to get rid of it by then, and given him one
-  piece of advice: the wizard Mortimer keeps Dawnbrand, the only sword that
-  can cut a dragon's scales. Sir Humphrey has just arrived on the village
-  green, where the villagers are packing up to flee.
+  cows and fell asleep in a cave in the hill above the village. Dragons 
+  sleep off a feast and wake up hungry: at dawn tomorrow it will wake and 
+  burn the village to the ground. The king has sent his last knight, Sir 
+  Humphrey Bramble, to get rid of it by then. Sir Humphrey has just arrived 
+  on the village green, where the villagers are packing up to flee.
 
 # How the story is told, for the writers only; never sent to the video model.
 tone: >
@@ -44,9 +46,8 @@ tone: >
 # What winning is. The Writer claims the win when it happens on screen, and
 # code refuses it while a required objective is not done.
 goal: >
-  Rid Puddlecombe of the dragon before it wakes at dawn: kill it, drive it
-  away for good, or make it swear on its true name never to trouble the
-  village again.
+  Rid the village of the dragon before it wakes at dawn: kill it, or make
+  it fly away for good.
 
 # The protagonist the player guides. A quirk colours how the protagonist does
 # things, but never stops them doing what the player says.
@@ -62,7 +63,7 @@ protagonist:
 # The picture the player takes over on, where the intro ends.
 start:
   place: green
-  scene: Sir Humphrey stands on the muddy village green of Puddlecombe in his dented armour, hands on his sword belt, looking up at the scorched bare hill beyond the thatched roofs, villagers hurrying past behind him with their belongings.
+  scene: Sir Humphrey stands on the muddy village green in his dented armour, hands on his sword belt, looking up at the scorched bare hill beyond the thatched roofs, villagers hurrying past behind him with their belongings.
   # A first frame for the renderer (16:9), for a video playthrough of a
   # quest whose intro is not rendered yet. Leave it empty once it is.
   reference_image: ""
@@ -115,7 +116,7 @@ intro:
       camera_motion: slowly pushes in
       ambient_sound: wind, distant cart wheels
       dialogue:
-        - {speaker: humphrey, line: "'The wizard Mortimer keeps Dawnbrand, the only blade for dragons.'", delivery: "slow, careful"}
+        - {speaker: humphrey, line: "'Rid the village of its dragon by dawn. Good luck. The King.'", delivery: "slow, careful"}
 
 # The story clock. It moves with what happens on screen: a clip of action
 # is a few seconds of story, a cut to later skips the time between. When
@@ -123,68 +124,50 @@ intro:
 clock:
   start: {day: 1, time: "15:00"}
   deadline: {day: 2, time: "05:30"}
-  when_time_runs_out: At dawn the dragon wakes ravenous, bursts out of the hill and burns Puddlecombe to the ground.
+  when_time_runs_out: At dawn the dragon wakes ravenous, bursts out of the hill and burns the village to the ground.
 
-# Places. `about` is for the writers: who is there, how far it is.
+# Places. `about` is for the writers: who is there, and how far it is to
+# each of the other places (without that, journeys take the wrong time).
 places:
   - id: green
-    name: Puddlecombe green
+    name: the village green
     look: a muddy village green ringed by crooked thatched cottages, photorealistic live action; a stone well in the middle, chickens pecking about, a scorched bare hill rising beyond the roofs, real English countryside in grey afternoon light
-    about: The heart of the village. On foot from here, the inn is next door, the wizard's tower 10 minutes, the Whispering Woods 1 hour, the dragon's door 2 hours' climb up the hill road.
+    about: The heart of the village. On foot from here, the inn is next door, Mortimer's tower 1 hour away in the Whispering Woods, and the dragon's cave 2 hours' climb up the hill.
   - id: inn
     name: The Drowsy Goose
     look: the low smoky taproom of an old village inn; dark oak beams, a crackling fireplace, long scrubbed tables, a stuffed goose above the bar
-    about: Mags's inn, on the green, so as far from everywhere as the green is. Overrun with mice since the cat ran off. The few villagers who have not fled drink and gossip here.
+    about: Mags's inn, on the green, so as far from everywhere as the green is. The few villagers who have not fled drink and gossip here.
   - id: tower
     name: Mortimer's tower
     look: the cluttered round room inside a wizard's leaning stone tower; books, jars, candles and stuffed animals piled to the ceiling, a stuffed crocodile hanging from the rafters
-    about: Mortimer lives here, among a lifetime of clutter. On foot from here, the green is 10 minutes, the Whispering Woods 1 hour 10 minutes, the dragon's door 2 hours 10 minutes.
-  - id: woods
-    name: the Whispering Woods
-    look: a dark mossy forest of twisted old oaks beside a stream; a tiny turf-roofed hut with a crooked chimney, herbs drying by its door
-    about: Old Nell's hut is here. On foot from here, the green is 1 hour, the wizard's tower 1 hour 10 minutes, the dragon's door 1 hour 30 minutes by a path that joins the hill road near the top.
-  - id: road
-    name: the hill road
-    look: a rutted dirt road climbing a bare scorched hill; blackened gorse, burnt fence posts, ash drifting in the wind
-    about: The way up to the dragon's door. The whole climb from the green to the top takes 2 hours, and the way back down 1 hour 30 minutes.
-  - id: door_ledge
-    name: the dragon's door
-    look: a bare black ledge of ash and rock high on the hill; a sheer cliff face behind it, smoke seeping from cracks, the valley far below
-    about: The top of the hill road. The dragon's stone door is set into the cliff here. On foot from here, the green is 1 hour 30 minutes downhill, the wizard's tower 1 hour 40 minutes, the Whispering Woods 1 hour 30 minutes.
+    about: Mortimer's leaning tower stands alone deep in the Whispering Woods, where few villagers ever go. On foot from here, the green is 1 hour, and the dragon's cave 3 hours, back through the village and up the hill.
   - id: lair
     name: the dragon's lair
     look: a vast dark rock cavern heaped with gold coins and goblets, photorealistic live action; red glowing embers, scattered bones, smoke curling along the rocky roof
-    about: Inside the hill, behind the stone door. The dragon sleeps here on its gold.
+    about: The dragon's cave at the top of the scorched hill, open to anyone who climbs up. On foot from here, the green is 1 hour 30 minutes downhill, and Mortimer's tower 2 hours 30 minutes.
 
 # The cast: few recurring characters, with carefully written looks.
 cast:
   - id: dragon
     name: the dragon
     look: an enormous realistic dark-green dragon with armour-plate scales and a pale, soft cream belly; small leathery wings, yellow eyes, a ridge of spikes down its back, smoke curling from its nostrils
-    personality: Vain, greedy and grumpy, it wants to be left alone with its gold and told it is magnificent, and it lives in secret terror of small, quick things it cannot catch.
+    personality: Vain, greedy and lazy, it wants to be left alone with its gold, and it finds knights hilarious; the only thing in the world it fears is Dawnbrand.
     voice: enormous, rumbling, slow and very posh
     state: fast asleep on its belly on a heap of gold, snoring smoke
     place: lair
   - id: mortimer
     name: Mortimer
     look: an old real wizard with a long white beard and a bent pointed hat; very old and stooped, a crumpled starry blue robe, half-moon spectacles pushed up on his forehead, the beard tucked into his belt
-    personality: Kind, scatterbrained and wildly enthusiastic, he wants someone to finally appreciate his magic, and he forgets what he was doing every few minutes.
-    voice: reedy, quavering, easily distracted
-    state: pottering among his clutter, looking for his spectacles, which are on his forehead
+    personality: Kind, fussy and enormously pleased with his riddle, he has kept Dawnbrand for fifty years for someone clever enough to answer it, and he will not give it to anyone who can't.
+    voice: reedy, quavering, chuckling
+    state: pottering among his clutter, Dawnbrand glowing on the wall behind him
     place: tower
-  - id: nell
-    name: Old Nell
-    look: a tiny, wrinkled real old woman with a crow on her shoulder; a patched brown shawl, bare muddy feet, a crooked walking stick, wild white hair
-    personality: Sharp-tongued, mischievous and nobody's fool, she trades only in favours, and against all sense she loves the dragon she raised from an egg; she calls it "my boy" and never says its name to anyone who has not sworn.
-    voice: cracked, cackling and sly
-    state: stirring a pot over a fire outside her hut, the crow muttering on her shoulder
-    place: woods
   - id: mags
     name: Mags
     look: a stout, weathered real woman of fifty, an innkeeper in a stained apron; sleeves rolled up, a wooden ladle tucked in her belt, brown hair in a messy bun
-    personality: Practical, loud and big-hearted, she wants her inn and her village to survive, and she knows every piece of gossip for miles.
+    personality: Practical, loud and big-hearted, she wants her inn and her village to survive, and she has an opinion on everything.
     voice: loud, warm, broad West Country
-    state: behind the bar of her inn, swatting at a mouse with her ladle
+    state: behind the bar of her inn, polishing a mug
     place: inn
 
 # Things that matter to the quest.
@@ -192,21 +175,9 @@ things:
   - id: dawnbrand
     name: Dawnbrand
     look: a long sword with a golden sun-shaped hilt and a faintly glowing pink blade
-    state: propping up a sagging bookshelf in Mortimer's tower; nobody remembers what it is
+    state: hanging on the wall of Mortimer's tower, glowing faintly
     place: tower
-    about: The only blade that cuts the dragon's scales. Mortimer lost track of it years ago.
-  - id: stone_door
-    name: the stone door
-    look: a huge round stone door in a cliff, carved with a snarling dragon's face; above it the carved words SPEAK MY NAME AND ENTER
-    state: shut fast
-    place: door_ledge
-    about: Old dwarf-work. It opens only to the dragon's true name.
-  - id: scorched_shield
-    name: the scorched shield
-    look: a blackened, half-melted knight's shield with a faded red lion
-    state: lying face down in the ditch beside the road, AIM LOW scratched into its back
-    place: road
-    about: Left by the last knight who tried, fifty years ago, who got away with his life.
+    about: The only blade that can harm the dragon. Mortimer's spell holds it to his wall until he lets it go.
 
 # The world's truths: what is true about what stands in the way. Not the
 # solutions: any plan that uses a truth can work, planned or not. The
@@ -214,32 +185,28 @@ things:
 # world: someone who knows says it, something seen shows it.
 truths:
   - id: scales
-    text: The dragon's green scales turn every blade, arrow, flame and spell, except Dawnbrand, which cuts them like butter.
-  - id: belly
-    text: Its cream belly has no scales and is as soft as a pillow. It sleeps lying on it, and rears up to breathe fire, which shows it.
-  - id: mice
-    text: It is terrified of mice. One mouse sends it shrieking, and a dragon frightened by a mouse flees and never returns to that place, out of shame.
+    text: The dragon's scales turn every blade, arrow, flame and spell. Only Dawnbrand cuts them, like butter, and the dragon knows it.
   - id: sleep
-    text: It is sleeping off a feast and will not wake before dawn for anything outside the hill. Noise or a poke inside the lair does wake it, in a foul temper.
-  - id: vanity
-    text: It is vain beyond reason. Sincere praise of its looks calms it and makes it talkative; an insult to its looks makes it charge without thinking.
-  - id: oath
-    text: A dragon that swears an oath on its own true name is bound by it for ever.
-  - id: true_name
-    text: The dragon's true name is Gerald. Old Nell found its egg a hundred years ago, raised it and named it; she is the only one alive who knows the name.
+    text: The dragon is sleeping off its feast and will not leave its gold before dawn. Anyone who comes into its cave wakes it, but it is too full to get up for anyone without Dawnbrand.
+  - id: mockery
+    text: A knight without Dawnbrand is a joke to the dragon. It laughs at him and tells him that without Dawnbrand he can't so much as scratch it; it thinks the sword was lost long ago and does not know who has it. It lets him go, unless he stays to pester it after it has told him to leave, and then it burns him.
+  - id: fear
+    text: Faced with Dawnbrand, the dragon is afraid for the first time in its life. It gets up and fights, but the first cut through its scales breaks its nerve, and it begs for its life; spared, it flies away and never comes back.
+  - id: whereabouts
+    text: Mortimer the wizard has kept Dawnbrand in his tower for fifty years. Mags and the other villagers have heard that only one sword can kill the dragon, but not its name or who has it. Only the oldest drinkers at the inn, not Mags, half-remember that the wizard in the woods has a magic sword.
+  - id: riddle
+    text: 'Mortimer''s riddle is: "The longer I stand, the shorter I grow; I weep while I work, and I die when you blow." The answer is a candle. He takes that answer (a candle, candles, a taper) and no other, gives no clues, says the riddle again whenever he is asked, and lets the knight guess as often as he likes.'
 
 # The world's rules: what exists, what is possible, and what it costs.
 rules:
   - id: kingdom
-    text: Bramblemoor is an ordinary medieval kingdom. People are practical, magic is rare, and nothing from other times or worlds exists, except what Mortimer summons.
-  - id: door
-    text: The stone door opens only when someone speaks the dragon's true name to it. No force, fire, digging, trick or spell moves it or gets anyone past it, and the lair has no other way in.
-  - id: summoning
-    text: Mortimer can summon almost anything he has heard of, even things from other worlds, but only one thing a day; it takes him an hour of muttering, it always arrives a little wrong (the wrong size, colour or kind), and whoever asks must give up for good something they truly treasure, which Mortimer names.
+    text: Bramblemoor is an ordinary medieval kingdom. People are practical, magic is rare, and nothing from other times or worlds exists.
+  - id: only_dawnbrand
+    text: Only Dawnbrand can rid the village of the dragon. No other weapon, fire, poison, trap, trick, spell, bargain or army hurts it, frightens it or moves it from its gold.
+  - id: spell
+    text: Mortimer's spell holds Dawnbrand to his wall, and no one can take it down until he lets it go. He lets it go only to someone who answers his riddle; force, theft, threats, bribes and tricks get nobody the sword.
   - id: mortal
     text: Sir Humphrey is only a man. Fire burns him, a fall breaks him, and one breath of dragon fire kills him.
-  - id: nell_price
-    text: Nell gives nothing for free. She will tell the dragon's name only to someone who swears on their honour not to harm it. Such an oath is only a person's word; nothing but honour holds them to it.
 
 # Objectives: steps towards the win. `required: true` makes one a
 # requirement (no win without it, backed by a rule); the others are the
@@ -248,46 +215,26 @@ rules:
 # careful player find them.
 objectives:
   - id: sword
-    text: Get Dawnbrand, the only blade that cuts the dragon's scales.
-    hidden: false
-    where: In Mortimer's tower, propping up a bookshelf. Mortimer will gladly lend it once someone helps him remember what it is.
-  - id: name
-    text: Learn the dragon's true name, Gerald, which opens its door.
+    text: Win Dawnbrand, the only blade that can harm the dragon.
     required: true
     hidden: true
-    rule: door
-    where: Only Old Nell in the Whispering Woods knows it, and she tells it only to someone who swears not to harm the dragon.
+    rule: only_dawnbrand
+    where: In Mortimer's tower in the Whispering Woods. Mortimer lets it go to whoever answers his riddle.
 
 # Hints: what the world shows a careful player, and what each points to.
 hints:
-  - id: door_words
-    text: The stone door's carving reads SPEAK MY NAME AND ENTER.
-    points_to: [name]
-    where: At the dragon's door.
-  - id: ask_nell
-    text: Villagers say Old Nell in the Whispering Woods is older than the dragon and knows all its secrets.
-    points_to: [name, true_name]
-    where: Anywhere in the village, above all at the inn.
-  - id: rhyme
-    text: Village children skip to an old rhyme, "Nelly found an egg one day, hatched a worm and named him..." and always stop before the name, giggling, because saying it is bad luck.
-    points_to: [name, true_name]
-    where: On the green.
-  - id: shield
-    text: A scorched, half-melted shield lies in the ditch by the hill road, with AIM LOW scratched into its back.
-    points_to: [belly]
-    where: On the hill road.
-  - id: inn_mice
-    text: The inn is overrun with mice since the cat ran off, and an old drunk swears he once saw the dragon flee a field mouse, screaming.
-    points_to: [mice]
-    where: At the inn.
-  - id: minstrel
-    text: Mags remembers a minstrel who sang to the dragon about its beauty and walked away without a scratch.
-    points_to: [vanity]
-    where: At the inn, from Mags.
-  - id: sword_shelf
-    text: A long sword with a sun-shaped golden hilt is propping up one of Mortimer's bookshelves; he has forgotten what it is.
-    points_to: [sword]
-    where: In Mortimer's tower.
+  - id: one_sword
+    text: Villagers have heard that only one sword in the kingdom can kill the dragon, though nobody knows its name or who has it.
+    points_to: [sword, scales]
+    where: Anywhere in the village, from Mags or a villager asked about the dragon.
+  - id: wizard
+    text: An old regular at the inn remembers that Mortimer, the wizard who lives alone in the Whispering Woods, has a magic sword.
+    points_to: [sword, whereabouts]
+    where: At the inn, from an old regular (not Mags) asked who might have such a sword.
+  - id: laughter
+    text: The dragon laughs at a knight who comes without Dawnbrand, and tells him that without it he can't so much as scratch it.
+    points_to: [sword, scales]
+    where: In the dragon's lair, when Sir Humphrey comes without the sword.
 
 # Ways to lose, which the Writer claims when one happens on screen. Running
 # out of time is the clock's (above).
@@ -295,9 +242,7 @@ ways_to_lose:
   - id: dead
     text: Sir Humphrey dies, burnt, eaten, crushed or otherwise killed.
   - id: fled
-    text: Sir Humphrey gives up the quest and leaves Puddlecombe to its fate.
-  - id: village
-    text: Puddlecombe is destroyed before the dragon is dealt with, by the dragon, a summoning gone wrong or anything else.
+    text: Sir Humphrey gives up the quest and leaves the village to its fate.
 
 # The quest's own score. The Writer judges each deed against this guide
 # and picks its size; code turns the size into these points, counts each
@@ -331,15 +276,8 @@ scoring:
       points: -50
       examples: [killing a foe who begged for mercy, betraying someone who trusted him, harming an innocent, breaking a sworn oath]
 
-# Whether the world waits for the protagonist. With `false`, the Editor moves the
-# world on its own while the protagonist waits, as `world_moves` describes.
-world_waits: false
-world_moves: >
-  The dragon sleeps until dawn, but the village does not wait for the
-  knight. Villagers leave in ones and twos with carts and goats as the
-  evening goes on, and by midnight only Mags and a few stubborn drinkers
-  remain. The dragon's snoring grows louder through the night and shakes
-  the village, cracking the church bell around midnight. Mortimer wanders
-  off now and then to look for something he has forgotten, and Nell goes
-  foraging in the woods after dark. Smoke from the hill thickens as dawn
-  approaches.
+# Whether the world waits for the protagonist. With `false`, the Editor
+# moves the world on its own while the protagonist waits, as a
+# `world_moves` paragraph says (villagers leave, the snoring grows). This
+# quest's world waits: only the clock runs while the knight stands still.
+world_waits: true
