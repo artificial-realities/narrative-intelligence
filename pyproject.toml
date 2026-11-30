@@ -4,6 +4,7 @@
 [tool.ruff]
 line-length = 120
 target-version = "py311"
+extend-include = ["play"]  # the one-command start, a script without .py
 
 [tool.ruff.lint]
 # Pyflakes + the core pycodestyle errors. Kept explicit so new Ruff

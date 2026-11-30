@@ -56,20 +56,21 @@ Vast also needs your ssh public key under **SSH Keys** on the same page (`ssh-ke
 - **The download:** a fresh box pulls about 95 GB; some hosts charge for it, once per box. `check` shows it.
 - **OpenAI:** about $0.50 an hour of film.
 
-Thirty minutes of play is about $3-4.50 all in. The expensive mistake is forgetting `down`: the box bills every hour it exists.
+Thirty minutes of play is about $3-4.50 all in. The box bills every hour it exists: `./play` destroys it when you press Ctrl+C.
 
 **5. Play.**
 
 ```bash
-server/vast_run.sh up        # rent an H100 or H200 and start the video server (5-20 min)
-server/vast_run.sh run       # open http://127.0.0.1:8765/ (Ctrl+C ends it and brings your saves home)
-server/vast_run.sh down      # always: brings your saves home, then destroys the box
-server/vast_run.sh status    # should say "no instance recorded"
+./play
 ```
 
-On the page: pick a quest, then **Begin**. **Stop** saves the film; **Continue** picks it up, no new rental needed. **Restart** starts the quest over. If nobody types for a couple of minutes the film pauses itself to save money; typing continues it.
+It shows the price and asks before it rents an H100 or H200. Then one bar shows how far the start is and about how long is left (5-20 min). When it says **Ready to play**, the page is at http://127.0.0.1:8765/ (it opens in your browser if it can). **Ctrl+C** when you are done: your saves come home and the box is destroyed, so nothing keeps billing. Every detail goes to `logs/vast/session.log`.
 
-**If something breaks.** "no offers match": no H100 or H200 is free, try later. Stuck at "waiting for boot" or ssh fails: some networks block Vast's ports; try another network, then `down` and `up`. The server never gets ready: the script says where its logs are; `down` if it's stuck. `down` says the saves couldn't come home: `server/vast_run.sh pull`, then `down`.
+On the page: pick a quest, then **Begin**. **Stop** saves the film; **Continue** picks it up. **Restart** starts the quest over. If nobody types for a couple of minutes the film pauses itself to save money; typing continues it.
+
+The steps `./play` runs are also there one by one, for when something needs a closer look: `server/vast_run.sh up` (rent and start the video server), `run` (the page), `down` (saves home, box destroyed) and `status` (should say "no instance recorded").
+
+**If something breaks.** `./play` says what went wrong in one line and shuts the box down. "no offers match": no H100 or H200 is free, try later. Stuck at "booting" or "connecting": some networks block Vast's ports; try another network. It says the box is still running: your saves could not come home, so it kept the box; `server/vast_run.sh pull`, then `server/vast_run.sh down`. "A box is already rented": `server/vast_run.sh down` first.
 
 ### Your own GPU
 

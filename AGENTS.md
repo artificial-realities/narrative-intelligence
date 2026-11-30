@@ -2,7 +2,7 @@
 
 Rules and orientation for coding agents. The code's module docstrings say how each part works.
 
-**Someone wants to set it up and play?** Walk them through [README.md](README.md#setup). They paste their keys into `.env` themselves (never read, print or copy that file; `check` says whether a key works without showing it). Money needs a yes: tell them the price `server/vast_run.sh check` prints and wait for a clear yes before `up` or a film, every time.
+**Someone wants to set it up and play?** Walk them through [README.md](README.md#setup). They paste their keys into `.env` themselves (never read, print or copy that file; `check` says whether a key works without showing it). Money needs a yes: tell them the price `server/vast_run.sh check` prints and wait for a clear yes before `./play`, `up` or a film, every time (`./play` shows the price and asks too).
 
 ## What this is
 
@@ -17,6 +17,7 @@ It is built on the engine of Freedom from Finality (FFF). Two LLM roles, **Write
 ## Repository map
 
 ```
+play                 # one command: price, rent, start with a progress bar, page; Ctrl+C: saves home, box gone
 main.py              # check | play | adopt | intro (status, show, render, keep)
 src/
   app.py             # the session: open quest, Begin/Continue, Stop, idle pause, end card
@@ -67,7 +68,7 @@ Python 3.11+. No formatter or type checker; don't reformat files you aren't chan
 - **Editor** runs every ten clips and after input, never blocking: summaries, the notebook, hints seen, an understanding of the player.
 - **Code owns the scoreboard** (`src/story/scoreboard.py`): clock, objectives, deeds (Writer picks a tier, code gives fixed points), outcome. It checks only mechanics.
 - **Picture:** each clip continues from the last 9 frames of the one before, so the film is one picture. A cut repaints faces, so Writer cuts only to change place or reveal. When a prompt names someone the frames don't show, the model repaints whoever is there into them: so Writer says where each character ends in the frame (`in_frame`), the compiler names them by place and says who is left, and the camera goes with the protagonist by a cut. The camera is static unless a moment needs a move: moves add up from clip to clip. A look's first phrase (14 words at most) is restated on every clip; `check` warns past that. Style lives in the looks: a live-action quest needs "real" and "photorealistic live action" in them or it turns cartoon.
-- **GPU server** (`server/ltx2_server.py`, `server/vast_run.sh`): see their docstrings. Never edit `vast_run.sh` while it runs.
+- **GPU server** (`server/ltx2_server.py`, `server/vast_run.sh`, and `./play`, which drives vast_run.sh's steps): see their docstrings. Never edit `vast_run.sh` while it runs.
 
 ## Rules
 
