@@ -4,7 +4,7 @@
 #
 #   server/vast_run.sh check                       keys, credit and ssh key ready? and what renting costs now;
 #                                                  rents nothing
-#   server/vast_run.sh up [OFFER_ID]               rent (the cheapest matching H100 or H200 unless given), install,
+#   server/vast_run.sh up [OFFER_ID]               rent (the cheapest matching B200 unless given), install,
 #                                                  start the server, open the tunnel, wait until it is ready
 #   server/vast_run.sh run [config] [args...]      your saves ON the box; its page comes back on localhost:8765
 #   server/vast_run.sh pull [local_dir]            bring your saves home, and fetch the run's logs
@@ -20,7 +20,8 @@
 #
 # Needs VAST_API_KEY, HF_TOKEN and OPENAI_API_KEY in .env, the `vastai` CLI,
 # and your ssh public key registered on Vast (`vastai create ssh-key "$(cat ~/.ssh/id_ed25519.pub)"`).
-# VAST_QUERY picks other offers. Renting bills by the hour until `down`.
+# VAST_QUERY picks other offers, LTX2_SIZE another render size (up, restart).
+# Renting bills by the hour until `down`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -f .env ] || { echo "no .env here: cp .env.example .env and fill in VAST_API_KEY, HF_TOKEN and OPENAI_API_KEY" >&2; exit 1; }
@@ -36,9 +37,10 @@ CONFIG=configs/video.yaml
 SAVES=saves
 PY=$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)
 IMAGE=pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel
-# H100 SXM/NVL or H200/H200 NVL, whichever is cheapest (the PCIe H100 is ~1.3x slower). A 512x288 clip took
-# 2.1 s on an H200 NVL and 2.6 s on an H100 SXM; 672x384 peaks at 75 GB. On 2026-11-28 the H200 NVL was cheaper.
-QUERY=${VAST_QUERY:-'gpu_name in [H100_SXM,H100_NVL,H200,H200_NVL] gpu_ram>=80 num_gpus=1 disk_space>=180 inet_down>=800 rentable=true verified=true reliability>0.98'}
+# A B200: a 6 s clip at 800x448 takes it 4.1 s, against about 5.6 s on an H100 or H200, too close to playback.
+# It costs about twice as much ($7.55 an hour against $3.66 on 2026-11-29). An H100 or H200 needs
+# LTX2_SIZE=672x384 and VAST_QUERY='gpu_name in [H100_SXM,H100_NVL,H200,H200_NVL] gpu_ram>=80 num_gpus=1 disk_space>=180 inet_down>=800 rentable=true verified=true reliability>0.98'
+QUERY=${VAST_QUERY:-'gpu_name in [B200] num_gpus=1 disk_space>=180 inet_down>=800 rentable=true verified=true reliability>0.98'}
 DISK=200
 # What a fresh box downloads (the image, the packages, the 72 GB of weights
 # the server loads). Some hosts bill it per GB, and the hourly price leaves it out.
@@ -91,7 +93,7 @@ push_saves() {
   echo "your saves are on the box"
 }
 # The frame counts the server warms come from the client's clip shape, so they are never typed twice.
-server_env() { echo "HF_TOKEN=$HF_TOKEN LTX2_WARMUP_FRAMES=$(python3 -W ignore::RuntimeWarning -m src.i2v.shape "$CONFIG")"; }
+server_env() { echo "HF_TOKEN=$HF_TOKEN LTX2_WARMUP_FRAMES=$(python3 -W ignore::RuntimeWarning -m src.i2v.shape "$CONFIG")${LTX2_SIZE:+ LTX2_SIZE=$LTX2_SIZE}"; }
 
 # Everything `up` and `run` need, and what renting costs right now. Rents nothing.
 check() {
@@ -228,5 +230,5 @@ down() {
 }
 case "${1:-}" in
   up) shift; up "$@";; check) check;; run) shift; run "$@";; pull) shift; pull "$@";; restart) restart;; status) status;; down) down;;
-  *) sed -n '2,23p' "$0"; exit 1;;
+  *) sed -n '2,24p' "$0"; exit 1;;
 esac

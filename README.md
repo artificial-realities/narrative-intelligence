@@ -50,13 +50,13 @@ Vast also needs your ssh public key under **SSH Keys** on the same page (`ssh-ke
 
 **3. Check.** `server/vast_run.sh check` tries the keys, reads your Vast credit, looks for the ssh key and prints what renting costs right now. It rents nothing.
 
-**4. What it costs.** The video needs an NVIDIA GPU with 80 GB of memory, rented on [Vast.ai](https://vast.ai) for the session:
+**4. What it costs.** The video needs an NVIDIA B200, rented on [Vast.ai](https://vast.ai) for the session:
 
-- **The box:** about $3.50-5 an hour (an H100 or H200, late 2026), from `up` until `down`; startup (5-20 min) counts.
+- **The box:** about $7.50 an hour (late 2026), from `up` until `down`; startup (5-20 min) counts.
 - **The download:** a fresh box pulls about 95 GB; some hosts charge for it, once per box. `check` shows it.
 - **OpenAI:** about $0.50 an hour of film.
 
-Thirty minutes of play is about $3-4.50 all in. The box bills every hour it exists: `./play` destroys it when you press Ctrl+C.
+Thirty minutes of play is about $6 all in. The box bills every hour it exists: `./play` destroys it when you press Ctrl+C.
 
 **5. Play.**
 
@@ -64,17 +64,17 @@ Thirty minutes of play is about $3-4.50 all in. The box bills every hour it exis
 ./play
 ```
 
-It shows the price and asks before it rents an H100 or H200. Then one bar shows how far the start is and about how long is left (5-20 min). When it says **Ready to play**, the page is at http://127.0.0.1:8765/ (it opens in your browser if it can). **Ctrl+C** when you are done: your saves come home and the box is destroyed, so nothing keeps billing. Every detail goes to `logs/vast/session.log`.
+It shows the price and asks before it rents a B200. Then one bar shows how far the start is and about how long is left (5-20 min). When it says **Ready to play**, the page is at http://127.0.0.1:8765/ (it opens in your browser if it can). **Ctrl+C** when you are done: your saves come home and the box is destroyed, so nothing keeps billing. Every detail goes to `logs/vast/session.log`.
 
 On the page: pick a quest, then **Begin**. **Stop** saves the film; **Continue** picks it up. **Restart** starts the quest over. If nobody types for a couple of minutes the film pauses itself to save money; typing continues it.
 
 The steps `./play` runs are also there one by one, for when something needs a closer look: `server/vast_run.sh up` (rent and start the video server), `run` (the page), `down` (saves home, box destroyed) and `status` (should say "no instance recorded").
 
-**If something breaks.** `./play` says what went wrong in one line and shuts the box down. "no offers match": no H100 or H200 is free, try later. Stuck at "booting" or "connecting": some networks block Vast's ports; try another network. It says the box is still running: your saves could not come home, so it kept the box; `server/vast_run.sh pull`, then `server/vast_run.sh down`. "A box is already rented": `server/vast_run.sh down` first.
+**If something breaks.** `./play` says what went wrong in one line and shuts the box down. "no offers match": no B200 is free, try later. Stuck at "booting" or "connecting": some networks block Vast's ports; try another network. It says the box is still running: your saves could not come home, so it kept the box; `server/vast_run.sh pull`, then `server/vast_run.sh down`. "A box is already rented": `server/vast_run.sh down` first.
 
 ### Your own GPU
 
-An NVIDIA GPU with 80 GB, Hopper or newer (H100 and H200 are tested; an A100 runs too slowly). No Vast key needed:
+A B200, or an H100 or H200 with `LTX2_SIZE=672x384` (a smaller, softer picture: they render 800x448 too slowly for live play; an A100 is slower still). No Vast key needed:
 
 ```bash
 pip install -r server/requirements.txt                 # torch 2.9.1 + CUDA 12.8 already installed

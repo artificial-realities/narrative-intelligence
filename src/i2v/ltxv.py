@@ -43,7 +43,7 @@ PROBE_TIMEOUT_S = 10
 
 # Fallbacks when the server can't be probed.
 DEFAULT_FRAME_RATE = 24.0
-DEFAULT_SIZE = (672, 384)
+DEFAULT_SIZE = (800, 448)
 # The server's per-clip response headers, as `last_render` keys for the
 # run's timing log.
 RENDER_HEADERS: dict[str, tuple[str, type]] = {
@@ -378,14 +378,14 @@ class ReferenceRefused(ValueError):
 
 
 # How far a reference's aspect may stray from the render's: a 16:9 picture
-# for a 7:4 frame (672x384) is 1.6% wide, and the sliver is cropped from its
-# sides. Further off, a crop would cut the subject and padding would be
+# is 0.4% tall for an 800x448 frame (and 1.6% wide for a 672x384 one), and
+# the sliver is cropped from its edges. Further off, a crop would cut the subject and padding would be
 # painted as a picture frame.
 ASPECT_SLACK = 0.02
 
 
 def near_aspect(src_w: int, src_h: int, width: int, height: int) -> bool:
-    """Within ASPECT_SLACK of the render aspect (1920x1080 for a 672x384
+    """Within ASPECT_SLACK of the render aspect (1920x1080 for an 800x448
     frame; not 1440x1080)."""
     return abs((src_w / src_h) / (width / height) - 1) <= ASPECT_SLACK
 
