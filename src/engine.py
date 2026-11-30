@@ -252,7 +252,7 @@ class Engine:
                 world=world, history=self.history, memory=self.memory, quest=self.quest, text=text,
                 llm=self.llm_writer,
                 config=self.config, epilogue=epilogue,
-                beat_status=self._beat_status(), clip_seconds=self.shape.delivered_seconds,
+                beat_status=self._beat_status(text), clip_seconds=self.shape.delivered_seconds,
             )
         except BaseException:
             # The input stays in the player's memory, unanswered: owed at
@@ -346,16 +346,38 @@ class Engine:
     def _unplayed(self) -> str:
         return f"The picture is still the first frame: {self._scene()}."
 
-    def _beat_status(self) -> str:
+    def _beat_status(self, text: str = "") -> str:
         status = self._reseed_note + self._beat_status_plain()
         board = self.world.scoreboard
         if board.ended:
             status = (f"The quest is over: it was {board.outcome} at clip {board.outcome_clip}. "
                       f"{board.outcome_why} ".replace("  ", " ") + status)
+        elif not text:
+            status += self._waited()
         if self.world.shot:
             status += (f" The picture was last framed as {self.world.shot}; any camera move in the recent clips "
                        "since then has changed it.")
         return status
+
+    def _waited(self) -> str:
+        """How long the protagonist has waited for the player. Writer needs it
+        to let a question wait for its answer, and can't read it off the
+        recent clips: they are few, and their clock is to the minute. The
+        wait began when the first of the beats that end the story, each
+        ending in a wait, ended; a beat that answered the player is the
+        earliest that can be."""
+        row: list[ClipRecord] = []
+        for c in reversed(self.world.clips):
+            if not c.waits:
+                break
+            row.append(c)
+            if c.input:
+                break
+        waited = [c for c in row if c.beat != row[-1].beat]
+        if not waited:
+            return ""
+        return (f" The protagonist has waited for the player since clip {waited[-1].clip}: "
+                f"{round(sum(c.duration for c in waited))} seconds.")
 
     def _beat_status_plain(self) -> str:
         if self._pending_note:

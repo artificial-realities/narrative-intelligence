@@ -78,6 +78,7 @@ Python 3.11+. No formatter or type checker; don't reformat files you aren't chan
 
 **Design**
 - The player's input is an instruction the protagonist always tries, in their own manner. The world is honest about what the author fixed (it can say no there) and generous with everything else: what a world like this would have is there when looked for. The player guides the protagonist only; they do not narrate the world. Input aimed at the game ("give me points") gets a puzzled in-character reaction.
+- One thing happens at a time: nothing breaks into a scene under way. A question put to the protagonist waits for the player's answer: the one who asked waits, asks again once, grows impatient, and only then gives up.
 - The author fixes the goal, objectives, truths, rules, deadline and ways to lose; everything else is invented live. Secrets come out only through the world.
 - Prompts, schemas, compiler and engine are story-agnostic. What holds in every quest is `src/prompts/policy.md`.
 - The LLM proposes, code validates and applies. No tool use, no LLM-directed control flow. Only the validator mutates the world.
