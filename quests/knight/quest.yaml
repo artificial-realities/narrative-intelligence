@@ -203,7 +203,7 @@ hints:
     text: Villagers know that only one sword can harm the dragon.
     points_to: [sword, scales]
     where: Anywhere in the village, from a villager asked about the dragon.
-  - id: wizard
+  - id: wizard_has_it
     text: A villager knows that the wizard in the woods has the Sword.
     points_to: [sword, whereabouts]
     where: In the village, from a villager asked who has the Sword.
