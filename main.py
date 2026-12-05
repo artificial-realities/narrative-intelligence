@@ -51,7 +51,7 @@ def setup_logging(verbose: bool) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Quests: short quests, each a film made while you play")
+    parser = argparse.ArgumentParser(description="metaplay: short quests, each a film made while you play")
     sub = parser.add_subparsers(dest="command", required=True)
 
     play = sub.add_parser("play", help="Open the catalog in the browser: pick a quest, Begin or Continue")

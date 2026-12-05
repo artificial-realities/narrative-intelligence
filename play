@@ -96,7 +96,7 @@ def price() -> str:
     half = re.search(r"30 min\s+of film.*?\$([\d.]+)", out)
     if not (offer and hour and download and half):
         sys.exit("Could not read the price from server/vast_run.sh check; run it to see why.")
-    say(f"Quests: an {offer[2]} at ${hour[1]} an hour, plus ${download[1]} download once. "
+    say(f"metaplay: an {offer[2]} at ${hour[1]} an hour, plus ${download[1]} download once. "
         f"30 min of play is about ${half[1]}.")
     return offer[1]
 

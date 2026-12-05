@@ -1,4 +1,4 @@
-# AGENTS.md: working on Quests
+# AGENTS.md: working on metaplay
 
 Rules and orientation for coding agents. The code's module docstrings say how each part works.
 
@@ -6,7 +6,7 @@ Rules and orientation for coding agents. The code's module docstrings say how ea
 
 ## What this is
 
-**Quests** (a working name) is a catalog of short, game-like quests, each with its own world. A quest is a film made live while the player watches. The player guides the protagonist by typing; the protagonist tries it in their own manner, and the world decides honestly whether it works. Every quest ends in a win or a loss, with its own pressure and score. The first quest is a knight and a dragon (medieval, live action).
+**metaplay** is a catalog of short, game-like quests, each with its own world. A quest is a film made live while the player watches. The player guides the protagonist by typing; the protagonist tries it in their own manner, and the world decides honestly whether it works. Every quest ends in a win or a loss, with its own pressure and score. The first quest is a knight and a dragon (medieval, live action).
 
 It is built on the engine of Freedom from Finality (FFF). Two LLM roles, **Writer** (one beat per call, on the critical path; the fair game master) and **Editor** (memory, off the critical path), write over a typed world model; code validates and applies; LTX-2.5 renders each 6 s clip with sound, just in time, on a GPU server. Treat the orchestration as replaceable.
 
