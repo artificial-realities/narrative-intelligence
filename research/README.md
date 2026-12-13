@@ -53,7 +53,9 @@ trusted: [notes/2026-12-13-landscape.md](notes/2026-12-13-landscape.md).
 - [experiments/2026-12-13-baseline-survival](experiments/2026-12-13-baseline-survival/README.md):
   validate the audit on planted contradictions, then measure how long the
   baseline survives over six 80-step runs, and what breaks first. Configs
-  ready; waiting for a budget.
+  ready; paused 2026-12-13: the owner declined the ~$32 it needs. A
+  cheaper design (fewer or shorter runs, a cheaper auditor) can come back
+  with a smaller ask.
 
 ## Hypotheses
 

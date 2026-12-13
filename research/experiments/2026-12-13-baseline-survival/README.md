@@ -1,4 +1,4 @@
-# Baseline survival (planned 2026-12-13, not yet run)
+# Baseline survival (planned 2026-12-13; paused, not run)
 
 **Question.** How long does the baseline keep a reality free of
 contradictions a player could notice, and what breaks first? The
@@ -42,4 +42,5 @@ the audit is blind: the late plants tell which.
 may break later); the readers come from the same provider as the writer;
 six runs give a coarse curve; a simulated player is not a person.
 
-Budget: ledger `baseline-survival`, to be set when the owner gives one.
+Budget: the owner declined about $32 (2026-12-13) and asked to let it
+rest. Ledger `baseline-survival` was never made.
