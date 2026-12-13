@@ -15,6 +15,21 @@ Two kinds of agent appear here. Do not mix them up:
 - **Research agents** are you (Claude Code, Codex, ...): you change the
   engine and the lab, run experiments and judge what they show.
 
+## Research philosophy
+
+Do not treat existing research questions, architectural decisions or
+evaluation methods as permanent. Identify interesting problems
+independently, challenge assumptions and explore promising approaches.
+
+When given an autonomous research objective, investigate, experiment,
+critically evaluate the evidence and iterate within the agreed budget.
+Examine the work of other agents and actively look for weaknesses in your
+own conclusions.
+
+The purpose is discovery, not simply completing predefined tasks or
+improving benchmark scores. Follow interesting findings when they emerge,
+while preserving the evidence needed to justify a change in direction.
+
 ## Map
 
 ```
@@ -111,9 +126,14 @@ the commit message.
 ## Working here
 
 - Parallel experiments go in worktrees: `git worktree add ../narrative-intelligence-<topic> -b exp/<topic>`.
-- Plan first for anything that changes architecture; share it with the owner.
+- Plan first for architectural changes. Within an agreed research
+  objective, independently explore alternatives in isolated worktrees.
+  Discuss proposed changes to the main architecture with the owner before
+  integrating them.
 - Revise, don't patch: when something misbehaves, change what caused it.
-- Commits are small and coherent; never push without being asked.
+- Commits are reasonably small, coherent and easy to review: one change
+  per commit, without splitting related changes apart. Never push without
+  being asked.
 - Done means `ruff check .` and `python -m pytest -q` pass; engine and
   prompt changes are only seen working in a paid run (say so); docs match
   what changed. State what you verified and what you did not.

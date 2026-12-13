@@ -1,11 +1,11 @@
-# narrative-intelligence
+# Narrative Intelligence
 
 A long-term research project in **narrative intelligence**: how an AI can
 create, sustain and evolve coherent, compelling fictional realities that
 people can freely inhabit and influence. See [VISION.md](VISION.md).
 
-There is no product here yet: there is an engine to study and a lab to
-study it with.
+The focus is the intelligence behind these realities, independent of how
+they are experienced.
 
 - `engine/` holds versions of the narrative engine side by side. The first,
   `baseline`, comes from an earlier interactive-film game: a Genesis role
