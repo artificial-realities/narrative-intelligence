@@ -1,24 +1,20 @@
-"""Structured outputs for the Writer and Editor calls.
+"""What the three roles return, as strict structured outputs.
 
-Both schemas are consumed through OpenAI strict structured outputs, so
-they stay inside the strict subset: no free-form dicts, every field a
-plain type, list or nested model. Validation against the world happens
-in `src/story/validator.py`, not here.
+The schemas stay inside OpenAI's strict subset: every field a plain type,
+a list or a nested model, no free-form dicts. Checking them against the
+world happens in `validator.py`, not here.
 
-Writer writes a **beat**: one action or state of the story that lasts a
-few clips. It rules first (what the protagonist attempts, whether it works, and
-which of the world's truths decide that), then writes the clips. Each
-clip carries its own picture, the world changes that happen in it and
-what it claims for the quest's scoreboard (time skipped, objectives done,
-deeds, an ending), so a beat can be cut short by the player after any
-clip and the world and the scoreboard stay true to what was rendered.
-
-Editor writes a **notebook update**: a summary of the clips since its last
-run, the story since the last checkpoint, the rewritten notebook
-(characters, seeds, intentions), its understanding of the player with
-the inputs each reading rests on, the player's new marks on the story,
-and, where it sees the story turned, a checkpoint with the story so far
-rewritten.
+- **Genesis** turns the premise into the reality's first state: what the
+  player is told, the tone, the world's truths, its places, people and
+  things, the protagonist the player guides and the scene they take over.
+- **Writer** writes a **beat** each step: first a `ruling` on what the
+  protagonist attempts and whether it works, then one to a few
+  **moments**, each with what happens, what is said, who and what is in
+  the scene, and the world changes it makes. Moments have no fixed
+  length: a beat lasts as long as its action does.
+- **Editor** writes a memory update every few steps: a summary, the
+  rewritten notebook, its understanding of the player, the player's marks
+  on the story, and, where the story turned, a checkpoint.
 """
 
 from __future__ import annotations
@@ -27,31 +23,78 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-EntityKind = Literal["character", "prop", "location"]
+EntityKind = Literal["character", "thing", "location"]
 
+
+# ── Genesis ──────────────────────────────────────────────────────────
+
+class GenesisPlace(BaseModel):
+    """`handle` is the id the place goes by (lowercase words joined by
+    underscores); `about` is for the roles: what is there and how far it is
+    to the other places."""
+
+    handle: str
+    name: str
+    look: str
+    about: str
+
+
+class GenesisCharacter(BaseModel):
+    handle: str
+    name: str
+    look: str
+    personality: str
+    voice: str
+    state: str
+    place: str
+
+
+class GenesisThing(BaseModel):
+    handle: str
+    name: str
+    look: str
+    state: str
+    place: str
+    about: str
+
+
+class Genesis(BaseModel):
+    """The reality as it begins. `opening_place` is the handle of the place
+    the player takes over in, `in_opening` the handles of whoever and
+    whatever is in that scene besides the protagonist, and `opening` the
+    scene itself, as the player first finds it."""
+
+    briefing: str
+    tone: str
+    truths: list[str]
+    places: list[GenesisPlace]
+    protagonist: GenesisCharacter
+    characters: list[GenesisCharacter]
+    things: list[GenesisThing]
+    opening_place: str
+    in_opening: list[str]
+    opening: str
+
+
+# ── Writer ───────────────────────────────────────────────────────────
 
 class EntityOp(BaseModel):
-    """One world change proposed by Writer, in the clip where it happens.
+    """One world change, in the moment it happens.
 
-    `entity` is an existing entity id for `update`/`remove`, or a handle
-    for a new thing for `introduce` (its id is made from it, and `name`,
-    when given, is what it is called). Empty strings mean "unchanged".
-    `look` is how a new thing looks (introduce), or the whole new look of
-    an existing character, prop or place whose appearance changes for good
-    (update); a new character also gives its `personality`, as the quest
-    gives its cast, and how its `voice` sounds, so it is registered
-    once and stays the same. An update may give a character the voice it
-    lacks, or a new one; personality is Editor's to rewrite. `state` is the
-    entity at the end of the clip, in prose, replacing its last one. An
-    update with `present: true` brings back one that left the story, and
-    one with a `name` renames it: the name it goes by from now on (its id
-    stays, and its earlier names still find it).
-    """
+    `entity` is an existing id for `update`/`remove`, or a handle for
+    `introduce` (the id is made from it; `name`, when given, is what it is
+    called). Empty strings mean "unchanged". `look` is how a new entity
+    looks, or the whole new look of one whose appearance changes for good;
+    a new character also gives its `personality` and `voice`. `state` is
+    the entity at the end of the moment, in prose, replacing its last one.
+    `location` moves it to another place. `present: true` brings back one
+    that left the story; a `name` on an update renames it (its id stays,
+    and its earlier names still find it)."""
 
     op: Literal["introduce", "update", "remove"]
     entity: str
     name: str = ""
-    kind: EntityKind = "prop"
+    kind: EntityKind = "thing"
     look: str = ""
     personality: str = ""
     voice: str = ""
@@ -66,88 +109,20 @@ class DialogueLine(BaseModel):
     delivery: str = ""
 
 
-class ObjectiveClaim(BaseModel):
-    """An objective of the quest done in this clip (its id), and what on
-    screen shows it."""
+class Moment(BaseModel):
+    """One moment of a beat. `action` is what happens, as the player reads
+    it; `in_scene` the ids of everyone and everything in the scene during
+    it, what they carry or wear included."""
 
-    objective: str
-    evidence: str
-
-
-class DeedClaim(BaseModel):
-    """A deed the protagonist does in this clip, judged against the quest's
-    scoring guide: `deed` is how the player sees it ("saved the miller's
-    chicken"), `kind` good or bad, `size` the guide's tier (code turns it
-    into points), `evidence` what on screen shows it."""
-
-    deed: str
-    kind: Literal["good", "bad"]
-    size: Literal["small", "large", "huge"]
-    evidence: str
-
-
-class InFrame(BaseModel):
-    """A character in a clip's final image, and where it stands in the
-    frame. The video model tells people apart by where they are, so the
-    next clip names each one by its place."""
-
-    entity: str
-    side: Literal["left", "centre", "right"]
-    depth: Literal["foreground", "background"]
-
-    def place(self) -> str:
-        side = {"left": "on the left", "centre": "in the middle", "right": "on the right"}[self.side]
-        return side + (", in the background" if self.depth == "background" else "")
-
-
-class ClipSpec(BaseModel):
-    """One clip of a beat: the next few seconds of continuous picture.
-    `action` is the only prose the story has; the transcript, the page and
-    Editor's log all read it. `in_frame`: the characters in its final
-    image and where each stands; one who leaves the picture during the
-    clip is in `on_screen` but not here.
-
-    `cut_to` ("" = the clip continues the shot): the shot the clip cuts
-    to, at its start; the clip's action, end state and camera move then
-    belong to that shot, which holds after the clip until a camera move or
-    another cut. `minutes_pass`: story minutes skipped at the clip's start,
-    beyond its own few seconds (a cut to later).
-
-    For the scoreboard: `objectives_done` and `deeds` in this clip, and
-    `ending` when the quest is won or lost in it, with `ending_why` (how
-    the goal was reached, or which way it was lost) and, for a loss,
-    `ending_loss`: the id of the quest's way to lose that it shows."""
-
-    cut_to: str = ""
-    minutes_pass: int = 0
     action: str
-    end_state: str
-    camera_motion: str = "static"
-    ambient_sound: str = ""
-    on_screen: list[str] = Field(default_factory=list)
-    in_frame: list[InFrame] = Field(default_factory=list)
     dialogue: list[DialogueLine] = Field(default_factory=list)
-    entity_ops: list[EntityOp] = Field(default_factory=list)
-    objectives_done: list[ObjectiveClaim] = Field(default_factory=list)
-    deeds: list[DeedClaim] = Field(default_factory=list)
-    ending: Literal["none", "won", "lost"] = "none"
-    ending_why: str = ""
-    ending_loss: str = ""
-
-    def action_text(self) -> str:
-        text = " ".join(self.action.split())
-        if text and text[-1] not in ".!?":
-            text += "."
-        cut = " ".join(self.cut_to.split()).rstrip(".")
-        if cut:
-            text = f"Cut to {cut}. {text}".strip()
-        return text
+    in_scene: list[str] = Field(default_factory=list)
+    ops: list[EntityOp] = Field(default_factory=list)
 
 
 class OwedOutcome(BaseModel):
-    """An owed input this beat resolves, by its id: `delivered` (this beat
-    delivers it) or `let go` (the story has moved past it, or the player
-    changed their mind), and why."""
+    """An owed input this beat resolves, by its id: `delivered`, or `let go`
+    (the story has moved past it, or the player changed their mind)."""
 
     input: int
     outcome: Literal["delivered", "let go"]
@@ -155,12 +130,10 @@ class OwedOutcome(BaseModel):
 
 
 class Ruling(BaseModel):
-    """What the Writer decides before it writes a beat: what the protagonist
-    `attempt`s in it (the player's instruction, or what they are still
-    doing; "" when they only wait), whether it works (`verdict`), and which
-    of the world's truths and rules decide that (`because`).
-    `waits_for_player`: by the beat's end the protagonist has done what they were
-    told, or reached a moment that needs the player's decision, and waits."""
+    """What the Writer decides before it writes: what the protagonist
+    `attempt`s, whether it works, and which of the world's truths decide
+    it. `waits_for_player`: by the beat's end the protagonist has done what
+    they were told, or reached a moment that needs the player, and waits."""
 
     attempt: str
     verdict: Literal["works", "partly", "fails", "nothing attempted"]
@@ -174,31 +147,26 @@ class Ruling(BaseModel):
         return head + (f" ({because})" if because else "") + ("; then waits for the player" if self.waits_for_player else "")
 
 
-def _no_ruling() -> Ruling:
-    return Ruling(attempt="", verdict="nothing attempted", because="", waits_for_player=False)
+class Beat(BaseModel):
+    """The Writer's whole output for one step. `ends_on` is where things
+    stand when the beat is over; `input` how it takes the player's input,
+    and `owed` the owed inputs it resolves."""
 
-
-class BeatPlan(BaseModel):
-    """Writer's whole output: one beat, one to a few clips, after its
-    `ruling`. `input` is how the beat takes the player's input, and `owed`
-    the owed inputs it resolves."""
-
-    ruling: Ruling = Field(default_factory=_no_ruling)
+    ruling: Ruling
     intent: str
-    framing: str
-    clips: list[ClipSpec]
+    moments: list[Moment]
+    ends_on: str
     input: Literal["none", "absorbed", "deferred", "declined"] = "none"
     input_reason: str = ""
     owed: list[OwedOutcome] = Field(default_factory=list)
 
 
-# ── Editor schemas ────────────────────────────────────────────────────
+# ── Editor ───────────────────────────────────────────────────────────
 
 class CharacterPortrait(BaseModel):
-    """`personality` is who the character is at heart, and changes slowly:
-    empty keeps the one it has, so it is not reworded on every run, and a
-    new one needs `because`, what in the story changed it. `lately` is how
-    it has been behaving and why, rewritten each run."""
+    """`personality` is who the character is at heart and changes slowly:
+    empty keeps the one it has, and a new one needs `because`, what in the
+    story changed it. `lately` is how it has been behaving and why."""
 
     entity: str
     personality: str
@@ -212,9 +180,8 @@ class Seed(BaseModel):
 
 
 class Notebook(BaseModel):
-    """`world_moves` is what the world does next on its own, when the quest
-    says it does not wait for the protagonist: the move, when it comes, and how it
-    shows on screen ("" when the world waits)."""
+    """`world_moves` is what the world's people do next on their own,
+    whether or not the protagonist is there."""
 
     characters: list[CharacterPortrait] = Field(default_factory=list)
     alive: str = ""
@@ -223,19 +190,8 @@ class Notebook(BaseModel):
     intentions: str = ""
 
 
-class HintNote(BaseModel):
-    """Where one of the quest's hints stands with the player, as Editor
-    judges it: `seen` (it reached the screen and the player could take it
-    in) or `missed` (its moment came and went without reaching them), and
-    a short `note` on how."""
-
-    hint: str
-    status: Literal["seen", "missed"]
-    note: str
-
-
 class Reading(BaseModel):
-    """One thing Editor reads in the player, and the ids of the inputs
+    """One thing the Editor reads in the player, and the ids of the inputs
     (`#n`) it rests on."""
 
     reading: str
@@ -243,18 +199,14 @@ class Reading(BaseModel):
 
 
 class PlayerUnderstanding(BaseModel):
-    """Editor's understanding of the player: a few readings, what they lean
-    toward `lately`, and what is `unknown`."""
-
     readings: list[Reading] = Field(default_factory=list)
     lately: str = ""
     unknown: str = ""
 
 
 class NewMark(BaseModel):
-    """Something the player put into the story, the inputs it came from,
-    and the id of a recorded mark it replaces (0: none), when the player
-    changed their mind."""
+    """Something the player put into the story, the inputs it came from, and
+    the id of a recorded mark it replaces (0: none)."""
 
     mark: str
     inputs: list[int]
@@ -262,8 +214,8 @@ class NewMark(BaseModel):
 
 
 class CheckpointOut(BaseModel):
-    """Where Editor sees the story turned: the clip `at`, a `name` for it and
-    a `summary` of the story from the checkpoint before up to there."""
+    """Where the story turned: the step `at`, a `name` for it, and a
+    `summary` of the story from the checkpoint before up to there."""
 
     at: int
     name: str
@@ -271,20 +223,16 @@ class CheckpointOut(BaseModel):
 
 
 class EditorUpdate(BaseModel):
-    """Editor's output, in the order it writes it: `summary` of the clips
-    since its last run; a `checkpoint` where the story turned, with
-    `story_so_far`, everything up to it, rewritten (only with a
-    checkpoint); `since_checkpoint`, the story since the last checkpoint
-    rewritten ("": keep it); the rewritten notebook; the quest's hints
-    whose standing with the player changed; its understanding of the
-    player and the marks it has newly noticed."""
+    """In the order the Editor writes it: a `summary` of the steps since its
+    last run; a `checkpoint` where the story turned, with `story_so_far`
+    rewritten (only then); `since_checkpoint` rewritten ("": keep it); the
+    notebook; its understanding of the player; the player's new marks."""
 
     summary: str = ""
     checkpoint: CheckpointOut | None = None
     story_so_far: str = ""
     since_checkpoint: str = ""
     notebook: Notebook
-    hints: list[HintNote] = Field(default_factory=list)
     player: PlayerUnderstanding = Field(default_factory=PlayerUnderstanding)
     marks: list[NewMark] = Field(default_factory=list)
     rationale: str = ""

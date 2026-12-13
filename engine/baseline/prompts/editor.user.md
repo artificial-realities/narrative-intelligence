@@ -1,16 +1,13 @@
-Clip: {clip} (a clip is {clip_seconds} seconds of story)
-
-## The quest now
-{scoreboard}
+Step {step}
 
 ## The notebook (as last written)
 {notebook}
 
 ## The story's past (oldest first)
-{summaries}
+{past}
 
-## Clips since your last run (newest last)
-{clips}
+## Beats since your last run (newest last)
+{beats}
 
 ## World now
 {world_now}

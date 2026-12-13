@@ -1,152 +1,60 @@
-"""Context assembler: renders the world model into prompt sections.
+"""Context assembly: renders the world model into prompt sections.
 
-Everything Writer and Editor read comes through here, so the prompt budget
-is decided in one place: active entities in full with each character's
-current state, dormant ones by name (except absent characters the story
-is pointing at, recalled in full), recent clips verbatim, and the past at
-decreasing detail: the most recent summaries, since the last checkpoint,
-the story so far, and the part of the past each thing coming back into
-the story was in (`coming_back`). Every list is capped, so a prompt does
-not grow with the story. The system prompts (each role's craft, the
-content policy, the output contract) never change during a run so the
-API's prompt cache hits; everything that moves, every character
-included, goes into the user prompt.
+Everything the roles read comes through here, so the prompt budget is
+decided in one place: what is in the scene in full, with each character's
+current state; who is elsewhere by a line each (except absent characters
+the story is pointing at, recalled in full); recent beats word for word;
+and the past at decreasing detail: the most recent summaries, since the
+last checkpoint, the story so far, and the part of the past each thing
+coming back into the story was in (`coming_back`). Every list is capped,
+so a prompt does not grow with the story.
+
+The system prompts (each role's craft, the content policy, the canon and
+the output contract) do not change after Genesis, so the API's prompt
+cache can hit; everything that moves goes into the user prompt.
 """
 
 from __future__ import annotations
 
-from src.models.quest import Clock, Quest
-from src.story.history import Checkpoint, History, Summary
-from src.story.scoreboard import left_label
-from src.story.player_memory import Input, Outcome, PlayerMemory
-from src.story.world import Entity, WorldModel
-from src.util.prompt_loader import load_prompt, prompt_path
+from engine.baseline.history import Checkpoint, History, Summary
+from engine.baseline.player import Input, Outcome, PlayerMemory
+from engine.baseline.world import BeatRecord, Entity, WorldModel
 
 
-# ── System-prompt sections (cached; stable across a run) ───────────
+# ── The system prompt's world section (stable after Genesis) ────────
 
-def format_policy() -> str:
-    """The content policy, the same in every quest, for both system prompts."""
-    return load_prompt(prompt_path("policy.md"))
-
-
-def _points(n: int) -> str:
-    return f"{n:+d}"
-
-
-def format_quest(quest: Quest) -> str:
-    """The quest as its author wrote it, for both system prompts: it never
-    changes during a playthrough, so it is cached with the roles' craft.
-    Looks are not here: the world model carries them, and World now shows
-    them. Secrets are marked as such."""
-    out = [f"## {quest.title}", "",
-           f"**What the player was told** (the intro, before they took over): {quest.briefing}"]
-    if quest.tone:
-        out.append(f"**Tone:** {quest.tone}")
-    out.append(f"**The goal:** {quest.goal}")
-    protagonist = quest.protagonist
-    out.append(f"**The protagonist:** `{protagonist.id}` {protagonist.name}, whom the player guides."
-               + (f" Quirk: {protagonist.quirk}" if protagonist.quirk else ""))
-    out += ["", "**Places** (each drawn from its look in World now):"]
-    out += [f"- `{p.id}` {p.name}" + (f": {p.about}" if p.about else "") for p in quest.places]
-    told = [t for t in quest.things if t.about]
-    if told:
-        out += ["", "**Things that matter:**"]
-        out += [f"- `{t.id}` {t.name}: {t.about}" for t in told]
-    if quest.truths:
+def format_canon(world: WorldModel) -> str:
+    """The reality as Genesis began it: what the player was told, the tone,
+    the protagonist, the places and things that matter, and the truths."""
+    c = world.canon
+    hero = world.entities.get(world.protagonist)
+    out = [f"**What the player was told** (before they took over): {c.briefing}"]
+    if c.tone:
+        out.append(f"**Tone:** {c.tone}")
+    if hero is not None:
+        out.append(f"**The protagonist:** `{hero.id}` {hero.name}, whom the player guides.")
+    places = [e for e in world.by_kind("location") if e.id in c.about]
+    if places:
+        out += ["", "**Places:**"] + [f"- `{e.id}` {e.name}: {c.about[e.id]}" for e in places]
+    things = [e for e in world.entities.values() if e.kind != "location" and e.id in c.about]
+    if things:
+        out += ["", "**Things that matter:**"] + [f"- `{e.id}` {e.name}: {c.about[e.id]}" for e in things]
+    if c.truths:
         out += ["", "**The world's truths** (secret: never said by the narration; they come out only through "
                     "the world, when someone who knows says it or something seen shows it):"]
-        out += [f"- `{t.id}`: {t.text}" for t in quest.truths]
-    if quest.rules:
-        out += ["", "**The world's rules:**"]
-        out += [f"- `{r.id}`: {r.text}" for r in quest.rules]
-    if quest.objectives:
-        out += ["", "**Objectives** (steps towards the win):"]
-        for o in quest.objectives:
-            kind = (f"required: no win without it, by rule `{o.rule}`" if o.required
-                    else "the path the author had in mind; any other way to the goal counts")
-            seen = ("hidden: never told to the player; only the hints point to it" if o.hidden
-                    else "known: the player may have been told of it")
-            out.append(f"- `{o.id}` ({kind}; {seen}): {o.text}" + (f" Where: {o.where}" if o.where else ""))
-    if quest.hints:
-        out += ["", "**Hints** (what the world can show a careful player, and what each points to):"]
-        out += [f"- `{h.id}` → {', '.join(f'`{x}`' for x in h.points_to) or 'nothing named'}: {h.text}"
-                + (f" Where: {h.where}" if h.where else "") for h in quest.hints]
-    out += ["", "**Ways to lose:**"]
-    out += [f"- `{loss.id}`: {loss.text}" for loss in quest.ways_to_lose]
-    clock = quest.clock
-    if clock.deadline is not None:
-        out.append(f"- the deadline, {clock.label(clock.limit())}: "
-                   + (f"{clock.when_time_runs_out} " if clock.when_time_runs_out else "")
-                   + "Code ends the quest by itself when the story clock gets there.")
-    sc = quest.scoring
-    out += ["", f"**The score: {sc.name}.** {sc.about}".rstrip()]
-    for kind, tiers in (("good", sc.good), ("bad", sc.bad)):
-        for size in ("small", "large", "huge"):
-            tier = getattr(tiers, size)
-            out.append(f"- {size} {kind} deed ({_points(tier.points)}): " + ("; ".join(tier.examples) or "—"))
-    out.append(f"- winning the quest: {_points(sc.win)}")
-    out.append("A deed is what was done, not what was said would be done: a promise or an oath scores "
-               "nothing until what is done keeps it or breaks it.")
-    out += ["", "**The world waits for the protagonist.**" if quest.world_waits else
-            f"**The world does not wait for the protagonist.** {quest.world_moves}".rstrip()]
-    return "\n".join(out)
-
-
-def format_scoreboard(world: WorldModel, quest: Quest) -> str:
-    """How the quest stands now, from the scoreboard code keeps: the story
-    clock and the time left, the objectives done and not, the deed log
-    and the score, the outcome."""
-    board, clock = world.scoreboard, quest.clock
-    out = [f"Story time: {clock.label(board.seconds)} (the quest began {clock.label(0)})."]
-    left = clock.left(board.seconds)
-    if left is not None:
-        out[0] += (f" Deadline {clock.label(clock.limit())}: {left_label(left)}." if left
-                   else f" The deadline, {clock.label(clock.limit())}, has passed.")
-    if quest.objectives:
-        out.append("Objectives:")
-        for o in quest.objectives:
-            done = next((d for d in board.done if d.objective == o.id), None)
-            if done is not None:
-                out.append(f"- `{o.id}`: done at clip {done.clip}" + (f" ({done.evidence})" if done.evidence else ""))
-            else:
-                tags = ", ".join(t for t, on in (("required", o.required), ("hidden", o.hidden)) if on)
-                out.append(f"- `{o.id}`: not done" + (f" ({tags})" if tags else ""))
-    name = quest.scoring.name
-    if board.deeds:
-        out.append(f"Deeds so far ({name} {board.deed_points():+d}; each counts once, and the same deed again "
-                   "earns nothing):")
-        out += [f"- clip {d.clip}: {d.label()} ({d.size} {d.kind})" for d in board.deeds]
-    else:
-        out.append(f"No deeds yet ({name} 0).")
-    if quest.hints:
-        judged = {h.hint: h for h in world.hints}
-        out.append("Hints, as the Editor last judged where each stands with the player:")
-        for h in quest.hints:
-            state = judged.get(h.id)
-            if state is None:
-                continue
-            note = f" ({state.note})" if state.note else ""
-            back = "; it can come back another way" if state.status == "missed" else ""
-            out.append(f"- `{h.id}`: {state.status} at clip {state.clip}{note}{back}")
-        unseen = [f"`{h.id}`" for h in quest.hints if h.id not in judged]
-        if unseen:
-            out.append("- not shown yet: " + ", ".join(unseen))
-    if board.ended:
-        out.append(f"Outcome: the quest was {board.outcome} at clip {board.outcome_clip}."
-                   + (f" {board.outcome_why}" if board.outcome_why else ""))
-    else:
-        out.append("Outcome: ongoing.")
+        out += [f"- {t}" for t in c.truths]
+    if c.premise:
+        out += ["", f"**The premise it began from:** {c.premise}"]
     return "\n".join(out)
 
 
 # ── User-prompt sections (change every call) ───────────────────────
 
 def format_notebook(world: WorldModel) -> str:
-    """Editor's notebook as Writer reads it."""
+    """The Editor's notebook as the Writer reads it."""
     nb = world.notebook
     if not nb.characters and not nb.alive and not nb.seeds and not nb.world_moves:
-        return "(Editor has not written the notebook yet.)"
+        return "(The Editor has not written the notebook yet.)"
     out: list[str] = []
     if nb.characters:
         out.append("**Characters**")
@@ -162,10 +70,10 @@ def format_notebook(world: WorldModel) -> str:
         out.append(f"\n**What is alive**\n{nb.alive}")
     if nb.seeds:
         out.append("\n**Seeds**")
-        for s in nb.seeds:
-            out.append(f"- {s.seed} → {s.potential}")
+        out += [f"- {s.seed} → {s.potential}" for s in nb.seeds]
     if nb.world_moves:
-        out.append(f"\n**The world's next moves** (on its own, while the protagonist is busy or waiting)\n{nb.world_moves}")
+        out.append(f"\n**The world's next moves** (on their own, whether or not the protagonist is there)\n"
+                   f"{nb.world_moves}")
     if nb.intentions:
         out.append(f"\n**Loose intentions**\n{nb.intentions}")
     return "\n".join(out)
@@ -173,8 +81,8 @@ def format_notebook(world: WorldModel) -> str:
 
 PRESENT_IN_FULL = 12
 RECALLED_IN_FULL = 6
-# Absent characters and props not in the scene listed one line each, the
-# most recently seen first; the rest are counted.
+# Absent characters and things not in the scene, one line each, the most
+# recently seen first; the rest are counted.
 AWAY_LISTED = 12
 GONE_LISTED = 12
 
@@ -188,23 +96,22 @@ def _who(ent: Entity, *, dated: bool) -> list[str]:
     changed it, if one did) and how it has been lately."""
     bits: list[str] = []
     if ent.personality:
-        changed = (f" (changed at clip {ent.personality_since}: {ent.personality_because})"
+        changed = (f" (changed at step {ent.personality_since}: {ent.personality_because})"
                    if ent.personality_because else "")
         bits.append(f"personality{changed}: {ent.personality}")
     if ent.lately:
-        bits.append(f"lately (as of clip {ent.lately_at}): {ent.lately}" if dated else f"lately: {ent.lately}")
+        bits.append(f"lately (as of step {ent.lately_at}): {ent.lately}" if dated else f"lately: {ent.lately}")
     return bits
 
 
 def _name(ent: Entity) -> str:
-    """Its name, and the names it went by before."""
     return ent.name + (f" (once {', '.join(ent.names)})" if ent.names else "")
 
 
 def _character(ent: Entity, portrayed: set[str], lead: list[str]) -> str:
     """One character in full. Who it is comes from the notebook for the
-    characters Editor portrays; any other carries it here, from the entity,
-    so a newcomer, or one coming back, is still who it was."""
+    characters the Editor portrays; any other carries it here, so a newcomer,
+    or one coming back, is still who it was."""
     bits = [f"- {ent.id} (character): {_name(ent)}", *lead]
     if ent.look:
         bits.append(f"looks: {ent.look}")
@@ -224,35 +131,34 @@ def _first_sentence(text: str) -> str:
     return text
 
 
-def named_now(world: WorldModel, player_input: str = "", recent: int = 6,
+def named_now(world: WorldModel, player_input: str = "", recent: int = 4,
               memory: PlayerMemory | None = None) -> set[str]:
-    """The entities named in what the roles read this call: the player's
-    input, their recent and owed inputs, Editor's understanding of them,
-    Editor's notebook, the state of what is in the scene, the recent clips.
-    Code only matches names: which mentions matter is the roles'
-    judgment, and Editor keeps something in reach by naming it."""
+    """The entities named in what the roles read this call: the player's input,
+    their recent and owed inputs, the Editor's understanding of them, the
+    notebook, the state of what is in the scene, the recent beats. Code only
+    matches names: which mentions matter is the roles' judgment, and the
+    Editor keeps something in reach by naming it."""
     nb = world.notebook
-    texts = [player_input, nb.alive, nb.intentions]
-    understanding = memory.understanding() if memory is not None else None
+    texts = [player_input, nb.alive, nb.intentions, nb.world_moves]
     if memory is not None:
         texts += [s.text for s in memory.inputs()[-RECENT_INPUTS:]]
-    if understanding is not None:
-        texts += [r.reading for r in understanding.readings] + [understanding.lately]
+        understanding = memory.understanding()
+        if understanding is not None:
+            texts += [r.reading for r in understanding.readings] + [understanding.lately]
     texts += [i.text for i in world.owed()]
     texts += [f"{s.seed} {s.potential}" for s in nb.seeds]
     texts += [c.lately for c in nb.characters]
     texts += [f"{e.state} {e.lately}" for e in world.present_entities()]
-    for c in world.clips[-recent:] if recent > 0 else []:
-        texts += [c.action, c.end_state, *c.dialogue]
+    for b in world.beats[-recent:] if recent > 0 else []:
+        texts += [b.ends_on] + [m.action for m in b.moments] + [d for m in b.moments for d in m.dialogue]
     return world.mentions(" ".join(t for t in texts if t))
 
 
 def recalled(world: WorldModel, named: set[str]) -> list[Entity]:
-    """Absent characters the story is pointing at: left where the picture
-    is now, or named, or their place named (`named`, from `named_now`).
-    Those are shown in full, so a return is written knowing who comes
-    back; the rest stay one line each."""
-    here = world.camera_location
+    """Absent characters the story is pointing at: left where the story is
+    now, or named, or their place named. Those are shown in full, so a
+    return is written knowing who comes back; the rest stay one line each."""
+    here = world.here
     found = [e for e in world.by_kind("character")
              if not e.present and not e.gone
              and ((here and e.location == here) or e.id in named or e.location in named)]
@@ -264,33 +170,29 @@ def format_world_now(world: WorldModel, recall: list[Entity] = ()) -> str:
     """The world as it is now. `recall` (from `recalled`) are the absent
     characters shown in full."""
     out: list[str] = []
-    here = world.current_location()
+    here = world.location()
     if here is None:
         out.append("Location: (none)")
     else:
-        drawn = " ".join((here.look_short or here.look).split()).rstrip(".")
-        out.append(f"Location: `{here.id}` {here.name}" + (f" · drawn as: {drawn}" if drawn else "")
+        out.append(f"Location: `{here.id}` {here.name}" + (f" · looks: {here.look}" if here.look else "")
                    + (f" · now: {here.state}" if here.state else ""))
     portrayed = {e.id for c in world.notebook.characters if (e := world.resolve(c.entity)) is not None}
     present = world.present_entities()
     if present:
         present.sort(key=lambda e: (e.kind != "character", -e.last_seen))
         full, rest = present[:PRESENT_IN_FULL], present[PRESENT_IN_FULL:]
-        out.append("Present in the scene:")
+        out.append("In the scene:")
         for ent in full:
             if ent.kind == "character":
                 now = ent.state or "(not recorded yet: describe it in your first op)"
-                out.append(_character(ent, portrayed, [f"writer: {now}"]))
+                out.append(_character(ent, portrayed, [f"now: {now}"]))
                 continue
             now = f" · now: {ent.state}" if ent.state else ""
-            looks = f" · looks: {ent.look}" if ent.look_since else ""
-            out.append(f"- {ent.id} ({ent.kind}): {_name(ent)}{now}{looks}")
+            out.append(f"- {ent.id} ({ent.kind}): {_name(ent)}{now}" + (f" · looks: {ent.look}" if ent.look else ""))
         if rest:
-            out.append("Also present (seen less recently): " + ", ".join(f"`{e.id}`" for e in rest))
+            out.append("Also in the scene (seen less recently): " + ", ".join(f"`{e.id}`" for e in rest))
     else:
-        out.append("Present in the scene: (nothing but the location)")
-    def elsewhere(e) -> str:
-        return e.location if e.location and (here is None or e.location != here.id) else ""
+        out.append("In the scene: (nothing but the place)")
 
     def where(e) -> str:
         if here is not None and e.location == here.id:
@@ -298,29 +200,25 @@ def format_world_now(world: WorldModel, recall: list[Entity] = ()) -> str:
         return f"at `{e.location}`" if e.location else ""
 
     def seen(e) -> str:
-        # The quest's own cast and things are in the world from the start,
-        # before the picture has ever shown them.
-        return f"last seen clip {e.last_seen}" if e.last_seen else "not seen yet"
+        return f"last seen step {e.last_seen}" if e.last_seen else "not met yet"
 
     away = [e for e in world.by_kind("character") if not e.present and not e.gone]
     full_ids = {e.id for e in recall}
     full = [e for e in away if e.id in full_ids]
     if full:
         out.append("Characters not in the scene that the story is pointing at (named in what you read, "
-                   "or left where the picture is):")
+                   "or left where the story is):")
         for e in full:
-            lead = [seen(e), where(e)]
-            if e.state:
-                lead.append(f"then: {e.state}")
+            lead = [seen(e), where(e)] + ([f"then: {e.state}"] if e.state else [])
             out.append(_character(e, portrayed, [b for b in lead if b]))
     rest = sorted((e for e in away if e.id not in full_ids), key=lambda e: -e.last_seen)
     if rest:
-        # Who each one is, at a glance, so the story can bring back someone
-        # it has rather than invent someone like them.
+        # Who each one is, at a glance, so the story can bring back someone it
+        # has rather than invent someone like them.
         def about(e) -> str:
             bits = [seen(e), where(e), e.state and f"then: {e.state}",
                     e.personality and _first_sentence(e.personality),
-                    e.lately and f"lately (clip {e.lately_at}): {_first_sentence(e.lately)}"]
+                    e.lately and f"lately (step {e.lately_at}): {_first_sentence(e.lately)}"]
             return " · ".join(b for b in bits if b)
         out.append(("Other characters" if full else "Characters") + " not in the scene (the most recently seen first):")
         out.extend(f"- `{e.id}` {_name(e)}: {about(e)}" for e in rest[:AWAY_LISTED])
@@ -328,21 +226,20 @@ def format_world_now(world: WorldModel, recall: list[Entity] = ()) -> str:
             out.append(f"- and {len(rest) - AWAY_LISTED} more, seen longer ago: "
                        + ", ".join(f"`{e.id}`" for e in rest[AWAY_LISTED:AWAY_LISTED * 3])
                        + (" …" if len(rest) > AWAY_LISTED * 3 else ""))
-    dormant = sorted(world.dormant_props(), key=lambda e: -e.last_seen)
+    dormant = sorted(world.dormant_things(), key=lambda e: -e.last_seen)
     if dormant:
-        out.append(
-            "Props not in the scene (the quest's own, or introduced earlier; fair game for callbacks): "
-            + ", ".join(f"`{e.id}` ({seen(e)}"
-                        + (f", {'left' if e.last_seen else 'kept'} at `{elsewhere(e)}`" if elsewhere(e) else "") + ")"
-                        for e in dormant[:AWAY_LISTED])
-            + _more(dormant, AWAY_LISTED, "seen longer ago")
-        )
+        out.append("Things not in the scene (fair game for callbacks): "
+                   + ", ".join(f"`{e.id}` ({seen(e)}" + (f", at `{e.location}`" if e.location else "") + ")"
+                               for e in dormant[:AWAY_LISTED])
+                   + _more(dormant, AWAY_LISTED, "seen longer ago"))
+    places = [e for e in world.by_kind("location") if here is None or e.id != here.id]
+    if places:
+        out.append("Other places: " + ", ".join(f"`{e.id}` {e.name}" for e in places))
     gone = world.gone()
     if gone:
         out.append("Gone from the story (an update with `present: true` brings one back; introducing a name of "
                    "theirs makes someone new): "
-                   + "; ".join(f"`{e.id}` {e.name} ({e.kind}, clip {e.last_seen}: {e.state})"
-                               for e in gone[:GONE_LISTED])
+                   + "; ".join(f"`{e.id}` {e.name} ({e.kind}, step {e.last_seen}: {e.state})" for e in gone[:GONE_LISTED])
                    + _more(gone, GONE_LISTED, "earlier"))
     return "\n".join(out)
 
@@ -350,30 +247,27 @@ def format_world_now(world: WorldModel, recall: list[Entity] = ()) -> str:
 # ── The player ──────────────────────────────────────────────────────
 
 # The player's latest inputs, shown to both roles with how long ago they
-# came and what the story did with them: what they asked for lasts beyond
-# the beat that answered it, and the roles judge for how long.
+# came and what the story did with them.
 RECENT_INPUTS = 4
-MARKS_FOR_NOW = 5
-MARKS_FOR_THEN = 10
-EARLIER_INPUTS_FOR_THEN = 10
+MARKS_FOR_WRITER = 5
+MARKS_FOR_EDITOR = 10
+EARLIER_INPUTS_FOR_EDITOR = 10
 RECENT_MARKS = 2
-# Owed inputs shown, the newest; the older ones are named by id.
 OWED_SHOWN = 12
 
 
-def _at(clip: int) -> str:
-    return f"clip {clip}" if clip else "before the first clip"
+def _at(step: int) -> str:
+    return f"after step {step}" if step else "before the first step"
 
 
 def _evidence(inputs: dict[int, Input], grounds: list[int], *, ids: bool) -> str:
-    """What a reading rests on, as counted from the inputs it cites."""
     cited = [inputs[g] for g in grounds if g in inputs]
-    at = sorted(s.clip for s in cited)
+    at = sorted(s.step for s in cited)
     bits = [f"{len(cited)} input{'s' if len(cited) != 1 else ''}"]
     if ids:
         bits[0] += ": " + ", ".join(f"#{s.id}" for s in cited)
     if at:
-        bits.append(f"clip {at[0]}" if at[0] == at[-1] else f"clips {at[0]}-{at[-1]}")
+        bits.append(f"step {at[0]}" if at[0] == at[-1] else f"steps {at[0]}-{at[-1]}")
     return "; ".join(bits)
 
 
@@ -393,76 +287,52 @@ def _understanding(memory: PlayerMemory, *, ids: bool) -> list[str]:
 def _marks(memory: PlayerMemory, play: set[str], cap: int, *, ids: bool,
            cited: set[int] = frozenset()) -> tuple[list[str], int]:
     """The standing marks that touch the moment or cite one of the inputs
-    `cited`, and the most recent ones, oldest first; and how many others
-    are kept but not shown. With `ids`, each with its id and its inputs."""
+    `cited`, and the most recent ones, oldest first; and how many others are
+    kept but not shown."""
     marks = memory.marks()
     chosen = {m.id for m in marks if set(m.entities) & play or set(m.inputs) & cited}
     chosen |= {m.id for m in marks[-RECENT_MARKS:]}
     shown = [m for m in marks if m.id in chosen][-cap:]
-    out = [(f"- [mark {m.id}] " if ids else "- ") + f"{m.mark} ({_at(m.clip)}"
+    out = [(f"- [mark {m.id}] " if ids else "- ") + f"{m.mark} (step {m.step}"
            + (f"; from {', '.join(f'#{i}' for i in m.inputs)}" if ids else "") + ")" for m in shown]
     return out, len(marks) - len(shown)
 
 
 def _input(memory: PlayerMemory, said: Input, *, full: bool) -> str:
-    """One of the player's inputs with what the story did with it; `full`
-    adds what was on screen when they typed it and Writer's reasons."""
-    head = f"- #{said.id} ({_at(said.clip)}"
+    head = f"- #{said.id} ({_at(said.step)}"
     if full and said.during:
         head += f", while: {said.during.rstrip('.')}"
     head += f'): "{said.text}"'
-    outcomes = []
-    for o in memory.outcomes():
-        if said.id not in o.inputs:
-            continue
-        if o.outcome in ("fulfilled", "ran its course", "superseded"):
-            outcomes.append(f"its direction {o.outcome} at clip {o.clip}")
-        else:
-            outcomes.append(f"{o.outcome} at clip {o.clip}" + (f" ({o.reason})" if full and o.reason else ""))
-    return head + " → " + ("; ".join(outcomes) if outcomes else "not answered on screen yet")
+    outcomes = [f"{o.outcome} at step {o.step}" + (f" ({o.reason})" if full and o.reason else "")
+                for o in memory.outcomes() if said.id in o.inputs]
+    return head + " → " + ("; ".join(outcomes) if outcomes else "not answered yet")
 
 
-def _ago(world: WorldModel, clip: int) -> str:
-    age = max(0, world.clip - clip)
-    return f"{age} clip{'s' if age != 1 else ''} ago"
+def _ago(world: WorldModel, step: int) -> str:
+    age = max(0, world.step - step)
+    return f"{age} step{'s' if age != 1 else ''} ago"
 
 
 def _recent(world: WorldModel, memory: PlayerMemory) -> list[str]:
-    """The player's latest inputs the story has answered or is answering,
-    newest last, each with how long ago it came and how the story took it;
-    the ones still open (this beat's, the owed) are shown on their own."""
+    """The player's latest inputs the story has answered, newest last, each
+    with how long ago it came and how the story took it; the open ones (this
+    beat's, the owed) are shown on their own."""
     open_ids = {n for i in world.inputs for n in i.inputs}
-    said = [s for s in memory.inputs() if s.id not in open_ids][-RECENT_INPUTS:]
     out = []
-    for s in said:
-        # The beat that answered it may not be on air yet: the world's own
-        # record of its first clip says how it was taken.
-        beat = next((c for c in reversed(world.clips) if c.input and s.text in c.input), None)
+    for s in [s for s in memory.inputs() if s.id not in open_ids][-RECENT_INPUTS:]:
         took = [o for o in memory.outcomes() if s.id in o.inputs]
-        if took:
-            how = took[-1].outcome + (f": {took[-1].reason}" if took[-1].reason else "")
-        elif beat is not None:
-            how = beat.taken + (f": {beat.taken_why}" if beat.taken_why else "")
-        else:
-            how = "not answered yet"
-        out.append(f'- {_ago(world, s.clip)}: "{s.text}" → {how}')
+        how = (took[-1].outcome + (f": {took[-1].reason}" if took[-1].reason else "")) if took else "not answered yet"
+        out.append(f'- {_ago(world, s.step)}: "{s.text}" → {how}')
     return out
 
 
-def format_player(world: WorldModel, memory: PlayerMemory, current_input: str, *, answer_clips: int = 0,
+def format_player(world: WorldModel, memory: PlayerMemory, current_input: str, *,
                   recall: list[Entity] = ()) -> str:
-    """The player as Writer reads it: this beat's input, what they said
-    lately, what is owed, Editor's understanding of them, and the marks that
-    touch the moment."""
-    out: list[str] = []
+    """The player as the Writer reads it: this beat's input, what they said
+    lately, what is owed, the Editor's understanding, the marks that touch
+    the moment."""
     text = (current_input or "").strip()
-    if text:
-        out.append(f'Player input for this beat: "{text}"')
-        if answer_clips:
-            out.append(f"This beat answers the player: at most {answer_clips} clip{'s' if answer_clips != 1 else ''}. "
-                       "Start the answer now; the next beat continues it.")
-    else:
-        out.append("No player input for this beat.")
+    out = [f'Player input for this beat: "{text}"' if text else "No player input for this beat."]
     recent = _recent(world, memory)
     if recent:
         out.append("What they said lately (newest last), how long ago, and how the story took it:")
@@ -472,15 +342,14 @@ def format_player(world: WorldModel, memory: PlayerMemory, current_input: str, *
         out.append("Earlier inputs still owed (deferred), each until a beat delivers it or lets it go:")
         older = owed[:-OWED_SHOWN]
         if older:
-            out.append(f"- {len(older)} older: " + ", ".join(f"#{i.id} (clip {i.clip})" for i in older))
+            out.append(f"- {len(older)} older: " + ", ".join(f"#{i.id} (step {i.step})" for i in older))
         for i in owed[-OWED_SHOWN:]:
-            out.append(f'- #{i.id} ({_ago(world, i.clip)}): "{i.text}" '
-                       f'(deferred: {i.reason or "no reason given"})')
+            out.append(f'- #{i.id} ({_ago(world, i.step)}): "{i.text}" (deferred: {i.reason or "no reason given"})')
     understanding = _understanding(memory, ids=False)
     if understanding:
-        out.append("Editor's understanding of them (each reading with the inputs it rests on):")
+        out.append("The Editor's understanding of them (each reading with the inputs it rests on):")
         out.extend(understanding)
-    marks, _ = _marks(memory, in_play(world, world.mentions(text), recall), MARKS_FOR_NOW, ids=False)
+    marks, _ = _marks(memory, in_play(world, world.mentions(text), recall), MARKS_FOR_WRITER, ids=False)
     if marks:
         out.append("Their marks on this story that touch the moment (what came from them):")
         out.extend(marks)
@@ -488,11 +357,9 @@ def format_player(world: WorldModel, memory: PlayerMemory, current_input: str, *
 
 
 def format_player_editor(world: WorldModel, memory: PlayerMemory, *, upto: int, recall: list[Entity] = ()) -> str:
-    """The player as Editor reads it: its understanding as last written, the
-    inputs new since then (or newly answered) in full, earlier inputs the
-    moment or its readings touch, and the marks that touch the moment.
-    `upto` is how many records the memory holds for this run; everything
-    else stays in the memory, counted."""
+    """The player as the Editor reads it: its understanding as last written,
+    the inputs new since then (or newly answered) in full, earlier inputs the
+    moment or its readings touch, and the marks that touch the moment."""
     u = memory.understanding()
     inputs = [r for r in memory.records[:upto] if isinstance(r, Input)]
     fresh = memory.records[u.seen if u else 0:upto]
@@ -505,7 +372,7 @@ def format_player_editor(world: WorldModel, memory: PlayerMemory, *, upto: int, 
            else "(Your understanding of them is empty so far.)"]
     out.extend(understanding)
     if new:
-        out.append("Their inputs new since then, with what was on screen and what the story did:")
+        out.append("Their inputs new since then, with what they had just seen and what the story did:")
         out.extend(_input(memory, s, full=True) for s in new)
     else:
         out.append("They have said nothing new since." if inputs else "They have said nothing yet.")
@@ -513,11 +380,11 @@ def format_player_editor(world: WorldModel, memory: PlayerMemory, *, upto: int, 
     cited = {g for r in u.readings for g in r.grounds} if u else set()
     older = [s for s in inputs if s.id not in new_ids]
     latest = {s.id for s in older[-RECENT_INPUTS:]}
-    earlier = [s for s in older if s.id in cited or s.id in latest or set(s.entities) & play][-EARLIER_INPUTS_FOR_THEN:]
+    earlier = [s for s in older if s.id in cited or s.id in latest or set(s.entities) & play][-EARLIER_INPUTS_FOR_EDITOR:]
     if earlier:
         out.append("Earlier inputs: the latest, and those this moment or your readings touch:")
         out.extend(_input(memory, s, full=False) for s in earlier)
-    marks, unshown = _marks(memory, play, MARKS_FOR_THEN, ids=True,
+    marks, unshown = _marks(memory, play, MARKS_FOR_EDITOR, ids=True,
                             cited={s.id for s in new} | {s.id for s in earlier})
     if marks:
         out.append("Their marks (what came from them), each with its id:")
@@ -538,36 +405,35 @@ CHECKPOINTS_NAMED = 10
 
 
 def in_play(world: WorldModel, named: set[str], recall: list[Entity] = ()) -> set[str]:
-    """What the moment touches: what is on screen, the place the picture is
+    """What the moment touches: what is in the scene, the place the story is
     in, the absent characters recalled, and everything `named`."""
     ids = {e.id for e in world.present_entities()} | {e.id for e in recall} | named
-    if world.camera_location:
-        ids.add(world.camera_location)
+    if world.here:
+        ids.add(world.here)
     return ids
 
 
 def coming_back(world: WorldModel, history: History, play: set[str], *, shown: int) -> list[str]:
-    """What is in play now whose past the roles do not see: it is part of
-    the story's history, but of none of the `shown` most recent summaries.
-    Something that never left (the place the story lives in, a character
-    in every stretch) is in those and never comes back; something that
-    returns after an hour brings its past with it. In story order of when
-    each was last part of it, most recent first."""
+    """What is in play now whose past the roles do not see: it is part of the
+    story's history, but of none of the `shown` most recent summaries.
+    Something that never left is in those and never comes back; something
+    that returns after a long time brings its past with it. Most recent
+    first."""
     summaries = history.summaries()
     visible = {e for s in summaries[-shown:] for e in s.entities} if shown > 0 else set()
     last: dict[str, int] = {}
     for r in history.records:
         for e in r.entities:
-            last[e] = max(last.get(e, 0), r.last_clip if isinstance(r, Summary) else r.at)
+            last[e] = max(last.get(e, 0), r.last if isinstance(r, Summary) else r.at)
     back = [e for e in play if e in last and e not in visible and e in world.entities]
     return sorted(back, key=lambda e: -last[e])
 
 
-def _past(history: History, back: list[str], *, shown: int, caps: tuple[int, int]) -> list[tuple[Summary | Checkpoint, list[str]]]:
-    """For each entity coming back, the most recent checkpoint and the
-    most recent summary it was part of (outside the `shown` ones), within
-    `caps`; each record once, with the entities it is shown for, in story
-    order."""
+def _past(history: History, back: list[str], *, shown: int,
+          caps: tuple[int, int]) -> list[tuple[Summary | Checkpoint, list[str]]]:
+    """For each entity coming back, the most recent checkpoint and summary it
+    was part of (outside the `shown` ones), within `caps`; each record once,
+    in story order."""
     summaries = history.summaries()
     older = summaries[:-shown] if shown > 0 else summaries
     checkpoints = history.checkpoints()
@@ -584,116 +450,98 @@ def _past(history: History, back: list[str], *, shown: int, caps: tuple[int, int
                 left[kind] -= 1
                 chosen[id(r)] = [e]
     by_id = {id(r): r for r in history.records}
-    picked = sorted(chosen, key=lambda i: (by_id[i].first_clip, isinstance(by_id[i], Summary)))
+    picked = sorted(chosen, key=lambda i: (by_id[i].first, isinstance(by_id[i], Summary)))
     return [(by_id[i], chosen[i]) for i in picked]
 
 
 def _span(r: Summary | Checkpoint) -> str:
-    return f'"{r.name}" (clips {r.first_clip}-{r.at})' if isinstance(r, Checkpoint) else \
-        f"Clips {r.first_clip}-{r.last_clip}"
+    return f'"{r.name}" (steps {r.first}-{r.at})' if isinstance(r, Checkpoint) else f"Steps {r.first}-{r.last}"
 
 
 def format_memory(world: WorldModel, history: History, back: list[str], *, recent: int,
                   caps: tuple[int, int]) -> str:
-    """The story's past as a role reads it, oldest first: the story so far
-    (up to the checkpoint it was written at), any checkpoint since that it
-    does not yet hold, the story since the last checkpoint, the part of
-    the past each thing in `back` was in, and the `recent` most recent
-    summaries."""
+    """The story's past as a role reads it, oldest first: the story so far,
+    any checkpoint since that it does not yet hold, the story since the last
+    checkpoint, the part of the past each thing in `back` was in, and the
+    `recent` most recent summaries."""
     out: list[str] = []
     checkpoints = history.checkpoints()
     if world.story_so_far:
         at = world.story_so_far_at
         name = next((c.name for c in checkpoints if c.at == at), "")
-        out.append(f'The story so far (up to "{name}", clip {at}):\n'
-                   f"{world.story_so_far}")
+        out.append(f'The story so far (up to "{name}", step {at}):\n{world.story_so_far}')
     for c in checkpoints:
         if c.at > world.story_so_far_at:
             out.append(f"{_span(c)}: {c.summary}")
     last = checkpoints[-1] if checkpoints else None
     if world.since_checkpoint:
         first = last.at + 1 if last else 1
-        span = f" (clips {first}-{world.last_summary})" if world.last_summary >= first else ""
+        span = f" (steps {first}-{world.last_summary})" if world.last_summary >= first else ""
         since = f'Since "{last.name}"' if last else "From the beginning"
         out.append(f"{since}{span}:\n{world.since_checkpoint}")
     for r, ents in _past(history, back, shown=recent, caps=caps):
         who = ", ".join(f"`{e}`" for e in ents)
         out.append(f"{_span(r)}, when {who} {'was' if len(ents) == 1 else 'were'} last part of the story: "
                    + (r.summary if isinstance(r, Checkpoint) else r.text))
-    summaries = history.summaries()
-    for s in summaries[-recent:] if recent > 0 else []:
+    for s in history.summaries()[-recent:] if recent > 0 else []:
         out.append(f"{_span(s)}: {s.text}")
-    return "\n\n".join(out) if out else "(nothing summarised yet; the recent clips are the whole story)"
+    return "\n\n".join(out) if out else "(nothing summarised yet; the recent beats are the whole story)"
 
 
-def _clip_label(c, clock: Clock | None = None) -> str:
-    beat = f" · beat {c.beat} \"{c.beat_intent}\" clip {c.beat_clip}/{c.beat_clips}" if c.beat else ""
-    when = f" · {clock.label(c.time)}" if clock is not None else ""
-    return f"[clip {c.clip}{when}{beat}]"
+def _beat(b: BeatRecord, *, full: bool) -> str:
+    head = f"[step {b.step} · \"{b.intent}\"]"
+    lines = [head]
+    if b.input:
+        lines.append(f'  player: "{b.input}" → {b.taken}' + (f" ({b.taken_why})" if full and b.taken_why else ""))
+    if b.ruling:
+        lines.append(f"  ruling: {b.ruling}")
+    for m in b.moments:
+        lines.append(f"  - {m.action}")
+        if m.dialogue:
+            lines.append("    said: " + " / ".join(m.dialogue))
+        if m.in_scene:
+            lines.append("    in the scene: " + ", ".join(m.in_scene))
+        if full and m.changes:
+            lines.append("    world: " + "; ".join(m.changes))
+    if b.ends_on:
+        lines.append(f"  ends on: {b.ends_on}")
+    return "\n".join(lines)
 
 
-def format_recent(world: WorldModel, count: int, clock: Clock | None = None) -> str:
-    clips = world.clips[-count:] if count > 0 else []
-    if not clips:
-        return "(no clips yet; you are opening the story)"
-    lines = []
-    for c in clips:
-        ruling = f"ruling: {c.ruling}\n  " if c.ruling else ""
-        frame = " · in the final frame: " + "; ".join(f"{e} {where}" for e, where in c.frame.items()) if c.frame else ""
-        lines.append(
-            f"{_clip_label(c, clock)} {ruling}{c.action}\n"
-            + (f"  camera: {c.camera} · " if c.camera else "  ")
-            + f"on screen: {', '.join(c.on_screen) or '(none)'} · ends on: {c.end_state or '(unspecified)'}"
-            + frame
-            + (" · said: " + " / ".join(c.dialogue) if c.dialogue else "")
-        )
-    return "\n\n".join(lines)
+def format_recent(world: WorldModel, count: int) -> str:
+    beats = world.beats[-count:] if count > 0 else []
+    if not beats:
+        return "(no beats yet; you are opening the story)"
+    return "\n\n".join(_beat(b, full=False) for b in beats)
+
+
+def format_beats_since(world: WorldModel, since: int) -> str:
+    beats = world.beats_since(since)
+    if not beats:
+        return "(no beats since the last summary)"
+    return "\n\n".join(_beat(b, full=True) for b in beats)
 
 
 def format_checkpoints(world: WorldModel, history: History) -> str:
-    """For Editor: the checkpoints so far, how long ago the last was, how
-    long the two rolling summaries are, and the clips a new one can be
-    named at."""
+    """For the Editor: the checkpoints so far, how long ago the last was, how
+    long the two rolling summaries are, and the steps a new one can name."""
     checkpoints = history.checkpoints()
     if checkpoints:
-        named = "; ".join(f'"{c.name}" at clip {c.at}' for c in checkpoints[-CHECKPOINTS_NAMED:])
+        named = "; ".join(f'"{c.name}" at step {c.at}' for c in checkpoints[-CHECKPOINTS_NAMED:])
         earlier = len(checkpoints) - CHECKPOINTS_NAMED
         last = checkpoints[-1]
-        runs = sum(1 for s in history.summaries() if s.last_clip > last.at)
-        out = [f"So far ({len(checkpoints)}, one every {last.at // len(checkpoints)} clips on average, "
-               f"about every {max(1, len(history.summaries()) // len(checkpoints))} of your runs): "
+        runs = sum(1 for s in history.summaries() if s.last > last.at)
+        out = [f"So far ({len(checkpoints)}, one every {last.at // len(checkpoints)} steps on average): "
                + (f"{earlier} earlier, then " if earlier > 0 else "") + named + ".",
-               f"The last one is {world.clip - last.at} clips ago; you have summarised {runs} "
+               f"The last one is {world.step - last.at} steps ago; you have summarised {runs} "
                f"run{'s' if runs != 1 else ''} since."]
     else:
         last = None
-        out = [f"None so far: the story has run {world.clip} clips without one."]
+        out = [f"None so far: the story has run {world.step} steps without one."]
     so_far = len(world.story_so_far.split())
-    out.append((f'The story so far is {so_far} words, written at "{next((c.name for c in checkpoints if c.at == world.story_so_far_at), "")}". '
-                if so_far else "There is no story so far yet. ")
+    out.append((f"The story so far is {so_far} words. " if so_far else "There is no story so far yet. ")
                + f"Since the last checkpoint is {len(world.since_checkpoint.split())} words.")
     first = (last.at if last else 0) + 1
-    if first <= world.clip:
-        out.append(f"A new one can be named at clips {first}-{world.clip}.")
-    else:
-        out.append("No clip can be named yet.")
+    out.append(f"A new one can be named at steps {first}-{world.step}." if first <= world.step
+               else "No step can be named yet.")
     return "\n".join(out)
-
-
-def format_clips(world: WorldModel, since: int, clock: Clock | None = None) -> str:
-    clips = world.clips_since(since)
-    if not clips:
-        return "(no clips since the last summary)"
-    lines = []
-    for c in clips:
-        bits = [f"{_clip_label(c, clock)} {c.action}"]
-        if c.input:
-            bits.append(f'  player: "{c.input}" → {c.taken}')
-        if c.ruling:
-            bits.append(f"  ruling: {c.ruling}")
-        if c.changes:
-            bits.append("  world: " + "; ".join(c.changes))
-        if c.dialogue:
-            bits.append("  said: " + " / ".join(c.dialogue))
-        lines.append("\n".join(bits))
-    return "\n\n".join(lines)

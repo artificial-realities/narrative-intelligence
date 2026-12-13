@@ -1,7 +1,4 @@
-Clip {clip}
-
-## The quest now
-{scoreboard}
+Step {step}
 
 ## The notebook
 {notebook}
@@ -13,12 +10,12 @@ Clip {clip}
 {player}
 
 ## The story's past (oldest first)
-{summaries}
+{past}
 
-## Recent clips (newest last)
+## Recent beats (newest last)
 {recent}
 
-## Where the picture is
-{beat_status}
+## Where the story stands
+{status}
 
-{task}
+Write the beat for step {step} as a single JSON object.

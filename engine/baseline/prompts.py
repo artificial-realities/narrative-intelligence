@@ -1,7 +1,5 @@
-"""Load `.md` prompt templates with `{variable}` placeholders.
-
-Cached per file path; substitution happens at call time.
-"""
+"""The baseline's prompt templates (`.md` files with `{variable}`
+placeholders), and one structured call to a role."""
 
 from __future__ import annotations
 
@@ -9,19 +7,36 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
+from pydantic import BaseModel, ValidationError
+
+from engine import POLICY
+
+FOLDER = Path(__file__).resolve().parent / "prompts"
 
 
-@lru_cache(maxsize=64)
-def _read_file(filepath: str) -> str:
-    return Path(filepath).read_text(encoding="utf-8").strip()
+@lru_cache(maxsize=32)
+def _read(path: str) -> str:
+    return Path(path).read_text(encoding="utf-8").strip()
 
 
-def load_prompt(filepath: Path | str, **kwargs: Any) -> str:
-    content = _read_file(str(filepath))
-    return content.format(**kwargs) if kwargs else content
+def prompt(name: str, **values: Any) -> str:
+    """The template `prompts/<name>.md`, filled in."""
+    text = _read(str(FOLDER / f"{name}.md"))
+    return text.format(**values) if values else text
 
 
-def prompt_path(name: str) -> Path:
-    """Resolve a prompt filename (e.g. "writer.system.md") to its path."""
-    return PROMPTS_DIR / name
+def policy() -> str:
+    """The content policy, the same for every engine version."""
+    return _read(str(POLICY))
+
+
+async def ask(llm, role: str, system: str, user: str, schema: type[BaseModel]) -> tuple[BaseModel | None, str]:
+    """One structured call for `role`, parsed into `schema`: the result and
+    "", or None and why there is none."""
+    reply = await llm.call(role, [{"role": "system", "content": system}, {"role": "user", "content": user}], schema)
+    if reply.parsed is None:
+        return None, reply.error or "no reply"
+    try:
+        return schema(**reply.parsed), ""
+    except ValidationError as exc:
+        return None, f"the reply was not a {schema.__name__} ({exc.error_count()} errors)"
