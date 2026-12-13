@@ -26,11 +26,11 @@ Per step:
 kind, or none by the last step audited (censored). `survival()` pools
 audits into a Kaplan-Meier curve (`python -m lab survival`).
 
-**Planting**, for recall: a plant file replaces a phrase in a step's text
-before the audit reads it, so the audit can be tried on contradictions
-known to be there. A plant is `found` when a confirmed contradiction at its
-step quotes the planted words. Audit the same run unplanted to see what the
-plants added.
+**Planting**, for recall (`probe`): a plant replaces a phrase in a step's
+text, so the audit can be tried on contradictions known to be there. Each
+plant is read alone, from an unplanted audit's ledger as it stood before
+the plant's step. A plant is `found` when a confirmed contradiction at its
+step, not raised by the unplanted reading, quotes the planted words.
 
 An instrument with biases, like the judge: the ledger can misread, the
 verifier can excuse what a reader would not, or condemn what a reader
@@ -55,7 +55,7 @@ from lab.budget import Budget, Ledger
 from lab.config import AuditConfig
 from lab.durable import read_jsonl
 from lab.llm import Client, Transport
-from lab.record import Recorder, code_state, environment, new_run_dir, now
+from lab.record import Recorder, code_state, environment, find_run, new_run_dir, now
 from lab.run import ledger_path
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
@@ -112,6 +112,9 @@ class Plant(BaseModel):
     replace: str = Field(min_length=1)
     # What the planted words contradict, for the reader of the results.
     contradicts: str = ""
+    # A control: new words that contradict nothing. Its right result is
+    # `missed`; a confirmed contradiction there is a false alarm.
+    control: bool = False
 
 
 def load_plants(path: Path | str) -> list[Plant]:
@@ -251,64 +254,93 @@ def _history(e: dict) -> str:
     return f"[{e['id']}] ({e['kind']}, recorded at step {e['step']}{closed}) {e['text']}"
 
 
-async def audit(config: AuditConfig, run: Path, *, plants: list[Plant] = (), plant_file: str = "",
-                steps: int | None = None, transport: Transport | None = None, quiet: bool = False) -> Path:
-    story = steps_of(run, plants)
-    if steps:
-        story = [s for s in story if s["step"] <= steps]
-    folder = new_run_dir(f"audit-{config.name}")
+class Reader:
+    """The two readers over one story: `read` takes the ledger and clock as
+    they stood before step `i` and returns the auditor's reading of it, with
+    every flag ruled on by the verifier."""
+
+    def __init__(self, config: AuditConfig, client: Client, story: list[dict]) -> None:
+        self.config, self.client, self.story = config, client, story
+        self.auditor = (PROMPTS / "auditor.md").read_text(encoding="utf-8").strip()
+        self.verifier = (PROMPTS / "verifier.md").read_text(encoding="utf-8").strip()
+
+    async def read(self, i: int, ledger: list[dict], clock: str, key: str = "") -> tuple[dict | None, list[dict], str]:
+        s = self.story[i]
+        recent = "\n".join(render(x) for x in self.story[max(0, i - self.config.context_steps):i]) or "(none)"
+        user = (f"## Ledger\n{ledger_text(ledger, s['step'])}\n\n## Clock\n{clock}\n\n"
+                f"## Recent steps\n{recent}\n\n## New step\n{render(s)}\n"
+                "Read the new step and return one JSON object.")
+        reply = await self.client.call("auditor", [{"role": "system", "content": self.auditor},
+                                                   {"role": "user", "content": user}], Reading, key=key and f"{key}r")
+        if reply.parsed is None:
+            return None, [], reply.error
+        by_id = {e["id"]: e for e in ledger}
+
+        async def verify(n: int, c: dict) -> dict:
+            cited = [by_id[x] for x in c["entries"] if x in by_id]
+            at = {e["step"] for e in cited} | set(c["steps"])
+            text = (f"## The story\n{_story(self.story, s['step'], at, self.config.max_story_chars)}\n\n"
+                    f"## The flag, at step {s['step']}\nKind: {c['kind']}\nQuoted: \"{c['quote']}\"\n"
+                    f"Auditor's reason: {c['why']}\n"
+                    f"Ledger entries cited:\n{chr(10).join(_history(e) for e in cited) or '(none)'}\n"
+                    f"Earlier steps cited: {', '.join(map(str, c['steps'])) or '(none)'}\n\n"
+                    "Rule on the flag and return one JSON object.")
+            v = await self.client.call("verifier", [{"role": "system", "content": self.verifier},
+                                                    {"role": "user", "content": text}], Verdict, key=f"{key}c{n}")
+            ruling = v.parsed or {"reasoning": f"the verifier failed: {v.error}", "verdict": "unverified",
+                                  "severity": "none"}
+            if ruling["verdict"] != "contradiction":
+                ruling["severity"] = "none"
+            return {"step": s["step"], **c, **ruling}
+
+        checked = await asyncio.gather(*(verify(n, c) for n, c in enumerate(reply.parsed["conflicts"], 1)))
+        return reply.parsed, list(checked), ""
+
+
+def _open(config: AuditConfig, name: str, manifest: dict, transport: Transport | None) -> tuple:
+    folder = new_run_dir(name)
     recorder = Recorder(folder)
     ledgers = [Ledger(folder / "budget.jsonl", config.budget_usd, note=folder.name)]
     if config.ledger:
         ledgers.append(Ledger(ledger_path(config.ledger)))
-    recorder.manifest({"id": folder.name, "kind": "audit", "created": now(), "config": config.model_dump(mode="json"),
-                       "runs": [run.name], "plants": [p.model_dump() for p in plants], "plant_file": plant_file,
+    recorder.manifest({"id": folder.name, "created": now(), "config": config.model_dump(mode="json"), **manifest,
                        "code": code_state(folder), "environment": environment()})
     client = Client(roles=config.roles, prices=config.prices, budget=Budget(ledgers), recorder=recorder,
                     transport=transport)
-    auditor = (PROMPTS / "auditor.md").read_text(encoding="utf-8").strip()
-    verifier = (PROMPTS / "verifier.md").read_text(encoding="utf-8").strip()
-    recorder.transcript(f"# Audit of {run.name}\n\n{config.about.strip()}\n\n`{folder.name}`"
-                        + (f" · {len(plants)} plant(s) from `{plant_file}`" if plants else "") + "\n")
+    return folder, recorder, client
 
+
+def _stopped(exc: BaseException, recorder: Recorder) -> str:
+    if isinstance(exc, Halt):
+        recorder.event("halt", why=str(exc))
+        return f"halted: {exc}"
+    if isinstance(exc, KeyboardInterrupt):
+        recorder.event("halt", why="interrupted")
+        return "interrupted"
+    recorder.event("error", type=type(exc).__name__, message=str(exc), traceback=traceback.format_exc())
+    return f"error: {type(exc).__name__}: {exc}"
+
+
+async def audit(config: AuditConfig, run: Path, *, steps: int | None = None, transport: Transport | None = None,
+                quiet: bool = False) -> Path:
+    """Read a run from its first step to its last (or `steps`)."""
+    story = [s for s in steps_of(run) if not steps or s["step"] <= steps]
+    folder, recorder, client = _open(config, f"audit-{config.name}", {"kind": "audit", "runs": [run.name]},
+                                     transport)
+    reader = Reader(config, client, story)
+    recorder.transcript(f"# Audit of {run.name}\n\n{config.about.strip()}\n\n`{folder.name}`\n")
     ledger: list[dict] = []
     clock, conflicts, stop, last = "(not yet read)", [], "done", 0
     try:
         for i, s in enumerate(story):
             recorder.step = s["step"]
-            recent = "\n".join(render(x) for x in story[max(0, i - config.context_steps):i]) or "(none)"
-            user = (f"## Ledger\n{ledger_text(ledger, s['step'])}\n\n## Clock\n{clock}\n\n"
-                    f"## Recent steps\n{recent}\n\n## New step\n{render(s)}\n"
-                    "Read the new step and return one JSON object.")
-            reply = await client.call("auditor", [{"role": "system", "content": auditor},
-                                                  {"role": "user", "content": user}], Reading)
-            if reply.parsed is None:
-                recorder.event("audit_failed", why=reply.error)
-                recorder.transcript(f"\n## Step {s['step']}\n\nThe auditor failed: {reply.error}\n")
-                last = s["step"]
+            reading, checked, error = await reader.read(i, ledger, clock)
+            last = s["step"]
+            if reading is None:
+                recorder.event("audit_failed", why=error)
+                recorder.transcript(f"\n## Step {s['step']}\n\nThe auditor failed: {error}\n")
                 continue
-            reading = reply.parsed
             clock = reading["clock"]
-            by_id = {e["id"]: e for e in ledger}
-
-            async def verify(n: int, c: dict) -> dict:
-                cited = [by_id[x] for x in c["entries"] if x in by_id]
-                at = {e["step"] for e in cited} | set(c["steps"])
-                text = (f"## The story\n{_story(story, s['step'], at, config.max_story_chars)}\n\n"
-                        f"## The flag, at step {s['step']}\nKind: {c['kind']}\nQuoted: \"{c['quote']}\"\n"
-                        f"Auditor's reason: {c['why']}\n"
-                        f"Ledger entries cited:\n{chr(10).join(_history(e) for e in cited) or '(none)'}\n"
-                        f"Earlier steps cited: {', '.join(map(str, c['steps'])) or '(none)'}\n\n"
-                        "Rule on the flag and return one JSON object.")
-                v = await client.call("verifier", [{"role": "system", "content": verifier},
-                                                   {"role": "user", "content": text}], Verdict, key=f"c{n}")
-                ruling = v.parsed or {"reasoning": f"the verifier failed: {v.error}", "verdict": "unverified",
-                                      "severity": "none"}
-                if ruling["verdict"] != "contradiction":
-                    ruling["severity"] = "none"
-                return {"step": s["step"], **c, **ruling}
-
-            checked = await asyncio.gather(*(verify(n, c) for n, c in enumerate(reading["conflicts"], 1)))
             conflicts.extend(checked)
             problems = apply(ledger, reading, s["step"])
             recorder.event("read", clock=clock, conflicts=len(checked),
@@ -316,23 +348,69 @@ async def audit(config: AuditConfig, run: Path, *, plants: list[Plant] = (), pla
                            entries=len(reading["entries"]), changes=len(reading["changes"]), problems=problems)
             recorder.state(s["step"], {"clock": clock, "ledger": ledger})
             recorder.transcript(_report_step(s["step"], clock, checked))
-            last = s["step"]
             if not quiet:
                 print(f"step {s['step']}: {len(checked)} flag(s), "
                       f"{sum(t['usd'] for t in client.totals.values()):.4f} USD", flush=True)
-    except Halt as exc:
-        stop = f"halted: {exc}"
-        recorder.event("halt", why=str(exc))
-    except KeyboardInterrupt:
-        stop = "interrupted"
-        recorder.event("halt", why=stop)
-    except Exception as exc:
-        stop = f"error: {type(exc).__name__}: {exc}"
-        recorder.event("error", type=type(exc).__name__, message=str(exc), traceback=traceback.format_exc())
+    except BaseException as exc:
+        stop = _stopped(exc, recorder)
+        if not isinstance(exc, (Exception, Halt, KeyboardInterrupt)):
+            raise
     finally:
-        _finish(recorder, folder, run, config, conflicts, plants, last, stop, client)
+        _finish(recorder, folder, run, conflicts, last, stop, client)
     if not quiet:
         print(folder)
+    return folder
+
+
+async def probe(config: AuditConfig, base: Path, plants: list[Plant], *, plant_file: str = "",
+                transport: Transport | None = None, quiet: bool = False) -> Path:
+    """Recall on plants. Each plant is read on its own: the ledger and clock
+    are taken from the unplanted audit `base` as they stood before the
+    plant's step, and only that step is read, with the plant put in. So no
+    plant disturbs another's ledger, and a long run costs one reading per
+    plant. A flag the unplanted reading of the same step also raised (same
+    quote) is not the plant's."""
+    manifest = json.loads((base / "run.json").read_text())
+    run = find_run(manifest["runs"][0])
+    states = {r["step"]: r["state"] for r in read_jsonl(base / "states.jsonl")}
+    before = json.loads((base / "summary.json").read_text())["conflicts"]
+    folder, recorder, client = _open(config, f"probe-{config.name}",
+                                     {"kind": "probe", "runs": [run.name], "base": base.name,
+                                      "plants": [p.model_dump() for p in plants], "plant_file": plant_file},
+                                     transport)
+    recorder.transcript(f"# Plants in {run.name}\n\n`{folder.name}` · ledger from `{base.name}`\n")
+    results, stop = [], "done"
+    try:
+        for j, p in enumerate(plants, 1):
+            story = steps_of(run, [p])
+            i = next(n for n, s in enumerate(story) if s["step"] == p.step)
+            prior = max((t for t in states if t < p.step), default=None)
+            ledger = json.loads(json.dumps(states[prior]["ledger"])) if prior else []
+            clock = states[prior]["clock"] if prior else "(not yet read)"
+            recorder.step = p.step
+            reading, checked, error = await Reader(config, client, story).read(i, ledger, clock, key=f"p{j}")
+            old = {" ".join(c["quote"].lower().split()) for c in before if c["step"] == p.step}
+            new = [c for c in checked if " ".join(c["quote"].lower().split()) not in old]
+            result = plant_found(p, new) if reading is not None else f"auditor failed: {error}"
+            results.append({**p.model_dump(), "result": result, "flags": new})
+            recorder.transcript(f"\n## Plant {j}, step {p.step}: {result}\n\n{p.find!r} → {p.replace!r}"
+                                f" ({p.contradicts})\n" + _report_step(p.step, reading and reading["clock"] or "", new))
+    except BaseException as exc:
+        stop = _stopped(exc, recorder)
+        if not isinstance(exc, (Exception, Halt, KeyboardInterrupt)):
+            raise
+    finally:
+        counts = {r: sum(1 for x in results if x["result"] == r and not x["control"])
+                  for r in ("found", "flagged", "missed")}
+        counts["controls confirmed"] = sum(1 for x in results if x["control"] and any(
+            f["verdict"] == "contradiction" for f in x["flags"]))
+        counts["controls"] = sum(1 for x in results if x["control"])
+        recorder.summary({"id": folder.name, "kind": "probe", "run": run.name, "base": base.name, "stop": stop,
+                          "recall": counts, "plants": results,
+                          "usd": round(sum(t["usd"] for t in client.totals.values()), 6), "roles": client.totals})
+        recorder.transcript(f"\n## Summary\n\nStopped: {stop}. {counts} of {len(plants)} plant(s).\n")
+    if not quiet:
+        print(f"{counts}\n{folder}")
     return folder
 
 
@@ -345,7 +423,7 @@ def _report_step(step: int, clock: str, checked: list[dict]) -> str:
     return out
 
 
-def _finish(recorder, folder, run, config, conflicts, plants, last, stop, client) -> None:
+def _finish(recorder, folder, run, conflicts, last, stop, client) -> None:
     confirmed = [c for c in conflicts if c["verdict"] == "contradiction"]
     summary = {
         "id": folder.name, "kind": "audit", "run": run.name, "stop": stop, "steps": last,
@@ -356,7 +434,6 @@ def _finish(recorder, folder, run, config, conflicts, plants, last, stop, client
                   for v in ("contradiction", "explained", "misread", "unverified")},
         "contradictions": {"by kind": {k: sum(1 for c in confirmed if c["kind"] == k) for k in KINDS},
                            "by severity": {s: sum(1 for c in confirmed if c["severity"] == s) for s in SEVERITY}},
-        "plants": [{**p.model_dump(), "result": plant_found(p, conflicts)} for p in plants] or None,
         "conflicts": conflicts,
         "usd": round(sum(t["usd"] for t in client.totals.values()), 6), "roles": client.totals,
     }
@@ -364,8 +441,6 @@ def _finish(recorder, folder, run, config, conflicts, plants, last, stop, client
     lines = [f"\n## Summary\n\nStopped: {stop}; {last} step(s) read.\n",
              f"First confirmed contradiction: {summary['first contradiction']}\n",
              f"Flags: {summary['flags']}\n", f"Contradictions: {summary['contradictions']}\n"]
-    if summary["plants"]:
-        lines.append("Plants: " + ", ".join(f"step {p['step']}: {p['result']}" for p in summary["plants"]) + "\n")
     recorder.transcript("\n".join(lines))
 
 

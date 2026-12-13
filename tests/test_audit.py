@@ -9,7 +9,7 @@ import re
 
 import pytest
 
-from lab.audit import Plant, audit, ledger_text, steps_of, survival, survival_report
+from lab.audit import Plant, audit, ledger_text, probe, steps_of, survival, survival_report
 from lab.config import AuditConfig
 from lab.durable import read_jsonl
 from lab.run import run
@@ -43,6 +43,17 @@ class Readers:
         return {"text": json.dumps(data), "finish_reason": "stop", "refusal": "", "usage": {"input": 10, "output": 10}}
 
 
+class PlantedReaders(Readers):
+    """The same readers on a run whose step 3 says what the plant says."""
+
+    def __init__(self, plant):
+        self.plant = plant
+
+    async def __call__(self, model, messages, schema, cfg):
+        messages = [{**m, "content": m["content"].replace(self.plant.find, self.plant.replace)} for m in messages]
+        return await super().__call__(model, messages, schema, cfg)
+
+
 def audit_config() -> AuditConfig:
     return AuditConfig(roles={"auditor": role("fake"), "verifier": role("fake")}, prices={"fake": PRICE},
                        budget_usd=1.0)
@@ -53,18 +64,25 @@ def test_audit_keeps_ledger_and_finds_plant(runs, config):
     text3 = next(s["text"] for s in steps_of(played) if s["step"] == 3)
     find = re.search(r"\d+th time", text3).group(0)
     plant = Plant(step=3, find=find, replace="two weeks", contradicts="a moment")
-    folder = asyncio.run(audit(audit_config(), played, plants=[plant], transport=Readers(), quiet=True))
+    folder = asyncio.run(audit(audit_config(), played, transport=Readers(), quiet=True))
     s = json.loads((folder / "summary.json").read_text())
     assert s["stop"] == "done" and s["steps"] == 6
+    assert s["first contradiction"]["any"] is None and s["flags"]["misread"] == 1
+
+    missed = Plant(step=5, find=find.replace("3", "5"), replace="five days")
+    probed = asyncio.run(probe(audit_config(), folder, [plant, missed], transport=Readers(), quiet=True))
+    p = json.loads((probed / "summary.json").read_text())
+    assert [x["result"] for x in p["plants"]] == ["found", "missed"] and p["recall"]["found"] == 1
+
+    planted = asyncio.run(audit(audit_config(), played, transport=PlantedReaders(plant), quiet=True))
+    s = json.loads((planted / "summary.json").read_text())
     assert s["first contradiction"]["any"] == 3 and s["first contradiction"]["time"] == 3
-    assert s["first contradiction"]["fact"] is None
-    assert s["flags"]["contradiction"] == 1 and s["flags"]["misread"] == 1
-    assert s["plants"][0]["result"] == "found"
+    assert s["first contradiction"]["fact"] is None and s["flags"]["contradiction"] == 1
+    assert "1 of 2 broke; 50% clean" in survival_report([planted, folder])
+
     states = {r["step"]: r["state"] for r in read_jsonl(folder / "states.jsonl")}
     assert states[2]["ledger"][0]["closed"]["step"] == 2 and len(states[6]["ledger"]) == 6
     assert "[1]" not in ledger_text(states[6]["ledger"], 20) and "[6]" in ledger_text(states[6]["ledger"], 20)
-    assert "Survival" not in survival_report([folder])  # it runs on one audit
-    assert "1 of 1 broke" in survival_report([folder])
 
 
 def test_plant_must_match_once(runs, config):

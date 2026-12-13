@@ -1,4 +1,4 @@
-# An audit config: `python -m lab audit <copy> RUN [--plant PLANTS]`. Fill
+# An audit config: `python -m lab audit <copy> RUN`, `python -m lab probe <copy> AUDIT PLANTS`. Fill
 # in every <...>; see lab/audit.py for what an audit is and is not.
 
 name: <short name>
@@ -26,7 +26,7 @@ prices:
 budget_usd: <the most this audit may spend>
 # ledger: <a shared ledger's name>
 
-# A plant file (--plant), for measuring recall: each phrase must occur once
+# A plant file (for probe), to measure recall: each phrase must occur once
 # in its step's text.
 #
 # plants:

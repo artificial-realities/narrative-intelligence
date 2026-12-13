@@ -8,7 +8,8 @@
     show RUN [--call N | --state STEP | --events]
     check RUN                         deterministic checks (free)
     judge CONFIG RUN_A RUN_B          a model compares two runs, both orders (paid)
-    audit CONFIG RUN [--plant FILE]   continuity: a ledger, contradictions flagged and checked (paid)
+    audit CONFIG RUN [--steps N]      continuity: a ledger, contradictions flagged and checked (paid)
+    probe CONFIG AUDIT PLANTS         the audit's recall on contradictions planted in its run (paid)
     survival AUDIT...                 steps to the first contradiction, pooled (free)
     budget NAME [--cap USD]           a shared ledger: make it, or see what is left
 """
@@ -130,8 +131,11 @@ def main() -> None:
     s = sub.add_parser("audit", help="a continuity audit of a run")
     s.add_argument("config")
     s.add_argument("run")
-    s.add_argument("--plant", help="a plant file: contradictions put into the run first, to measure recall")
     s.add_argument("--steps", type=int, help="audit only the first N steps")
+    s = sub.add_parser("probe", help="an audit's recall on planted contradictions")
+    s.add_argument("config")
+    s.add_argument("audit", help="an unplanted audit of the run the plants go into")
+    s.add_argument("plants", help="a plant file (see lab/audit.example.yaml)")
     s = sub.add_parser("survival", help="steps to the first confirmed contradiction, over audits")
     s.add_argument("audits", nargs="+")
     s.add_argument("--kind", choices=["fact", "state", "time", "commitment", "knowledge"])
@@ -177,11 +181,14 @@ def main() -> None:
 
         asyncio.run(judge(cfg.load(a.config, cfg.JudgeConfig), find_run(a.run_a), find_run(a.run_b)))
     elif a.command == "audit":
-        from lab.audit import audit, load_plants
+        from lab.audit import audit
 
-        plants = load_plants(a.plant) if a.plant else []
-        asyncio.run(audit(cfg.load(a.config, cfg.AuditConfig), find_run(a.run), plants=plants,
-                          plant_file=a.plant or "", steps=a.steps))
+        asyncio.run(audit(cfg.load(a.config, cfg.AuditConfig), find_run(a.run), steps=a.steps))
+    elif a.command == "probe":
+        from lab.audit import load_plants, probe
+
+        asyncio.run(probe(cfg.load(a.config, cfg.AuditConfig), find_run(a.audit), load_plants(a.plants),
+                          plant_file=a.plants))
     elif a.command == "survival":
         from lab.audit import survival_report
 
