@@ -8,6 +8,8 @@
     show RUN [--call N | --state STEP | --events]
     check RUN                         deterministic checks (free)
     judge CONFIG RUN_A RUN_B          a model compares two runs, both orders (paid)
+    audit CONFIG RUN [--plant FILE]   continuity: a ledger, contradictions flagged and checked (paid)
+    survival AUDIT...                 steps to the first contradiction, pooled (free)
     budget NAME [--cap USD]           a shared ledger: make it, or see what is left
 """
 
@@ -125,6 +127,16 @@ def main() -> None:
     s.add_argument("config")
     s.add_argument("run_a")
     s.add_argument("run_b")
+    s = sub.add_parser("audit", help="a continuity audit of a run")
+    s.add_argument("config")
+    s.add_argument("run")
+    s.add_argument("--plant", help="a plant file: contradictions put into the run first, to measure recall")
+    s.add_argument("--steps", type=int, help="audit only the first N steps")
+    s = sub.add_parser("survival", help="steps to the first confirmed contradiction, over audits")
+    s.add_argument("audits", nargs="+")
+    s.add_argument("--kind", choices=["fact", "state", "time", "commitment", "knowledge"])
+    s.add_argument("--severity", choices=["subtle", "noticeable", "glaring"], default="subtle",
+                   help="count only contradictions at least this severe")
     s = sub.add_parser("budget", help="a shared ledger")
     s.add_argument("name")
     s.add_argument("--cap", type=float, help="make it with this cap, in USD")
@@ -164,6 +176,16 @@ def main() -> None:
         from lab.judge import judge
 
         asyncio.run(judge(cfg.load(a.config, cfg.JudgeConfig), find_run(a.run_a), find_run(a.run_b)))
+    elif a.command == "audit":
+        from lab.audit import audit, load_plants
+
+        plants = load_plants(a.plant) if a.plant else []
+        asyncio.run(audit(cfg.load(a.config, cfg.AuditConfig), find_run(a.run), plants=plants,
+                          plant_file=a.plant or "", steps=a.steps))
+    elif a.command == "survival":
+        from lab.audit import survival_report
+
+        print(survival_report([find_run(x) for x in a.audits], kind=a.kind, severity=a.severity))
     elif a.command == "budget":
         budget(a.name, a.cap)
 

@@ -112,6 +112,24 @@ class JudgeConfig(Paid):
         return self
 
 
+class AuditConfig(Paid):
+    """A continuity audit (`lab/audit.py`): roles `auditor` and `verifier`."""
+
+    name: str = "audit"
+    about: str = ""
+    # How many steps before the new one the auditor reads as they were shown.
+    context_steps: int = Field(default=2, ge=0)
+    # The most characters of the story the verifier reads (cited and latest steps kept).
+    max_story_chars: int = Field(default=120000, gt=0)
+
+    @model_validator(mode="after")
+    def _readers(self):
+        missing = {"auditor", "verifier"} - set(self.roles)
+        if missing:
+            raise ValueError(f"an audit config needs models for the roles {sorted(missing)}")
+        return self
+
+
 def load(path: Path | str, kind: type[BaseModel]) -> Any:
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     try:

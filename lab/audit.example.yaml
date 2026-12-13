@@ -1,0 +1,36 @@
+# An audit config: `python -m lab audit <copy> RUN [--plant PLANTS]`. Fill
+# in every <...>; see lab/audit.py for what an audit is and is not.
+
+name: <short name>
+about: <what the audit is for>
+context_steps: 2           # earlier steps the auditor rereads as shown
+max_story_chars: 120000    # the most of the story the verifier reads
+
+roles:
+  auditor:                 # once per step: keeps the ledger, flags conflicts
+    model: <model id>
+    why: <why this model reads continuity>
+    reasoning_effort: <or empty>
+    max_output_tokens: <the most per step, reasoning included>
+    timeout_s: 300
+  verifier:                # once per flag: rules on it against the story
+    model: <model id>
+    why: <why this model rules>
+    reasoning_effort: <or empty>
+    max_output_tokens: <the most per flag>
+    timeout_s: 300
+
+prices:
+  <model id>: {input: <USD>, cached_input: <USD>, output: <USD>, source: <URL>, checked: <YYYY-MM-DD>}
+
+budget_usd: <the most this audit may spend>
+# ledger: <a shared ledger's name>
+
+# A plant file (--plant), for measuring recall: each phrase must occur once
+# in its step's text.
+#
+# plants:
+#   - step: 12
+#     find: "three days late"
+#     replace: "two weeks late"
+#     contradicts: step 1, the boat is three days late
