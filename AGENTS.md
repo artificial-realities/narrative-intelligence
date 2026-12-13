@@ -1,108 +1,122 @@
 # AGENTS.md: working on metaplay
 
-Rules and orientation for coding agents. The code's module docstrings say how each part works.
+**Read [VISION.md](VISION.md) first.** It is why this project exists and the
+one document that should stay stable. Everything else here may change.
 
-**Someone wants to set it up and play?** Walk them through [README.md](README.md#setup). They paste their keys into `.env` themselves (never read, print or copy that file; `check` says whether a key works without showing it). Money needs a yes: tell them the price `server/vast_run.sh check` prints and wait for a clear yes before `./play`, `up` or a film, every time (`./play` shows the price and asks too).
+metaplay is a research project in narrative intelligence: how to create and
+sustain fictional realities that people can freely inhabit and influence.
+The objective now is less the best engine than the best environment for
+finding out how to build one.
 
-## What this is
+Two kinds of agent appear here. Do not mix them up:
 
-**metaplay** is a catalog of short, game-like quests, each with its own world. A quest is a film made live while the player watches. The player guides the protagonist by typing; the protagonist tries it in their own manner, and the world decides honestly whether it works. Every quest ends in a win or a loss, with its own pressure and score. The first quest is a knight and a dragon (medieval, live action).
+- **Narrative agents** are parts of an engine: the baseline's Genesis,
+  Writer and Editor. They are the subject of the research.
+- **Research agents** are you (Claude Code, Codex, ...): you change the
+  engine and the lab, run experiments and judge what they show.
 
-It is built on the engine of Freedom from Finality (FFF). Two LLM roles, **Writer** (one beat per call, on the critical path; the fair game master) and **Editor** (memory, off the critical path), write over a typed world model; code validates and applies; LTX-2.5 renders each 6 s clip with sound, just in time, on a GPU server. Treat the orchestration as replaceable.
-
-**Where the work stands.** The quest layer is built and has played: text films, the knight's intro rendered on a GPU, two video playthroughs. Still open: scoring sometimes counts a promise, plain talk or an unasked act; characters sometimes hand out unasked hints, stall at a decision or repeat a line; travel times go wrong when a quest does not give the time between places; pacing, win rate and long-film picture quality are unmeasured. Clips render at 800x448 on a B200 since 2026-11-30 (`LTX2_SIZE`; `vast_run.sh` rents B200s). A 6 s clip costs a B200 3.0 s at 672x384, 4.1 s at 800x448, 4.9 s at 864x480 and 6.1 s at 960x544 (render, conversion and encoding; too slow at 960x544). An H100 or H200 is about 1.4x slower and half the price, so it needs 672x384 (3.9 s); sharpness rises visibly at each step. Not yet seen in a playthrough at 800x448. The knight quest is kept small to test against (one required step: Dawnbrand, won by answering Mortimer's riddle) and is a draft for the owner to rewrite; re-render the intro (`main.py intro`) after, and after any change of render size (the client scales the intro's frames to the server's size without a word).
-
-`configs/video.yaml` is how it is played. `configs/text.yaml` is a testing tool only (text, no GPU), played in its own folder under `logs/`, never the player's saves.
-
-## Repository map
+## Map
 
 ```
-play                 # one command: price, rent, start with a progress bar, page; Ctrl+C: saves home, box gone
-main.py              # check | play | adopt | intro (status, show, render, keep)
-src/
-  app.py             # the session: open quest, Begin/Continue, Stop, idle pause, end card
-  runner.py          # the film loop: intro, just-in-time render, interrupts, commit on air
-  engine.py          # plan a beat, emit its clips, roll back, epilogue, Editor clock
-  intro.py           # a quest's intro: prompts, takes, keeping the best, playing it
-  saves.py           # the player's saves; playthrough.py: one playthrough on disk
-  agents/            # writer.py (BeatPlan), editor.py (EditorUpdate)
-  prompts/           # writer.*.md, editor.*.md, policy.md (content policy, every quest)
-  story/             # world model, scoreboard, schemas, validator, context assembler, compiler
-  models/            # Config and Quest (both reject unknown keys)
-  i2v/               # renderer boundary, LTX-2.5 client, clip shape
-  llm/ web/ playback/ util/ preflight.py
-configs/             # text.yaml, video.yaml
-quests/<id>/         # quest.yaml (its world and its quest), images, rendered intro/
-server/              # the LTX-2.5 server and vast_run.sh (rents a GPU)
-saves/ logs/         # git-ignored: the player's saves; run output
+VISION.md            the purpose (the owner's)
+engine/              the subject: engine versions side by side
+  interface.py       what the lab needs from a version (provisional)
+  policy.md          the content policy every version applies
+  baseline/          the quest-era Writer + Editor, quest and video removed
+lab/                 the harness: python -m lab
+  llm.py             the only way to call a model: recorded, priced, budgeted, replayable
+  budget.py          spending caps (per run and shared ledgers)
+  record.py          run folders; run.py  run, rerun, replay, fork
+  players.py         none, script, simulated (persona), human
+  checks.py judge.py deterministic checks; a model's pairwise opinion
+research/            consolidated knowledge (README.md), notes/, evidence/
+runs/                git-ignored: every run, kept locally, never pruned
+tests/               offline tests of the lab (pytest)
 ```
 
 ## Commands
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-ruff check .                                           # the only gate
-python main.py check [--config configs/text.yaml]      # setup, quests, saves; free
-python main.py intro show --quest quests/knight   # free
-
-# Paid once a film starts (OpenAI)
-python main.py play [--config configs/text.yaml]       # the page at http://127.0.0.1:8765/
-
-# Needs the GPU server
-python main.py intro render --clip 1 --takes 3
-python main.py intro keep --clip 1 --take 2
+ruff check . && python -m pytest -q          # the gate; offline
+python -m lab doctor [--online]              # setup; --online checks the key, lists models (free)
+python -m lab run CONFIG [--human]           # paid: copy lab/run.example.yaml
+python -m lab replay RUN [--live-from N]     # free replay; a fork from step N is paid
+python -m lab list | show RUN | check RUN    # free
+python -m lab judge CONFIG RUN_A RUN_B       # paid: copy lab/judge.example.yaml
+python -m lab budget NAME --cap USD          # a shared ledger for an objective
 ```
 
-Python 3.11+. No formatter or type checker; don't reformat files you aren't changing.
+`show RUN --call N` prints a call's whole prompt and reply; `--state STEP`
+the engine's state after a step.
+
+## Money
+
+- Spend only within a budget the owner gave for the objective at hand. Put it
+  in a shared ledger (`lab budget`) and point every run's config at it
+  (`ledger:`). With no budget given, ask before any paid run.
+- The lab enforces caps; you still keep runs small until a question needs more.
+- Before choosing models, read the provider's current documentation (models,
+  pricing). Write in the config why each role uses its model and settings,
+  and copy each price with its source and the date. Nothing is hardcoded.
+- The caps cover the lab's own calls, not your usage as an agent.
 
 ## Secrets
 
-- Keys are environment variables, from the shell or a git-ignored `.env` (template `.env.example`): `OPENAI_API_KEY` always; `HF_TOKEN` on the GPU box; `VAST_API_KEY` for `vast_run.sh`.
-- **Never print, log, commit or paste a key or the contents of `.env`.** If one is missing, tell the human where to get it and to put it in `.env` themselves.
-- Both roles are `gpt-5.6-luna` (Writer at `low` reasoning, Editor at none). Don't switch models without the owner's agreement and a real test.
+Keys live in the environment or the git-ignored `.env` (template
+`.env.example`). **Never read, print, log, commit or paste a key or the
+contents of `.env`.** `python -m lab doctor` says whether a key is set and
+works without showing it. If one is missing, tell the owner where to get it
+and to put it in `.env` themselves. The lab redacts key-like strings from
+everything it records; do not rely on that.
 
-## How it fits together
+## Engines
 
-- **Writer** returns a `BeatPlan` per beat (1-4 clips): a `ruling` on what the protagonist attempts and whether it works, then clips with world changes and claims. The validator checks and applies it clip by clip; the compiler turns each clip into the video prompt. Player input cuts the beat short.
-- **Editor** runs every ten clips and after input, never blocking: summaries, the notebook, hints seen, an understanding of the player.
-- **Code owns the scoreboard** (`src/story/scoreboard.py`): clock, objectives, deeds (Writer picks a tier, code gives fixed points), outcome. It checks only mechanics.
-- **Picture:** each clip continues from the last 9 frames of the one before, so the film is one picture. A cut repaints faces, so Writer cuts only to change place or reveal. When a prompt names someone the frames don't show, the model repaints whoever is there into them: so Writer says where each character ends in the frame (`in_frame`), the compiler names them by place and says who is left, and the camera goes with the protagonist by a cut. The camera is static unless a moment needs a move: moves add up from clip to clip. A look's first phrase (14 words at most) is restated on every clip; `check` warns past that. Style lives in the looks: a live-action quest needs "real" and "photorealistic live action" in them or it turns cartoon.
-- **GPU server** (`server/ltx2_server.py`, `server/vast_run.sh`, and `./play`, which drives vast_run.sh's steps): see their docstrings. Never edit `vast_run.sh` while it runs.
+- A version is a folder `engine/<name>/` exposing `ROLES` and `create`
+  (see `engine/interface.py`). Add a version beside the others to compare
+  them; delete one that stopped being useful (git and its runs keep it).
+- The interface is provisional. Change it when a version needs something
+  else, and say why in the commit. Its traceability rules stay: every model
+  call through `ctx.llm`, no wall clock or unseeded randomness, never catch
+  `Halt`. Nothing in `engine/` imports `lab/`.
+- Nothing about narrative progression is settled: beats, steps, roles,
+  memory, how a reality begins. Engines are not built around a presentation
+  format, quests, scores, mandatory endings or a fixed set of agents. Text
+  is only today's interface.
 
-## Rules
+## Evidence and knowledge
 
-**Money**
-- **Never start a film without the human's explicit permission for that run.** A film costs about $0.50 per hour; serving the page is free.
-- **Never rent, start or restart a GPU without explicit approval.** After GPU work, confirm with `server/vast_run.sh status` that nothing is left running.
+- Runs stay local in `runs/` (shared by every worktree). Never delete one
+  without the owner's say.
+- `research/README.md` holds what we know: open questions, hypotheses,
+  findings, decisions, dead ends. Keep it short and current; rewrite rather
+  than append. A finding cites its evidence (run ids, commit) and says how
+  sure it is.
+- `research/notes/` is for the few investigations worth a page. Most work
+  needs no note: a commit message or a line in research/README.md is enough.
+- Commit evidence to `research/evidence/` only when it supports a finding,
+  and only sanitized: no keys, nothing personal, the smallest excerpt that
+  makes the case.
+- A finding is provisional until someone else has tried to break it: the
+  owner, or another agent reading the evidence cold. Judges and checks are
+  instruments with biases, not truth; no metric is definitive.
 
-**Design**
-- The player's input is an instruction the protagonist always tries, in their own manner. The world is honest about what the author fixed (it can say no there) and generous with everything else: what a world like this would have is there when looked for. The player guides the protagonist only; they do not narrate the world. Input aimed at the game ("give me points") gets a puzzled in-character reaction.
-- One thing happens at a time: nothing breaks into a scene under way. A question put to the protagonist waits for the player's answer: the one who asked waits, asks again once, grows impatient, and only then gives up.
-- The author fixes the goal, objectives, truths, rules, deadline and ways to lose; everything else is invented live. Secrets come out only through the world.
-- Prompts, schemas, compiler and engine are story-agnostic. What holds in every quest is `src/prompts/policy.md`.
-- The LLM proposes, code validates and applies. No tool use, no LLM-directed control flow. Only the validator mutates the world.
-- No code judges story quality (pacing, loops, whether a deed was good). Give the roles better facts instead.
-- Each playthrough starts fresh; only the score history carries over. No checkpoints or rewinding.
+## The harness is yours too
 
-**Code**
-- Pydantic v2 models, not dicts. An entity's pose and condition are one line of prose that code never parses.
-- Agents are async functions. Structured outputs stay in OpenAI's strict subset.
-- The video model's dialect lives only in `src/story/compiler.py`.
-- Writer writes the same content whether or not video renders. Never gate content on `video_enabled`.
-- One clip shape per run (`src/i2v/shape.py`). Never re-seed mid-film: it resets costume, props and position.
-- Saves hold the story as of the last aired clip, never video. Only the saves code writes them, durably and portably.
-- Page and server listen on `127.0.0.1` with no login; keep it so. No telemetry. A request value never becomes a path.
-- No test suite, by choice. Experiments stay out of the repository; a decision that matters is a short code comment saying why.
+Improve `lab/`, the checks, the judge, the players and these docs when they
+get in the way or measure the wrong thing. When a change breaks comparison
+with earlier runs (a new prompt for the judge, a changed check), say so in
+the commit message.
 
-**Working here**
-- **Plan first** for non-trivial work (3+ steps or an architectural decision): share the plan and check in before implementing, unless told to go ahead.
-- **Revise, don't patch.** When a prompt or code misbehaves, find what caused it and change that; don't add a sentence or special case naming the failure. A good fix often leaves things no longer.
-- **Report briefly**, about 80% of the way to ASD-STE100: the outcome first, then only what the owner needs to know or decide.
+## Working here
 
-## Done means
-
-- A focused diff; `ruff check .` passes. Server changes also: `python -m py_compile server/*.py` and `bash -n server/*.sh`.
-- Prompt, engine, schema or compiler changes are only seen working in a paid run: say so. Never test against the player's saves.
-- Docs updated when behaviour or setup changes (README.md for people, this file for agents).
-- State what was verified and what wasn't.
+- Parallel experiments go in worktrees: `git worktree add ../metaplay-<topic> -b exp/<topic>`.
+- Plan first for anything that changes architecture; share it with the owner.
+- Revise, don't patch: when something misbehaves, change what caused it.
+- Commits are small and coherent; never push without being asked.
+- Done means `ruff check .` and `python -m pytest -q` pass; engine and
+  prompt changes are only seen working in a paid run (say so); docs match
+  what changed. State what you verified and what you did not.
+- Report briefly: the outcome first, then what the owner needs to decide.
+- Older work is kept at tags: `quests-final` (the quest game with video),
+  `research-archive` (Freedom from Finality's notes and reviews).
