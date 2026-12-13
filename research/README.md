@@ -22,7 +22,12 @@ critical read), *dead end* (tried, failed, why).
   promises and time are what break.
 - **Agency.** Do characters need their own minds, or can one storyteller
   voice them all? The one large comparison found separate character agents
-  richer at a small cost in consistency (judge-measured).
+  richer at a small cost in consistency (judge-measured). Between the two
+  lies a shared mind for a group (a family, a faction, the background
+  cast), and a mix that gives close characters their own minds and runs
+  distant ones together, promoting them as they matter. The difference may
+  lie less in how many models than in what each one knows: a mind that
+  holds every character's secrets may be unable to keep them.
 - **Coherence over time.** What breaks first in a long run, and when? Others
   measure it as survival to the first contradiction: few runs anywhere
   survive 100 turns.
