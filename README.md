@@ -1,4 +1,4 @@
-# metaplay
+# narrative-intelligence
 
 A long-term research project in **narrative intelligence**: how an AI can
 create, sustain and evolve coherent, compelling fictional realities that

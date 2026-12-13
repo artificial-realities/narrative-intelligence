@@ -1,9 +1,9 @@
-# AGENTS.md: working on metaplay
+# AGENTS.md: working on narrative-intelligence
 
 **Read [VISION.md](VISION.md) first.** It is why this project exists and the
 one document that should stay stable. Everything else here may change.
 
-metaplay is a research project in narrative intelligence: how to create and
+This is a research project in narrative intelligence: how to create and
 sustain fictional realities that people can freely inhabit and influence.
 The objective now is less the best engine than the best environment for
 finding out how to build one.
@@ -110,7 +110,7 @@ the commit message.
 
 ## Working here
 
-- Parallel experiments go in worktrees: `git worktree add ../metaplay-<topic> -b exp/<topic>`.
+- Parallel experiments go in worktrees: `git worktree add ../narrative-intelligence-<topic> -b exp/<topic>`.
 - Plan first for anything that changes architecture; share it with the owner.
 - Revise, don't patch: when something misbehaves, change what caused it.
 - Commits are small and coherent; never push without being asked.

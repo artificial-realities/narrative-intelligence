@@ -1,4 +1,4 @@
-# Tool configuration only. metaplay runs from a checkout and is not
+# Tool configuration only. The project runs from a checkout and is not
 # packaged for installation.
 
 [tool.ruff]
