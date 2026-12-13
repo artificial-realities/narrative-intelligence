@@ -1,0 +1,172 @@
+"""The lab's command line: `python -m lab <command>`; `-h` on any command.
+
+    doctor [--online]                 setup; --online checks the key and lists models (free)
+    run CONFIG [--human] [--steps N]  a live run (paid)
+    rerun RUN                         a recorded run's config again, live (paid)
+    replay RUN [--live-from N]        replay with the current code (free); a fork from step N (paid)
+    list                              recorded runs, newest last
+    show RUN [--call N | --state STEP | --events]
+    check RUN                         deterministic checks (free)
+    judge CONFIG RUN_A RUN_B          a model compares two runs, both orders (paid)
+    budget NAME [--cap USD]           a shared ledger: make it, or see what is left
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+from lab import checks, config as cfg
+from lab.durable import read_jsonl
+from lab.record import REPO, find_run, message_text, runs_root
+
+
+def _run_config(run: Path) -> cfg.RunConfig:
+    return cfg.RunConfig(**json.loads((run / "run.json").read_text())["config"])
+
+
+def doctor(online: bool) -> None:
+    print(f"python {sys.version.split()[0]}; runs in {runs_root()}")
+    key = os.getenv("OPENAI_API_KEY", "").strip()
+    print("OPENAI_API_KEY: " + ("set" if key else "not set (put it in .env; see .env.example)"))
+    if online and key:
+        import openai
+
+        try:
+            models = sorted(m.id for m in openai.OpenAI(max_retries=0, timeout=30).models.list())
+        except openai.APIError as exc:
+            raise SystemExit(f"the key did not work: {type(exc).__name__}") from None
+        print(f"the key works; {len(models)} models available:\n  " + "\n  ".join(models))
+
+
+def show(run: Path, call: int | None, state: int | None, events: bool) -> None:
+    if call is not None:
+        rec = next((c for c in read_jsonl(run / "calls.jsonl") if c.get("n") == call), None)
+        if rec is None:
+            raise SystemExit(f"no call {call}")
+        for m in rec.pop("messages"):
+            print(f"──── {m['role']} ────\n{message_text(run, m)}\n")
+        reply = rec.pop("reply", {}) or {}
+        print(f"──── reply ────\n{reply.pop('text', '')}\n")
+        print(json.dumps({**rec, "reply": reply}, indent=2, ensure_ascii=False))
+    elif state is not None:
+        rec = next((s for s in read_jsonl(run / "states.jsonl") if s.get("step") == state), None)
+        if rec is None:
+            raise SystemExit(f"no state for step {state}")
+        print(json.dumps(rec["state"], indent=2, ensure_ascii=False))
+    elif events:
+        for e in read_jsonl(run / "events.jsonl"):
+            print(f"[{e['step']}] {e['kind']}: {json.dumps(e['data'], ensure_ascii=False)[:400]}")
+    else:
+        print((run / "transcript.md").read_text(encoding="utf-8"))
+        if (run / "summary.json").exists():
+            print(f"\n{(run / 'summary.json').read_text()}")
+
+
+def list_runs() -> None:
+    root = runs_root()
+    for d in sorted(p for p in root.glob("*") if (p / "run.json").exists()) if root.exists() else []:
+        manifest = json.loads((d / "run.json").read_text())
+        summary = json.loads((d / "summary.json").read_text()) if (d / "summary.json").exists() else {}
+        commit = ((manifest.get("code") or {}).get("commit") or "")[:8]
+        dirty = "+" if (manifest.get("code") or {}).get("dirty") else ""
+        usd = summary.get("usd")
+        print(f"{d.name}  {manifest.get('kind', 'run'):6} {commit}{dirty:1} "
+              f"{summary.get('steps', '?'):>3} steps  {f'${usd:.3f}' if usd is not None else '   ?':>7}  "
+              f"{(summary.get('stop') or 'no summary')[:60]}")
+
+
+def budget(name: str, cap: float | None) -> None:
+    from lab.budget import Ledger
+    from lab.run import ledger_path
+
+    path = ledger_path(name)
+    if not path.exists() and cap is None:
+        raise SystemExit(f"no ledger {name!r}; make one with --cap USD")
+    if path.exists() and cap is not None:
+        raise SystemExit(f"ledger {name!r} exists, with its own cap; a ledger's cap is never changed")
+    print(json.dumps({"ledger": str(path), **Ledger(path, cap, note=name).status()}, indent=2))
+
+
+def main() -> None:
+    load_dotenv(REPO / ".env")
+    p = argparse.ArgumentParser(prog="python -m lab", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="command", required=True)
+    s = sub.add_parser("doctor", help="check the setup")
+    s.add_argument("--online", action="store_true", help="check the key works and list the models it can use")
+    s = sub.add_parser("run", help="a live run")
+    s.add_argument("config")
+    s.add_argument("--human", action="store_true", help="play it yourself at the terminal")
+    s.add_argument("--steps", type=int, help="override the config's steps")
+    s = sub.add_parser("rerun", help="a recorded run's config again, with new calls")
+    s.add_argument("run")
+    s = sub.add_parser("replay", help="replay a run with the current code; with --live-from, a fork")
+    s.add_argument("run")
+    s.add_argument("--live-from", type=int, help="call live from this step on (a fork)")
+    s.add_argument("--steps", type=int, help="how many steps in all (a fork can go past the recording)")
+    s.add_argument("--human", action="store_true", help="play the fork yourself")
+    sub.add_parser("list", help="recorded runs")
+    s = sub.add_parser("show", help="a run's transcript, or one call, state or its events")
+    s.add_argument("run")
+    g = s.add_mutually_exclusive_group()
+    g.add_argument("--call", type=int, help="a call by its number: the whole prompt and reply")
+    g.add_argument("--state", type=int, help="the engine's state after a step")
+    g.add_argument("--events", action="store_true")
+    s = sub.add_parser("check", help="deterministic checks of a run")
+    s.add_argument("run")
+    s = sub.add_parser("judge", help="a model compares two runs")
+    s.add_argument("config")
+    s.add_argument("run_a")
+    s.add_argument("run_b")
+    s = sub.add_parser("budget", help="a shared ledger")
+    s.add_argument("name")
+    s.add_argument("--cap", type=float, help="make it with this cap, in USD")
+    a = p.parse_args()
+
+    if a.command == "doctor":
+        doctor(a.online)
+    elif a.command == "run":
+        from lab.run import run
+
+        c = cfg.load(a.config, cfg.RunConfig)
+        if a.steps:
+            c.steps = a.steps
+        asyncio.run(run(c, human=a.human))
+    elif a.command == "rerun":
+        from lab.run import run
+
+        src = find_run(a.run)
+        asyncio.run(run(_run_config(src), kind="rerun", parent=src))
+    elif a.command == "replay":
+        from lab.run import run
+
+        src = find_run(a.run)
+        c = _run_config(src)
+        if a.steps:
+            c.steps = a.steps
+        asyncio.run(run(c, kind="fork" if a.live_from else "replay", parent=src, live_from=a.live_from,
+                        human=a.human))
+    elif a.command == "list":
+        list_runs()
+    elif a.command == "show":
+        show(find_run(a.run), a.call, a.state, a.events)
+    elif a.command == "check":
+        run_dir = find_run(a.run)
+        print(json.dumps(checks.check(run_dir), indent=2, ensure_ascii=False))
+    elif a.command == "judge":
+        from lab.judge import judge
+
+        asyncio.run(judge(cfg.load(a.config, cfg.JudgeConfig), find_run(a.run_a), find_run(a.run_b)))
+    elif a.command == "budget":
+        budget(a.name, a.cap)
+
+
+if __name__ == "__main__":
+    main()

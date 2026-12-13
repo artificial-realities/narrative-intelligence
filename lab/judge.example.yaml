@@ -1,0 +1,21 @@
+# A judge config: `python -m lab judge <copy> RUN_A RUN_B`. Fill in every
+# <...>; see lab/judge.py for what a judge is and is not.
+
+name: <short name>
+about: <what the comparison is for>
+questions:
+  - <a question about the two stories, answerable from the transcripts>
+max_chars: 60000
+
+roles:
+  judge:
+    model: <model id>
+    why: <why this model judges>
+    reasoning_effort: <or empty>
+    max_output_tokens: <the most the judge may use, reasoning included>
+    timeout_s: 300
+
+prices:
+  <model id>: {input: <USD>, cached_input: <USD>, output: <USD>, source: <URL>, checked: <YYYY-MM-DD>}
+
+budget_usd: <the most this comparison may spend>

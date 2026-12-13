@@ -1,0 +1,64 @@
+"""A replay with the same code reproduces the run exactly; a fork goes
+live where it is told; a changed prompt shows where it diverged."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+
+from lab.durable import read_jsonl
+from lab.run import run
+
+from conftest import FakeTransport
+
+
+def outputs(folder):
+    return [e["data"]["text"] for e in read_jsonl(folder / "events.jsonl") if e["kind"] == "output"]
+
+
+def states(folder):
+    return [s["state"] for s in read_jsonl(folder / "states.jsonl")]
+
+
+def summary(folder):
+    return json.loads((folder / "summary.json").read_text())
+
+
+def test_replay_reproduces_and_fork_goes_live(runs, config):
+    c = config()
+    live = asyncio.run(run(c, transport=FakeTransport(), quiet=True))
+    s = summary(live)
+    assert s["stop"] == "done" and s["steps"] == 6 and s["usd"] > 0
+    assert any(e["kind"] == "input" for e in read_jsonl(live / "events.jsonl"))
+    assert {k.split("/")[1] for k in (c["key"] for c in read_jsonl(live / "calls.jsonl"))} == \
+        {"genesis", "writer", "editor", "player"}
+
+    never = FakeTransport()
+    replay = asyncio.run(run(c, kind="replay", parent=live, transport=never, quiet=True))
+    assert never.calls == []
+    assert outputs(replay) == outputs(live) and states(replay) == states(live)
+    assert summary(replay)["divergence"] is None and summary(replay)["usd"] == 0
+
+    fresh = FakeTransport()
+    fork = asyncio.run(run(c, kind="fork", parent=live, live_from=4, transport=fresh, quiet=True))
+    calls = read_jsonl(fork / "calls.jsonl")
+    assert all("replayed_from" in x for x in calls if x["step"] < 4)
+    assert all("replayed_from" not in x for x in calls if x["step"] >= 4) and fresh.calls
+    assert outputs(fork)[:3] == outputs(live)[:3]
+
+
+def test_changed_prompt_shows_divergence(runs, config, monkeypatch):
+    c = config(player={"kind": "script", "script": {2: "ask Bo about the fog"}})
+    live = asyncio.run(run(c, transport=FakeTransport(), quiet=True))
+    import engine.baseline.writer as writer
+    original = writer.prompt
+    monkeypatch.setattr(writer, "prompt", lambda name, **v: original(name, **v) + ("\nChanged." if v.get("step") == 3 else ""))
+    replay = asyncio.run(run(c, kind="replay", parent=live, transport=FakeTransport(), quiet=True))
+    d = summary(replay)["divergence"]
+    assert d is not None and d["key"] == "3/writer/1"
+
+
+def test_replay_stops_when_the_recording_runs_out(runs, config):
+    live = asyncio.run(run(config(steps=3), transport=FakeTransport(), quiet=True))
+    longer = asyncio.run(run(config(steps=5), kind="replay", parent=live, transport=FakeTransport(), quiet=True))
+    assert summary(longer)["stop"].startswith("halted") and summary(longer)["steps"] == 3

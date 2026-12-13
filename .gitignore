@@ -22,17 +22,17 @@ ENV/
 .env.*
 !.env.example
 
-# The player's saves: personal data, never committed (saves.previous and
-# .incoming are their copies during a swap), and FFF's story and adventure
-# folders, if an old checkout left them
+# Research runs: local by default, never pruned (lab/record.py). Selected,
+# sanitized evidence is committed under research/evidence/ instead.
+/runs/
+
+# Local data from the quest era (saves, film logs), kept out of git
 /saves/
 /saves.*/
 /story/
 /story.*/
 /adventure/
 /adventure.*/
-
-# Run output: each film's transcript, timing log and raw model outputs, the test story
 logs/
 *.log
 

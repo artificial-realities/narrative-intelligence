@@ -1,0 +1,45 @@
+# A run config: copy it, fill in every <...>, and keep the copy with the
+# experiment it belongs to. `python -m lab run <copy>`. Nothing here has a
+# default: models, prices and the budget are chosen and written down each
+# time, from the provider's current documentation.
+
+name: <short name for the run folder>
+about: <what this run is for: the question it helps answer>
+
+engine: baseline            # a folder in engine/
+seed: |                     # what the engine version begins the reality from
+  <for the baseline: a premise, in a few sentences>
+engine_settings: {}         # the version's own options (baseline: engine/baseline/engine.py Settings)
+steps: 12
+rng_seed: 0
+
+player:
+  kind: script              # none | script | persona | human (or --human)
+  script:                   # step: what is typed before it
+    2: <an instruction for the protagonist>
+  # persona: <who the simulated player is and how they play>
+  # memory: 12              # steps the simulated player remembers
+
+# One entry per role the engine version calls (baseline: genesis, writer,
+# editor), plus `player` for a persona.
+roles:
+  writer:
+    model: <model id>
+    why: <why this model, at this effort, for this role; what you read>
+    reasoning_effort: <as the model's docs allow, or leave empty>
+    max_output_tokens: <the most the role may use, reasoning included>
+    timeout_s: 120
+    retries: 2
+    # extra: {}             # other request parameters, sent as they are
+
+# US dollars per million tokens, copied from the provider's pricing page.
+prices:
+  <model id>:
+    input: <USD>
+    cached_input: <USD>
+    output: <USD>
+    source: <URL>
+    checked: <YYYY-MM-DD>
+
+budget_usd: <the most this run may spend>
+# ledger: <a shared ledger's name>   # python -m lab budget NAME --cap USD
