@@ -118,5 +118,4 @@ the commit message.
   prompt changes are only seen working in a paid run (say so); docs match
   what changed. State what you verified and what you did not.
 - Report briefly: the outcome first, then what the owner needs to decide.
-- Older work is kept at tags: `quests-final` (the quest game with video),
-  `research-archive` (Freedom from Finality's notes and reviews).
+- The quest game this began as (with video) is kept at the tag `quests-final`.

@@ -2,8 +2,7 @@
 
 What earlier work leaves us, as observations from play, not measurements.
 Treat each as a hypothesis to test, not a fact. The code it comes from is
-at tag `quests-final` (Nov-Dec 2026) and, further back, at
-`research-archive` (Freedom from Finality).
+at tag `quests-final` (Nov-Dec 2026).
 
 ## The baseline's design, and why it was that way
 

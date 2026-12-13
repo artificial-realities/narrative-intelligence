@@ -48,9 +48,8 @@ Runs are written to `runs/` and stay on your machine.
 
 ## History
 
-Earlier work is kept at git tags: `quests-final` (the quest game, with
-video rendered live on a GPU) and `research-archive` (notes from Freedom
-from Finality, where the engine began).
+The quest game this began as, with video rendered live on a GPU, is kept
+at the git tag `quests-final`.
 
 ## License
 
