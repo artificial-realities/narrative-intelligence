@@ -17,19 +17,41 @@ critical read), *dead end* (tried, failed, why).
   characters' intentions?
 - **Genesis.** How much should be authored before a reality begins, and in
   what form: a premise, a typed world, a set of characters with histories?
-- **Memory.** The direction is to keep the complete history and retrieve
-  what is relevant. What is relevant, and how is it found?
-- **Agency.** Do characters need their own loops, goals and memories, or
-  can one storyteller voice them all convincingly?
-- **Coherence over time.** What breaks first in a long run, and when?
+- **Memory.** What must be kept as fact, and what can be summarised? Others
+  find memory modules do not reliably make long runs consistent, and that
+  promises and time are what break.
+- **Agency.** Do characters need their own minds, or can one storyteller
+  voice them all? The one large comparison found separate character agents
+  richer at a small cost in consistency (judge-measured).
+- **Coherence over time.** What breaks first in a long run, and when? Others
+  measure it as survival to the first contradiction: few runs anywhere
+  survive 100 turns.
 - **Freedom vs. pull.** What draws a free player into a compelling
-  situation without railroading them?
+  situation without railroading them? Nobody has a validated measure of it.
+- **A world of its own.** Does off-screen life (threats, ambitions that
+  advance unseen) make a reality feel alive, and does a player notice?
 - **Evaluation.** Which checks, judges and simulated players agree with a
-  human reader, and where do they mislead?
+  human reader, and where do they mislead? Known so far: short runs hide
+  most contradictions, models detect plot holes near chance, simulated
+  players are too cooperative.
+
+The landscape behind these, with sources and how far each is to be
+trusted: [notes/2026-12-13-landscape.md](notes/2026-12-13-landscape.md).
 
 ## Hypotheses
 
-None stated yet.
+From others' evidence, untested here:
+
+- Most contradictions in a long baseline run concern time and commitments,
+  which its world model does not hold (no story clock; promises live only
+  in prose). An explicit clock and commitment ledger would delay the first
+  contradiction.
+- The baseline's characters fail most where motives are needed: they act
+  without an established reason, yield to the protagonist, hand out what
+  they should withhold. Requiring each action to serve an established goal
+  would reduce this.
+- Comparisons over runs shorter than about 50 steps, or judged only by a
+  model, will mislead us about coherence.
 
 ## Findings
 
