@@ -1,7 +1,0 @@
-# A testing tool, not for players: the story as text in the browser, no GPU,
-# only OPENAI_API_KEY, played in its own test saves (logs/test-saves).
-# Every setting and its default is in src/models/config.py.
-writer_model: "gpt-5.6-luna"
-editor_model: "gpt-5.6-luna"
-writer_reasoning_effort: "low"          # low: obeys orders that break a vow (none refused 5 of 6)
-editor_reasoning_effort: "none"

@@ -1,10 +1,4 @@
-# The client: the engine, the two LLM roles and the web player. The GPU
-# server has its own list (server/requirements.txt); the linter is in
-# requirements-dev.txt.
-openai>=1.58,<4  # 1.58: reasoning_effort and the strict structured-outputs transform
+openai>=1.58,<4   # 1.58: reasoning_effort and the strict structured-outputs transform
 pydantic>=2.0.0,<3
 pyyaml>=6.0,<7
 python-dotenv>=1.0.0,<2
-requests>=2.31.0,<3
-aiohttp>=3.9,<4
-pillow>=10.0,<13

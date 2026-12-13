@@ -1,10 +1,9 @@
-# Tool configuration only. metaplay runs from a checkout
-# (`python main.py`) and is not packaged for installation.
+# Tool configuration only. metaplay runs from a checkout and is not
+# packaged for installation.
 
 [tool.ruff]
 line-length = 120
 target-version = "py311"
-extend-include = ["play"]  # the one-command start, a script without .py
 
 [tool.ruff.lint]
 # Pyflakes + the core pycodestyle errors. Kept explicit so new Ruff
