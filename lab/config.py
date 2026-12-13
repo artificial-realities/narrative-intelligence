@@ -1,5 +1,8 @@
 """Run and judge configs: what an experiment fixes, in a YAML file.
 
+Each run keeps its config in `run.json`, and replay loads it from there:
+a field added later needs a default, or old runs stop replaying.
+
 Nothing here has a default model or price. Whoever sets up an experiment
 reads the provider's current documentation, picks the models, writes down
 why, and copies the prices with where and when they were read. A config
@@ -37,11 +40,15 @@ class RoleModel(_Strict):
 
 
 class Price(_Strict):
-    """US dollars per million tokens, as the provider publishes them."""
+    """US dollars per million tokens, as the provider publishes them.
+    `cache_write`: input written to the prompt cache, for models billed for
+    it; without it such tokens are charged at the input price and the run
+    records `unpriced_cache_writes`."""
 
     input: float = Field(ge=0)
     output: float = Field(ge=0)
     cached_input: float | None = Field(default=None, ge=0)
+    cache_write: float | None = Field(default=None, ge=0)
     source: str = Field(min_length=1)
     checked: str = Field(min_length=1)
 

@@ -37,6 +37,7 @@ prices:
   <model id>:
     input: <USD>
     cached_input: <USD>
+    cache_write: <USD, when the model is billed for cache writes>
     output: <USD>
     source: <URL>
     checked: <YYYY-MM-DD>

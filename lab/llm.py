@@ -18,7 +18,8 @@ call the recording does not have stops the run. A **fork** replays up to a
 step and calls live from there.
 
 Worst case of a call: every message byte as a token (no token is shorter
-than a byte), the schema twice over, at the uncached input price, plus
+than a byte), the schema twice over, at the dearer of the input and
+cache-write prices, plus
 `max_output_tokens` at the output price. A call that timed out, lost its
 connection or met a server error may still have been billed, so it is
 charged its full reservation; a request the API rejected (4xx, throttling
@@ -65,7 +66,8 @@ RETRIED = {"timeout", "connection", "server", "throttled"}
 CHARGED = {"timeout", "connection", "server"}
 
 # What a transport returns: text, finish_reason, refusal, usage
-# {input, cached, output, reasoning}, served_model, id.
+# {input, cached, cache_write, output, reasoning}, served_model, id, usage_raw.
+# `input` counts every prompt token, cached and cache-written ones included.
 Transport = Callable[[str, list[dict], dict | None, RoleModel], Awaitable[dict]]
 
 
@@ -86,14 +88,16 @@ def worst_case(role: RoleModel, price: Price, messages: list[dict], schema: dict
     tokens = sum(len(str(m.get("content", "")).encode("utf-8")) + 16 for m in messages) + 64
     if schema is not None:
         tokens += 2 * len(json.dumps(schema).encode("utf-8"))
-    return (tokens * price.input + role.max_output_tokens * price.output) / 1e6
+    return (tokens * max(price.input, price.cache_write or 0) + role.max_output_tokens * price.output) / 1e6
 
 
 def cost(price: Price, usage: dict) -> float:
-    cached = usage.get("cached", 0) or 0
-    fresh = max((usage.get("input", 0) or 0) - cached, 0)
+    cached, written = usage.get("cached", 0) or 0, usage.get("cache_write", 0) or 0
+    fresh = max((usage.get("input", 0) or 0) - cached - written, 0)
     cached_price = price.cached_input if price.cached_input is not None else price.input
-    return (fresh * price.input + cached * cached_price + (usage.get("output", 0) or 0) * price.output) / 1e6
+    write_price = price.cache_write if price.cache_write is not None else price.input
+    return (fresh * price.input + cached * cached_price + written * write_price
+            + (usage.get("output", 0) or 0) * price.output) / 1e6
 
 
 def reply_of(text: str, finish: str, refusal: str, schema: dict | None) -> Reply:
@@ -153,10 +157,12 @@ def openai_transport() -> Transport:
             prompt_details = getattr(resp.usage, "prompt_tokens_details", None)
             usage = {"input": resp.usage.prompt_tokens, "output": resp.usage.completion_tokens,
                      "cached": getattr(prompt_details, "cached_tokens", 0) or 0,
+                     "cache_write": getattr(prompt_details, "cache_write_tokens", 0) or 0,
                      "reasoning": getattr(details, "reasoning_tokens", 0) or 0}
         return {"text": choice.message.content or "", "finish_reason": choice.finish_reason or "",
                 "refusal": getattr(choice.message, "refusal", None) or "", "usage": usage,
-                "served_model": resp.model, "id": resp.id}
+                "served_model": resp.model, "id": resp.id,
+                "usage_raw": resp.usage.model_dump() if resp.usage is not None else None}
 
     return send
 
@@ -185,6 +191,7 @@ class Client:
         self.totals: dict[str, dict] = {}
         self.divergence: dict | None = None
         self._schemas: dict[str, str] = {}
+        self._unpriced: set[str] = set()
 
     def _key(self, step: int, role: str, key: str) -> str:
         if key:
@@ -194,9 +201,10 @@ class Client:
 
     def _tally(self, role: str, model: str, usage: dict, usd: float, live: bool) -> None:
         t = self.totals.setdefault(role, {"model": model, "calls": 0, "replayed": 0, "input": 0, "cached": 0,
+                                          "cache_write": 0,
                                           "output": 0, "reasoning": 0, "usd": 0.0})
         t["calls" if live else "replayed"] += 1
-        for k in ("input", "cached", "output", "reasoning"):
+        for k in ("input", "cached", "cache_write", "output", "reasoning"):
             t[k] += usage.get(k, 0) or 0
         t["usd"] = round(t["usd"] + usd, 6)
 
@@ -271,6 +279,9 @@ class Client:
                 raise
             usage = out.get("usage") or {}
             usd = cost(price, usage) if usage else reserve
+            if usage.get("cache_write") and price.cache_write is None and cfg.model not in self._unpriced:
+                self._unpriced.add(cfg.model)
+                self.recorder.event("unpriced_cache_writes", model=cfg.model)
             self.budget.settle(held, usd)
             if usd > reserve:
                 self.recorder.event("over_reservation", key=call_key, reserved=reserve, cost=usd)
@@ -279,7 +290,8 @@ class Client:
                                 "seconds": round(time.monotonic() - started, 3),
                                 "reply": {k: out.get(k, "") for k in ("text", "finish_reason", "refusal",
                                                                      "served_model", "id")},
-                                "usage": usage, "reserved_usd": round(reserve, 6), "cost_usd": round(usd, 6),
+                                "usage": usage, "usage_raw": out.get("usage_raw"),
+                                "reserved_usd": round(reserve, 6), "cost_usd": round(usd, 6),
                                 "cost_basis": "usage" if usage else "reservation", "error": reply.error})
             self._tally(role, cfg.model, usage, usd, live=True)
             return reply

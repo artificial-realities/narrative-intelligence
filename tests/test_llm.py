@@ -98,3 +98,9 @@ def test_keys_never_reach_the_disk(runs):
         if path.is_file():
             text = path.read_text(errors="replace")
             assert key not in text and "sk-proj-AAAA" not in text
+
+
+def test_cache_reads_and_writes_are_priced_apart():
+    price = Price(**{**PRICE, "cache_write": 1.25})
+    usage = {"input": 1000, "cached": 300, "cache_write": 500, "output": 100}
+    assert cost(price, usage) == pytest.approx((200 * 1 + 300 * 0.1 + 500 * 1.25 + 100 * 10) / 1e6)
