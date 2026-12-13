@@ -63,7 +63,8 @@ lab/                 the harness: python -m lab
   record.py          run folders; run.py  run, rerun, replay, fork
   players.py         none, script, simulated (persona), human
   checks.py judge.py deterministic checks; a model's pairwise opinion
-research/            consolidated knowledge (README.md), notes/, evidence/
+  audit.py           continuity: a reader's ledger, checked flags, survival
+research/            consolidated knowledge (README.md), notes/, experiments/, evidence/
 runs/                git-ignored: every run, kept locally, never pruned
 tests/               offline tests of the lab (pytest)
 ```
@@ -78,6 +79,9 @@ python -m lab run CONFIG [--human]           # paid: copy lab/run.example.yaml
 python -m lab replay RUN [--live-from N]     # free replay; a fork from step N is paid
 python -m lab list | show RUN | check RUN    # free
 python -m lab judge CONFIG RUN_A RUN_B       # paid: copy lab/judge.example.yaml
+python -m lab audit CONFIG RUN               # paid: copy lab/audit.example.yaml
+python -m lab probe CONFIG AUDIT PLANTS      # paid: the audit's recall on planted contradictions
+python -m lab survival AUDIT...              # free: steps to the first contradiction
 python -m lab budget NAME --cap USD          # a shared ledger for an objective
 ```
 
@@ -126,6 +130,8 @@ everything it records; do not rely on that.
   findings, decisions, dead ends. Keep it short and current; rewrite rather
   than append. A finding cites its evidence (run ids, commit) and says how
   sure it is.
+- `research/experiments/<date>-<topic>/` holds an experiment's configs and
+  a short plan, then what it found.
 - `research/notes/` is for the few investigations worth a page. Most work
   needs no note: a commit message or a line in research/README.md is enough.
 - Commit evidence to `research/evidence/` only when it supports a finding,

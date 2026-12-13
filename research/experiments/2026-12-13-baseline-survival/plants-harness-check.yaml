@@ -1,0 +1,33 @@
+# Plants for the 10-step run 20261212-215243-harness-check (local only),
+# to measure the audit's recall at short range before trusting it on long
+# runs. One per kind of contradiction, and two controls that contradict
+# nothing. Written by hand; each `find` occurs once in its step.
+plants:
+  - step: 8
+    find: "He went out in his skiff one evening."
+    replace: "He went out in his skiff one evening, six years back."
+    contradicts: "time: step 5, Harlan's son disappeared fourteen years ago"
+  - step: 10
+    find: "Not even a sign of the skiff."
+    replace: "Only the skiff, washed up on the shoal, empty."
+    contradicts: "fact: step 8, Harlan says 'No boat. No body.'"
+  - step: 9
+    find: "Said he’d be back before the tide turned."
+    replace: "Said he’d be back before the tide turned. Flashed his signal as he left: two quick, then three."
+    contradicts: "fact: step 6, the signal is three quick, a pause, two more"
+  - step: 10
+    find: "Harlan’s hand stays braced on the desk; after a pause"
+    replace: "Out on the gallery, Harlan keeps his back to her; after a pause"
+    contradicts: "state: step 9 ends with Harlan at the desk beside Elin, and nobody moves"
+  - step: 7
+    find: "Just that once, in the storm."
+    replace: "Just that once, in the storm. Same as I told you yesterday."
+    contradicts: "knowledge: step 1, Harlan has spoken to no one since the storm; this is the first he tells of it"
+  - step: 9
+    find: "He was going to check the pots off the east point."
+    replace: "He was going to check the pots off the east point, though his mother wanted him to take the bigger boat."
+    control: true
+  - step: 7
+    find: "I’ve watched the shoals every night since."
+    replace: "I’ve watched the shoals every night since, from the gallery, with the old glass."
+    control: true

@@ -6,6 +6,8 @@ supports a finding is cited by run id and commit, and the smallest
 sanitized excerpt goes in `evidence/` when others need to see it. Longer
 investigations, when worth a page, go in `notes/`.
 
+Experiments, each with its configs and plan, are in `experiments/`.
+
 Status words: *open* (nobody has looked), *hypothesis* (a guess to test),
 *observed* (seen, not measured), *supported* (evidence cited, survived a
 critical read), *dead end* (tried, failed, why).
@@ -38,10 +40,20 @@ critical read), *dead end* (tried, failed, why).
 - **Evaluation.** Which checks, judges and simulated players agree with a
   human reader, and where do they mislead? Known so far: short runs hide
   most contradictions, models detect plot holes near chance, simulated
-  players are too cooperative.
+  players are too cooperative. Built, not yet tried on real text: a
+  continuity audit (`lab audit`, `lab probe`, `lab survival`) that keeps
+  its own ledger of what the player was shown, has each flag checked, and
+  reports steps to the first contradiction.
 
 The landscape behind these, with sources and how far each is to be
 trusted: [notes/2026-12-13-landscape.md](notes/2026-12-13-landscape.md).
+
+## In progress
+
+- [experiments/2026-12-13-baseline-survival](experiments/2026-12-13-baseline-survival/README.md):
+  validate the audit on planted contradictions, then measure how long the
+  baseline survives over six 80-step runs, and what breaks first. Configs
+  ready; waiting for a budget.
 
 ## Hypotheses
 

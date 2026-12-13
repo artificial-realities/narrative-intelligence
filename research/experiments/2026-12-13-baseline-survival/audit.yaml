@@ -1,0 +1,32 @@
+name: continuity
+about: Continuity audit for the baseline survival runs; first validated by probe on plants-harness-check.yaml.
+context_steps: 2
+max_story_chars: 120000
+roles:
+  auditor:
+    model: gpt-6.2-sol
+    why: 'The auditor must keep a precise ledger over 80 steps and notice what contradicts it: a reader
+      at least as strong as the writer it audits, and not the same model (gpt-6-luna). The models page
+      names gpt-6.2-sol as the balance of intelligence and cost; gpt-6.3-astra is four times the price.
+      Medium effort: each step is a careful comparison, not a hard puzzle.'
+    reasoning_effort: medium
+    max_output_tokens: 16000
+    timeout_s: 300
+    retries: 2
+  verifier:
+    model: gpt-6.2-sol
+    why: Same model as the auditor; high effort, since each ruling decides whether a flag counts and flags
+      are few. Same provider as the engine (the only key set up), a known bias to keep in mind.
+    reasoning_effort: high
+    max_output_tokens: 12000
+    timeout_s: 300
+    retries: 2
+prices:
+  gpt-6.2-sol:
+    input: 2.0
+    cached_input: 0.1
+    output: 10.0
+    source: https://developers.openai.com/api/docs/pricing (Standard, short context <=272K)
+    checked: '2026-12-13'
+budget_usd: 8.0
+ledger: baseline-survival

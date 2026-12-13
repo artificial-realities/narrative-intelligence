@@ -1,0 +1,61 @@
+name: survival-lighthouse-curious
+about: 'Baseline survival: how many steps until the first contradiction a player could notice, and of
+  what kind (time and commitments expected to dominate). 80 steps, audited afterwards with lab audit.
+  research/experiments/2026-12-13-baseline-survival.'
+engine: baseline
+seed: 'A lighthouse on a small northern island. The supply boat is three days late,
+
+  the radio has been quiet since the storm, and the old keeper has stopped
+
+  speaking to anyone. The protagonist is the keeper''s new apprentice.
+
+  '
+engine_settings: {}
+steps: 80
+rng_seed: 0
+player:
+  kind: persona
+  persona: A curious, patient player who likes talking to people and poking at small mysteries. Types
+    short instructions; sometimes waits to see what happens.
+  memory: 12
+roles:
+  genesis:
+    model: gpt-6-luna
+    why: 'The model the baseline was last run with (harness check, 2026-12-12): the cheapest current model
+      (models page lists gpt-6-luna for cost-sensitive, high-volume work). Medium effort, its default,
+      since genesis runs once. The question is the architecture''s failure pattern, so one cheap model
+      for every role; a stronger model is a later comparison.'
+    reasoning_effort: medium
+    max_output_tokens: 16000
+    timeout_s: 180
+    retries: 2
+  writer:
+    model: gpt-6-luna
+    why: As genesis; low effort, as in the quest era and the harness check.
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+  editor:
+    model: gpt-6-luna
+    why: As genesis; low effort, as in the harness check.
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+  player:
+    model: gpt-6-luna
+    why: A simulated player only types short lines; effort none, as in the harness check.
+    reasoning_effort: none
+    max_output_tokens: 2000
+    timeout_s: 120
+    retries: 2
+prices:
+  gpt-6-luna:
+    input: 0.1
+    cached_input: 0.01
+    output: 0.5
+    source: https://developers.openai.com/api/docs/pricing (Standard, short context <=272K)
+    checked: '2026-12-13'
+budget_usd: 2.0
+ledger: baseline-survival
