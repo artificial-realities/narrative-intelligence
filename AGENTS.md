@@ -30,6 +30,25 @@ The purpose is discovery, not simply completing predefined tasks or
 improving benchmark scores. Follow interesting findings when they emerge,
 while preserving the evidence needed to justify a change in direction.
 
+## Research autonomy and communication
+
+The repository, not the conversation, is where research goes. Record
+discoveries, evidence, hypotheses and directions in the project as you
+make them, by your own judgment; do not ask the owner whether something
+is worth writing down.
+
+Asked to continue researching, choose a worthwhile direction yourself,
+from the vision, what is already known and your own reasoning; no
+question needs approval. Exploration that finds nothing is fine. Later
+agents may challenge, revise, disregard or build on your work, so say
+what is established, what is preliminary and what is speculation.
+
+Keep messages to the owner very brief and do not repeat the notes there.
+Mention only what is worth highlighting: a striking discovery, an
+important uncertainty, a promising direction. Ask only when genuinely
+needed, such as for more spending. The owner should be able to take part
+out of curiosity, not obligation.
+
 ## Map
 
 ```
@@ -137,5 +156,4 @@ the commit message.
 - Done means `ruff check .` and `python -m pytest -q` pass; engine and
   prompt changes are only seen working in a paid run (say so); docs match
   what changed. State what you verified and what you did not.
-- Report briefly: the outcome first, then what the owner needs to decide.
 - The quest game this began as (with video) is kept at the tag `quests-final`.
