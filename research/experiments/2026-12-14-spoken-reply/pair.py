@@ -114,8 +114,9 @@ async def compare(variant, cue, at=4, every=4, copy="none"):
         for target, other, messages in [(PEOPLE[0], PEOPLE[1], left), (PEOPLE[1], PEOPLE[0], right)]:
             text = messages[1]["content"]
             assert INPUT[cue] in text
-            assert evidence(cue, other) not in text
-            assert evidence(cue, target) in text or (
+            # The "while" field strips final periods from the action.
+            assert evidence(cue, other).removesuffix(".") not in text
+            assert evidence(cue, target).removesuffix(".") in text or (
                 role == "E" and copy == "answer" and f"Jo nods to {target}." in text)
         result += role
     return result
