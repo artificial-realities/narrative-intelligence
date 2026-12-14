@@ -104,3 +104,39 @@ def test_paid_cli_never_inherits_parent_ledger(runs, config, monkeypatch):
         monkeypatch.setattr("sys.argv", ["lab", *args, "--ledger", "current"])
         cli.main()
     assert selected == [("rerun", "current"), ("fork", "current")]
+
+
+def test_cancelled_call_is_charged_but_never_replayed_as_a_reply(runs, config):
+    import pytest
+
+    from lab.checks import check
+    from lab.llm import Recording
+
+    async def cancelled(*args):
+        raise asyncio.CancelledError
+
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(run(config(), transport=cancelled, quiet=True))
+    folder = next(runs.glob("*/summary.json")).parent
+    s = summary(folder)
+    assert s["stop"] == "interrupted" and s["steps"] == 0
+    assert s["usd"] == pytest.approx(s["budget"][1]["spent"], abs=1e-6)
+    assert s["usd"] > 0 and check(folder)["calls"]["interrupted"] == 1
+    assert not Recording.load(folder).calls
+
+
+def test_concurrent_run_directories(runs, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import datetime
+
+    from lab.record import new_run_dir
+
+    class Frozen(datetime):
+        @classmethod
+        def now(cls):
+            return cls(2026, 12, 13)
+
+    monkeypatch.setattr("lab.record.datetime", Frozen)
+    with ThreadPoolExecutor(8) as pool:
+        paths = list(pool.map(new_run_dir, ["same"] * 32))
+    assert len(set(paths)) == 32 and all(p.is_dir() for p in paths)

@@ -16,6 +16,7 @@ in `run.json`.
 
 from __future__ import annotations
 
+import asyncio
 import random
 import time
 import traceback
@@ -114,9 +115,11 @@ async def run(config: RunConfig, *, kind: str = "run", parent: Path | None = Non
     except Halt as exc:
         stop = f"halted: {exc}"
         recorder.event("halt", why=str(exc), type=type(exc).__name__)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, asyncio.CancelledError) as exc:
         stop = "interrupted"
-        recorder.event("halt", why="interrupted")
+        recorder.event("halt", why=stop)
+        if isinstance(exc, asyncio.CancelledError):
+            raise
     except Exception as exc:
         stop = f"error: {type(exc).__name__}: {exc}"
         recorder.event("error", type=type(exc).__name__, message=str(exc), traceback=traceback.format_exc())

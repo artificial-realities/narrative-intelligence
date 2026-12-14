@@ -276,9 +276,14 @@ class Client:
                     return Reply(error=error)
                 await backoff(attempt)
                 continue
-            except BaseException:
+            except BaseException as exc:
                 # Cancelled or interrupted mid-call: it may have been billed.
                 self.budget.settle(held, reserve)
+                self._tally(role, cfg.model, {}, reserve, live=True)
+                self.recorder.call({**base, "attempt": attempt, "final": False, "t": t,
+                                    "seconds": round(time.monotonic() - started, 3), "reply": {}, "usage": {},
+                                    "reserved_usd": reserve, "cost_usd": reserve, "cost_basis": "reservation",
+                                    "interrupted": True, "error": type(exc).__name__})
                 raise
             usage = out.get("usage") or {}
             usd = cost(price, usage) if usage else reserve

@@ -35,7 +35,7 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any
 
-from lab.durable import append_line, read_jsonl, write_synced
+from lab.durable import append_line, read_jsonl, replace, write_synced
 
 REPO = Path(__file__).resolve().parents[1]
 BLOB_CHARS = 2000
@@ -80,10 +80,12 @@ def new_run_dir(name: str) -> Path:
     slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:48] or "run"
     base = f"{datetime.now():%Y%m%d-%H%M%S}-{slug}"
     path, n = root / base, 2
-    while path.exists():
-        path, n = root / f"{base}-{n}", n + 1
-    path.mkdir(parents=True)
-    return path
+    while True:
+        try:
+            path.mkdir(parents=True)
+            return path
+        except FileExistsError:
+            path, n = root / f"{base}-{n}", n + 1
 
 
 def find_run(ref: str) -> Path:
@@ -147,7 +149,7 @@ class Recorder:
         (root / "blobs").mkdir(exist_ok=True)
 
     def manifest(self, manifest: dict) -> None:
-        write_synced(self.root / "run.json", dumps(manifest).encode("utf-8"))
+        replace(self.root / "run.json", dumps(manifest).encode("utf-8"))
 
     def event(self, kind: str, **data: Any) -> None:
         self._events += 1
@@ -182,7 +184,7 @@ class Recorder:
             f.write(redact(text))
 
     def summary(self, summary: dict) -> None:
-        write_synced(self.root / "summary.json", (json.dumps(json.loads(dumps(summary)), indent=2)).encode("utf-8"))
+        replace(self.root / "summary.json", (json.dumps(json.loads(dumps(summary)), indent=2)).encode("utf-8"))
 
 
 def message_text(run: Path, message: dict) -> str:

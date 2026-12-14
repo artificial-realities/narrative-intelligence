@@ -26,7 +26,7 @@ def check(run: Path) -> dict:
     outputs = [e for e in events if e.get("kind") == "output"]
 
     failed = [c for c in calls if c.get("final") and c.get("error")]
-    retried = [c for c in calls if not c.get("final")]
+    retried = [c for c in calls if not c.get("final") and not c.get("interrupted")]
     per_step: dict[int, dict] = {}
     for c in calls:
         s = per_step.setdefault(c.get("step", 0), {"calls": 0, "usd": 0.0, "seconds": 0.0})
@@ -53,6 +53,7 @@ def check(run: Path) -> dict:
         "steps": len(outputs),
         "usd": summary.get("usd"),
         "calls": {"total": len(calls), "failed": len(failed), "retried attempts": len(retried),
+                  "interrupted": sum(1 for c in calls if c.get("interrupted")),
                   "cut off": sum(1 for c in calls if (c.get("reply") or {}).get("finish_reason") == "length"),
                   "refused": sum(1 for c in calls if (c.get("reply") or {}).get("refusal")),
                   "failures": [{"key": c["key"], "error": c["error"][:200]} for c in failed][:10]},
