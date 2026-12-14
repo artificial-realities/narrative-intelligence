@@ -82,6 +82,11 @@ From others' evidence, untested here:
   `bd006e9`). No model answers tested. In a recorded lighthouse run,
   rolling prose preserved two older details with
   [a possible shift in timing](evidence/2026-12-13-lighthouse-beam.md).
+- **Observed in six 24-step runs** at `b522d5fd`. Every older summary
+  any entity could retrieve was already shown. The 72 appearances
+  covered only four different summaries. The [coverage test](experiments/2026-12-13-archive-coverage/README.md)
+  (`61ea12e`) concerns silent or time-passing players and one retrieval
+  route. It does not measure what the roles remembered.
 
 Inherited observations, unmeasured, are in
 [notes/2026-12-12-inherited.md](notes/2026-12-12-inherited.md).

@@ -22,3 +22,61 @@ older summaries per opportunity to expose cases where one eligible
 record masks many others. Exclude checkpoints from these counts. The
 test concerns the archive route alone, regardless of other ways the
 role could know the same information.
+
+## Results
+
+The prediction missed. Only **two of five** fresh histories met the
+criterion, the two silent runs. Whenever any older summary was eligible,
+the actual prompt already included every eligible one. Yet 72 appearances
+of retrieved summaries across both roles represented just **four**
+different records.
+
+| History | Writer steps | Writer records | Editor steps | Editor records | Steps covered by the retrieved summaries |
+|---|---:|---:|---:|---:|---|
+| Silent lighthouse (exploratory) | 0/8 | 0/12 | — | — | none |
+| Silent caravan | 0/8 | 0/12 | — | — | none |
+| Silent fair | 0/8 | 0/12 | — | — | none |
+| Waiting caravan | 12/16 | 12/72 | 3/5 | 3/15 | 5–6 |
+| Waiting fair | 16/16 | 28/72 | 5/5 | 8/15 | 1–2 and 5–6 |
+| Waiting lighthouse | 16/16 | 16/72 | 5/5 | 5/15 | 1–2 |
+
+Steps count calls with a return over calls that have something older
+than the recent window. Records count returned summaries over all older
+summaries, counted again each time the role is called. For example, in
+the waiting lighthouse the Writer received the first summary at all 16
+opportunities. Across those calls 72 older summaries were available
+counting repeats. The silent Editor had no opportunity because at most
+five summaries existed before its last call and it reads six.
+
+### Reproduce
+
+At `61ea12e` run
+`PYTHONPATH=. python research/experiments/2026-12-13-archive-coverage/measure.py`
+with local records from `b522d5fd` (same engine). Run IDs are
+`20261213-202852-empty-chair-silent-lighthouse` and
+`20261213-203137-empty-chair-` followed by each of
+`silent-caravan`, `silent-fair`, `waiting-caravan`, `waiting-fair` and
+`waiting-lighthouse`.
+
+For each role's first call per step, take the previous step's history.
+Both roles see that archive until the Editor reply lands. Try every
+known entity ID alone in `coming_back` and `_past`. Check the union
+against the last summary tagged with each ID outside the recent window,
+excluding IDs tagged inside it. Read the actual spans from the
+"last part of the story" labels in the recorded messages. Repeated
+calls within one story share their history and are highly dependent.
+
+### Limits
+
+These players are silent or repeat a request to pass time. Speaking also
+changes Editor cadence, hence how fast summaries leave the window. The
+contrast cannot isolate the effect of player intent. Nor did we measure
+need, use or forgetting. The same detail may still be in another section.
+Better cues alone cannot reveal more older summaries at these fixed
+snapshots. Changing who counts as present or how summaries are indexed
+could change them.
+
+An unexpected clue in the return labels was that the same characters
+kept triggering returns after their narrated departures. Check whether
+the world still counts them as present before treating these as examples
+of characters re-entering a story.
