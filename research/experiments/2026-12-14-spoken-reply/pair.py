@@ -72,7 +72,7 @@ class Script:
         assert kind in {"genesis", "beat", "applied", "editor"} and not data.get("notes") and not data.get("warnings")
 
 
-async def scene(variant, cue, target, at, every, copy, *, delay=0, gap=0):
+async def scene(variant, cue, target, at, every, copy, *, delay=0, gap=0, distract=False):
     script = Script()
     ctx = Context(script, script, random.Random(0))
     story = trial("Cafe shifts", {"editor_every": every}, ctx, variant)
@@ -88,6 +88,8 @@ async def scene(variant, cue, target, at, every, copy, *, delay=0, gap=0):
             if delay:
                 assert story.world.owed()[0].id == 1
                 reply.update(input="none", owed=[dict(input=1, outcome="delivered", reason="The grinder stops.")])
+        elif at < s < typed and distract and s == at + 1:
+            reply = beat("Ari checks the urn.", [dict(speaker="ari", line="There's still coffee.")])
         elif typed <= s < answer:
             reply = beat("Jo waits for the grinder to stop.")
             reply["ruling"].update(attempt="Speak", verdict="fails", because="Too loud.", waits_for_player=False)
@@ -146,10 +148,13 @@ async def main():
             print(copy, v, "Editor quotes of dawn request:", text.count(evidence("words", "Ari")),
                   "recipient named in answer:", "Jo nods to Ari." in text)
     for at in (3, 4):
-        for delay, gap in [(1, 0), (3, 0), (4, 0), (8, 0), (0, 1)]:
-            print(f"Offer {at}, delay {delay}, gap {gap}. Action, words, delivery:")
-            for v in ("baseline", "both", "linked"):
-                print(v, *[await compare(v, cue, at, delay=delay, gap=gap) for cue in INPUT])
+        for delay, gap, distract in [
+            (1, 0, False), (3, 0, False), (4, 0, False), (8, 0, False), (0, 1, False),
+            (0, 1, True), (8, 1, True), (0, 3, True), (0, 4, True),
+        ]:
+            print(f"Offer {at}, delay {delay}, gap {gap}, remark {distract}. Action, words, delivery:")
+            for v in ("baseline", "both", "linked", "latest", "window"):
+                print(v, *[await compare(v, cue, at, delay=delay, gap=gap, distract=distract) for cue in INPUT])
 
 
 if __name__ == "__main__":

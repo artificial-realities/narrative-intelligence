@@ -70,3 +70,15 @@ showing it to the Writer for current and owed instructions. Expect
 this to help with delayed fulfillment at the cost of copying. Challenge
 it by letting a beat go by *before* the player speaks. This extension
 uses the same examples to test the mechanism, not independent evidence.
+
+### Challenge after the delay test
+
+Saving the last display with the input lost the cue if the player
+waited through a single quiet beat. Compare recording the most recent
+exchange with speech and recording every exchange with speech in the
+Writer's recent window. Include the associated actions and step numbers.
+Keep the immediate actions either way. Use delivery in the recent
+beats, and show the saved context to the Writer again while owed.
+Test an intervening remark, the edge of the four-beat window, and a
+gap combined with a deferral. Expect the most recent exchange to be
+cheaper but vulnerable to an unrelated remark.
