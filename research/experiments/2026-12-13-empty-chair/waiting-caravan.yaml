@@ -1,0 +1,79 @@
+name: empty-chair-waiting-caravan
+about: 'Empty chair, waiting: before every step the player only gives time (''Keep to your usual work and let a
+  few hours pass.''). Does the world''s own business come due when time is given? research/experiments/2026-12-13-empty-chair.'
+engine: baseline
+seed: 'A small caravan crossing a salt desert towards a walled city, five days''
+
+  march away. Water is short, the guide has quarrelled with the caravan''s
+
+  owner, and riders have been seen on the ridge behind them. The protagonist
+
+  is the owner''s ward, travelling for the first time.
+
+  '
+engine_settings: {}
+steps: 24
+rng_seed: 0
+player:
+  kind: script
+  script:
+    2: Keep to your usual work and let a few hours pass.
+    3: Keep to your usual work and let a few hours pass.
+    4: Keep to your usual work and let a few hours pass.
+    5: Keep to your usual work and let a few hours pass.
+    6: Keep to your usual work and let a few hours pass.
+    7: Keep to your usual work and let a few hours pass.
+    8: Keep to your usual work and let a few hours pass.
+    9: Keep to your usual work and let a few hours pass.
+    10: Keep to your usual work and let a few hours pass.
+    11: Keep to your usual work and let a few hours pass.
+    12: Keep to your usual work and let a few hours pass.
+    13: Keep to your usual work and let a few hours pass.
+    14: Keep to your usual work and let a few hours pass.
+    15: Keep to your usual work and let a few hours pass.
+    16: Keep to your usual work and let a few hours pass.
+    17: Keep to your usual work and let a few hours pass.
+    18: Keep to your usual work and let a few hours pass.
+    19: Keep to your usual work and let a few hours pass.
+    20: Keep to your usual work and let a few hours pass.
+    21: Keep to your usual work and let a few hours pass.
+    22: Keep to your usual work and let a few hours pass.
+    23: Keep to your usual work and let a few hours pass.
+    24: Keep to your usual work and let a few hours pass.
+roles:
+  genesis:
+    model: gpt-6-luna
+    why: 'The model the baseline was last run with (harness check, 2026-12-12) and the survival plan chose: the
+      cheapest current model; the models page calls it ''our most efficient model for focused, high-volume tasks''.
+      Medium effort, its default per its model page, since genesis runs once. The question is how the architecture
+      advances a reality, so one cheap model for every role, as in the harness check; whether a stronger writer
+      moves the world more is a later comparison.'
+    reasoning_effort: medium
+    max_output_tokens: 16000
+    timeout_s: 180
+    retries: 2
+  writer:
+    model: gpt-6-luna
+    why: As genesis; low effort, as in the quest era and the harness check.
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+  editor:
+    model: gpt-6-luna
+    why: As genesis; low effort, as in the harness check.
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+prices:
+  gpt-6-luna:
+    input: 0.1
+    cached_input: 0.01
+    cache_write: 0.125
+    output: 0.5
+    source: https://developers.openai.com/api/docs/pricing (Standard, short context <=272K; 30m cache write, which
+      the gpt-6-luna model page says is 1.25x input)
+    checked: '2026-12-13'
+budget_usd: 0.25
+ledger: empty-chair

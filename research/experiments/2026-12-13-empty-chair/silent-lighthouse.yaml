@@ -1,0 +1,53 @@
+name: empty-chair-silent-lighthouse
+about: 'Empty chair, silent: nobody types for 24 steps. Does the reality move on its own, how much story time passes,
+  and do the Editor''s world_moves come to pass? research/experiments/2026-12-13-empty-chair.'
+engine: baseline
+seed: 'A lighthouse on a small northern island. The supply boat is three days late,
+
+  the radio has been quiet since the storm, and the old keeper has stopped
+
+  speaking to anyone. The protagonist is the keeper''s new apprentice.
+
+  '
+engine_settings: {}
+steps: 24
+rng_seed: 0
+player:
+  kind: none
+roles:
+  genesis:
+    model: gpt-6-luna
+    why: 'The model the baseline was last run with (harness check, 2026-12-12) and the survival plan chose: the
+      cheapest current model; the models page calls it ''our most efficient model for focused, high-volume tasks''.
+      Medium effort, its default per its model page, since genesis runs once. The question is how the architecture
+      advances a reality, so one cheap model for every role, as in the harness check; whether a stronger writer
+      moves the world more is a later comparison.'
+    reasoning_effort: medium
+    max_output_tokens: 16000
+    timeout_s: 180
+    retries: 2
+  writer:
+    model: gpt-6-luna
+    why: As genesis; low effort, as in the quest era and the harness check.
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+  editor:
+    model: gpt-6-luna
+    why: As genesis; low effort, as in the harness check.
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+prices:
+  gpt-6-luna:
+    input: 0.1
+    cached_input: 0.01
+    cache_write: 0.125
+    output: 0.5
+    source: https://developers.openai.com/api/docs/pricing (Standard, short context <=272K; 30m cache write, which
+      the gpt-6-luna model page says is 1.25x input)
+    checked: '2026-12-13'
+budget_usd: 0.25
+ledger: empty-chair
