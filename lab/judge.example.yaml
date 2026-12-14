@@ -19,3 +19,4 @@ prices:
   <model id>: {input: <USD>, cached_input: <USD>, output: <USD>, source: <URL>, checked: <YYYY-MM-DD>}
 
 budget_usd: <the most this comparison may spend>
+ledger: <shared ledger for the current objective>

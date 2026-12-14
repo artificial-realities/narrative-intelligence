@@ -2,8 +2,8 @@
 
     doctor [--online]                 setup; --online checks the key and lists models (free)
     run CONFIG [--human] [--steps N]  a live run (paid)
-    rerun RUN                         a recorded run's config again, live (paid)
-    replay RUN [--live-from N]        replay with the current code (free); a fork from step N (paid)
+    rerun RUN --ledger NAME           a recorded run's config again, live (paid)
+    replay RUN [--live-from N --ledger NAME]   free replay or paid fork
     list                              recorded runs, newest last
     show RUN [--call N | --state STEP | --events]
     check RUN                         deterministic checks (free)
@@ -111,8 +111,10 @@ def main() -> None:
     s.add_argument("--steps", type=int, help="override the config's steps")
     s = sub.add_parser("rerun", help="a recorded run's config again, with new calls")
     s.add_argument("run")
+    s.add_argument("--ledger", required=True, help="shared ledger for the current objective")
     s = sub.add_parser("replay", help="replay a run with the current code; with --live-from, a fork")
     s.add_argument("run")
+    s.add_argument("--ledger", help="shared ledger for a paid fork")
     s.add_argument("--live-from", type=int, help="call live from this step on (a fork)")
     s.add_argument("--steps", type=int, help="how many steps in all (a fork can go past the recording)")
     s.add_argument("--human", action="store_true", help="play the fork yourself")
@@ -171,12 +173,19 @@ def main() -> None:
         from lab.run import run
 
         src = find_run(a.run)
-        asyncio.run(run(_run_config(src), kind="rerun", parent=src))
+        c = _run_config(src)
+        c.ledger = a.ledger
+        asyncio.run(run(c, kind="rerun", parent=src))
     elif a.command == "replay":
         from lab.run import run
 
+        if a.live_from is not None and (a.live_from < 1 or not a.ledger):
+            p.error("a paid fork needs a positive --live-from and --ledger NAME")
+        if a.live_from is None and a.ledger is not None:
+            p.error("free replay takes no ledger")
         src = find_run(a.run)
         c = _run_config(src)
+        c.ledger = a.ledger or ""
         if a.steps:
             c.steps = a.steps
         asyncio.run(run(c, kind="fork" if a.live_from else "replay", parent=src, live_from=a.live_from,

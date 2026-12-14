@@ -25,18 +25,40 @@ import engine as engines
 from engine.interface import Context, Halt
 from lab import players
 from lab.budget import Budget, Ledger
-from lab.config import RunConfig
+from lab.config import Paid, RunConfig
 from lab.durable import read_jsonl
 from lab.llm import Client, Recording, Transport
 from lab.record import Recorder, code_state, environment, new_run_dir, now, runs_root
 
 
 def ledger_path(name: str) -> Path:
+    if not name.strip() or Path(name).name != name or name in (".", ".."):
+        raise SystemExit("ledger must be a name within runs/ledgers")
     return runs_root() / "ledgers" / f"{name}.jsonl"
+
+
+def run_budget(folder: Path, config: Paid, *, replay: bool = False) -> Budget:
+    """Only a free replay is independent of the current objective."""
+    ledgers = [Ledger(folder / "budget.jsonl", config.budget_usd, note=folder.name)]
+    if not replay:
+        if not config.ledger:
+            raise SystemExit("paid calls require a shared ledger for the current objective")
+        path = ledger_path(config.ledger)
+        if not path.is_file():
+            raise SystemExit(f"no ledger {config.ledger!r}: check the authorized objective and lab runs root")
+        ledgers.append(Ledger(path))
+    return Budget(ledgers)
 
 
 async def run(config: RunConfig, *, kind: str = "run", parent: Path | None = None, live_from: int | None = None,
               human: bool = False, transport: Transport | None = None, quiet: bool = False) -> Path:
+    if kind in ("replay", "fork") and parent is None:
+        raise ValueError("replay and fork require a recording")
+    if kind == "fork":
+        if live_from is None or live_from < 1:
+            raise ValueError("a fork requires a positive live step")
+    elif live_from is not None:
+        raise ValueError("only a fork can go live")
     module = engines.load(config.engine)
     needed = set(module.ROLES) | ({"player"} if config.player.kind == "persona" and not human else set())
     missing, extra = needed - set(config.roles), set(config.roles) - needed - {"player"}
@@ -47,13 +69,7 @@ async def run(config: RunConfig, *, kind: str = "run", parent: Path | None = Non
 
     folder = new_run_dir(config.name)
     recorder = Recorder(folder)
-    ledgers = [Ledger(folder / "budget.jsonl", config.budget_usd, note=folder.name)]
-    if config.ledger:
-        path = ledger_path(config.ledger)
-        if not path.exists():
-            raise SystemExit(f"no ledger {config.ledger!r}: make it with `python -m lab budget {config.ledger} --cap USD`")
-        ledgers.append(Ledger(path))
-    budget = Budget(ledgers)
+    budget = run_budget(folder, config, replay=kind == "replay")
     recorder.manifest({
         "id": folder.name, "kind": kind, "created": now(), "config": config.model_dump(mode="json"),
         "parent": {"run": parent.name, "live_from": live_from} if parent else None,

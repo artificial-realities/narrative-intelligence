@@ -104,3 +104,14 @@ def test_cache_reads_and_writes_are_priced_apart():
     price = Price(**{**PRICE, "cache_write": 1.25})
     usage = {"input": 1000, "cached": 300, "cache_write": 500, "output": 100}
     assert cost(price, usage) == pytest.approx((200 * 1 + 300 * 0.1 + 500 * 1.25 + 100 * 10) / 1e6)
+
+
+def test_extra_cannot_replace_priced_request(runs):
+    from engine.interface import Halt
+
+    transport = Answering()
+    client, _, _ = make(runs, transport)
+    client.roles["r"].extra = {"max_completion_tokens": 100000}
+    with pytest.raises(Halt):
+        asyncio.run(client.call("r", MESSAGES))
+    assert not transport.calls

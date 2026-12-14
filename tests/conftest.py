@@ -7,6 +7,7 @@ import json
 
 import pytest
 
+from lab.budget import Ledger
 from lab.config import RunConfig
 from lab.llm import TransportError
 
@@ -86,13 +87,14 @@ def runs(tmp_path, monkeypatch):
     monkeypatch.setattr("lab.llm.backoff", instant)
     monkeypatch.setenv("LAB_RUNS", str(tmp_path / "runs"))
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test-0123456789abcdefghijklmnop")
+    Ledger(tmp_path / "runs" / "ledgers" / "offline.jsonl", 100)
     return tmp_path / "runs"
 
 
 @pytest.fixture
 def config():
     def make(**over) -> RunConfig:
-        data = {"name": "test", "engine": "baseline", "seed": "A ferry pilot on a foggy coast.", "steps": 6,
+        data = {"ledger": "offline", "name": "test", "engine": "baseline", "seed": "A ferry pilot on a foggy coast.", "steps": 6,
                 "roles": {r: role("fake") for r in ("genesis", "writer", "editor", "player")},
                 "prices": {"fake": PRICE}, "budget_usd": 5.0,
                 "player": {"kind": "persona", "persona": "a curious player"}}

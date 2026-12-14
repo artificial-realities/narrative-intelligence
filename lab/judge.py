@@ -20,11 +20,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from lab.budget import Budget, Ledger
 from lab.config import JudgeConfig
 from lab.llm import Client, Transport
 from lab.record import Recorder, code_state, environment, new_run_dir, now
-from lab.run import ledger_path
+from lab.run import run_budget
 
 PROMPT = Path(__file__).resolve().parent / "prompts" / "judge.md"
 
@@ -51,12 +50,10 @@ def _clip(text: str, limit: int) -> str:
 async def judge(config: JudgeConfig, a: Path, b: Path, *, transport: Transport | None = None) -> Path:
     folder = new_run_dir(f"judge-{config.name}")
     recorder = Recorder(folder)
-    ledgers = [Ledger(folder / "budget.jsonl", config.budget_usd, note=folder.name)]
-    if config.ledger:
-        ledgers.append(Ledger(ledger_path(config.ledger)))
+    budget = run_budget(folder, config)
     recorder.manifest({"id": folder.name, "kind": "judge", "created": now(), "config": config.model_dump(mode="json"),
                        "runs": [a.name, b.name], "code": code_state(folder), "environment": environment()})
-    client = Client(roles=config.roles, prices=config.prices, budget=Budget(ledgers), recorder=recorder,
+    client = Client(roles=config.roles, prices=config.prices, budget=budget, recorder=recorder,
                     transport=transport)
     texts = {r: _clip((r / "transcript.md").read_text(encoding="utf-8"), config.max_chars) for r in (a, b)}
     questions = "\n".join(f"{i}. {q}" for i, q in enumerate(config.questions, start=1))

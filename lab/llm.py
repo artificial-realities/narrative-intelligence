@@ -18,8 +18,7 @@ call the recording does not have stops the run. A **fork** replays up to a
 step and calls live from there.
 
 Worst case of a call: every message byte as a token (no token is shorter
-than a byte), the schema twice over, at the dearer of the input and
-cache-write prices, plus
+than a byte), the schema twice over, at the highest configured input price, plus
 `max_output_tokens` at the output price. A call that timed out, lost its
 connection or met a server error may still have been billed, so it is
 charged its full reservation; a request the API rejected (4xx, throttling
@@ -88,7 +87,8 @@ def worst_case(role: RoleModel, price: Price, messages: list[dict], schema: dict
     tokens = sum(len(str(m.get("content", "")).encode("utf-8")) + 16 for m in messages) + 64
     if schema is not None:
         tokens += 2 * len(json.dumps(schema).encode("utf-8"))
-    return (tokens * max(price.input, price.cache_write or 0) + role.max_output_tokens * price.output) / 1e6
+    input_price = max(price.input, price.cached_input or 0, price.cache_write or 0)
+    return (tokens * input_price + role.max_output_tokens * price.output) / 1e6
 
 
 def cost(price: Price, usage: dict) -> float:
@@ -249,6 +249,9 @@ class Client:
 
         if self.budget is None:
             raise Halt("a live call needs a budget")
+        # Extra body fields can replace the priced request at the SDK boundary.
+        if set(cfg.extra) - {"temperature", "top_p", "seed", "presence_penalty", "frequency_penalty"}:
+            raise Halt("unpriced or unsupported role.extra fields; check the reservation before extending it")
         price = self.prices[cfg.model]
         attempts = cfg.retries + 1
         for attempt in range(1, attempts + 1):

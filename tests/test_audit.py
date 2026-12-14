@@ -56,7 +56,7 @@ class PlantedReaders(Readers):
 
 def audit_config() -> AuditConfig:
     return AuditConfig(roles={"auditor": role("fake"), "verifier": role("fake")}, prices={"fake": PRICE},
-                       budget_usd=1.0)
+                       budget_usd=1.0, ledger="offline")
 
 
 def test_audit_keeps_ledger_and_finds_plant(runs, config):

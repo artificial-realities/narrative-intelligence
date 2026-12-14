@@ -20,7 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class _Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
 
 class RoleModel(_Strict):
@@ -34,8 +34,8 @@ class RoleModel(_Strict):
     timeout_s: float = 120.0
     # Transport retries (no connection, timeout, rate limit, server error),
     # each reserved, recorded and paid for like any call.
-    retries: int = 2
-    # Other request parameters, passed to the API as they are.
+    retries: int = Field(default=2, ge=0)
+    # Sampling parameters. Live calls check these against the priced request.
     extra: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -57,7 +57,7 @@ class Paid(_Strict):
     roles: dict[str, RoleModel]
     prices: dict[str, Price]
     budget_usd: float = Field(gt=0)
-    # A shared ledger (a research session's total) the run also draws on.
+    # Required for live work. Keep old recordings without one replayable.
     ledger: str = ""
 
     @model_validator(mode="after")

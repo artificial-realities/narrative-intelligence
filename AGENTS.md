@@ -72,7 +72,9 @@ pip install -r requirements-dev.txt
 ruff check . && python -m pytest -q          # the gate; offline
 python -m lab doctor [--online]              # setup; --online checks the key, lists models (free)
 python -m lab run CONFIG [--human]           # paid: copy lab/run.example.yaml
-python -m lab replay RUN [--live-from N]     # free replay; a fork from step N is paid
+python -m lab replay RUN                     # free
+python -m lab replay RUN --live-from N --ledger NAME  # paid fork
+python -m lab rerun RUN --ledger NAME        # paid, same config with a current ledger
 python -m lab list | show RUN | check RUN    # free
 python -m lab judge CONFIG RUN_A RUN_B       # paid: copy lab/judge.example.yaml
 python -m lab audit CONFIG RUN               # paid: copy lab/audit.example.yaml
@@ -96,6 +98,8 @@ visible as stale until finished. Keep lasting knowledge in `research/`.
 - Spend only within a budget the owner gave for the objective at hand. Put it
   in a shared ledger (`lab budget`) and point every run's config at it
   (`ledger:`). With no budget given, ask before any paid run.
+  Past budgets never authorize new work. Recheck recorded prices before
+  a fork or rerun. If stale, use an updated config for a new run.
 - The lab enforces caps; you still keep runs small until a question needs more.
 - Before choosing models, read the provider's current documentation (models,
   pricing). Write in the config why each role uses its model and settings,

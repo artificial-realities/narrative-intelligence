@@ -30,7 +30,7 @@ def test_judge_needs_both_orders_to_agree(runs, config):
     long = asyncio.run(run(config(), transport=FakeTransport(), quiet=True))
     short = asyncio.run(run(config(steps=3), transport=FakeTransport(), quiet=True))
     c = JudgeConfig(questions=["Which is longer?", "Which is better?"], roles={"judge": role("fake")},
-                    prices={"fake": PRICE}, budget_usd=1.0)
+                    prices={"fake": PRICE}, budget_usd=1.0, ledger="offline")
     folder = asyncio.run(judge(c, long, short, transport=Judging()))
     results = json.loads((folder / "summary.json").read_text())["results"]
     assert results[0]["agreed"] == long.name

@@ -51,12 +51,11 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 from engine.interface import Halt
-from lab.budget import Budget, Ledger
 from lab.config import AuditConfig
 from lab.durable import read_jsonl
 from lab.llm import Client, Transport
 from lab.record import Recorder, code_state, environment, find_run, new_run_dir, now
-from lab.run import ledger_path
+from lab.run import run_budget
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 KINDS = ("fact", "state", "time", "commitment", "knowledge")
@@ -300,12 +299,10 @@ class Reader:
 def _open(config: AuditConfig, name: str, manifest: dict, transport: Transport | None) -> tuple:
     folder = new_run_dir(name)
     recorder = Recorder(folder)
-    ledgers = [Ledger(folder / "budget.jsonl", config.budget_usd, note=folder.name)]
-    if config.ledger:
-        ledgers.append(Ledger(ledger_path(config.ledger)))
+    budget = run_budget(folder, config)
     recorder.manifest({"id": folder.name, "created": now(), "config": config.model_dump(mode="json"), **manifest,
                        "code": code_state(folder), "environment": environment()})
-    client = Client(roles=config.roles, prices=config.prices, budget=Budget(ledgers), recorder=recorder,
+    client = Client(roles=config.roles, prices=config.prices, budget=budget, recorder=recorder,
                     transport=transport)
     return folder, recorder, client
 

@@ -62,3 +62,45 @@ def test_replay_stops_when_the_recording_runs_out(runs, config):
     live = asyncio.run(run(config(steps=3), transport=FakeTransport(), quiet=True))
     longer = asyncio.run(run(config(steps=5), kind="replay", parent=live, transport=FakeTransport(), quiet=True))
     assert summary(longer)["stop"].startswith("halted") and summary(longer)["steps"] == 3
+
+
+def test_only_free_replay_can_ignore_shared_ledger(runs, config):
+    import pytest
+
+    from lab.budget import Ledger
+    from lab.run import ledger_path
+
+    source = asyncio.run(run(config(steps=1), transport=FakeTransport(), quiet=True))
+    assert Ledger(ledger_path("offline")).status()["spent"] > 0
+    never = FakeTransport()
+    for name in ("", "missing", "../other"):
+        c = config(steps=1, ledger=name)
+        with pytest.raises(SystemExit):
+            asyncio.run(run(c, transport=never, quiet=True))
+        replay = asyncio.run(run(c, kind="replay", parent=source, transport=never, quiet=True))
+        assert summary(replay)["stop"] == "done"
+    with pytest.raises(ValueError):
+        asyncio.run(run(c, kind="replay", parent=source, live_from=0, transport=never, quiet=True))
+    assert never.calls == []
+
+
+def test_paid_cli_never_inherits_parent_ledger(runs, config, monkeypatch):
+    import pytest
+
+    from lab import __main__ as cli
+
+    source = asyncio.run(run(config(steps=1), transport=FakeTransport(), quiet=True))
+    monkeypatch.setattr(cli, "load_dotenv", lambda *_: None)
+    selected = []
+
+    async def capture(c, **kwargs):
+        selected.append((kwargs["kind"], c.ledger))
+
+    monkeypatch.setattr("lab.run.run", capture)
+    for args in (["rerun", source.name], ["replay", source.name, "--live-from", "1"]):
+        monkeypatch.setattr("sys.argv", ["lab", *args])
+        with pytest.raises(SystemExit):
+            cli.main()
+        monkeypatch.setattr("sys.argv", ["lab", *args, "--ledger", "current"])
+        cli.main()
+    assert selected == [("rerun", "current"), ("fork", "current")]

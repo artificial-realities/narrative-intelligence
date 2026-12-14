@@ -30,7 +30,7 @@ roles:
     max_output_tokens: <the most the role may use, reasoning included>
     timeout_s: 120
     retries: 2
-    # extra: {}             # other request parameters, sent as they are
+    # extra: {}             # temperature, top_p, seed, presence_penalty, frequency_penalty
 
 # US dollars per million tokens, copied from the provider's pricing page.
 prices:
@@ -43,4 +43,4 @@ prices:
     checked: <YYYY-MM-DD>
 
 budget_usd: <the most this run may spend>
-# ledger: <a shared ledger's name>   # python -m lab budget NAME --cap USD
+ledger: <a shared ledger's name>   # python -m lab budget NAME --cap USD

@@ -24,7 +24,7 @@ prices:
   <model id>: {input: <USD>, cached_input: <USD>, output: <USD>, source: <URL>, checked: <YYYY-MM-DD>}
 
 budget_usd: <the most this audit may spend>
-# ledger: <a shared ledger's name>
+ledger: <a shared ledger's name>
 
 # A plant file (for probe), to measure recall: each phrase must occur once
 # in its step's text.
