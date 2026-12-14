@@ -87,6 +87,11 @@ From others' evidence, untested here:
   covered only four different summaries. The [coverage test](experiments/2026-12-13-archive-coverage/README.md)
   (`61ea12e`) concerns silent or time-passing players and one retrieval
   route. It does not measure what the roles remembered.
+- **Observed in the same runs.** The validator put all 16 explicit
+  departures back in the scene by treating participation as presence
+  at the end. [Honoring the exits](experiments/2026-12-13-archive-coverage/README.md#did-departures-cause-the-repeated-returns)
+  changed no summary returns with fixed replies (`af0df32`). Effects on
+  live behavior are unknown.
 
 Inherited observations, unmeasured, are in
 [notes/2026-12-12-inherited.md](notes/2026-12-12-inherited.md).

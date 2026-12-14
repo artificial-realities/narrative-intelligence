@@ -80,3 +80,45 @@ An unexpected clue in the return labels was that the same characters
 kept triggering returns after their narrated departures. Check whether
 the world still counts them as present before treating these as examples
 of characters re-entering a story.
+
+## Did departures cause the repeated returns?
+
+Exploratory follow-up on the same six histories. The returned summaries
+often named characters whose prose said they had left. In five runs we
+found 16 updates with `present: false`, including things carried away.
+**All 16 became present again within the very same moment.** Twelve
+also lost a different resolved destination.
+
+For example, inspect step 2 of `20261213-203137-empty-chair-waiting-lighthouse`
+at `b522d5fd`. The Writer included `edda_sorn` in the departing moment's
+`in_scene` and set `present: false`, `location: cooperative_store`. The
+recorded state has `present: true`, `location: lantern_head`. The Writer
+is asked to list anyone participating during a moment. After applying
+the updates, `validator.apply_moment` uses this list as the occupants
+at the end and moves them all back. Being seen leaving and being gone
+afterwards need to be representable together.
+
+| History | Overridden exits | Different destinations lost | Summary appearances lost / gained with exits honored |
+|---|---:|---:|---:|
+| Silent lighthouse | 4 | 3 | 0 / 0 |
+| Silent caravan | 0 | 0 | 0 / 0 |
+| Silent fair | 2 | 2 | 0 / 0 |
+| Waiting caravan | 4 | 4 | 0 / 0 |
+| Waiting fair | 5 | 2 | 0 / 0 |
+| Waiting lighthouse | 1 | 1 | 0 / 0 |
+
+At `af0df32`, run
+`PYTHONHASHSEED=1 PYTHONPATH=. python research/experiments/2026-12-13-archive-coverage/exits.py`.
+The in-memory baseline replay reproduced every saved step state. In the
+second pass, explicit departures win immediately after each moment.
+Participation and the whole summary and checkpoint history stay intact.
+The same 72 older summary appearances survive, matching on run, call
+and covered steps. Other cues suffice, including characters recalled
+by name or location. The stale flags were real but unnecessary for
+these returns. The control freezes replies even when messages change.
+It cannot tell us what the roles would do with the corrected world.
+
+A separate replay issue surfaced. With that hash seed, two silent caravan
+calls and fifteen waiting caravan calls differed from the original prompt
+hashes. Sorting only the lists of IDs in archive labels made every message
+match. The role IDs, covered spans and texts used in this analysis agree.
