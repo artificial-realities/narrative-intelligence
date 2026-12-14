@@ -8,7 +8,8 @@ and budget. Read research/README.md critically. Trace consequential
 claims back to notes, experiments, available runs or original sources.
 Flag gaps where the evidence is missing or weaker than the summary.
 When discussing priorities, consult `python -m lab registry` for work
-underway. An intention carries no evidential weight.
+underway and check unmerged contributions as in AGENTS.md. Trace apparent
+agreement to its sources. Several summaries may rely on one experiment.
 
 Bring a reasoned position to the conversation. Connect investigations
 that suggest a common explanation or contradict one another. Consider

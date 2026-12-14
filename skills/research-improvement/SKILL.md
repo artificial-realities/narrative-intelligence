@@ -21,5 +21,9 @@ the original failure or a representative case where possible. If no
 change earns its upkeep, leave things alone. Ordinary investigations
 remain independent of this workflow.
 
+For workflow changes, compare old and new guidance on a concrete past
+failure. Look for a case where the change would impede legitimate work.
+Distinguish checks of skill discovery from evidence of better behavior.
+
 Use small commits to preserve the reason for the change, what you
 verified and any impact on earlier comparisons. Keep reporting brief.

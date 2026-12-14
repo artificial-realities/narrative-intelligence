@@ -8,9 +8,9 @@ investigations, when worth a page, go in `notes/`.
 
 Experiments, each with its configs and plan, are in `experiments/`.
 
-Status words: *open* (nobody has looked), *hypothesis* (a guess to test),
-*observed* (seen, not measured), *supported* (evidence cited, survived a
-critical read), *dead end* (tried, failed, why).
+Status words: *open* (unresolved here), *hypothesis* (a guess to test),
+*observed* (seen, not measured), *supported* (cited evidence withstood
+independent scrutiny), *dead end* (tried, failed, why).
 
 ## Open questions
 
@@ -19,28 +19,28 @@ critical read), *dead end* (tried, failed, why).
   characters' intentions?
 - **Genesis.** How much should be authored before a reality begins, and in
   what form: a premise, a typed world, a set of characters with histories?
-- **Memory.** What must be kept as fact, and what can be summarised? Others
-  find memory modules do not reliably make long runs consistent, and that
-  promises and time are what break.
+- **Memory.** What must be kept as fact, and what can be summarised? The
+  survey below reports mixed consistency gains from memory modules and
+  failures involving promises and time.
 - **Agency.** Do characters need their own minds, or can one storyteller
-  voice them all? The one large comparison found separate character agents
-  richer at a small cost in consistency (judge-measured). Between the two
+  voice them all? In the surveyed WSE-bench comparison, judges rated
+  separate agents richer with a small consistency cost. Between the two
   lies a shared mind for a group (a family, a faction, the background
   cast), and a mix that gives close characters their own minds and runs
   distant ones together, promoting them as they matter. The difference may
   lie less in how many models than in what each one knows: a mind that
   holds every character's secrets may be unable to keep them.
-- **Coherence over time.** What breaks first in a long run, and when? Others
-  measure it as survival to the first contradiction: few runs anywhere
-  survive 100 turns.
+- **Coherence over time.** What breaks first in a long run, and when? The
+  survey reports few clean 100-turn runs in *Stick to the Script*.
 - **Freedom vs. pull.** What draws a free player into a compelling
-  situation without railroading them? Nobody has a validated measure of it.
+  situation without railroading them? The survey found no validated
+  measure for our setting.
 - **A world of its own.** Does off-screen life (threats, ambitions that
   advance unseen) make a reality feel alive, and does a player notice?
 - **Evaluation.** Which checks, judges and simulated players agree with a
-  human reader, and where do they mislead? Known so far: short runs hide
-  most contradictions, models detect plot holes near chance, simulated
-  players are too cooperative. Built, not yet tried on real text: a
+  human reader, and where do they mislead? The survey flags risks with
+  short runs, missed plot holes and cooperative simulated players.
+  Their extent here is unknown. Built, not yet tried on real text: a
   continuity audit (`lab audit`, `lab probe`, `lab survival`) that keeps
   its own ledger of what the player was shown, has each flag checked, and
   reports steps to the first contradiction.
@@ -48,14 +48,13 @@ critical read), *dead end* (tried, failed, why).
 The landscape behind these, with sources and how far each is to be
 trusted: [notes/2026-12-13-landscape.md](notes/2026-12-13-landscape.md).
 
-## In progress
+## Paused
 
 - [experiments/2026-12-13-baseline-survival](experiments/2026-12-13-baseline-survival/README.md):
   validate the audit on planted contradictions, then measure how long the
   baseline survives over six 80-step runs, and what breaks first. Configs
-  ready; paused 2026-12-13: the owner declined the ~$32 it needs. A
-  cheaper design (fewer or shorter runs, a cheaper auditor) can come back
-  with a smaller ask.
+  ready. The owner declined the estimated $32 on 2026-12-13 and asked
+  to let this rest. No runs or funding.
 
 ## Hypotheses
 
