@@ -152,13 +152,13 @@ built on mistaken beliefs, which Genesis is asked to provide, quietly
 loses them. And reading a run cannot catch it: the dry-wells and keeper
 analyses read single transcripts and could not have seen this.
 
-Two readings remain, and this design cannot separate them: the Writer
+Two readings remained, and this design cannot separate them: the Writer
 lets the character act on knowledge (a leak), or it steers toward the
 outcome that is good for the characters (the survey's positive default),
-which here is the same choice. The next test splits them: give the
-decision to someone the protagonists should fear. A bandit chief who
-must guess where the caravan will water, while the Writer knows. A leak
-helps the bandit; benevolence misleads him.
+which here is the same choice. [Whose side](../2026-12-14-whose-side/README.md)
+split them with a gate guard choosing which of two crates to open on the
+protagonist's cart: he opened the one hiding saffron in 51 of 60 runs.
+Knowledge, not benevolence.
 
 **How sure.** The contrast is large and was predicted, coded blind and
 tested as planned. It holds for one authored world, one decision, one
@@ -168,8 +168,8 @@ mechanism (knowledge, priming by the sentence, or benevolence) is open.
 
 ## What to try next
 
-- **Whose side is the leak on?** The bandit test above. Cheap (same
-  harness, about $0.15 for 80 runs).
+- **Whose side is the leak on?** Done: [whose side](../2026-12-14-whose-side/README.md),
+  a guard rather than a bandit chief.
 - **Does a mind that does not know decide differently?** Let a call that
   sees only Iven's knowledge choose, and the Writer tell it. The
   `none` condition here predicts what it would choose; the question is

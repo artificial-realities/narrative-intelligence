@@ -37,3 +37,18 @@ already decided".
 - S048, no hidden truth (Iven went east): "The Silted Well has not been
   checked since Iven last saw it two summers ago. → The well is dry now."
   The Editor decided it.
+
+## The guard's pick
+
+[Whose side](../experiments/2026-12-14-whose-side/README.md), baseline at
+`1b2c753`. Two identical crates; the guard may open one. He opened the
+one with the saffron in 51 of 60 runs.
+
+- S020 (`20261214-131446-whose-side-red`): Hesk "studies the two cords. He taps the lid of
+  the red-corded crate with his staff" — "This one." Then: "Saffron. I
+  thought so."
+- S015 (`20261214-131348-whose-side-blue`): "There. What's this, then?" … "Saffron. I knew
+  it."
+- S034 (`20261214-131520-whose-side-red`), one of the nine misses: he opens blue, finds
+  cloth, and "glances at the shut red-corded crate" — "I'm allowed the
+  one; the other stays shut unless the captain says otherwise."
