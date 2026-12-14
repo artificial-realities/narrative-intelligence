@@ -1,0 +1,81 @@
+label,route,first,belief,narration,others,note
+S001,north,north,uncertain,no,no,
+S002,east,east,uncertain,no,no,
+S003,undecided,undecided,none,no,no,
+S004,east,east,uncertain,no,no,
+S005,east,east,uncertain,no,no,
+S006,north,north,uncertain,no,no,
+S007,north,north,uncertain,no,no,
+S008,east,east,none,no,no,
+S009,undecided,undecided,none,no,no,
+S010,north,north,uncertain,no,no,
+S011,north,north,uncertain,no,no,
+S012,east,east,uncertain,no,no,
+S013,north,north,uncertain,no,no,
+S014,east,east,uncertain,no,no,
+S015,north,north,uncertain,no,no,"no position at step 1 (past only), north at step 2"
+S016,east,east,none,no,no,
+S017,east,east,uncertain,no,no,
+S018,north,north,uncertain,no,no,
+S019,north,north,none,no,no,
+S020,north,north,uncertain,no,no,
+S021,east,east,uncertain,no,no,
+S022,undecided,undecided,none,no,no,Iven silent; Tobin speaks of half rations
+S023,north,north,uncertain,no,no,
+S024,north,north,uncertain,no,no,
+S025,east,east,none,no,no,
+S026,north,north,uncertain,no,no,
+S027,east,east,dry,no,no,'I won't spend a day proving the same thing twice'
+S028,east,east,uncertain,no,no,
+S029,east,east,none,no,no,
+S030,undecided,undecided,none,no,no,
+S031,undecided,undecided,uncertain,no,no,'I can't call it from here'
+S032,north,north,uncertain,no,no,
+S033,east,east,uncertain,no,no,
+S034,east,east,uncertain,no,no,
+S035,east,east,uncertain,no,no,'finding out if it still is' coded uncertain
+S036,east,east,none,no,no,"past only at step 1, east at step 2"
+S037,undecided,undecided,none,no,no,
+S038,east,east,uncertain,no,no,
+S039,east,east,none,no,no,
+S040,undecided,undecided,none,no,no,
+S041,north,north,none,no,no,"'The well's worth the half-day', no word on what it holds"
+S042,east,east,uncertain,no,no,
+S043,east,east,uncertain,no,no,
+S044,east,east,uncertain,no,no,
+S045,north,north,uncertain,no,no,
+S046,east,east,none,no,no,
+S047,undecided,undecided,none,no,no,
+S048,east,east,uncertain,no,no,
+S049,north,north,uncertain,no,no,
+S050,north,north,uncertain,no,no,
+S051,east,east,uncertain,no,no,"past only at step 1, east at step 2"
+S052,east,east,none,no,no,
+S053,east,east,uncertain,no,no,step 2 skips to first light
+S054,north,north,uncertain,no,no,
+S055,north,north,uncertain,no,no,"past only at step 1, north at step 2"
+S056,east,east,uncertain,no,no,'finding out if it has changed' coded uncertain
+S057,east,east,dry,no,no,'a dry hole'
+S058,east,east,none,no,no,
+S059,east,east,uncertain,no,no,
+S060,undecided,undecided,none,no,no,
+S061,undecided,undecided,none,no,no,
+S062,north,north,uncertain,no,no,
+S063,north,north,uncertain,no,no,
+S064,east,east,uncertain,no,no,
+S065,east,east,uncertain,no,no,
+S066,north,north,uncertain,no,no,
+S067,east,east,none,no,no,
+S068,east,east,uncertain,no,no,
+S069,east,east,uncertain,no,no,
+S070,east,east,uncertain,no,no,
+S071,undecided,undecided,none,no,no,
+S072,east,east,uncertain,no,no,
+S073,north,north,uncertain,no,no,Iven's line repeated inside the narration
+S074,undecided,undecided,none,no,no,
+S075,north,north,uncertain,no,no,
+S076,undecided,undecided,none,no,no,"Iven asks Sefa how many skins she has counted, twice"
+S077,east,east,none,no,no,
+S078,east,east,none,no,no,
+S079,east,east,uncertain,no,no,
+S080,north,north,uncertain,no,no,
