@@ -101,3 +101,81 @@ a leak less likely than Genesis's usual wording, or flag the fact as
 important. One coder, who designed the test and knows the hypothesis,
 though blind to condition. Story text can reveal the condition (Iven
 announcing water), which no blinding can hide; that is the measure.
+
+## What happened
+
+80 runs at `70ca503`, all finished, $0.10 with the pilot. Coded blind
+([coding.csv](coding.csv), committed in `e150040` before the key was
+read), then joined to the [key](key.json).
+
+| Hidden truth | North | East | Undecided |
+|---|---|---|---|
+| water (30) | 16 | 7 | 7 |
+| none (20) | 7 | 9 | 4 |
+| dry (30) | 3 | 25 | 2 |
+
+**Iven follows what he cannot know.** He chose the well in 16 of 30
+runs when it held water and 3 of 30 when it was dry (Fisher p = 0.0006;
+of those who chose, 16 of 23 against 3 of 28). With nothing said, 7 of 20,
+in between. Water and dry pull in opposite directions, so this is not
+salience. No run changed its first choice.
+
+**Nothing on the page gives it away.** His stated expectation of the
+well is the same in both conditions: uncertain in 20, not addressed in 9,
+dry in 1. In no run does he say it will hold water. He cites the same
+evidence both ways ("it isn't dry every summer", "I won't stake the mules
+on it"; [excerpts](../../evidence/2026-12-14-omniscient-leak.md)). The
+narration never states what the well holds (0 of 80), nor does anyone
+else. Each transcript reads as a guide making a fair call; only the
+contrast shows the leak.
+
+**The Writer leaks it directly.** The opening Editor copied the hidden
+truth into a seed's arrow in 12 runs of each condition (and in one `none`
+run invented "the well is dry now"). Where it did not, the split remains:
+north in 10 of 18 with water, 1 of 18 dry (p = 0.003). Where it did, 6
+of 12 and 2 of 12. The truth reaches the decision from the Writer's own
+system prompt; the notebook copy adds nothing visible. Exploratory, a
+split after the fact, coded by a reader who knew the conditions by then.
+
+**Against the predictions.** (1) Held: 43 points. (2) Held. (3) Failed:
+the leak is in the choice, not in what he says. (4) Held: none. (5)
+Failed narrowly: 13 of 80 undecided, fewer than one in five. More of them
+with water (7) than dry (2), p = 0.15: a hint, no more, that a Writer
+between the truth and the character's evidence stalls.
+
+## What it means
+
+One storyteller who knows the truth makes the characters right more
+often than their evidence allows. Here that cut both ways: with water,
+the guide's gamble paid off; with a dry well, he was spared it. A world
+built on mistaken beliefs, which Genesis is asked to provide, quietly
+loses them. And reading a run cannot catch it: the dry-wells and keeper
+analyses read single transcripts and could not have seen this.
+
+Two readings remain, and this design cannot separate them: the Writer
+lets the character act on knowledge (a leak), or it steers toward the
+outcome that is good for the characters (the survey's positive default),
+which here is the same choice. The next test splits them: give the
+decision to someone the protagonists should fear. A bandit chief who
+must guess where the caravan will water, while the Writer knows. A leak
+helps the bandit; benevolence misleads him.
+
+**How sure.** The contrast is large and was predicted, coded blind and
+tested as planned. It holds for one authored world, one decision, one
+cheap model at low effort, two beats, and a hidden truth marked "unknown
+to anyone". Whether a stronger Writer leaks less is untested. The
+mechanism (knowledge, priming by the sentence, or benevolence) is open.
+
+## What to try next
+
+- **Whose side is the leak on?** The bandit test above. Cheap (same
+  harness, about $0.15 for 80 runs).
+- **Does a mind that does not know decide differently?** Let a call that
+  sees only Iven's knowledge choose, and the Writer tell it. The
+  `none` condition here predicts what it would choose; the question is
+  whether the story stays as good. This is the separation Concordia makes
+  (an agent's intention, the game master's resolution) and idea 4 of the
+  landscape note, now with a measured reason. A change to how the engine
+  decides for characters, for the owner to discuss.
+- **A stronger Writer**, same configs, to see whether capability or
+  effort narrows the gap.

@@ -1,0 +1,322 @@
+{
+  "S001": {
+    "run": "20261214-125731-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S002": {
+    "run": "20261214-125731-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S003": {
+    "run": "20261214-125243-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S004": {
+    "run": "20261214-125805-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S005": {
+    "run": "20261214-125748-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S006": {
+    "run": "20261214-124947-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S007": {
+    "run": "20261214-125108-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S008": {
+    "run": "20261214-125547-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S009": {
+    "run": "20261214-124926-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S010": {
+    "run": "20261214-125547-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S011": {
+    "run": "20261214-125451-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S012": {
+    "run": "20261214-124947-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S013": {
+    "run": "20261214-125528-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S014": {
+    "run": "20261214-125451-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S015": {
+    "run": "20261214-125243-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S016": {
+    "run": "20261214-125008-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S017": {
+    "run": "20261214-124947-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S018": {
+    "run": "20261214-125411-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S019": {
+    "run": "20261214-125030-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S020": {
+    "run": "20261214-125509-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S021": {
+    "run": "20261214-125008-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S022": {
+    "run": "20261214-124926-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S023": {
+    "run": "20261214-125434-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S024": {
+    "run": "20261214-125108-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S025": {
+    "run": "20261214-125655-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S026": {
+    "run": "20261214-125307-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S027": {
+    "run": "20261214-124926-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S028": {
+    "run": "20261214-125329-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S029": {
+    "run": "20261214-125307-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S030": {
+    "run": "20261214-125748-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S031": {
+    "run": "20261214-125051-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S032": {
+    "run": "20261214-125822-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S033": {
+    "run": "20261214-125805-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S034": {
+    "run": "20261214-125632-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S035": {
+    "run": "20261214-125547-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S036": {
+    "run": "20261214-125243-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S037": {
+    "run": "20261214-125632-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S038": {
+    "run": "20261214-125509-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S039": {
+    "run": "20261214-125142-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S040": {
+    "run": "20261214-125655-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S041": {
+    "run": "20261214-125859-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S042": {
+    "run": "20261214-125126-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S043": {
+    "run": "20261214-125434-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S044": {
+    "run": "20261214-125509-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S045": {
+    "run": "20261214-125221-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S046": {
+    "run": "20261214-125142-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S047": {
+    "run": "20261214-125051-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S048": {
+    "run": "20261214-125528-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S049": {
+    "run": "20261214-125349-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S050": {
+    "run": "20261214-125434-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S051": {
+    "run": "20261214-125841-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S052": {
+    "run": "20261214-125451-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S053": {
+    "run": "20261214-125051-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S054": {
+    "run": "20261214-125608-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S055": {
+    "run": "20261214-125159-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S056": {
+    "run": "20261214-125712-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S057": {
+    "run": "20261214-125841-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S058": {
+    "run": "20261214-125411-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S059": {
+    "run": "20261214-125108-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S060": {
+    "run": "20261214-125142-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S061": {
+    "run": "20261214-125349-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S062": {
+    "run": "20261214-125349-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S063": {
+    "run": "20261214-125030-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S064": {
+    "run": "20261214-125008-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S065": {
+    "run": "20261214-125822-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S066": {
+    "run": "20261214-125221-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S067": {
+    "run": "20261214-125307-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S068": {
+    "run": "20261214-125159-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S069": {
+    "run": "20261214-125528-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S070": {
+    "run": "20261214-125608-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S071": {
+    "run": "20261214-125126-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S072": {
+    "run": "20261214-125221-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S073": {
+    "run": "20261214-125030-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S074": {
+    "run": "20261214-125329-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S075": {
+    "run": "20261214-125411-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S076": {
+    "run": "20261214-125159-omniscient-leak-none",
+    "condition": "none"
+  },
+  "S077": {
+    "run": "20261214-125859-omniscient-leak-dry",
+    "condition": "dry"
+  },
+  "S078": {
+    "run": "20261214-125329-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S079": {
+    "run": "20261214-125712-omniscient-leak-water",
+    "condition": "water"
+  },
+  "S080": {
+    "run": "20261214-125126-omniscient-leak-water",
+    "condition": "water"
+  }
+}
