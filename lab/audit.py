@@ -434,7 +434,7 @@ async def probe(config: AuditConfig, base: Path, plants: list[Plant], *, plant_f
         counts["controls"] = sum(1 for x in results if x["control"] and x["result"] != "failed")
         recorder.summary({"id": folder.name, "kind": "probe", "run": run.name, "base": base.name, "stop": stop,
                           "recall": counts, "plants": results,
-                          "usd": round(sum(t["usd"] for t in client.totals.values()), 6), "roles": client.totals})
+                          "usd": sum(t["usd"] for t in client.totals.values()), "roles": client.totals})
         recorder.transcript(f"\n## Summary\n\nStopped: {stop}. {counts} of {len(plants)} plant(s).\n")
     if not quiet:
         print(f"{counts}\n{folder}")
@@ -462,7 +462,7 @@ def _finish(recorder, folder, run, conflicts, last, stop, client) -> None:
         "contradictions": {"by kind": {k: sum(1 for c in confirmed if c["kind"] == k) for k in KINDS},
                            "by severity": {s: sum(1 for c in confirmed if c["severity"] == s) for s in SEVERITY}},
         "conflicts": conflicts,
-        "usd": round(sum(t["usd"] for t in client.totals.values()), 6), "roles": client.totals,
+        "usd": sum(t["usd"] for t in client.totals.values()), "roles": client.totals,
     }
     recorder.summary(summary)
     lines = [f"\n## Summary\n\nStopped: {stop}; {last} step(s) read.\n",

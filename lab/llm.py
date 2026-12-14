@@ -206,7 +206,7 @@ class Client:
         t["calls" if live else "replayed"] += 1
         for k in ("input", "cached", "cache_write", "output", "reasoning"):
             t[k] += usage.get(k, 0) or 0
-        t["usd"] = round(t["usd"] + usd, 6)
+        t["usd"] += usd
 
     def _schema_ref(self, schema: dict | None) -> str | None:
         if schema is None:
@@ -269,7 +269,7 @@ class Client:
                     error = f"the call failed after {attempt} attempt(s): {error}"
                 self.recorder.call({**base, "attempt": attempt, "final": final, "t": t,
                                     "seconds": round(time.monotonic() - started, 3), "reply": {}, "usage": {},
-                                    "reserved_usd": round(reserve, 6), "cost_usd": round(charge, 6),
+                                    "reserved_usd": reserve, "cost_usd": charge,
                                     "cost_basis": "reservation" if charge else "none", "error": error})
                 self._tally(role, cfg.model, {}, charge, live=True)
                 if final:
@@ -299,7 +299,7 @@ class Client:
                                 "reply": {k: out.get(k, "") for k in ("text", "finish_reason", "refusal",
                                                                      "served_model", "id")},
                                 "usage": usage, "usage_raw": out.get("usage_raw"),
-                                "reserved_usd": round(reserve, 6), "cost_usd": round(usd, 6),
+                                "reserved_usd": reserve, "cost_usd": usd,
                                 "cost_basis": "usage" if usage else "reservation", "error": reply.error})
             self._tally(role, cfg.model, usage, usd, live=True)
             return reply

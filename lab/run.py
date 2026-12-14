@@ -128,7 +128,7 @@ async def run(config: RunConfig, *, kind: str = "run", parent: Path | None = Non
         recorder.summary({
             "id": folder.name, "kind": kind, "stop": stop, "steps": done, "of": config.steps,
             "seconds": round(time.monotonic() - started, 1),
-            "usd": round(sum(t["usd"] for t in client.totals.values()), 6), "roles": client.totals,
+            "usd": sum(t["usd"] for t in client.totals.values()), "roles": client.totals,
             "divergence": client.divergence if replay is not None else None,
             "budget": budget.status(),
         })

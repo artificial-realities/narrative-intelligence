@@ -115,3 +115,18 @@ def test_extra_cannot_replace_priced_request(runs):
     with pytest.raises(Halt):
         asyncio.run(client.call("r", MESSAGES))
     assert not transport.calls
+
+
+def test_reports_keep_small_charges_in_step_with_ledger(runs):
+    from lab.checks import check
+
+    async def tiny(*args):
+        return {"text": "ok", "usage": {"input": 4, "cached": 4, "output": 0}}
+
+    client, ledger, folder = make(runs, tiny)
+    for _ in range(10):
+        asyncio.run(client.call("r", MESSAGES))
+    total = pytest.approx(4e-6)
+    assert ledger.status()["spent"] == total
+    assert client.totals["r"]["usd"] == total
+    assert check(folder)["per step"]["usd (max)"] == total

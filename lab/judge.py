@@ -81,7 +81,7 @@ async def judge(config: JudgeConfig, a: Path, b: Path, *, transport: Transport |
                       "agreed": ab if ab is not None and ab == ba else None,
                       "reasons": [reasons.get("ab", {}).get(i, ""), reasons.get("ba", {}).get(i, "")]})
     recorder.summary({"id": folder.name, "kind": "judge", "runs": [a.name, b.name], "results": table,
-                      "usd": round(sum(t["usd"] for t in client.totals.values()), 6), "roles": client.totals})
+                      "usd": sum(t["usd"] for t in client.totals.values()), "roles": client.totals})
     for row in table:
         print(f"- {row['question']}\n  {row['first order']} / {row['second order']} → "
               f"{row['agreed'] or 'no agreement'}")

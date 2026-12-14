@@ -31,7 +31,7 @@ def check(run: Path) -> dict:
     for c in calls:
         s = per_step.setdefault(c.get("step", 0), {"calls": 0, "usd": 0.0, "seconds": 0.0})
         s["calls"] += 1
-        s["usd"] = round(s["usd"] + (c.get("cost_usd") or 0), 6)
+        s["usd"] += c.get("cost_usd") or 0
         s["seconds"] = round(s["seconds"] + (c.get("seconds") or 0), 3)
 
     # A line said again word for word: a sentence or a quoted line of 6+ words.
