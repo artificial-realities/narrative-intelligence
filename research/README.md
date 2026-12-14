@@ -89,22 +89,35 @@ From our own runs, untested:
   of 24 steps at `b522d5f`, three premises, nobody playing or the player
   only giving time; $0.36). The world model never records a development
   away from the protagonist; off-screen life exists only as the Editor's
-  prose and arrives only when someone walks into the scene. With nobody
-  playing, a premise moved only where a character in the scene could
-  carry it (both caravans), and stalled for minutes of story time where
-  the protagonist was the one asked to decide or the other person was
+  prose and arrives only when someone walks into the scene. It cannot
+  even keep a departure (the validator item below). With nobody playing,
+  a premise moved only where a character in the scene could carry it
+  (both caravans), and stalled for minutes of story time where the
+  protagonist was the one asked to decide or the other person was
   withdrawn (both fairs, both lighthouses). Handing over two or three
   days did not help where no one in the scene carried it: no one came to
   either lighthouse, the late boat never arrived, and the Editor copied
   its `world_moves` word for word. One reader's codes, one cheap model;
   [experiment, codes and what to try next](experiments/2026-12-13-empty-chair/README.md).
-- **Observed in a synthetic probe** (baseline `a43df7f`). When every
-  player choice shares a present protagonist, explicitly naming the
-  original boat cannot retrieve its naming record after five newer marks
-  for the Writer or ten for the Editor. The Editor can also crowd out
-  marks through earlier inputs. [Controlled histories and limits](experiments/2026-12-13-mark-recall/README.md)
-  cover only the player sections. Whether this causes forgetting in play
-  is open.
+- **Observed in scripted histories.** A shared protagonist can reduce
+  retrieval of player choices to recency ([boat probe](experiments/2026-12-13-mark-recall/README.md),
+  `375476d`). Another layer can rescue an old choice. But one passing
+  mention of a ship made the complete prompts for two different song
+  choices identical. A longer recent window even hid a checkpoint
+  ([paired test and scope](experiments/2026-12-13-return-memory/README.md),
+  `bd006e9`). No model answers tested. In a recorded lighthouse run,
+  rolling prose preserved two older details with
+  [a possible shift in timing](evidence/2026-12-13-lighthouse-beam.md).
+- **Observed in six 24-step runs** at `b522d5fd`. Every older summary
+  any entity could retrieve was already shown. The 72 appearances
+  covered only four different summaries. The [coverage test](experiments/2026-12-13-archive-coverage/README.md)
+  (`61ea12e`) concerns silent or time-passing players and one retrieval
+  route. It does not measure what the roles remembered.
+- **Observed in the same runs.** The validator put all 16 explicit
+  departures back in the scene by treating participation as presence
+  at the end. [Honoring the exits](experiments/2026-12-13-archive-coverage/README.md#did-departures-cause-the-repeated-returns)
+  changed no summary returns with fixed replies (`af0df32`). Effects on
+  live behavior are unknown.
 
 Inherited observations, unmeasured, are in
 [notes/2026-12-12-inherited.md](notes/2026-12-12-inherited.md).

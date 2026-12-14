@@ -99,10 +99,14 @@ places and world-model changes are from `measure.py`; excerpts are in
 records a development away from the protagonist. The only changes to
 absent entities are bookkeeping when the story changes place, and two of
 those are wrong: riders who had ridden off with the chests, and glasses
-their owner was holding, are recorded as left behind. The world beyond
-the scene lives only in the Editor's prose `world_moves`. It reaches
-the story only when someone walks into the protagonist's scene: riders,
-a stallholder with news, a council runner, a courier, a porter.
+their owner was holding, are recorded as left behind. The world model
+cannot even keep a departure: working on the first six of these runs,
+another investigation found that the validator put all 16 explicit exits
+back in the scene ([archive coverage](../2026-12-13-archive-coverage/README.md#did-departures-cause-the-repeated-returns)).
+The world beyond the scene lives only in the Editor's prose
+`world_moves`. It reaches the story only when someone walks into the
+protagonist's scene: riders, a stallholder with news, a council runner,
+a courier, a porter.
 
 **Silent, the reality moves only as far as someone in the scene can
 carry it.** Both caravans moved: the owner and the guide settle the route
@@ -142,7 +146,7 @@ the better free signal of a stalled run.
 
 ## What it means
 
-Two causes, each needed to explain part of it, neither tested apart:
+Two main causes, each needed to explain part of it, neither tested apart:
 
 - **The pacing rules.** A waiting protagonist gets "one short moment"
   per beat, a question holds the scene until the player answers, and
@@ -158,7 +162,12 @@ Two causes, each needed to explain part of it, neither tested apart:
   a boat three days late stays late, no word of it comes, and the keeper
   stands by the radio the whole time.
 
-The premise matters as much as either: a character in the scene with a
+A third, smaller cause sits under both: a character who leaves is put
+back in the scene by the validator (above), so even a departure, the
+simplest off-screen fact, is not kept. Whether that changes what the
+Writer writes is untested.
+
+The premise matters as much as any of these: a character in the scene with a
 pressing goal and the standing to act (the caravan's owner) carries the
 story; a premise that makes the protagonist the one who must decide (a
 bailiff) or leaves the other person withdrawn (a silent keeper) stalls.

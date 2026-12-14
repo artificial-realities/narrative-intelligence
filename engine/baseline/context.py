@@ -426,7 +426,9 @@ def coming_back(world: WorldModel, history: History, play: set[str], *, shown: i
         for e in r.entities:
             last[e] = max(last.get(e, 0), r.last if isinstance(r, Summary) else r.at)
     back = [e for e in play if e in last and e not in visible and e in world.entities]
-    return sorted(back, key=lambda e: -last[e])
+    # A set's iteration order varies across processes. The order here
+    # reaches prompt labels and decides ties at the retrieval caps.
+    return sorted(back, key=lambda e: (-last[e], e))
 
 
 def _past(history: History, back: list[str], *, shown: int,

@@ -143,3 +143,20 @@ def test_concurrent_run_directories(runs, monkeypatch):
     for path in paths:
         Recorder(path).manifest({"id": path.name})
     assert all(find_run(path.name) == path for path in paths)
+
+
+def test_archive_ties_have_a_stable_prompt_order():
+    from engine.baseline.context import coming_back, format_memory
+    from engine.baseline.history import History, Summary
+    from engine.baseline.world import Entity, WorldModel
+
+    names = ["ridge", "mule", "city", "saddle", "valley", "brook"]
+    world = WorldModel(entities={n: Entity(id=n, name=n, kind="thing") for n in names})
+    history = History([
+        Summary(first=1, last=2, text="Packing.", entities=names[:-1]),
+        Summary(first=3, last=4, text="Crossing.", entities=["brook"]),
+    ])
+    back = coming_back(world, history, set(names), shown=0)
+    assert back == ["brook", "city", "mule", "ridge", "saddle", "valley"]
+    past = format_memory(world, history, back, recent=0, caps=(0, 2))
+    assert "`city`, `mule`, `ridge`, `saddle`, `valley` were last part" in past
