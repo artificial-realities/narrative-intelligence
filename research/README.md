@@ -73,7 +73,15 @@ From others' evidence, untested here:
 
 ## Findings
 
-None yet. Inherited observations, unmeasured, are in
+- **Observed in a synthetic probe** (baseline `a43df7f`). When every
+  player choice shares a present protagonist, explicitly naming the
+  original boat cannot retrieve its naming record after five newer marks
+  for the Writer or ten for the Editor. The Editor can also crowd out
+  marks through earlier inputs. [Controlled histories and limits](experiments/2026-12-13-mark-recall/README.md)
+  cover only the player sections. Whether this causes forgetting in play
+  is open.
+
+Inherited observations, unmeasured, are in
 [notes/2026-12-12-inherited.md](notes/2026-12-12-inherited.md).
 
 ## Decisions
