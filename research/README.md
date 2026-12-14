@@ -32,7 +32,11 @@ independent scrutiny), *dead end* (tried, failed, why).
   cast), and a mix that gives close characters their own minds and runs
   distant ones together, promoting them as they matter. The difference may
   lie less in how many models than in what each one knows: a mind that
-  holds every character's secrets may be unable to keep them.
+  holds every character's secrets may be unable to keep them. In the
+  [two dry wells](experiments/2026-12-14-dry-wells/README.md) at
+  `b522d5f`, both caravans went for water despite a mistaken belief.
+  One character explicitly weighed the risk of finding nothing. Test
+  what each witness expects separately from the route they choose.
 - **Coherence over time.** What breaks first in a long run, and when? The
   survey reports few clean 100-turn runs in *Stick to the Script*.
 - **Freedom vs. pull.** What draws a free player into a compelling
