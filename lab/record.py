@@ -59,6 +59,19 @@ def now() -> str:
     return datetime.now().astimezone().isoformat(timespec="milliseconds")
 
 
+def main_checkout() -> Path | None:
+    """The main checkout of the repository (where its `.git` is), from this
+    checkout or any linked worktree; None when Git cannot say."""
+    try:
+        out = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=REPO,
+                             capture_output=True, text=True, timeout=5)
+        if out.returncode == 0 and out.stdout.strip():
+            return Path(out.stdout.strip()).parent
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
 def runs_root() -> Path:
     """`LAB_RUNS`, or `runs/` next to the main checkout's `.git`, so every
     worktree of the repository writes to the same place."""
@@ -68,13 +81,9 @@ def runs_root() -> Path:
         if not root.is_absolute():
             raise SystemExit("use the same absolute LAB_RUNS directory in every worktree")
         return root.resolve()
-    try:
-        out = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=REPO,
-                             capture_output=True, text=True, timeout=5)
-        if out.returncode == 0 and out.stdout.strip():
-            return Path(out.stdout.strip()).parent / "runs"
-    except (OSError, subprocess.SubprocessError):
-        pass
+    main = main_checkout()
+    if main is not None:
+        return main / "runs"
     if (REPO / ".git").is_file():
         raise SystemExit("cannot locate shared runs from this worktree; check Git or set an absolute LAB_RUNS")
     return REPO / "runs"

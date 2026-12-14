@@ -28,7 +28,7 @@ from dotenv import load_dotenv
 
 from lab import checks, config as cfg
 from lab.durable import read_jsonl
-from lab.record import REPO, find_run, message_text, runs_root
+from lab.record import REPO, find_run, main_checkout, message_text, runs_root
 
 
 def _run_config(run: Path) -> cfg.RunConfig:
@@ -99,7 +99,12 @@ def budget(name: str, cap: float | None) -> None:
 
 
 def main() -> None:
+    # This checkout's .env first; a worktree without one uses the main
+    # checkout's (load_dotenv never overrides what is already set).
     load_dotenv(REPO / ".env")
+    main_repo = main_checkout()
+    if main_repo is not None and main_repo != REPO:
+        load_dotenv(main_repo / ".env")
     p = argparse.ArgumentParser(prog="python -m lab", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="command", required=True)
