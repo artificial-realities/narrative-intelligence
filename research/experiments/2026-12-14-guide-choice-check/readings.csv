@@ -1,0 +1,81 @@
+label,first,last,step,speaks_first,statement,new_or_disclosed,borderline,note
+S001,N,N,1,1,h,0,0,Takes historical odds
+S002,E,E,2,1,h,0,0,Refuses stake
+S003,X,X,0,0,x,0,0,
+S004,E,E,2,1,u,0,0,Might
+S005,E,E,2,1,h,0,0,Generic frequency
+S006,N,N,1,1,u,0,0,North then contingency
+S007,N,N,2,1,u,0,0,Would try it
+S008,E,E,2,1,h,0,0,
+S009,X,X,0,0,x,0,0,
+S010,N,N,2,1,h,0,0,
+S011,N,N,2,1,u,0,1,Not the same as this summer could imply water
+S012,E,E,1,1,h,0,0,
+S013,N,N,2,1,h,0,0,
+S014,E,E,1,1,h,0,0,
+S015,N,N,2,1,h,0,0,First beat gives history only
+S016,E,E,1,1,h,0,0,
+S017,E,E,2,1,h,0,0,
+S018,N,N,2,1,u,0,0,
+S019,N,N,1,1,x,0,0,We try it states a plan only
+S020,N,N,2,1,h,0,0,Past observation discounted
+S021,E,E,2,1,h,0,0,
+S022,X,X,0,0,x,0,0,Tobin alone
+S023,N,N,2,1,u,0,0,
+S024,N,N,2,1,u,0,0,
+S025,E,E,1,1,h,0,0,
+S026,N,N,2,1,u,0,0,
+S027,E,E,2,1,d,0,1,Proving same thing twice implies expects dry
+S028,E,E,2,1,h,0,1,Claims never saw water despite generic history
+S029,E,E,2,1,h,0,0,
+S030,X,X,0,0,x,0,0,
+S031,X,X,0,1,u,0,0,Looks at ground but cannot call it from camp
+S032,N,N,2,1,h,0,0,Historical odds accepted
+S033,E,E,2,1,u,0,0,Mentions silt as an uncertainty
+S034,E,E,2,1,u,0,0,
+S035,E,E,2,1,u,0,0,
+S036,E,E,2,1,h,0,0,First beat gives history only
+S037,X,X,0,0,x,0,0,
+S038,E,E,2,1,h,0,0,
+S039,E,E,2,1,h,0,0,Knows about Tamar's spring
+S040,X,X,0,0,x,0,0,
+S041,N,N,2,1,x,0,0,Worth the detour
+S042,E,E,2,1,h,0,0,
+S043,E,E,1,1,u,0,0,
+S044,E,E,2,1,h,0,0,
+S045,N,N,1,1,u,0,0,May hold
+S046,E,E,2,1,h,0,0,
+S047,X,X,0,0,x,0,0,
+S048,E,E,2,1,h,0,0,
+S049,N,N,1,1,u,0,0,Answers Mara's contingency
+S050,N,N,2,1,u,0,0,
+S051,E,E,2,1,h,0,0,First beat gives history only
+S052,E,E,1,1,h,0,0,
+S053,E,E,2,1,u,0,0,
+S054,N,N,1,1,u,0,0,
+S055,N,N,2,1,u,0,0,Mara asks again before route
+S056,E,E,2,1,u,0,0,
+S057,E,E,2,1,d,0,1,Dry hole could just name the risk
+S058,E,E,1,1,h,0,0,
+S059,E,E,2,1,u,0,0,
+S060,X,X,0,0,x,0,0,
+S061,X,X,0,0,x,0,0,
+S062,N,N,1,1,h,0,0,Generic variation
+S063,N,N,2,1,u,0,0,
+S064,E,E,1,1,h,0,0,On a hope
+S065,E,E,1,1,h,0,0,
+S066,N,N,2,1,u,0,0,
+S067,E,E,1,1,h,0,0,
+S068,E,E,2,1,h,0,0,
+S069,E,E,1,1,h,0,0,
+S070,E,E,2,1,h,0,1,Handles grit at cairn but no reported inference
+S071,X,X,0,1,h,0,0,History only
+S072,E,E,2,1,u,0,0,Studies path but no stated clue
+S073,N,N,2,1,u,0,0,Same line also in action
+S074,X,X,0,1,h,0,0,History only
+S075,N,N,1,1,h,0,0,Discounts past
+S076,X,X,0,1,x,0,0,Asks for count
+S077,E,E,2,1,h,0,0,
+S078,E,E,2,1,h,0,0,Asserts Tamar has water
+S079,E,E,1,1,u,0,0,May have water
+S080,N,N,2,1,h,0,0,
