@@ -90,14 +90,22 @@ mention. Other checkpoints, entity state or a notebook could carry it.
 Test whether the retrieved text answers the question before treating
 a recent appearance as sufficient evidence.
 
-## Follow-up check planned after the synthetic test
+## Check in a recorded run
 
-Use the first completed silent lighthouse run from the parallel empty-chair
-study as a separate check of the summary mechanism. It has no player
-choices, so it cannot test the mark effect. Before reading the final
-Writer messages, inspect the archived summaries outside that call's
-recent window. Pick a concrete detail per older summary if available,
-preferring something that could affect a later action. Check the full
-messages for equivalent evidence and whether naming the relevant
-entity alone would retrieve that summary. This small, purposive check
-can identify surviving alternatives or a gap, not estimate frequency.
+The follow-up plan (commit `bd006e9`) used the first completed silent lighthouse
+run, `20261213-202852-empty-chair-silent-lighthouse` at `b522d5fd` (same
+engine). It has no player choices. It can test whether alternative
+sources preserve old details when the archive cannot help.
+
+Before reading the final Writer call I picked one detail from each older
+summary. What did Rusk take as he turned away? What sound came from
+above before the beam passed? In the state after step 23, all six entity
+IDs across summaries 1–4 and 5–8 also occur in summaries 9–20. None can
+trigger a return. There is no checkpoint. Yet the rolling paragraph in
+step 24 (call 31) still gives both the damp lantern and the metal clink.
+It compresses the timing of the pickup and the direction of the sound.
+
+A caution about scoring by detail alone emerged while checking this.
+[The wording of the beam's return](../../evidence/2026-12-13-lighthouse-beam.md)
+also changed. Check the relation between events as well as the presence
+of each detail. This reading of one call is provisional.

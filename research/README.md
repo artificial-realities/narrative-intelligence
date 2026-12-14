@@ -73,13 +73,15 @@ From others' evidence, untested here:
 
 ## Findings
 
-- **Observed in a synthetic probe** (baseline `a43df7f`). When every
-  player choice shares a present protagonist, explicitly naming the
-  original boat cannot retrieve its naming record after five newer marks
-  for the Writer or ten for the Editor. The Editor can also crowd out
-  marks through earlier inputs. [Controlled histories and limits](experiments/2026-12-13-mark-recall/README.md)
-  cover only the player sections. Whether this causes forgetting in play
-  is open.
+- **Observed in scripted histories.** A shared protagonist can reduce
+  retrieval of player choices to recency ([boat probe](experiments/2026-12-13-mark-recall/README.md),
+  `375476d`). Another layer can rescue an old choice. But one passing
+  mention of a ship made the complete prompts for two different song
+  choices identical. A longer recent window even hid a checkpoint
+  ([paired test and scope](experiments/2026-12-13-return-memory/README.md),
+  `bd006e9`). No model answers tested. In a recorded lighthouse run,
+  rolling prose preserved two older details with
+  [a possible shift in timing](evidence/2026-12-13-lighthouse-beam.md).
 
 Inherited observations, unmeasured, are in
 [notes/2026-12-12-inherited.md](notes/2026-12-12-inherited.md).
