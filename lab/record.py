@@ -64,7 +64,10 @@ def runs_root() -> Path:
     worktree of the repository writes to the same place."""
     env = os.getenv("LAB_RUNS", "").strip()
     if env:
-        return Path(env).expanduser().resolve()
+        root = Path(env).expanduser()
+        if not root.is_absolute():
+            raise SystemExit("use the same absolute LAB_RUNS directory in every worktree")
+        return root.resolve()
     try:
         out = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=REPO,
                              capture_output=True, text=True, timeout=5)
@@ -72,6 +75,8 @@ def runs_root() -> Path:
             return Path(out.stdout.strip()).parent / "runs"
     except (OSError, subprocess.SubprocessError):
         pass
+    if (REPO / ".git").is_file():
+        raise SystemExit("cannot locate shared runs from this worktree; check Git or set an absolute LAB_RUNS")
     return REPO / "runs"
 
 

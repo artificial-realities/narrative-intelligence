@@ -66,3 +66,17 @@ print(json.dumps(registry(start=("same question", "independent check"))))
     entries = registry()["investigations"]
     assert set(entries) == {s["registered"] for s in snapshots}
     assert {e["worktree"] for e in entries.values()} == {"main", "other"}
+
+
+def test_failed_discovery_does_not_open_private_registry(tmp_path, monkeypatch):
+    import pytest
+
+    monkeypatch.setattr(record, "REPO", tmp_path)
+    (tmp_path / ".git").write_text("gitdir: missing")
+    monkeypatch.delenv("LAB_RUNS", raising=False)
+    with pytest.raises(SystemExit, match="shared runs"):
+        registry()
+    monkeypatch.setenv("LAB_RUNS", "relative")
+    with pytest.raises(SystemExit, match="absolute"):
+        registry()
+    assert not (tmp_path / "runs").exists()

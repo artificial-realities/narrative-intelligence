@@ -129,7 +129,7 @@ def test_concurrent_run_directories(runs, monkeypatch):
     from concurrent.futures import ThreadPoolExecutor
     from datetime import datetime
 
-    from lab.record import new_run_dir
+    from lab.record import Recorder, find_run, new_run_dir
 
     class Frozen(datetime):
         @classmethod
@@ -140,3 +140,6 @@ def test_concurrent_run_directories(runs, monkeypatch):
     with ThreadPoolExecutor(8) as pool:
         paths = list(pool.map(new_run_dir, ["same"] * 32))
     assert len(set(paths)) == 32 and all(p.is_dir() for p in paths)
+    for path in paths:
+        Recorder(path).manifest({"id": path.name})
+    assert all(find_run(path.name) == path for path in paths)
