@@ -65,6 +65,29 @@ def sort_labels(text):
                   lambda m: ", ".join(sorted(m[0].split(", "))), text)
 
 
+def check_windows(calls, prompts, states, outputs, inputs):
+    """Independently reconstruct which steps matter from the *original* run."""
+    total = 0
+    for key, call in calls.items():
+        step = call["step"]
+        if call["role"] == "writer":
+            # Current and previously deferred inputs, including the one being resolved.
+            after = [step - 1] if step in inputs else []
+            if step > 1:
+                after += [i["step"] - 1 for i in states[step - 1]["world"]["inputs"]]
+        else:
+            # Every full input record requested by the original Editor, including re-openings.
+            after = [int(s) for s in re.findall(r"^- #\d+ \(after step (\d+), while:", call["text"], re.MULTILINE)]
+        relevant = {s for end in after for s in range(max(1, end - 3), end + 1)}
+        for s in relevant:
+            for row in outputs[s].splitlines():
+                if m := SPEECH.fullmatch(row):
+                    name, how, words = m.groups()
+                    assert f"{name} ({how}): {words}" in prompts[key], (key, s)
+                    total += 1
+    return total
+
+
 class Capture:
     """Only the assembled model messages are needed from the lab's offline replay."""
 
@@ -98,7 +121,7 @@ async def check(ref):
     assert manifest["kind"] == "run" and not manifest["human"]
     assert manifest["code"]["commit"].startswith("b522d5fd" if ref in WAITING else "4eaa8944")
     cfg = RunConfig.model_validate(manifest["config"])
-    assert cfg.engine == "baseline"
+    assert cfg.engine == "baseline" and cfg.engine_settings.get("recent_beats", 4) == 4
     recording = Recording.load(run)
     calls = {k: dict(role=c["role"], step=c["step"], text="\n".join(message_text(run, m) for m in c["messages"]))
              for k, c in recording.calls.items() if c["role"] in ("writer", "editor")}
@@ -133,6 +156,8 @@ async def check(ref):
                 assert without_speech(state) == states[step]
         prompts = {k: trace.prompts[k] for k in calls}
         counts = coverage(cases, prompts)
+        if variant in ("window", "shared"):
+            counts["checks"] = check_windows(calls, prompts, states, outputs, inputs)
         if variant == "baseline":
             base = prompts
             assert all(sort_labels(v) == sort_labels(actual[k]) for k, v in base.items())
@@ -146,8 +171,9 @@ async def check(ref):
         counts["changed"] = sum(v != base[k] for k, v in prompts.items())
         # Excess exact copies in the same call. Include only unique rendered lines.
         labels = Counter(c.delivered for c in cases)
-        counts["repeats"] = sum(max(0, msg.count(label) - 1) for text in prompts.values()
-                                for msg in [text.replace(': "', ': ')] for label, n in labels.items() if n == 1)
+        messages = (text.replace(': "', ': ') for text in prompts.values())
+        counts["repeats"] = sum(max(0, msg.count(label) - 1) for msg in messages
+                                for label, n in labels.items() if n == 1)
         yield variant, counts
 
 
@@ -164,6 +190,8 @@ async def summarize(refs):
             print(f"{variant:10} {str(flag):>8} {counts[flag, 'lines']:>5} {hits[0]:>12} {hits[1]:>12}")
         print(f"  changed {counts['changed']}/{counts['calls']} calls, +{counts['extra']}/{counts['characters']} chars,"
               f" {counts['repeats']} repeated copies")
+        if counts["checks"]:
+            print("  verified", counts["checks"], "required line appearances across current and owed inputs")
 
 
 if __name__ == "__main__":

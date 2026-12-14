@@ -22,9 +22,15 @@ independent scrutiny), *dead end* (tried, failed, why).
   a world that waits for the player, the vision one that does not.
 - **Genesis.** How much should be authored before a reality begins, and in
   what form: a premise, a typed world, a set of characters with histories?
-- **Memory.** What must be kept as fact, and what can be summarised? The
-  survey below reports mixed consistency gains from memory modules and
-  failures involving promises and time.
+- **Memory.** What must be kept as fact, and what can be summarised?
+  Even an immediate promise can lose its recipient. In the
+  [paired café scenes](experiments/2026-12-14-spoken-reply/README.md)
+  (`19a1438`, probe `0368685`), swapping who whispered changed the
+  player's view but left the baseline state and both roles' next
+  messages identical. Keeping recent exchanges with a deferred
+  instruction preserved the cue through eight beats of interruption.
+  If four beats passed before the player replied, both roles still
+  lost the cue. Scripted replies only.
 - **Agency.** Do characters need their own minds, or can one storyteller
   voice them all? In the surveyed WSE-bench comparison, judges rated
   separate agents richer with a small consistency cost. Between the two

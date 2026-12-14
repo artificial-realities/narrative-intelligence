@@ -1,93 +1,143 @@
 # Whose shift did I agree to cover?
 
-## Plan
+**A player can respond to a difference the engine has already lost.**
+Jo can promise to take the shift of the person who whispered. Swap
+the whisper between Ari and Bea. The displayed scene changes. The
+baseline's saved state and the complete Writer and Editor messages
+when handling the reply stay identical. Both answers cannot be
+reliably recovered from those messages.
 
-The [attribution check](../2026-12-14-player-attribution/README.md)
-found that the Editor's description of what a player had just seen
-includes only actions. Elsewhere the Editor saw the spoken question.
-Does that other route always work? Even a short reply can create a
-lasting obligation. To record it, the engine may need the exact offer
-that preceded the reply.
+This follows the [fixed-script control](../2026-12-14-player-attribution/README.md).
+That study asked when the player could answer. Here the question is
+whether the engine can identify what they were answering.
 
-### Paired scenes
+## Paired test
 
-Run the baseline at `19a1438` offline with scripted, validated replies.
-Two people ask Jo to cover a shift. Swap who spoke about dawn, who
-whispered, or who raised a hand. In each pair Jo's player gives the
-same instruction to accept the shift of the person identified by that
-cue. Keep the response neutral about the name. Compare both whole
-messages for the Writer answering the input and the first Editor
-handling it. The correct person has to differ within each pair.
+At step 3 or 4, two baristas ask Jo to cover a shift. Swap one cue.
+The player's instruction targets whoever gave that cue. Jo nods to
+one of them and promises to take the shift. Keep the recipient's
+name out of the response, state changes and summaries. Compare both
+system and user messages across each pair, checking any difference for
+the actual association with the right person. All replies are scripted,
+including Genesis, through the baseline step loop. No model was tested.
 
-- Put the offer at step 3 or 4 with default settings. A summary at 4
-  can separate an offer from its answer. In this condition keep the
-  summary neutral. For a control retain the name and cue. Also move the
-  summary one step later while holding the scene fixed.
-- Prediction from `engine/baseline/engine.py` and `context.py`. The
-  action survives for both roles. The words survive for the Writer but
-  can vanish for the Editor across the summary. Delivery can vanish
-  immediately for both. Test the state just after the offer as well as
-  what reaches each role. An identical prompt rules out distinguishing
-  the two cases from that prompt. A difference alone needn't give the
-  right answer.
-- Try two changes in the experiment only. Keep delivery with each
-  spoken line. Pass the previous speech alongside a new input when a
-  summary separates the two. Check the changes separately and together.
-  Test an adverse case where the earlier summary or the Writer already
-  supplies the answer. Count duplication.
+| Cue | Writer answering the player | First Editor handling the input |
+|---|---|---|
+| Who raised a hand, in the action | Identifiable | Identifiable |
+| Who asked about dawn, in dialogue | Identifiable | Only if the offer and answer reach the same update |
+| Who whispered, in delivery | Identical messages | Identical messages |
 
-### Recorded opportunities
+These are the baseline results under neutral compression. With default
+settings the step 3 offer and step 4 answer reach the Editor together.
+For an offer at 4, the Editor summarizes it before the player can
+reply and next runs at 6. Changing only `editor_every` to 5 restores
+the spoken cue at review. So does keeping the speaker and their line
+in the earlier summary, or naming the recipient in Jo's response. A
+different response could rescue many real exchanges.
 
-Check the six waiting histories at `b522d5fd` for each rendered speech
-followed by an input. Look for the words verbatim in the next Writer
-and first Editor handling that input. Separate cases where a summary
-intervened. Check exact speaker and delivery too. Read selected misses
-for other ways to tell what was said. These are known stories and a
-script that never refers back. They can test exposure to loss of detail,
-not whether it mattered. Check separately the original eight-step
-`20261212-214945-harness-check`, unseen for this study, if it has a
-comparable player and any eligible lines. Do not pool its replay or fork.
+The paths are separate in `engine/baseline`. The Writer sees recent
+beats. The Editor sees beats since the last summary. For a new input
+its “while” field includes the preceding actions alone. Both roles'
+beat records carry dialogue without delivery. The player reads delivery
+in `Baseline._render`. The lab trace retains it too.
 
-For the changes, hold replies and inputs fixed in memory. Verify the
-baseline reconstruction against recorded output and state. Measure
-coverage and additional prompt text, not model quality or price.
+## Do the omissions occur in recordings?
 
-### Extension after the immediate test
+Count each spoken line followed by a player input. Look for the speaker
+and words together in the first Writer handling that input and the first
+Editor reviewing it. Split at summaries between speech and input.
 
-The two changes together distinguished all immediate pairs. In the
-first waiting caravan the Editor saw input #3 again when a later beat
-marked it delivered. It had originally been typed after a speech
-*inside* the interval the Editor read. The second time around, the
-speech was outside it. A repair just for the nearest Editor might be
-too narrow.
+| History | Intervening summary | Writer | Editor |
+|---|---|---:|---:|
+| Six waiting scripts | No | 49/49 | 49/49 |
+| Six waiting scripts | Yes | 36/36 | 0/36 |
+| Simulated player | No | 6/6 | 6/6 |
+| Simulated player | Yes | 5/5 | 0/5 |
 
-Keep the same scenes and the same neutral summaries. Have a grinder
-drown out Jo. Ask whether the Writer finally delivering the promise
-and the Editor processing its resolution still have the cue. Vary
-delay past the default four recent beats and the eight stored beats.
-Compare saving the previous public output with **every** input and
-showing it to the Writer for current and owed instructions. Expect
-this to help with delayed fulfillment at the cost of copying. Challenge
-it by letting a beat go by *before* the player speaks. This extension
-uses the same examples to test the mechanism, not independent evidence.
+No full speaker–delivery–line combination survived in either role.
+The 36 missing lines preceded 21 of 138 scripted inputs. Those players
+never referred back. The separate eight-step simulated player did.
+Three of its five lines crossed the summary verbatim as earlier player
+instructions. Harlan's replies survived in paraphrase. Mira's warning
+in a waiting fair survived in her portrait.
+[Examples with calls](../../evidence/2026-12-14-spoken-reply.md).
+A missing quote alone is weak evidence of lost meaning.
 
-### Challenge after the delay test
+## When the moment of reply matters
 
-Saving the last display with the input lost the cue if the player
-waited through a single quiet beat. Compare recording the most recent
-exchange with speech and recording every exchange with speech in the
-Writer's recent window. Include the associated actions and step numbers.
-Keep the immediate actions either way. Use delivery in the recent
-beats, and show the saved context to the Writer again while owed.
-Test an intervening remark, the edge of the four-beat window, and a
-gap combined with a deferral. Expect the most recent exchange to be
-cheaper but vulnerable to an unrelated remark.
+First, keep delivery in the beat records and copy the preceding speech
+into the input when a summary separates them (`both`). This preserved
+all immediate cues, at the cost of sometimes quoting a request twice
+when the summary already included it.
 
-### Cost of repeated context
+Then delay **fulfillment**. A grinder drowns Jo out, leaving the
+instruction owed. Check the Writer delivering it and the Editor
+reviewing the resolution. A single intervening beat can lose the
+words for the Editor if the initial offer and input were summarized
+together. After four, even the Writer can no longer see the offer.
+Attaching the preceding display to each input and showing it when owed
+(`linked`) worked through eight beats of interruption.
 
-The four-beat version added 94,672 characters on the six fixed scripts,
-more than copying the most recent output. Try the same evidence once
-per missing step per call, labeled with the inputs it preceded. Count
-extra copies of a distinctive delivered line in the same prompt. Check
-the same pairs including the distracting remark and the failure beyond
-the window. These are engineering comparisons on the same examples.
+Delay **the player** by one beat instead. Now that saved display is
+too late. Keeping the most recent spoken exchange (`latest`) helps
+until Ari adds “There's still coffee.” Keeping all beats with speech
+from the Writer's four recent beats **at input time** (`window`)
+still works after this remark, even with a further eight-beat delay
+before fulfillment. Three intervening beats before input worked. Four
+hid the cue from both roles. These limits depend on the neutral
+summaries. Live error rates are unknown.
+
+### How much extra material?
+
+The `shared` variant keeps the same exchanges once by step. Each role
+gets only missing steps, labeled with the relevant input IDs. It had
+the same results as `window` on the pairs. Both variants passed a check
+for every expected utterance across the recent windows of active
+instructions, including the deferred ones. That was 526 appearances
+in the waiting runs and 52 in the simulated run, counting a source
+line once per call. Repeated uses in one run are dependent.
+
+| Variant | Extra characters, six scripts | Extra characters, simulated | Copies repeated within calls, scripts / simulated |
+|---|---:|---:|---:|
+| Both immediate changes | 10,472 | 1,245 | 0 / 0 |
+| Preceding display | 66,990 | 4,599 | 0 / 0 |
+| Latest exchange | 32,966 | 1,849 | 68 / 6 |
+| Four beats per input | 94,672 | 6,347 | 182 / 18 |
+| Four beats shared | 57,920 | 3,899 | 0 / 0 |
+
+Extra text across Writer and Editor messages is relative to baseline
+(8,586,205 and 445,556 characters). Repeats count exact extra copies
+of an otherwise unique line with speaker and delivery. Paraphrases
+and copies without delivery do not count. Fixed replies isolate prompt
+construction. The shared version retains speech in state and can
+increase storage. Adding delivery to beat text could also change name
+matching. No changes to history tags here.
+
+**Next test.** Compare whether the right person later expects Jo to
+show up, varying interruption before and after the input. Give the
+other barista an independent reason to expect cover in some cases,
+and let Jo decline in others. A prompt with the right evidence still
+leaves the model to decide what Jo promised. The experiment leaves
+the baseline unchanged.
+
+## Reproduce
+
+From the checkout root with dependencies installed, run
+`PYTHONPATH=. python research/experiments/2026-12-14-spoken-reply/pair.py`.
+Run `recorded.py` the same way with local records.
+Plans and code before each comparison are in `3780122` (pairs),
+`ed1a1fe` (recordings), `1aa8cf9` (deferral), `77932a3` (new remark)
+and `0368685` (shared copy). Use the current scripts. Two initial
+assertions caught a period stripped from an action and a multiline
+match for a speaker. The checks now allow the stripped period and
+parse one rendered line at a time against the applied beat.
+
+The six records at `b522d5fd` are
+`20261213-<203137|203758>-empty-chair-waiting-<lighthouse|caravan|fair>`.
+The separate `20261212-214945-harness-check` ran at `4eaa8944` with
+local changes, excluding the engine in the saved diff. All saved
+baseline outputs and states reproduced. In 57 of 222 waiting calls,
+only [archive label order](../2026-12-13-archive-coverage/README.md#did-departures-cause-the-repeated-returns)
+differed from the originals. Counts agreed. All 13 Writer and Editor
+calls in the separate run matched. Replays used recorded inputs and
+replies throughout, without replaying the player role.
