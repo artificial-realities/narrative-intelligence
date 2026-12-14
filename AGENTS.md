@@ -21,29 +21,25 @@ Do not treat existing research questions, architectural decisions or
 evaluation methods as permanent. Identify interesting problems
 independently, challenge assumptions and explore promising approaches.
 
-When given an autonomous research objective, investigate, experiment,
-critically evaluate the evidence and iterate within the agreed budget.
-Examine the work of other agents and actively look for weaknesses in your
-own conclusions.
-
-The purpose is discovery, not simply completing predefined tasks or
-improving benchmark scores. Follow interesting findings when they emerge,
-while preserving the evidence needed to justify a change in direction.
+Challenge previous work and look for weaknesses in your own conclusions.
+Follow surprises within the owner's constraints and budget. Preserve the
+evidence behind a change of direction, even if no benchmark improves.
 
 ## Research autonomy and communication
 
-The repository, not the conversation, is where research goes. Record
-discoveries, evidence, hypotheses and directions in the project as you
-make them, by your own judgment; do not ask the owner whether something
-is worth writing down.
+Use your judgment to record meaningful discoveries, evidence, hypotheses
+and directions in the repository as you go.
 
 Asked to continue researching, choose a worthwhile direction yourself,
 from the vision, what is already known and your own reasoning; no
-question needs approval. Exploration that finds nothing is fine. Later
+approval is needed to choose a question. Null results are fine. Later
 agents may challenge, revise, disregard or build on your work, so say
 what is established, what is preliminary and what is speculation.
 
-Keep messages to the owner very brief and do not repeat the notes there.
+Use the matching workflow in `skills/<name>/SKILL.md` for requests to
+continue researching (`research`), discuss scientific direction
+(`research-review`) or improve research practice (`research-improvement`).
+Engage in depth during review. For autonomous work, keep updates brief.
 Mention only what is worth highlighting: a striking discovery, an
 important uncertainty, a promising direction. Ask only when genuinely
 needed, such as for more spending. The owner should be able to take part
@@ -143,7 +139,7 @@ everything it records; do not rely on that.
 
 ## The harness is yours too
 
-Improve `lab/`, the checks, the judge, the players and these docs when they
+Improve `lab/`, the checks, the judge, the players, skills and these docs when they
 get in the way or measure the wrong thing. When a change breaks comparison
 with earlier runs (a new prompt for the judge, a changed check), say so in
 the commit message.

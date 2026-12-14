@@ -20,6 +20,26 @@ they are experienced.
 Research agents (Claude Code, Codex) work here too: [AGENTS.md](AGENTS.md)
 is for them.
 
+## Research sessions
+
+Open a fresh session at the repository root. Each command works on its own.
+
+| Purpose | Codex | Claude Code |
+| --- | --- | --- |
+| Pursue a scientific question independently | `$research` | `/research` |
+| Debate findings and priorities together | `$research-review` | `/research-review` |
+| Improve research methods and tools independently | `$research-improvement` | `/research-improvement` |
+
+Append a focus, constraint or budget in plain language, for example
+`$research explore character motives, offline only` or
+`/research investigate player agency, spend at most USD 3 total`.
+Without an authorized budget for the objective, work stays free.
+
+You can also say “continue researching” or ask an agent to follow the
+corresponding [skill](skills/) directly. Edit workflows in `skills/`.
+Both `.agents/skills/` and `.claude/skills/` use relative symlinks, so
+native discovery requires a checkout that preserves them.
+
 ## Setup
 
 Python 3.11 or newer.
