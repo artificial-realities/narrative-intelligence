@@ -25,7 +25,7 @@ water and riders behind; a fair three days off), 24 steps each, two
 conditions:
 
 - `silent-*`: nobody types (`player: none`).
-- `waiting-*`: before every step the player only gives time: "Keep to your
+- `waiting-*`: before steps 2–24 the player only gives time: "Keep to your
   usual work and let a few hours pass." It asks for time without
   directing the story.
 
@@ -114,9 +114,11 @@ between themselves, the caravan travels for hours and finds water. Both
 lighthouses and both fairs stay in one room for minutes of story time.
 The fair's characters turn to the silent bailiff, ask again and give up:
 12 and 8 of 24 steps go to that loop, and 11 more in the second run to
-"the hall carries on". Both silent keepers who "stopped speaking to
-anyone" give up a secret to an apprentice who has said nothing (step 24
-shows the broken aerial; step 9 confesses the blackout). In the first,
+"the hall carries on". [Rechecked against Genesis](../2026-12-14-keeper-disclosure/README.md),
+both keepers expose a fault unasked. Rusk stays silent and the broken
+radio cable comes into view (24). He keeps his blackout private. Halden
+explains his silence (9–10) after a drive seizure during which he kept
+the lamp lit. In the first run,
 the Editor warned of circling at steps 4, 8, 12 and 16 and said it was
 circling at step 20.
 

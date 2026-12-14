@@ -71,8 +71,8 @@ From others' evidence, untested here:
 - The baseline's characters fail most where motives are needed: they act
   without an established reason, yield to the protagonist, hand out what
   they should withhold. Requiring each action to serve an established goal
-  would reduce this. (In both silent lighthouse runs a keeper silent by
-  the premise gave up his secret to an apprentice who had said nothing.)
+  would reduce this. The keeper cases below give mixed reasons to
+  expect that rule to help.
 - Comparisons over runs shorter than about 50 steps, or judged only by a
   model, will mislead us about coherence.
 
@@ -99,6 +99,12 @@ From our own runs, untested:
   either lighthouse, the late boat never arrived, and the Editor copied
   its `world_moves` word for word. One reader's codes, one cheap model;
   [experiment, codes and what to try next](experiments/2026-12-13-empty-chair/README.md).
+- **Revised after [checking the disclosures](experiments/2026-12-14-keeper-disclosure/README.md)**
+  in the same records (`b522d5f`, plan `eacd72f`). Both silent keepers
+  exposed a fault unasked. Only Halden explained his silence. His lamp
+  stayed lit. Rusk kept his blackout private. Separate practical warnings
+  from personal admissions when testing motives. One reader's
+  reinterpretation, no causal test.
 - **Observed in scripted histories.** A shared protagonist can reduce
   retrieval of player choices to recency ([boat probe](experiments/2026-12-13-mark-recall/README.md),
   `375476d`). Another layer can rescue an old choice. But one passing

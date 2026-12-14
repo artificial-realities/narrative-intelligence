@@ -5,6 +5,12 @@ runs, with `measure.py --beats` beside it. Judgments, not measurements:
 another reader may cut steps differently. Run ids are in the headings;
 the runs stay local in `runs/`.
 
+[Second reading, 2026-12-14](../2026-12-14-keeper-disclosure/README.md).
+Preserving the original codes below. “Blackout” at Halden 9–10 is
+incorrect. His drive seized and the lamp stayed lit. Rusk's cable at
+24 reveals a fault separate from his blackout. Tovan's cistern at 5
+was new to the reader, with no clear evidence of intentional withholding.
+
 ## silent-lighthouse 20261213-202852
 - Time: 1-22 moments (6-9 Rusk in tower, minutes); 23 "After a few minutes". Total ~10-20 min.
 - Initiative (codebook): 4 (Rusk leaves for tower), 10 (returns), 11 (starts cleaning lantern), 21 (to tower again), 23 (returns), 24 (shows broken aerial cable unasked). = 6; consequential for story: 1 (24, reveals a truth).

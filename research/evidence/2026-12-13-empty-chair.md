@@ -5,7 +5,7 @@ The smallest excerpts behind the finding in
 output, quoted as shown to the player; step numbers in brackets.
 
 **Time given, nothing due** (`20261213-203137-empty-chair-waiting-lighthouse`;
-before every step the player typed "Keep to your usual work and let a few
+before steps 2–24 the player typed "Keep to your usual work and let a few
 hours pass.")
 
 > [4] … The light sweeps over the darkening water while the radio hisses
