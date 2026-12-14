@@ -23,30 +23,42 @@ model usage.
 from __future__ import annotations
 
 import json
+import math
 import os
 import uuid
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 
 from engine.interface import Halt
 from lab.durable import locked
+from lab.record import redact
 
 
 class BudgetExhausted(Halt):
     """The next call's worst case does not fit in a ledger's cap."""
 
 
+def _validate_amount(usd: float) -> None:
+    if isinstance(usd, bool) or not math.isfinite(usd) or usd < 0:
+        raise ValueError("USD amount must be finite and nonnegative")
+
+
 class Ledger:
     def __init__(self, path: Path | str, cap_usd: float | None = None, note: str = "") -> None:
         """Open the ledger at `path`, or create it with `cap_usd` (a new ledger
-        needs one). An existing ledger keeps its own cap."""
+        needs one). Passing a cap always means create."""
         self.path = Path(path)
+        if cap_usd is None:
+            if not self.path.is_file():
+                raise ValueError(f"no ledger at {self.path}")
+            self.status()
+            return
+        _validate_amount(cap_usd)
         with locked(self.path) as f:
-            lines = f.read().splitlines()
-            if not lines:
-                if cap_usd is None or cap_usd < 0:
-                    raise ValueError(f"no ledger at {self.path}; creating one needs a cap in USD")
-                self._append(f, {"op": "open", "cap": float(cap_usd), "note": note})
+            if f.read(1):
+                raise ValueError(f"ledger already exists at {self.path}")
+            self._append(f, {"op": "open", "cap": float(cap_usd), "note": redact(note)})
 
     @staticmethod
     def _append(f, record: dict) -> None:
@@ -56,42 +68,59 @@ class Ledger:
         f.flush()
         os.fsync(f.fileno())
 
-    @staticmethod
-    def _tally(text: str) -> dict:
-        cap, spent, held = 0.0, 0.0, {}
-        for line in text.splitlines():
-            try:
+    def _tally(self, text: str, *, settling: str | None = None) -> dict:
+        # Skipping a torn line could erase a reservation or join it to the
+        # next one. Preserve the ledger for reconciliation and refuse calls.
+        held = {}
+        spent = Decimal(0)
+        try:
+            if not text.endswith("\n"):
+                raise ValueError
+            header, *lines = text.splitlines()
+            opened = json.loads(header)
+            if opened["op"] != "open":
+                raise ValueError
+            _validate_amount(opened["cap"])
+            cap = Decimal(str(opened["cap"]))
+            for line in lines:
                 r = json.loads(line)
-            except ValueError:
-                continue
-            if r.get("op") == "open":
-                cap = float(r["cap"])
-            elif r.get("op") == "reserve":
-                held[r["id"]] = float(r["usd"])
-            elif r.get("op") == "settle":
-                held.pop(r["id"], None)
-                spent += float(r["usd"])
+                _validate_amount(r["usd"])
+                amount = Decimal(str(r["usd"]))
+                if r["op"] == "reserve" and r["id"] not in held:
+                    held[r["id"]] = amount
+                elif r["op"] == "settle":
+                    del held[r["id"]]
+                    spent += amount
+                else:
+                    raise ValueError
+        except (ValueError, KeyError, TypeError, OverflowError):
+            raise ValueError(f"damaged ledger at {self.path}; reconcile before spending") from None
+        if settling is not None and settling not in held:
+            raise ValueError("unknown or already settled reservation")
         reserved = sum(held.values())
-        return {"cap": cap, "spent": round(spent, 6), "reserved": round(reserved, 6),
-                "left": round(cap - spent - reserved, 6)}
+        return {"cap": float(cap), "spent": float(spent), "reserved": float(reserved),
+                "left": float(cap - spent - reserved)}
 
     def status(self) -> dict:
         with locked(self.path) as f:
             return self._tally(f.read())
 
     def reserve(self, usd: float, what: str) -> str:
+        _validate_amount(usd)
         with locked(self.path) as f:
             state = self._tally(f.read())
             if usd > state["left"]:
                 raise BudgetExhausted(f"{self.path}: the next call may cost up to ${usd:.4f}, and "
                                       f"${max(state['left'], 0):.4f} of ${state['cap']:.2f} is left")
-            rid = uuid.uuid4().hex[:12]
-            self._append(f, {"op": "reserve", "id": rid, "usd": round(usd, 6), "what": what})
+            rid = uuid.uuid4().hex
+            self._append(f, {"op": "reserve", "id": rid, "usd": usd, "what": redact(what)})
             return rid
 
     def settle(self, rid: str, usd: float) -> None:
+        _validate_amount(usd)
         with locked(self.path) as f:
-            self._append(f, {"op": "settle", "id": rid, "usd": round(max(usd, 0.0), 6)})
+            self._tally(f.read(), settling=rid)
+            self._append(f, {"op": "settle", "id": rid, "usd": usd})
 
 
 class Budget:
@@ -105,7 +134,7 @@ class Budget:
         try:
             for ledger in self.ledgers:
                 held.append((ledger, ledger.reserve(usd, what)))
-        except BudgetExhausted:
+        except (BudgetExhausted, ValueError):
             for ledger, rid in held:
                 ledger.settle(rid, 0.0)
             raise

@@ -58,3 +58,59 @@ def test_failed_reservation_releases_the_others(tmp_path):
 def test_new_ledger_needs_a_cap(tmp_path):
     with pytest.raises(ValueError):
         Ledger(tmp_path / "none.jsonl")
+
+
+def test_torn_line_blocks_new_spending(tmp_path):
+    path = tmp_path / "ledger"
+    ledger = Ledger(path, 1)
+    with path.open("ab") as f:
+        f.write(b'{"op":')
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="damaged ledger"):
+        ledger.reserve(0.75, "next")
+    assert path.read_bytes() == before
+
+
+def test_sub_microdollar_charges_accumulate(tmp_path):
+    ledger = Ledger(tmp_path / "ledger", 1e-6)
+    for _ in range(2):
+        ledger.settle(ledger.reserve(4e-7, "tiny"), 4e-7)
+    with pytest.raises(BudgetExhausted):
+        ledger.reserve(4e-7, "third")
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), -1])
+def test_invalid_amounts_fail_closed(tmp_path, bad):
+    path = tmp_path / "ledger"
+    with pytest.raises(ValueError):
+        Ledger(path, bad)
+    ledger = Ledger(path, 1)
+    with pytest.raises(ValueError):
+        ledger.reserve(bad, "bad")
+    with pytest.raises(ValueError):
+        ledger.settle(ledger.reserve(1, "held"), bad)
+    assert ledger.status()["reserved"] == 1
+
+
+def test_concurrent_creators_cannot_share_a_name_by_accident(tmp_path):
+    path = tmp_path / "ledger"
+
+    def create(cap):
+        try:
+            Ledger(path, cap)
+            return cap
+        except ValueError:
+            return None
+
+    with ThreadPoolExecutor(8) as pool:
+        winners = [x for x in pool.map(create, range(1, 9)) if x]
+    assert winners == [Ledger(path).status()["cap"]]
+
+
+def test_settlement_cannot_be_repeated(tmp_path):
+    ledger = Ledger(tmp_path / "ledger", 1)
+    rid = ledger.reserve(1, "first")
+    ledger.settle(rid, 0.2)
+    with pytest.raises(ValueError):
+        ledger.settle(rid, 0.2)
+    assert ledger.status()["spent"] == 0.2
