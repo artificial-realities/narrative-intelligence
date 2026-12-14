@@ -44,3 +44,28 @@ One reader on existing short runs, same model, different Genesis each
 time. This can establish what reached the Writer and which reactions
 the script could have produced. It cannot establish the effect on the
 next beat or the quality of the inferences about human players.
+
+## Timing check after the first reading
+
+A surprise in the second waiting fair at 22. The Editor counted
+**two** repeated instructions while the runner was asking Tamsin to
+attend. The runner returned during 21. Only one input could have
+followed that return by 22. Earlier council business was public.
+
+I have read the final player sections, the call that produced this
+claim, both fairs' outputs, both waiting lighthouses through 6 and all
+twelve dialogue lists. To challenge the timing reading, inspect other
+as yet unread updates around requests. Use both other visits by Nella
+(first waiting fair, Editors at 18 and 20), the first notice (second
+waiting fair, 14), and Mara asking Neri to search the bundles (first
+waiting caravan, 18). The other two occasions already in the final
+sample are Nella asking again (first fair, 22) and Mara asking for
+help lifting (first caravan, 22).
+
+Compare the number of new inputs the Editor places *after or during*
+that particular appeal in its player fields to the number possible
+after first showing it. Also check the sequence of the two instructions
+in the Editor's full messages. If compressing a pair of beats creates a
+general bias, expect another overcount. An unanswered request at the
+end of an update doesn't itself count. Different passages here are
+dependent checks within the same stories, not new runs.
