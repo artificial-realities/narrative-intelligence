@@ -82,3 +82,12 @@ beats, and show the saved context to the Writer again while owed.
 Test an intervening remark, the edge of the four-beat window, and a
 gap combined with a deferral. Expect the most recent exchange to be
 cheaper but vulnerable to an unrelated remark.
+
+### Cost of repeated context
+
+The four-beat version added 94,672 characters on the six fixed scripts,
+more than copying the most recent output. Try the same evidence once
+per missing step per call, labeled with the inputs it preceded. Count
+extra copies of a distinctive delivered line in the same prompt. Check
+the same pairs including the distracting remark and the failure beyond
+the window. These are engineering comparisons on the same examples.

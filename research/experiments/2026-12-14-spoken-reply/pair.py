@@ -153,7 +153,7 @@ async def main():
             (0, 1, True), (8, 1, True), (0, 3, True), (0, 4, True),
         ]:
             print(f"Offer {at}, delay {delay}, gap {gap}, remark {distract}. Action, words, delivery:")
-            for v in ("baseline", "both", "linked", "latest", "window"):
+            for v in ("baseline", "both", "linked", "latest", "window", "shared"):
                 print(v, *[await compare(v, cue, at, delay=delay, gap=gap, distract=distract) for cue in INPUT])
 
 

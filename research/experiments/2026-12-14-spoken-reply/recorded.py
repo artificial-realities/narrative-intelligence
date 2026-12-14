@@ -128,6 +128,8 @@ async def check(ref):
                 if variant == "linked":
                     assert state.pop("display") == rendered
                     assert all(r["during"] == outputs[r["step"]] for r in state["player"] if r["kind"] == "input")
+                if variant == "shared":
+                    assert all(s < step and s in outputs for s in state.pop("speech"))
                 assert without_speech(state) == states[step]
         prompts = {k: trace.prompts[k] for k in calls}
         counts = coverage(cases, prompts)
@@ -142,6 +144,10 @@ async def check(ref):
         counts["characters"] = sum(map(len, base.values()))
         counts["extra"] = sum(len(v) - len(base[k]) for k, v in prompts.items())
         counts["changed"] = sum(v != base[k] for k, v in prompts.items())
+        # Excess exact copies in the same call. Include only unique rendered lines.
+        labels = Counter(c.delivered for c in cases)
+        counts["repeats"] = sum(max(0, msg.count(label) - 1) for text in prompts.values()
+                                for msg in [text.replace(': "', ': ')] for label, n in labels.items() if n == 1)
         yield variant, counts
 
 
@@ -156,7 +162,8 @@ async def summarize(refs):
             hits = ["/".join(str(counts[flag, role, field]) for field in ("words", "named", "delivery"))
                     for role in ("W", "E")]
             print(f"{variant:10} {str(flag):>8} {counts[flag, 'lines']:>5} {hits[0]:>12} {hits[1]:>12}")
-        print(f"  changed {counts['changed']}/{counts['calls']} calls, +{counts['extra']}/{counts['characters']} chars")
+        print(f"  changed {counts['changed']}/{counts['calls']} calls, +{counts['extra']}/{counts['characters']} chars,"
+              f" {counts['repeats']} repeated copies")
 
 
 if __name__ == "__main__":
