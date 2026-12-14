@@ -15,7 +15,7 @@ from lab.durable import read_jsonl
 from lab.llm import Client, Recording
 from lab.record import find_run, message_text
 
-SPEECH = re.compile(r'^([^():]+) \(([^()]+)\): "(.*)"$', re.MULTILINE)
+SPEECH = re.compile(r'([^():]+) \(([^()]+)\): "(.*)"')
 WAITING = [f"20261213-{time}-empty-chair-waiting-{seed}"
            for time in ("203137", "203758") for seed in ("lighthouse", "caravan", "fair")]
 
@@ -36,7 +36,7 @@ def lines(states, outputs, inputs, calls):
         prev = step - 1
         world = states[prev]["world"]
         known = [line for m in world["beats"][-1]["moments"] for line in m["dialogue"]]
-        spoken = SPEECH.findall(outputs[prev])
+        spoken = [m.groups() for row in outputs[prev].splitlines() if (m := SPEECH.fullmatch(row))]
         assert [f"{name}: {line}" for name, _, line in spoken] == known
         wk = next(k for k, c in calls.items() if c["role"] == "writer" and c["step"] == step)
         ek = next(k for k, c in calls.items() if c["role"] == "editor" and c["step"] >= step)
@@ -50,11 +50,19 @@ def coverage(cases, prompts):
     for c in cases:
         counts[c.boundary, "lines"] += 1
         for role, key in [("W", c.writer), ("E", c.editor)]:
-            text = prompts[key]
+            # Beat records omit the quotation marks present in the rendered output.
+            text = prompts[key].replace(': "', ': ')
             counts[c.boundary, role, "words"] += c.words in text
             counts[c.boundary, role, "named"] += c.plain in text or c.delivered in text
             counts[c.boundary, role, "delivery"] += c.delivered in text
     return counts
+
+
+def sort_labels(text):
+    # The tie-break changed after the original records. Check the whole
+    # message, allowing only the order of entities in archive labels to vary.
+    return re.sub(r"(?<=, when )`[^`\n]+`(?:, `[^`\n]+`)+(?= were last part of the story:)",
+                  lambda m: ", ".join(sorted(m[0].split(", "))), text)
 
 
 class Capture:
@@ -88,6 +96,7 @@ async def check(ref):
     run = find_run(ref)
     manifest = json.loads((run / "run.json").read_text())
     assert manifest["kind"] == "run" and not manifest["human"]
+    assert manifest["code"]["commit"].startswith("b522d5fd" if ref in WAITING else "4eaa8944")
     cfg = RunConfig.model_validate(manifest["config"])
     assert cfg.engine == "baseline"
     recording = Recording.load(run)
@@ -101,7 +110,8 @@ async def check(ref):
     assert list(states) == list(outputs) == list(range(1, cfg.steps + 1))
     cases = list(lines(states, outputs, inputs, calls))
     count = sum(c.boundary for c in cases)
-    print(run.name, len(inputs), "inputs,", len(cases), "lines,", count, "across a summary")
+    print(run.name, len(inputs), "inputs,", len(cases), "lines,", count, "across a summary,",
+          len({c.writer for c in cases if c.boundary}), "inputs across speech and a summary")
     base = None
     for variant in VARIANTS:
         trace = Capture()
@@ -114,11 +124,16 @@ async def check(ref):
             if variant == "baseline":
                 assert story.state() == states[step]
             else:
-                assert without_speech(story.state()) == states[step]
+                state = story.state()
+                if variant == "linked":
+                    assert state.pop("display") == rendered
+                    assert all(r["during"] == outputs[r["step"]] for r in state["player"] if r["kind"] == "input")
+                assert without_speech(state) == states[step]
         prompts = {k: trace.prompts[k] for k in calls}
         counts = coverage(cases, prompts)
         if variant == "baseline":
             base = prompts
+            assert all(sort_labels(v) == sort_labels(actual[k]) for k, v in base.items())
             assert counts == coverage(cases, actual)
             print("  replayed messages differing from originals:", sum(v != actual[k] for k, v in base.items()))
             for state in states.values():

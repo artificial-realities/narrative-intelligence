@@ -51,3 +51,22 @@ comparable player and any eligible lines. Do not pool its replay or fork.
 For the changes, hold replies and inputs fixed in memory. Verify the
 baseline reconstruction against recorded output and state. Measure
 coverage and additional prompt text, not model quality or price.
+
+### Extension after the immediate test
+
+The two changes together distinguished all immediate pairs. In the
+first waiting caravan the Editor saw input #3 again when a later beat
+marked it delivered. It had originally been typed after a speech
+*inside* the interval the Editor read. The second time around, the
+speech was outside it. A repair just for the nearest Editor might be
+too narrow.
+
+Keep the same scenes and the same neutral summaries. Have a grinder
+drown out Jo. Ask whether the Writer finally delivering the promise
+and the Editor processing its resolution still have the cue. Vary
+delay past the default four recent beats and the eight stored beats.
+Compare saving the previous public output with **every** input and
+showing it to the Writer for current and owed instructions. Expect
+this to help with delayed fulfillment at the cost of copying. Challenge
+it by letting a beat go by *before* the player speaks. This extension
+uses the same examples to test the mechanism, not independent evidence.

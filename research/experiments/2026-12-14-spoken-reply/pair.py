@@ -72,48 +72,58 @@ class Script:
         assert kind in {"genesis", "beat", "applied", "editor"} and not data.get("notes") and not data.get("warnings")
 
 
-async def scene(variant, cue, target, at, every, copy):
+async def scene(variant, cue, target, at, every, copy, *, delay=0, gap=0):
     script = Script()
     ctx = Context(script, script, random.Random(0))
     story = trial("Cafe shifts", {"editor_every": every}, ctx, variant)
-    answer = at + 1
-    after = at == every  # If the offer was just summarized, wait out the two-step Editor gap.
-    review = answer + int(after)
-    for s in range(1, review + 1):
+    typed = at + 1 + gap
+    answer = typed + delay
+    for s in range(1, answer + every + 1):
         script.step = s
         if s == at:
             reply = beat(*offer(cue, target))
         elif s == answer:
             to = target if copy == "answer" else "one of them"
             reply = beat(f"Jo nods to {to}.", [dict(speaker="jo", line="I'll take your shift.")], promise=True)
+            if delay:
+                assert story.world.owed()[0].id == 1
+                reply.update(input="none", owed=[dict(input=1, outcome="delivered", reason="The grinder stops.")])
+        elif typed <= s < answer:
+            reply = beat("Jo waits for the grinder to stop.")
+            reply["ruling"].update(attempt="Speak", verdict="fails", because="Too loud.", waits_for_player=False)
+            if s == typed:
+                reply.update(input="deferred", input_reason="The grinder drowns Jo out.")
         else:
             reply = beat(["The till clicks.", "The kettle whistles.", "A train pulls in."][s-1]
                          if s < at else "Steam curls above the counter.")
-        summary = "Ari and Bea each need a shift covered." if s == at else ""
+        summary = "Ari and Bea each need a shift covered." if s <= answer else "The cafe is quiet again."
         if s == at and copy == "summary":
             summary += " " + evidence(cue, target)
         script.replies = dict(genesis=GENESIS, editor=dict(summary=summary, notebook={}), writer=reply)
-        text = await story.step([INPUT[cue]] if s == answer else [])
+        text = await story.step([INPUT[cue]] if s == typed else [])
         if s == at:
             display = text
             state = story.state()
             assert evidence(cue, target) in display.replace(': "', ': ')
-            assert (story.world.last_summary == at) == after
-    return display, state, script.calls[answer, "writer"], script.calls[review, "editor"]
+            assert (story.world.last_summary == at) == (at == every)
+        if s >= answer and (s, "editor") in script.calls:
+            assert not story.world.owed()
+            return display, state, script.calls[answer, "writer"], script.calls[s, "editor"]
+    raise AssertionError("No Editor saw the resolution")
 
 
-async def compare(variant, cue, at=4, every=4, copy="none"):
-    a, b = [await scene(variant, cue, person, at, every, copy) for person in PEOPLE]
+async def compare(variant, cue, at=4, every=4, copy="none", **timing):
+    a, b = [await scene(variant, cue, person, at, every, copy, **timing) for person in PEOPLE]
     assert a[0] != b[0]
     result = "S" if a[1] != b[1] else "-"
     for role, left, right in zip("WE", a[2:], b[2:], strict=True):
         assert left[0] == right[0] and len(left) == len(right) == 2
+        assert all(INPUT[cue] in msg[1]["content"] for msg in (left, right))
         if left == right:
             result += "-"
             continue
         for target, other, messages in [(PEOPLE[0], PEOPLE[1], left), (PEOPLE[1], PEOPLE[0], right)]:
-            text = messages[1]["content"]
-            assert INPUT[cue] in text
+            text = messages[1]["content"].replace(': "', ': ')
             # The "while" field strips final periods from the action.
             assert evidence(cue, other).removesuffix(".") not in text
             assert evidence(cue, target).removesuffix(".") in text or (
@@ -132,9 +142,14 @@ async def main():
         for v in VARIANTS:
             assert await compare(v, "words", copy=copy) == "SWE"
             _, _, _, editor = await scene(v, "words", "Ari", 4, 4, copy)
-            text = editor[1]["content"]
+            text = editor[1]["content"].replace(': "', ': ')
             print(copy, v, "Editor quotes of dawn request:", text.count(evidence("words", "Ari")),
                   "recipient named in answer:", "Jo nods to Ari." in text)
+    for at in (3, 4):
+        for delay, gap in [(1, 0), (3, 0), (4, 0), (8, 0), (0, 1)]:
+            print(f"Offer {at}, delay {delay}, gap {gap}. Action, words, delivery:")
+            for v in ("baseline", "both", "linked"):
+                print(v, *[await compare(v, cue, at, delay=delay, gap=gap) for cue in INPUT])
 
 
 if __name__ == "__main__":
