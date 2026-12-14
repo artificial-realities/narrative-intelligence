@@ -78,11 +78,18 @@ python -m lab judge CONFIG RUN_A RUN_B       # paid: copy lab/judge.example.yaml
 python -m lab audit CONFIG RUN               # paid: copy lab/audit.example.yaml
 python -m lab probe CONFIG AUDIT PLANTS      # paid: the audit's recall on planted contradictions
 python -m lab survival AUDIT...              # free: steps to the first contradiction
+python -m lab registry [--help]              # current investigations across worktrees
 python -m lab budget NAME --cap USD          # a shared ledger for an objective
 ```
 
 `show RUN --call N` prints a call's whole prompt and reply; `--state STEP`
 the engine's state after a step.
+
+The registry is advisory. It lives in the main checkout's ignored
+`runs/registry.json`. If overriding `LAB_RUNS`, use the same absolute
+directory across worktrees. Each ID identifies one investigation.
+Active means registered or renewed within 24 hours. Older entries stay
+visible as stale until finished. Keep lasting knowledge in `research/`.
 
 ## Money
 

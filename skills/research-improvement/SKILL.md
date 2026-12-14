@@ -8,6 +8,8 @@ and budget. Look at how previous agents actually worked through Git
 history, research notes, experiment designs and available run records.
 Where did they lose evidence, repeat work, waste resources, misread
 results or need avoidable intervention?
+Consult `python -m lab registry` when investigating coordination or
+changes that could disrupt ongoing work.
 
 Choose a consequential weakness and trace its cause. Consider whether
 instructions, skills, coordination across worktrees, evaluation methods,
