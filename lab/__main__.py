@@ -11,6 +11,7 @@
     audit CONFIG RUN [--steps N]      continuity: a ledger, contradictions flagged and checked (paid)
     probe CONFIG AUDIT PLANTS         the audit's recall on contradictions planted in its run (paid)
     survival AUDIT...                 steps to the first contradiction, pooled (free)
+    registry                          ongoing research across worktrees
     budget NAME [--cap USD]           a shared ledger: make it, or see what is left
 """
 
@@ -144,9 +145,20 @@ def main() -> None:
     s = sub.add_parser("budget", help="a shared ledger")
     s.add_argument("name")
     s.add_argument("--cap", type=float, help="make it with this cap, in USD")
+    s = sub.add_parser("registry", help="list ongoing research across worktrees")
+    action = s.add_mutually_exclusive_group()
+    action.add_argument("--start", nargs=2, metavar=("QUESTION", "WHY"), type=str.strip)
+    action.add_argument("--renew", metavar="ID", help="refresh an entry before it goes stale after 24h")
+    action.add_argument("--finish", metavar="ID", help="withdraw an entry when work stops")
     a = p.parse_args()
 
-    if a.command == "doctor":
+    if a.command == "registry":
+        from lab.registry import registry
+
+        if a.start and not all(a.start):
+            p.error("both question and rationale are required")
+        print(json.dumps(registry(start=a.start, renew=a.renew, finish=a.finish), indent=2))
+    elif a.command == "doctor":
         doctor(a.online)
     elif a.command == "run":
         from lab.run import run

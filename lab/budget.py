@@ -22,15 +22,14 @@ model usage.
 
 from __future__ import annotations
 
-import fcntl
 import json
 import os
 import uuid
-from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
 from engine.interface import Halt
+from lab.durable import locked
 
 
 class BudgetExhausted(Halt):
@@ -42,23 +41,12 @@ class Ledger:
         """Open the ledger at `path`, or create it with `cap_usd` (a new ledger
         needs one). An existing ledger keeps its own cap."""
         self.path = Path(path)
-        with self._locked() as f:
+        with locked(self.path) as f:
             lines = f.read().splitlines()
             if not lines:
                 if cap_usd is None or cap_usd < 0:
                     raise ValueError(f"no ledger at {self.path}; creating one needs a cap in USD")
                 self._append(f, {"op": "open", "cap": float(cap_usd), "note": note})
-
-    @contextmanager
-    def _locked(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.path.open("a+", encoding="utf-8") as f:
-            fcntl.flock(f, fcntl.LOCK_EX)
-            try:
-                f.seek(0)
-                yield f
-            finally:
-                fcntl.flock(f, fcntl.LOCK_UN)
 
     @staticmethod
     def _append(f, record: dict) -> None:
@@ -88,11 +76,11 @@ class Ledger:
                 "left": round(cap - spent - reserved, 6)}
 
     def status(self) -> dict:
-        with self._locked() as f:
+        with locked(self.path) as f:
             return self._tally(f.read())
 
     def reserve(self, usd: float, what: str) -> str:
-        with self._locked() as f:
+        with locked(self.path) as f:
             state = self._tally(f.read())
             if usd > state["left"]:
                 raise BudgetExhausted(f"{self.path}: the next call may cost up to ${usd:.4f}, and "
@@ -102,7 +90,7 @@ class Ledger:
             return rid
 
     def settle(self, rid: str, usd: float) -> None:
-        with self._locked() as f:
+        with locked(self.path) as f:
             self._append(f, {"op": "settle", "id": rid, "usd": round(max(usd, 0.0), 6)})
 
 
