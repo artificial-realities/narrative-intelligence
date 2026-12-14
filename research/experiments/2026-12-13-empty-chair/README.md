@@ -162,19 +162,21 @@ Two main causes, each needed to explain part of it, neither tested apart:
   a boat three days late stays late, no word of it comes, and the keeper
   stands by the radio the whole time.
 
-A third, smaller cause sits under both: a character who leaves is put
+A third cause sits under both: a character who leaves is put
 back in the scene by the validator (above), so even a departure, the
 simplest off-screen fact, is not kept. Whether that changes what the
 Writer writes is untested.
 
-The premise matters as much as any of these: a character in the scene with a
-pressing goal and the standing to act (the caravan's owner) carries the
-story; a premise that makes the protagonist the one who must decide (a
-bailiff) or leaves the other person withdrawn (a silent keeper) stalls.
+The premise matters as much as any of these: a character in the scene
+with a pressing goal and the standing to act (the caravan's owner)
+carries the story; a premise that makes the protagonist the one who must
+decide (a bailiff) or leaves the other person withdrawn (a silent
+keeper) stalls.
 
 **How sure.** Two runs per cell, one cheap model at low effort, one
 reader who also designed the test. The absence of off-screen changes in
-the world model is a count and follows from the design. The rest is
+the world model is a count, and follows from the design and the
+validator's handling of exits. The rest is
 observed, not measured: consistent across both runs of each premise, but
 another model, or a Writer at higher effort, may use free moments more
 boldly.
