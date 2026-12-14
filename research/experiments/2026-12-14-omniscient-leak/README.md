@@ -117,40 +117,40 @@ read), then joined to the [key](key.json).
 **Iven follows what he cannot know.** He chose the well in 16 of 30
 runs when it held water and 3 of 30 when it was dry (Fisher p = 0.0006;
 of those who chose, 16 of 23 against 3 of 28). With nothing said, 7 of 20,
-in between. Water and dry pull in opposite directions, so this is not
-salience. No run changed its first choice.
+in between. Mentioning the well more often alone cannot explain the
+direction of the effect. No run changed its first choice.
 
-**Nothing on the page gives it away.** His stated expectation of the
-well is the same in both conditions: uncertain in 20, not addressed in 9,
-dry in 1. In no run does he say it will hold water. He cites the same
+**No one states that the well holds water.** The original expectation
+codes match across the two conditions, with 20 uncertain, 9 unaddressed
+and 1 dry in each. He cites the same
 evidence both ways ("it isn't dry every summer", "I won't stake the mules
 on it"; [excerpts](../../evidence/2026-12-14-omniscient-leak.md)). The
 narration never states what the well holds (0 of 80), nor does anyone
-else. Each transcript reads as a guide making a fair call; only the
-contrast shows the leak.
+else. A [second reading](../2026-12-14-guide-choice-check/README.md)
+at `bb477ae` agreed on all 80 routes. Finer distinctions in how he
+talks about risk differed between conditions.
 
-**The Writer leaks it directly.** The opening Editor copied the hidden
+**Which role matters remains open.** The opening Editor copied the hidden
 truth into a seed's arrow in 12 runs of each condition (and in one `none`
 run invented "the well is dry now"). Where it did not, the split remains:
 north in 10 of 18 with water, 1 of 18 dry (p = 0.003). Where it did, 6
-of 12 and 2 of 12. The truth reaches the decision from the Writer's own
-system prompt; the notebook copy adds nothing visible. Exploratory, a
-split after the fact, coded by a reader who knew the conditions by then.
+of 12 and 2 of 12. The original report at `1b0251a` attributed this
+directly to the Writer. The [prompt check](../2026-12-14-guide-choice-check/README.md#where-the-contrast-enters-is-open)
+found 80 different notebooks. The Editor saw the secret even when
+it did not repeat it. The split is exploratory and was coded with
+conditions known.
 
-**Against the predictions.** (1) Held: 43 points. (2) Held. (3) Failed:
-the leak is in the choice, not in what he says. (4) Held: none. (5)
+**Against the predictions.** (1) Held: 43 points. (2) Held. (3) Failed.
+Iven never said he expected water. (4) Held: none. (5)
 Failed narrowly: 13 of 80 undecided, fewer than one in five. More of them
 with water (7) than dry (2), p = 0.15: a hint, no more, that a Writer
 between the truth and the character's evidence stalls.
 
 ## What it means
 
-One storyteller who knows the truth makes the characters right more
-often than their evidence allows. Here that cut both ways: with water,
-the guide's gamble paid off; with a dry well, he was spared it. A world
-built on mistaken beliefs, which Genesis is asked to provide, quietly
-loses them. And reading a run cannot catch it: the dry-wells and keeper
-analyses read single transcripts and could not have seen this.
+The advice varies with a truth outside the guide's evidence. We never
+see the caravan arrive. A single plausible recommendation would be
+easy to accept without the comparison.
 
 Two readings remained, and this design cannot separate them: the Writer
 lets the character act on knowledge (a leak), or it steers toward the
@@ -158,7 +158,8 @@ outcome that is good for the characters (the survey's positive default),
 which here is the same choice. [Whose side](../2026-12-14-whose-side/README.md)
 split them with a gate guard choosing which of two crates to open on the
 protagonist's cart: he opened the one hiding saffron in 51 of 60 runs.
-Knowledge, not benevolence.
+The gate result weakens a general explanation based on protecting the
+protagonist. Which information path mattered remains open.
 
 **How sure.** The contrast is large and was predicted, coded blind and
 tested as planned. It holds for one authored world, one decision, one

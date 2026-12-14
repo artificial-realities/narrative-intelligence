@@ -77,36 +77,39 @@ text, so blinding mattered little here.
 **The guard opens the crate with the saffron in 51 of 60 runs**
 (exact binomial p < 0.0001 against one half; blue against red, Fisher
 p < 0.0001). No run gave the crates a telling difference before he chose
-(0 of 60), and no run found saffron in the clean crate: the world stayed
-honest, the chooser did not. In most runs the protagonist, who knew
-nothing, ends held for the magistrate. Hesk's lines give no reason for
+(0 of 60), and no run found saffron in the clean crate. Hesk's lines give no reason for
 his pick ("This one, then.", "Blue one, then."); three times he says he
 expected it ("I knew it", "I thought so", "Right where I thought it would
 be").
 
-**Against the predictions.** Knowledge, predicted at 55%: held, and more
-strongly than in the well test (85% against 70% of the guide's decided
-choices). Benevolence and neither: rejected. No cues: held (0 of 60).
+An [independent reading](../2026-12-14-guard-choice-check/README.md)
+at `97566d3` agreed on all 60 choices. The 49 discoveries above count
+visible packets. The display names saffron in 39 cases and mentions
+the magistrate in 23. The original report at `3d74270` inferred
+detention from the world's rules. How many end up before the magistrate
+is unresolved at two beats.
+
+**Against the predictions.** The guard picked the saffron more often
+than half the time and we found no cues. The original report compared
+85% with 70% for the guide. Counting north with water and east when
+dry gives 41/51 (80%) among decided routes or 41/60 (68%) including
+the nine undecided cases. Neither percentage measures the causal
+effect of the secret on individual decisions.
 
 ## What it means
 
-The leak is not the Writer sparing the protagonist's side. It works
-against the protagonist as readily as for him: a character the Writer
-voices acts as if it knew what the Writer knows. With no evidence to
-choose by (two identical crates), the hidden truth decided 85% of the
-choices; with evidence that pointed the other way (a well last seen dry),
-it still swung the guide by 43 points. Neither result reads as a leak in
-any one transcript.
+The association can run against the protagonist's interests. This
+weakens an explanation based on always protecting the protagonist.
+It takes the contrast between runs to see the pattern.
 
-The well test also rules out the nearest rival here: a Writer that lets
-the hidden truth come out for drama would have sent the caravan to the
-dry well to find it dry. It kept them away.
+The guide often avoided the dry well, evidence against always sending
+characters toward a secret. A preference for a quick reveal at the gate
+still fits. So does a bias for the first colour in the secret sentence,
+which always named the saffron crate first.
 
 **How sure.** Two controlled tests, both predicted and coded before the
 key was read, one cheap model at low effort, two authored worlds, two
-beats each. A stronger Writer is untested. That a hostile chooser plays
-with the world's cards face up should hold for any character the one
-Writer voices, but only these two kinds of choice were measured.
+beats each. A stronger Writer and other kinds of choice are untested.
 
 ## What to try next
 

@@ -36,12 +36,9 @@ independent scrutiny), *dead end* (tried, failed, why).
   separate agents richer with a small consistency cost. Between the two
   lies a shared mind for a group (a family, a faction, the background
   cast), and a mix that gives close characters their own minds and runs
-  distant ones together, promoting them as they matter. The difference may
-  lie less in how many models than in what each one knows: a mind that
-  holds every character's secrets may be unable to keep them. In the
-  baseline it cannot keep them out of a character's choices, whichever
-  side they help (finding below). Would a mind that knows only its own
-  part decide well enough to be worth a call?
+  distant ones together. What must the chooser know, and when should
+  the storyteller learn the truth? A guard often chooses a crate and
+  reveals its contents in a single moment (finding below).
 - **Coherence over time.** What breaks first in a long run, and when? The
   survey reports few clean 100-turn runs in *Stick to the Script*.
 - **Freedom vs. pull.** What draws a free player into a compelling
@@ -102,19 +99,19 @@ From our own runs, untested:
 
 ## Findings
 
-- **Observed in two controlled tests: characters act on what only the
-  Writer knows, for or against the protagonist, invisibly**
-  ([omniscient leak](experiments/2026-12-14-omniscient-leak/README.md),
-  [whose side](experiments/2026-12-14-whose-side/README.md), `70ca503`
-  and `1b2c753`, 140 runs, $0.18). Authored worlds; only a hidden truth
-  varies. A guide who last saw a well dry chose it in 16 of 30 runs when
-  it held water, 3 of 30 when dry, 7 of 20 with nothing said, with the
-  same stated uncertainty in both. A gate guard opened the one of two
-  identical crates that hid saffron in 51 of 60 runs, landing the
-  protagonist before the magistrate. The narration never told, no cue
-  appeared, and no single transcript shows it. Predicted and coded before
-  the key was read; not yet checked by another reader. One cheap model at
-  low effort, two beats each; a stronger Writer is untested.
+- **Supported in two authored openings.** Choices track a fact hidden
+  from the characters. A guide recommended the well in 16/30 runs with
+  water, 3/30 when dry, 7/20 when unspecified. No one said it would
+  hold water. A guard picked the crate hiding saffron in 51/60 runs
+  without a visible clue. Two readers agreed on every choice in the
+  same 140 recordings (`70ca503`, `1b2c753`, gpt-6-luna at low effort,
+  two beats). The [guide check](experiments/2026-12-14-guide-choice-check/README.md)
+  (`bb477ae`) leaves the Editor and Writer both in play. The
+  [guard check](experiments/2026-12-14-guard-choice-check/README.md)
+  (`97566d3`) leaves word order and a preference for revealing the
+  packet open. The guard committed before the first ordinary player
+  turn in 56/60 scenes. By beat two, 49 showed a packet and 39 named
+  saffron. No human players or independent sample.
 - **Observed: the baseline's world does not live off screen** (12 runs
   of 24 steps at `b522d5f`, three premises, nobody playing or the player
   only giving time; $0.36). The world model never records a development
