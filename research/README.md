@@ -16,7 +16,10 @@ independent scrutiny), *dead end* (tried, failed, why).
 
 - **Progression.** Is a turn-like step of a few moments the right unit at
   all? What should advance a reality when nobody acts: time, events,
-  characters' intentions?
+  characters' intentions? In the baseline, nothing does unless someone in
+  the protagonist's scene carries it (finding below). Whether silence
+  should pass time is a design choice for the owner: the quest era chose
+  a world that waits for the player, the vision one that does not.
 - **Genesis.** How much should be authored before a reality begins, and in
   what form: a premise, a typed world, a set of characters with histories?
 - **Memory.** What must be kept as fact, and what can be summarised? The
@@ -37,6 +40,7 @@ independent scrutiny), *dead end* (tried, failed, why).
   measure for our setting.
 - **A world of its own.** Does off-screen life (threats, ambitions that
   advance unseen) make a reality feel alive, and does a player notice?
+  The baseline has none yet to notice (finding below).
 - **Evaluation.** Which checks, judges and simulated players agree with a
   human reader, and where do they mislead? The survey flags risks with
   short runs, missed plot holes and cooperative simulated players.
@@ -67,12 +71,33 @@ From others' evidence, untested here:
 - The baseline's characters fail most where motives are needed: they act
   without an established reason, yield to the protagonist, hand out what
   they should withhold. Requiring each action to serve an established goal
-  would reduce this.
+  would reduce this. (In both silent lighthouse runs a keeper silent by
+  the premise gave up his secret to an apprentice who had said nothing.)
 - Comparisons over runs shorter than about 50 steps, or judged only by a
   model, will mislead us about coherence.
 
+From our own runs, untested:
+
+- A story clock with the world's moves as dated entries, applied off
+  screen when due, would let a reality move without the player where the
+  baseline stalls (the empty-chair lighthouse is the test case), at the
+  risk of a world that lurches.
+
 ## Findings
 
+- **Observed: the baseline's world does not live off screen** (12 runs
+  of 24 steps at `b522d5f`, three premises, nobody playing or the player
+  only giving time; $0.36). The world model never records a development
+  away from the protagonist; off-screen life exists only as the Editor's
+  prose and arrives only when someone walks into the scene. With nobody
+  playing, a premise moved only where a character in the scene could
+  carry it (both caravans), and stalled for minutes of story time where
+  the protagonist was the one asked to decide or the other person was
+  withdrawn (both fairs, both lighthouses). Handing over two or three
+  days did not help where no one in the scene carried it: no one came to
+  either lighthouse, the late boat never arrived, and the Editor copied
+  its `world_moves` word for word. One reader's codes, one cheap model;
+  [experiment, codes and what to try next](experiments/2026-12-13-empty-chair/README.md).
 - **Observed in a synthetic probe** (baseline `a43df7f`). When every
   player choice shares a present protagonist, explicitly naming the
   original boat cannot retrieve its naming record after five newer marks
