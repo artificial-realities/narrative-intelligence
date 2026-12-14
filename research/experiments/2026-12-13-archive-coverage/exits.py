@@ -1,6 +1,7 @@
 """Offline intervention on departure updates. Run next to measure.py."""
 
 import asyncio
+import hashlib
 import json
 import random
 from unittest.mock import patch
@@ -21,6 +22,7 @@ class Audit:
         self.honor_exit = honor_exit
         self.exits = []
         self.returns = set()
+        self.hashes = []
         self.changed = set()
 
     def blob(self, text):
@@ -30,6 +32,7 @@ class Audit:
         pass
 
     def call(self, row):
+        self.hashes.append(row["prompt_sha"])
         key = row["key"]
         live = self.recording.calls[key]
         user = row["messages"][1]["content"]
@@ -74,9 +77,11 @@ class Audit:
 
 async def main():
     print("History               exits  lost moves  returns  lost  gained")
+    hashes = []
     for ref in RUNS:
         base, changed = (Audit(find_run(ref), flag) for flag in (False, True))
         await base.replay()
+        hashes.extend(base.hashes)
         await changed.replay()
         assert base.exits == changed.exits
         print(
@@ -84,7 +89,8 @@ async def main():
             f" {len(base.returns):8} {len(base.returns - changed.returns):5} {len(changed.returns - base.returns):7}"
         )
         if base.changed:
-            print("Baseline prompt hashes differ from recording:", sorted(base.changed))
+            print(f"Baseline differs from recording on {len(base.changed)} prompt hashes")
+    print(len(hashes), "baseline prompts:", hashlib.sha256("".join(hashes).encode("ascii")).hexdigest())
 
 
 if __name__ == "__main__":

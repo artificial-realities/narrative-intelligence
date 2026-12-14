@@ -121,4 +121,12 @@ It cannot tell us what the roles would do with the corrected world.
 A separate replay issue surfaced. With that hash seed, two silent caravan
 calls and fifteen waiting caravan calls differed from the original prompt
 hashes. Sorting only the lists of IDs in archive labels made every message
-match. The role IDs, covered spans and texts used in this analysis agree.
+match. The entity IDs, covered spans and texts used in this analysis agree.
+
+**Replay fix.** Baseline now breaks ties on last appearance by entity
+ID. Run the command above with `PYTHONHASHSEED=1` and again with `2`.
+Across 210 baseline calls the combined digest used to differ. With the
+tie-break it agrees. Expect divergence from historical prompts with
+another order (38 of these 210 calls). At a retrieval cap this can
+also affect which tied records fit. It changed no returned summary
+spans or saved step states here. This checks fixed replies only.
