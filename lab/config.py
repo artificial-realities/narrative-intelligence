@@ -89,11 +89,19 @@ class RunConfig(Paid):
     player: PlayerConfig = Field(default_factory=PlayerConfig)
     steps: int = Field(gt=0)
     rng_seed: int = 0
+    # Replies the experimenter wrote for a role, served in order instead of a
+    # model's: an authored world in place of a generated one, a notebook held
+    # fixed. A mapping is sent as its JSON, text as it is. A scripted role has
+    # no model; when its replies run out, the run stops.
+    scripted: dict[str, list[Any]] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _player(self):
         if self.player.kind == "persona" and "player" not in self.roles:
             raise ValueError("a persona player needs a model for the role `player`")
+        both = sorted(set(self.scripted) & set(self.roles))
+        if both:
+            raise ValueError(f"scripted and given a model: {', '.join(both)}; choose one")
         return self
 
 

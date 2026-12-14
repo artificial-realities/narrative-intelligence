@@ -160,3 +160,41 @@ def test_archive_ties_have_a_stable_prompt_order():
     assert back == ["brook", "city", "mule", "ridge", "saddle", "valley"]
     past = format_memory(world, history, back, recent=0, caps=(0, 2))
     assert "`city`, `mule`, `ridge`, `saddle`, `valley` were last part" in past
+
+
+def test_scripted_roles_are_recorded_free_and_replayed(runs, config):
+    import pytest
+
+    from lab.checks import check
+
+    from conftest import EDITOR, GENESIS
+
+    world = {**GENESIS, "truths": ["The ferry leaks.", "Bo cut the mooring line."]}
+    roles = {r: {"model": "fake", "why": "test", "max_output_tokens": 2000} for r in ("writer", "editor")}
+    c = config(steps=3, roles=roles, scripted={"genesis": [world]}, player={"kind": "none"})
+    fake = FakeTransport()
+    live = asyncio.run(run(c, transport=fake, quiet=True))
+    assert summary(live)["stop"] == "done"
+    assert not any("Genesis" in m[0]["content"][:200] for _, m in fake.calls)
+    first = read_jsonl(live / "calls.jsonl")[0]
+    assert (first["role"], first["model"], first["scripted"], first["cost_usd"]) == ("genesis", "scripted", 1, 0.0)
+    assert "Bo cut the mooring line." in states(live)[0]["world"]["canon"]["truths"]
+    assert check(live)["calls"]
+
+    never = FakeTransport()
+    replay = asyncio.run(run(c, kind="replay", parent=live, transport=never, quiet=True))
+    assert never.calls == [] and outputs(replay) == outputs(live) and summary(replay)["divergence"] is None
+
+    # Two editor runs in six silent steps (opening, step 4); a fork from 3 goes on with the second reply.
+    two = config(steps=6, roles={"writer": roles["writer"]}, player={"kind": "none"},
+                 scripted={"genesis": [world], "editor": [EDITOR, {**EDITOR, "summary": "Second."}]})
+    source = asyncio.run(run(two, transport=FakeTransport(), quiet=True))
+    fork = asyncio.run(run(two, kind="fork", parent=source, live_from=3, transport=FakeTransport(), quiet=True))
+    edits = [x for x in read_jsonl(fork / "calls.jsonl") if x["role"] == "editor"]
+    assert "replayed_from" in edits[0] and edits[1]["scripted"] == 2 and "replayed_from" not in edits[1]
+
+    short = config(steps=6, roles={"writer": roles["writer"]}, player={"kind": "none"},
+                   scripted={"genesis": [world], "editor": [EDITOR]})
+    assert summary(asyncio.run(run(short, transport=FakeTransport(), quiet=True)))["stop"].startswith("halted")
+    with pytest.raises(ValueError):
+        config(scripted={"genesis": [world]})

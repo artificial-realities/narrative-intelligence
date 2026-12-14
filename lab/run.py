@@ -62,7 +62,8 @@ async def run(config: RunConfig, *, kind: str = "run", parent: Path | None = Non
         raise ValueError("only a fork can go live")
     module = engines.load(config.engine)
     needed = set(module.ROLES) | ({"player"} if config.player.kind == "persona" and not human else set())
-    missing, extra = needed - set(config.roles), set(config.roles) - needed - {"player"}
+    given = set(config.roles) | set(config.scripted)
+    missing, extra = needed - given, given - needed - {"player"}
     if missing or extra:
         raise SystemExit(f"roles: engine {config.engine} needs {sorted(module.ROLES)}"
                          + (f"; missing {sorted(missing)}" if missing else "")
@@ -84,7 +85,7 @@ async def run(config: RunConfig, *, kind: str = "run", parent: Path | None = Non
             if e.get("kind") == "input":
                 recorded_inputs[e["step"]] = list(e["data"].get("texts", []))
     client = Client(roles=config.roles, prices=config.prices, budget=budget, recorder=recorder,
-                    transport=transport, replay=replay, live_from=live_from)
+                    transport=transport, replay=replay, live_from=live_from, scripted=config.scripted)
     player = players.make(config.player, client, human=human)
     eng = module.create(config.seed, config.engine_settings, Context(llm=client, trace=recorder,
                                                                      rng=random.Random(config.rng_seed)))

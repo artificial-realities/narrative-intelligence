@@ -17,6 +17,11 @@ its calls), and records whether each prompt is still the one that was sent
 call the recording does not have stops the run. A **fork** replays up to a
 step and calls live from there.
 
+A **scripted** role (`RunConfig.scripted`) gets the experimenter's replies
+in order instead of a model's, recorded like any call at no cost, with
+`scripted` set and the model `scripted`. A replay serves them from the
+recording too, so a fork goes on with the next one.
+
 Worst case of a call: every message byte as a token (no token is shorter
 than a byte), the schema twice over, at the highest configured input price, plus
 `max_output_tokens` at the output price. A call that timed out, lost its
@@ -183,8 +188,11 @@ class Recording:
 class Client:
     def __init__(self, *, roles: dict[str, RoleModel], prices: dict[str, Price], budget: Budget | None,
                  recorder: Recorder, transport: Transport | None = None, replay: Recording | None = None,
-                 live_from: int | None = None) -> None:
+                 live_from: int | None = None, scripted: dict[str, list[Any]] | None = None) -> None:
         self.roles, self.prices, self.budget, self.recorder = roles, prices, budget, recorder
+        self.scripted = {r: [x if isinstance(x, str) else json.dumps(x, ensure_ascii=False) for x in replies]
+                         for r, replies in (scripted or {}).items()}
+        self._served: dict[str, int] = {}
         self.transport = transport or openai_transport()
         self.replay, self.live_from = replay, live_from
         self._counts: dict[tuple[int, str], int] = {}
@@ -217,17 +225,21 @@ class Client:
         return self._schemas[text]
 
     async def call(self, role: str, messages: list[dict], schema: type | None = None, *, key: str = "") -> Reply:
-        if role not in self.roles:
+        scripted = role in self.scripted
+        if role not in self.roles and not scripted:
             raise ValueError(f"no model configured for role {role!r}")
-        cfg = self.roles[role]
+        model = "scripted" if scripted else self.roles[role].model
         step = self.recorder.step
         call_key = self._key(step, role, key)
         sj = schema_json(schema)
-        sha = prompt_sha(cfg.model, messages, sj)
-        base = {"key": call_key, "step": step, "role": role, "model": cfg.model,
-                "settings": cfg.model_dump(exclude={"why", "model"}),
+        sha = prompt_sha(model, messages, sj)
+        base = {"key": call_key, "step": step, "role": role, "model": model,
+                "settings": {} if scripted else self.roles[role].model_dump(exclude={"why", "model"}),
                 "schema": schema.__name__ if schema is not None else None, "schema_blob": self._schema_ref(sj),
                 "prompt_sha": sha, "messages": messages}
+        if scripted:
+            # Replayed or not, a scripted call uses up the next reply.
+            n = self._served[role] = self._served.get(role, 0) + 1
 
         if self.replay is not None and (self.live_from is None or step < self.live_from):
             rec = self.replay.calls.get(call_key)
@@ -244,9 +256,20 @@ class Client:
                                 "replayed_from": {"run": self.replay.run.name, "call": rec.get("n")},
                                 "prompt_matches": matches, "reply": r, "usage": rec.get("usage", {}),
                                 "cost_usd": 0.0, "error": rec.get("error", "")})
-            self._tally(role, cfg.model, rec.get("usage", {}), 0.0, live=False)
+            self._tally(role, model, rec.get("usage", {}), 0.0, live=False)
             return reply
 
+        if scripted:
+            if n > len(self.scripted[role]):
+                raise Halt(f"the scripted replies for {role} ran out after {n - 1}")
+            text = self.scripted[role][n - 1]
+            self.recorder.call({**base, "attempt": 1, "final": True, "t": now(), "seconds": 0.0, "scripted": n,
+                                "reply": {"text": text, "finish_reason": "stop", "refusal": ""}, "usage": {},
+                                "cost_usd": 0.0, "error": ""})
+            self._tally(role, model, {}, 0.0, live=True)
+            return reply_of(text, "stop", "", sj)
+
+        cfg = self.roles[role]
         if self.budget is None:
             raise Halt("a live call needs a budget")
         # Extra body fields can replace the priced request at the SDK boundary.
