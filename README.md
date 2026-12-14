@@ -17,9 +17,6 @@ they are experienced.
   revision), replays runs, and compares them.
 - `research/` holds what has been learned, and the evidence for it.
 
-Research agents (Claude Code, Codex) work here too: [AGENTS.md](AGENTS.md)
-is for them.
-
 ## License
 
 MIT. See [LICENSE](LICENSE).
