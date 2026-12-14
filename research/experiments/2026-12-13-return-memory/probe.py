@@ -140,7 +140,7 @@ async def compare(gap, copy, windows=None):
         else:
             # Rule out any difference other than the explicit answer.
             assert a[0] == b[0] and len(a) == len(b) == 2
-            assert a[1]["content"].count(TITLES[0]) == b[1]["content"].count(TITLES[1]) == 1
+            assert a[1]["content"].count(TITLES[0]) == b[1]["content"].count(TITLES[1]) > 0
             assert dict(a[1], content=a[1]["content"].replace(*TITLES)) == b[1]
             result += role[0].upper()
     return result

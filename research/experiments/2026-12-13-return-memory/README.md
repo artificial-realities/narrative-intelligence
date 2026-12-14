@@ -33,3 +33,71 @@ changing only the window for the final calls.
 This tests which evidence reaches a call conditional on specific edits
 and choices. Neither the likelihood of those edits nor a model's use of
 the evidence can be inferred.
+
+## Results
+
+Run `PYTHONPATH=. python research/experiments/2026-12-13-return-memory/probe.py`
+from the checkout root. The script supplies validated replies to the
+unmodified baseline, including Genesis. Jo plays *Snowglass* or *Rosewater*
+for Meridian in step 2, then a different selection every two steps through
+step 22. At step 24 the player types "Announce the title of the first song
+I played for Meridian." Jo waits for the green light, deferring the request.
+We compare the Writer messages before that response and the Editor
+messages after it.
+
+Each cell says which roles get the title. For every other role **both
+the system and user messages are identical across the two histories**.
+When the messages differ, substituting the title makes them identical.
+The first script assumed a single occurrence. The no-mention control can
+return two copies (e.g. checkpoint plus summary), so we check for one or
+more and compare the complete messages after substitution.
+
+| Extra copy of title | No later mention | 0–2 newer summaries | 3–5 newer | 6–9 newer |
+|---|---|---|---|---|
+| Neither | Both | Neither | Neither | Neither |
+| Opening checkpoint | Both | Neither | Writer | Both |
+| Story so far | Both | Both | Both | Both |
+
+Every history has the same checkpoint boundary after step 2. Columns
+count completed summaries **after** the one covering the passing mention.
+In that one interval we change "a tug" to "Meridian" in a background
+radio call. The player makes the same ten later decisions. All later
+summary texts, marks and rolling prose are unchanged by the mention.
+
+### Why the title disappears
+
+- The first mark and original input are still on file. Jo is in every
+  scene, so the newer decisions fill the player sections as in the boat
+  probe. The opening beat has also left recent context.
+- Without a later mention, naming Meridian retrieves the opening summary.
+  With one, `validator.involved` tags the later summary from the covered
+  beats even though the summary itself says nothing about Meridian.
+- `context.coming_back` treats a tag in recent summaries as evidence
+  that a role already sees the relevant past. It skips **both** archive
+  lookups. Once that tag ages out, `_past` retrieves the latest tagged
+  summary (about a different dedication) and the opening checkpoint.
+  Only the latter can still supply the title in these histories.
+
+With three newer summaries, the Writer sees the checkpoint because its
+window holds three summaries. The Editor sees six and misses it. Swapping
+only the two window sizes for the final calls reverses the outcome. A
+longer window can remove evidence when it also determines what gets
+retrieved. The rolling copy survives every condition.
+
+This is a counterexample to guaranteed recovery, conditional on the
+script. A live Editor might preserve the title after hearing the passing
+mention. Other checkpoints, entity state or a notebook could carry it.
+Test whether the retrieved text answers the question before treating
+a recent appearance as sufficient evidence.
+
+## Follow-up check planned after the synthetic test
+
+Use the first completed silent lighthouse run from the parallel empty-chair
+study as a separate check of the summary mechanism. It has no player
+choices, so it cannot test the mark effect. Before reading the final
+Writer messages, inspect the archived summaries outside that call's
+recent window. Pick a concrete detail per older summary if available,
+preferring something that could affect a later action. Check the full
+messages for equivalent evidence and whether naming the relevant
+entity alone would retrieve that summary. This small, purposive check
+can identify surviving alternatives or a gap, not estimate frequency.
