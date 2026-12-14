@@ -1,6 +1,7 @@
 """Check the opportunity to respond behind the empty-chair player records. Offline."""
 
 import json
+import re
 
 from lab.durable import read_jsonl
 from lab.record import find_run, message_text
@@ -29,6 +30,33 @@ def user(run, call):
     return next(message_text(run, m) for m in call["messages"] if m["role"] == "user")
 
 
+def player_section(run, call):
+    return user(run, call).split("## The player\n")[1].split("\n##")[0]
+
+
+def check_updates(run, calls, updates, waiting):
+    """Exclude opening and the final update, which has no subsequent Writer."""
+    assert sorted(updates) == list(range(0, 24, 2 if waiting else 4))
+    for step, update in updates.items():
+        if not step:
+            continue
+        readings = update["readings"]
+        if not waiting:
+            assert not readings
+            continue
+        reading, = readings
+        assert reading["grounds"] == list(range(1, step))
+        editor, = [c for c in calls if c["role"] == "editor" and c["step"] == step]
+        section = player_section(run, editor)
+        listed = sorted(map(int, re.findall(r"^- #(\d+) \(", section, re.MULTILINE)))
+        assert listed == list(range(max(1, step - 12), step))
+        following = [c for c in calls if c["role"] == "writer" and c["step"] in (step + 1, step + 2)]
+        assert {c["step"] for c in following} == {step + 1, step + 2}
+        for call in following:
+            section = player_section(run, call)
+            assert reading["reading"] in section and update["lately"] in section and update["unknown"] in section
+
+
 def check(time, mode, seed):
     run = find_run(f"20261213-{time}-empty-chair-{mode}-{seed}")
     manifest = json.loads((run / "run.json").read_text())
@@ -53,19 +81,26 @@ def check(time, mode, seed):
     memory = states[22]["state"]["player"]  # after 23, before the last Writer
     updates = {r["step"]: r for r in memory if r["kind"] == "understanding"}
     marks = [r for r in memory if r["kind"] == "mark"]
-    assert [r["step"] for r in memory if r["kind"] == "input"] == [e["step"] - 1 for e in inputs[:-1]]
-    last = updates[22 if waiting else 20]
-    assert max(updates) == last["step"]
-    assert [r["grounds"] for r in last["readings"]] == ([list(range(1, 22))] if waiting else [])
+    recorded = [(r["id"], r["step"], r["text"]) for r in memory if r["kind"] == "input"]
+    assert recorded == [(i, e["step"] - 1, e["data"]["texts"][0]) for i, e in enumerate(inputs[:-1], 1)]
+    check_updates(run, calls, updates, waiting)
+    last = updates[max(updates)]
     writer, = [c for c in calls if c["role"] == "writer" and c["step"] == 24]
-    section = user(run, writer).split("## The player\n")[1].split("\n##")[0]
+    section = player_section(run, writer)
     for item in [last["lately"], last["unknown"], *(r["reading"] for r in last["readings"]),
                  *(m["mark"] for m in marks)]:
         assert item in section
     print(f"\n{run.name}  Writer call {writer['n']}  update {last['step']}")
     print(section.split("The Editor's understanding of them (each reading with the inputs it rests on):\n")[1])
+    for mark in marks:
+        print(" Mark", mark["id"], "from", mark["inputs"])
     if not waiting:
         return
+    if (seed, time) == ("lighthouse", "203137"):
+        assert "can you help me" in outputs[0]["data"]["text"]
+        followup = outputs[1]["data"]["text"]
+        assert followup.index("I need to know whether") < followup.index("I’ll sort it myself")
+        assert "The repeated inputs strengthen" in updates[4]["readings"][0]["reading"]
 
     for shown, line, end in APPEALS.get((time, seed), []):
         offer, = [e for e in outputs if line in e["data"]["text"]]

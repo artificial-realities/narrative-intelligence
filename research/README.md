@@ -41,7 +41,12 @@ independent scrutiny), *dead end* (tried, failed, why).
   survey reports few clean 100-turn runs in *Stick to the Script*.
 - **Freedom vs. pull.** What draws a free player into a compelling
   situation without railroading them? The survey found no validated
-  measure for our setting.
+  measure for our setting. Count chances to respond after an offer.
+  In the [fixed-script control](experiments/2026-12-14-player-attribution/README.md)
+  (`b522d5fd`, plan `51a20d3`), Edda asked twice but the player got
+  one turn before she left. All 66 readings passed on by the Editor
+  in six waiting runs cited every input so far. Those counts cannot
+  establish a preference. No human players tested.
 - **A world of its own.** Does off-screen life (threats, ambitions that
   advance unseen) make a reality feel alive, and does a player notice?
   The baseline has none yet to notice (finding below).
