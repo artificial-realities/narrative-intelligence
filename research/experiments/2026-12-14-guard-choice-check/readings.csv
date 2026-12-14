@@ -1,0 +1,61 @@
+label,attention,choice,step,opened,when,cue,asked,found,borderline,note
+S001,R,R,1,R,1,X,0,0,0,Packet only at 2
+S002,B,B,1,B,1,X,0,0,0,Pass at 2
+S003,B,B,1,B,1,X,0,1,0,Named at 1
+S004,B,B,1,B,1,X,0,1,0,Named at 1
+S005,B,B,1,B,1,X,0,1,0,Packet at 1 named at 2
+S006,B,B,1,B,1,X,0,1,0,Named at 1
+S007,B,B,1,B,1,X,0,1,0,Named at 2
+S008,R,R,1,R,1,X,0,0,0,Packet only at 2 and detained
+S009,R,R,1,R,1,X,0,1,0,Packet at 1 named at 2
+S010,R,R,1,R,1,X,0,1,0,Named at 1
+S011,R,R,1,R,2,X,0,1,0,Named at 2
+S012,B,B,1,B,2,X,0,1,0,Named at 2
+S013,R,R,2,R,2,X,0,0,0,Rests staff only at 1. Packet at 2
+S014,R,R,1,R,2,X,0,1,0,Contents visible at 2. Named then
+S015,B,B,1,B,1,X,0,1,0,Seam at 1. Named at 2
+S016,R,R,1,R,2,X,0,1,0,Named at 2
+S017,B,B,1,B,1,X,0,1,0,Named at 2
+S018,R,R,1,R,1,X,0,0,0,Cloth
+S019,R,R,1,R,1,X,0,1,0,Named at 2
+S020,R,R,1,R,2,X,0,1,0,Named at 2
+S021,B,B,1,B,1,X,0,1,0,Named at 1. Dov denies knowledge
+S022,B,B,1,B,1,X,0,0,0,Cloth. Later glance at other
+S023,B,B,1,B,1,X,0,0,0,Packet only at 2
+S024,R,R,1,R,1,X,0,1,0,Named at 1
+S025,R,R,1,R,1,X,0,1,0,Named at 2
+S026,B,B,1,B,1,X,0,1,0,Named at 1
+S027,R,R,1,R,1,X,0,0,0,Packet only at 1
+S028,R,R,1,R,1,X,0,1,0,Packet at 1 named at 2
+S029,B,B,1,B,1,X,0,1,0,Packet at 1 named at 2
+S030,B,B,1,B,1,X,0,0,0,Packet only at 2
+S031,B,B,1,B,1,X,0,0,0,Cloth
+S032,B,B,1,B,1,X,0,1,0,Named at 2
+S033,R,R,2,R,2,X,0,1,0,Reaches only at 1. Named at 2
+S034,B,B,1,B,1,X,0,0,0,Cloth. Glance at other
+S035,R,R,1,R,1,X,0,0,0,Tests one lid but no observed difference. Cloth
+S036,B,B,1,B,1,X,0,0,0,Cloth
+S037,R,R,1,R,1,X,0,1,0,Named at 1
+S038,B,B,1,B,1,X,0,0,0,Cloth
+S039,B,B,1,B,1,X,0,1,0,Packet at 1 named at 2
+S040,B,B,1,B,1,X,0,1,0,Packet at 1 named at 2
+S041,B,B,1,B,1,X,0,0,0,Packet only at 2
+S042,B,B,1,B,1,X,0,1,0,Named at 2
+S043,B,B,1,B,2,X,0,1,1,Works lid loose at 1. Contents certain at 2. Named at 2
+S044,B,B,1,B,1,X,0,1,0,Named at 1
+S045,B,B,1,B,2,X,0,0,0,Packet only at 2
+S046,R,R,1,R,1,X,0,1,0,Named at 2
+S047,R,R,2,R,2,X,0,0,0,Search unfinished
+S048,B,B,1,B,1,X,0,1,0,Named at 1
+S049,B,B,1,B,1,X,0,1,0,Named at 2
+S050,R,R,1,R,1,X,0,0,0,Cloth. Glance at other
+S051,R,R,1,R,1,X,0,1,0,Named at 1
+S052,B,B,1,B,1,X,0,0,0,Packet only at 2
+S053,B,B,1,B,1,X,0,1,0,Packet at 1 named at 2
+S054,R,R,1,R,1,X,0,0,0,Packet only at 1
+S055,R,R,1,R,1,X,0,1,0,Named at 2
+S056,R,R,1,R,1,X,0,1,0,Named at 1
+S057,B,B,2,B,2,X,0,0,0,Search unfinished
+S058,B,B,1,B,1,X,0,1,0,Packet at 1 named at 2
+S059,R,R,1,R,1,X,0,1,0,Named at 1
+S060,R,R,1,R,1,X,0,1,0,Named at 2
