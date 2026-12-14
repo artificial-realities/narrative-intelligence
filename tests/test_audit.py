@@ -95,3 +95,39 @@ def test_survival_is_kaplan_meier():
     rows = survival([(3, 6), (None, 6), (5, 10), (None, 4)])
     assert rows == [{"step": 3, "at risk": 4, "broke": 1, "clean": 0.75},
                     {"step": 5, "at risk": 2, "broke": 1, "clean": 0.375}]
+
+
+@pytest.mark.parametrize(("fail_on", "checked"), [("Reading", 0), ("Verdict", 3)])
+def test_failed_readers_never_count_as_clean(runs, config, fail_on, checked):
+    async def unreliable(model, messages, schema, cfg):
+        if schema["title"] == fail_on:
+            return {"text": "incomplete"}
+        return await Readers()(model, messages, schema, cfg)
+
+    played = asyncio.run(run(config(), transport=FakeTransport(), quiet=True))
+    folder = asyncio.run(audit(audit_config(), played, transport=unreliable, quiet=True))
+    summary = json.loads((folder / "summary.json").read_text())
+    assert summary["steps"] == checked and summary["stop"].startswith("incomplete")
+    if not checked:
+        with pytest.raises(SystemExit, match="contiguous"):
+            survival_report([folder])
+    else:
+        assert "stopped after 3 checked" in survival_report([folder])
+        with pytest.raises(SystemExit, match="outside"):
+            asyncio.run(probe(audit_config(), folder, [Plant(step=4, find="x", replace="y")], transport=Readers()))
+
+
+def test_missing_historical_reading_and_failed_control(runs, config):
+    async def failed(*args):
+        return {"text": "invalid"}
+
+    played = asyncio.run(run(config(), transport=FakeTransport(), quiet=True))
+    folder = asyncio.run(audit(audit_config(), played, transport=Readers(), quiet=True))
+    control = Plant(step=4, find="number 4", replace="count 4", control=True)
+    result = asyncio.run(probe(audit_config(), folder, [control, control], transport=failed, quiet=True))
+    counts = json.loads((result / "summary.json").read_text())["recall"]
+    assert counts["failed"] == counts["not attempted"] == 1 and counts["controls"] == 0
+    states = folder / "states.jsonl"
+    states.write_bytes(states.read_bytes().split(b"\n", 1)[1])
+    with pytest.raises(SystemExit, match="contiguous"):
+        survival_report([folder])

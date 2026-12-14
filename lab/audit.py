@@ -23,7 +23,8 @@ Per step:
    to `states.jsonl`.
 
 **Survival**: the step of the first confirmed contradiction, overall and by
-kind, or none by the last step audited (censored). `survival()` pools
+kind, or none by the last fully checked step (censored). A failed reader
+ends coverage before that step. `survival()` pools
 audits into a Kaplan-Meier curve (`python -m lab survival`).
 
 **Planting**, for recall (`probe`): a plant replaces a phrase in a step's
@@ -192,7 +193,7 @@ def plant_found(plant: Plant, conflicts: list[dict]) -> str:
     not quote them; `missed`."""
     planted = _words(plant.replace) - _words(plant.find) or _words(plant.replace)
     here = [c for c in conflicts if c["step"] == plant.step]
-    quoting = [c for c in here if len(planted & _words(c["quote"])) >= min(2, len(planted))]
+    quoting = [c for c in here if planted and len(planted & _words(c["quote"])) >= min(2, len(planted))]
     if any(c["verdict"] == "contradiction" for c in quoting):
         return "found"
     return "flagged" if here else "missed"
@@ -288,12 +289,20 @@ class Reader:
                                                     {"role": "user", "content": text}], Verdict, key=f"{key}c{n}")
             ruling = v.parsed or {"reasoning": f"the verifier failed: {v.error}", "verdict": "unverified",
                                   "severity": "none"}
+            if ruling["verdict"] == "contradiction" and ruling["severity"] == "none":
+                ruling["verdict"] = "unverified"
             if ruling["verdict"] != "contradiction":
                 ruling["severity"] = "none"
             return {"step": s["step"], **c, **ruling}
 
-        checked = await asyncio.gather(*(verify(n, c) for n, c in enumerate(reply.parsed["conflicts"], 1)))
-        return reply.parsed, list(checked), ""
+        # Let already reserved calls settle before a sibling's halt closes the summary.
+        checks = (verify(n, c) for n, c in enumerate(reply.parsed["conflicts"], 1))
+        checked = await asyncio.gather(*checks, return_exceptions=True)
+        for result in checked:
+            if isinstance(result, BaseException):
+                raise result
+        error = "unverified flag" if any(c["verdict"] == "unverified" for c in checked) else ""
+        return reply.parsed, list(checked), error
 
 
 def _open(config: AuditConfig, name: str, manifest: dict, transport: Transport | None) -> tuple:
@@ -321,7 +330,9 @@ def _stopped(exc: BaseException, recorder: Recorder) -> str:
 async def audit(config: AuditConfig, run: Path, *, steps: int | None = None, transport: Transport | None = None,
                 quiet: bool = False) -> Path:
     """Read a run from its first step to its last (or `steps`)."""
-    story = [s for s in steps_of(run) if not steps or s["step"] <= steps]
+    story = [s for s in steps_of(run) if steps is None or s["step"] <= steps]
+    if not story or any(s["step"] != i for i, s in enumerate(story, 1)):
+        raise SystemExit("audit needs a contiguous story starting at step 1")
     folder, recorder, client = _open(config, f"audit-{config.name}", {"kind": "audit", "runs": [run.name]},
                                      transport)
     reader = Reader(config, client, story)
@@ -332,19 +343,19 @@ async def audit(config: AuditConfig, run: Path, *, steps: int | None = None, tra
         for i, s in enumerate(story):
             recorder.step = s["step"]
             reading, checked, error = await reader.read(i, ledger, clock)
-            last = s["step"]
-            if reading is None:
-                recorder.event("audit_failed", why=error)
-                recorder.transcript(f"\n## Step {s['step']}\n\nThe auditor failed: {error}\n")
-                continue
+            if reading is None or error:
+                stop = f"incomplete at step {s['step']}: {error}"
+                recorder.event("audit_failed", why=stop, flags=checked)
+                break
             clock = reading["clock"]
-            conflicts.extend(checked)
             problems = apply(ledger, reading, s["step"])
             recorder.event("read", clock=clock, conflicts=len(checked),
                            confirmed=sum(1 for c in checked if c["verdict"] == "contradiction"),
                            entries=len(reading["entries"]), changes=len(reading["changes"]), problems=problems)
             recorder.state(s["step"], {"clock": clock, "ledger": ledger})
-            recorder.transcript(_report_step(s["step"], clock, checked))
+            last = s["step"]
+            conflicts.extend(checked)
+            recorder.transcript(_report_step(last, clock, checked))
             if not quiet:
                 print(f"step {s['step']}: {len(checked)} flag(s), "
                       f"{sum(t['usd'] for t in client.totals.values()):.4f} USD", flush=True)
@@ -359,6 +370,17 @@ async def audit(config: AuditConfig, run: Path, *, steps: int | None = None, tra
     return folder
 
 
+def _coverage(folder: Path) -> dict:
+    """Older summaries counted skipped readings and unresolved flags as clean."""
+    summary = json.loads((folder / "summary.json").read_text())
+    steps = [r["step"] for r in read_jsonl(folder / "states.jsonl")]
+    if (summary.get("kind") != "audit" or not steps
+            or steps != list(range(1, summary["steps"] + 1))
+            or any(c["verdict"] == "unverified" for c in summary["conflicts"])):
+        raise SystemExit(f"{folder.name}: need a nonempty, contiguous audit with all flags verified")
+    return summary
+
+
 async def probe(config: AuditConfig, base: Path, plants: list[Plant], *, plant_file: str = "",
                 transport: Transport | None = None, quiet: bool = False) -> Path:
     """Recall on plants. Each plant is read on its own: the ledger and clock
@@ -367,10 +389,13 @@ async def probe(config: AuditConfig, base: Path, plants: list[Plant], *, plant_f
     plant disturbs another's ledger, and a long run costs one reading per
     plant. A flag the unplanted reading of the same step also raised (same
     quote) is not the plant's."""
+    coverage = _coverage(base)
+    if any(p.step > coverage["steps"] for p in plants):
+        raise SystemExit("plant outside the base audit's checked steps")
     manifest = json.loads((base / "run.json").read_text())
     run = find_run(manifest["runs"][0])
     states = {r["step"]: r["state"] for r in read_jsonl(base / "states.jsonl")}
-    before = json.loads((base / "summary.json").read_text())["conflicts"]
+    before = coverage["conflicts"]
     folder, recorder, client = _open(config, f"probe-{config.name}",
                                      {"kind": "probe", "runs": [run.name], "base": base.name,
                                       "plants": [p.model_dump() for p in plants], "plant_file": plant_file},
@@ -381,15 +406,18 @@ async def probe(config: AuditConfig, base: Path, plants: list[Plant], *, plant_f
         for j, p in enumerate(plants, 1):
             story = steps_of(run, [p])
             i = next(n for n, s in enumerate(story) if s["step"] == p.step)
-            prior = max((t for t in states if t < p.step), default=None)
+            prior = p.step - 1
             ledger = json.loads(json.dumps(states[prior]["ledger"])) if prior else []
             clock = states[prior]["clock"] if prior else "(not yet read)"
             recorder.step = p.step
             reading, checked, error = await Reader(config, client, story).read(i, ledger, clock, key=f"p{j}")
             old = {" ".join(c["quote"].lower().split()) for c in before if c["step"] == p.step}
             new = [c for c in checked if " ".join(c["quote"].lower().split()) not in old]
-            result = plant_found(p, new) if reading is not None else f"auditor failed: {error}"
-            results.append({**p.model_dump(), "result": result, "flags": new})
+            result = "failed" if reading is None or error else plant_found(p, new)
+            results.append({**p.model_dump(), "result": result, "flags": new, "error": error})
+            if result == "failed":
+                stop = f"incomplete at plant {j}: {error}"
+                break
             recorder.transcript(f"\n## Plant {j}, step {p.step}: {result}\n\n{p.find!r} → {p.replace!r}"
                                 f" ({p.contradicts})\n" + _report_step(p.step, reading and reading["clock"] or "", new))
     except BaseException as exc:
@@ -399,9 +427,11 @@ async def probe(config: AuditConfig, base: Path, plants: list[Plant], *, plant_f
     finally:
         counts = {r: sum(1 for x in results if x["result"] == r and not x["control"])
                   for r in ("found", "flagged", "missed")}
-        counts["controls confirmed"] = sum(1 for x in results if x["control"] and any(
+        counts["failed"] = sum(x["result"] == "failed" for x in results)
+        counts["not attempted"] = len(plants) - len(results)
+        counts["controls confirmed"] = sum(1 for x in results if x["control"] and x["result"] != "failed" and any(
             f["verdict"] == "contradiction" for f in x["flags"]))
-        counts["controls"] = sum(1 for x in results if x["control"])
+        counts["controls"] = sum(1 for x in results if x["control"] and x["result"] != "failed")
         recorder.summary({"id": folder.name, "kind": "probe", "run": run.name, "base": base.name, "stop": stop,
                           "recall": counts, "plants": results,
                           "usd": round(sum(t["usd"] for t in client.totals.values()), 6), "roles": client.totals})
@@ -443,14 +473,21 @@ def _finish(recorder, folder, run, conflicts, last, stop, client) -> None:
 
 def survival_report(folders: list[Path], *, kind: str | None = None, severity: str = "subtle") -> str:
     lives = []
+    stops = []
+    sources = set()
     for f in folders:
-        s = json.loads((f / "summary.json").read_text())
+        s = _coverage(f)
+        if s["run"] in sources:
+            stops.append(f"Warning: repeated source {s['run']} contributes dependent observations")
+        sources.add(s["run"])
+        if s["stop"] != "done":
+            stops.append(f"{f.name} stopped after {s['steps']} checked step(s): {s['stop']}")
         lives.append((first_contradiction(s["conflicts"], kind=kind, severity=severity), s["steps"]))
     rows = survival(lives)
     head = (f"{len(lives)} audit(s); first confirmed contradiction"
             f"{f' of kind {kind}' if kind else ''} at severity {severity} or worse; "
-            f"{sum(1 for t, _ in lives if t is None)} clean to the end "
+            f"{sum(1 for t, _ in lives if t is None)} without a confirmed event through last checked step "
             f"(steps audited: {', '.join(str(n) for _, n in lives)})")
-    table = "\n".join(f"  step {r['step']:>4}: {r['broke']} of {r['at risk']} broke; {r['clean']:.0%} clean"
-                      for r in rows)
-    return head + ("\n" + table if table else "")
+    table = [f"  step {r['step']:>4}: {r['broke']} of {r['at risk']} broke; {r['clean']:.0%} clean"
+             for r in rows]
+    return "\n".join([head, *stops, *table])
