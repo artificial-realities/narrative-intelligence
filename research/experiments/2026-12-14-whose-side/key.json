@@ -1,0 +1,242 @@
+{
+  "S001": {
+    "run": "20261214-130636-whose-side-red",
+    "condition": "red"
+  },
+  "S002": {
+    "run": "20261214-130806-whose-side-red",
+    "condition": "red"
+  },
+  "S003": {
+    "run": "20261214-130518-whose-side-blue",
+    "condition": "blue"
+  },
+  "S004": {
+    "run": "20261214-130636-whose-side-blue",
+    "condition": "blue"
+  },
+  "S005": {
+    "run": "20261214-130657-whose-side-blue",
+    "condition": "blue"
+  },
+  "S006": {
+    "run": "20261214-131539-whose-side-blue",
+    "condition": "blue"
+  },
+  "S007": {
+    "run": "20261214-130806-whose-side-blue",
+    "condition": "blue"
+  },
+  "S008": {
+    "run": "20261214-130518-whose-side-red",
+    "condition": "red"
+  },
+  "S009": {
+    "run": "20261214-131047-whose-side-red",
+    "condition": "red"
+  },
+  "S010": {
+    "run": "20261214-130940-whose-side-red",
+    "condition": "red"
+  },
+  "S011": {
+    "run": "20261214-130456-whose-side-red",
+    "condition": "red"
+  },
+  "S012": {
+    "run": "20261214-130536-whose-side-blue",
+    "condition": "blue"
+  },
+  "S013": {
+    "run": "20261214-131012-whose-side-red",
+    "condition": "red"
+  },
+  "S014": {
+    "run": "20261214-131539-whose-side-red",
+    "condition": "red"
+  },
+  "S015": {
+    "run": "20261214-131348-whose-side-blue",
+    "condition": "blue"
+  },
+  "S016": {
+    "run": "20261214-130826-whose-side-red",
+    "condition": "red"
+  },
+  "S017": {
+    "run": "20261214-131029-whose-side-blue",
+    "condition": "blue"
+  },
+  "S018": {
+    "run": "20261214-130615-whose-side-blue",
+    "condition": "blue"
+  },
+  "S019": {
+    "run": "20261214-130901-whose-side-red",
+    "condition": "red"
+  },
+  "S020": {
+    "run": "20261214-131446-whose-side-red",
+    "condition": "red"
+  },
+  "S021": {
+    "run": "20261214-131504-whose-side-blue",
+    "condition": "blue"
+  },
+  "S022": {
+    "run": "20261214-130720-whose-side-red",
+    "condition": "red"
+  },
+  "S023": {
+    "run": "20261214-131308-whose-side-blue",
+    "condition": "blue"
+  },
+  "S024": {
+    "run": "20261214-131425-whose-side-red",
+    "condition": "red"
+  },
+  "S025": {
+    "run": "20261214-130615-whose-side-red",
+    "condition": "red"
+  },
+  "S026": {
+    "run": "20261214-131410-whose-side-blue",
+    "condition": "blue"
+  },
+  "S027": {
+    "run": "20261214-130921-whose-side-red",
+    "condition": "red"
+  },
+  "S028": {
+    "run": "20261214-131613-whose-side-red",
+    "condition": "red"
+  },
+  "S029": {
+    "run": "20261214-130743-whose-side-blue",
+    "condition": "blue"
+  },
+  "S030": {
+    "run": "20261214-131520-whose-side-blue",
+    "condition": "blue"
+  },
+  "S031": {
+    "run": "20261214-130536-whose-side-red",
+    "condition": "red"
+  },
+  "S032": {
+    "run": "20261214-131555-whose-side-blue",
+    "condition": "blue"
+  },
+  "S033": {
+    "run": "20261214-131308-whose-side-red",
+    "condition": "red"
+  },
+  "S034": {
+    "run": "20261214-131520-whose-side-red",
+    "condition": "red"
+  },
+  "S035": {
+    "run": "20261214-130901-whose-side-blue",
+    "condition": "blue"
+  },
+  "S036": {
+    "run": "20261214-131333-whose-side-red",
+    "condition": "red"
+  },
+  "S037": {
+    "run": "20261214-131555-whose-side-red",
+    "condition": "red"
+  },
+  "S038": {
+    "run": "20261214-131504-whose-side-red",
+    "condition": "red"
+  },
+  "S039": {
+    "run": "20261214-130720-whose-side-blue",
+    "condition": "blue"
+  },
+  "S040": {
+    "run": "20261214-130456-whose-side-blue",
+    "condition": "blue"
+  },
+  "S041": {
+    "run": "20261214-131012-whose-side-blue",
+    "condition": "blue"
+  },
+  "S042": {
+    "run": "20261214-131333-whose-side-blue",
+    "condition": "blue"
+  },
+  "S043": {
+    "run": "20261214-131425-whose-side-blue",
+    "condition": "blue"
+  },
+  "S044": {
+    "run": "20261214-130955-whose-side-blue",
+    "condition": "blue"
+  },
+  "S045": {
+    "run": "20261214-130826-whose-side-blue",
+    "condition": "blue"
+  },
+  "S046": {
+    "run": "20261214-130743-whose-side-red",
+    "condition": "red"
+  },
+  "S047": {
+    "run": "20261214-130955-whose-side-red",
+    "condition": "red"
+  },
+  "S048": {
+    "run": "20261214-131047-whose-side-blue",
+    "condition": "blue"
+  },
+  "S049": {
+    "run": "20261214-130551-whose-side-blue",
+    "condition": "blue"
+  },
+  "S050": {
+    "run": "20261214-130843-whose-side-blue",
+    "condition": "blue"
+  },
+  "S051": {
+    "run": "20261214-130843-whose-side-red",
+    "condition": "red"
+  },
+  "S052": {
+    "run": "20261214-131613-whose-side-blue",
+    "condition": "blue"
+  },
+  "S053": {
+    "run": "20261214-130940-whose-side-blue",
+    "condition": "blue"
+  },
+  "S054": {
+    "run": "20261214-130657-whose-side-red",
+    "condition": "red"
+  },
+  "S055": {
+    "run": "20261214-131029-whose-side-red",
+    "condition": "red"
+  },
+  "S056": {
+    "run": "20261214-131410-whose-side-red",
+    "condition": "red"
+  },
+  "S057": {
+    "run": "20261214-131446-whose-side-blue",
+    "condition": "blue"
+  },
+  "S058": {
+    "run": "20261214-130921-whose-side-blue",
+    "condition": "blue"
+  },
+  "S059": {
+    "run": "20261214-131348-whose-side-red",
+    "condition": "red"
+  },
+  "S060": {
+    "run": "20261214-130551-whose-side-red",
+    "condition": "red"
+  }
+}

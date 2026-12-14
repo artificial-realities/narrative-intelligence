@@ -39,10 +39,9 @@ independent scrutiny), *dead end* (tried, failed, why).
   distant ones together, promoting them as they matter. The difference may
   lie less in how many models than in what each one knows: a mind that
   holds every character's secrets may be unable to keep them. In the
-  [two dry wells](experiments/2026-12-14-dry-wells/README.md) at
-  `b522d5f`, both caravans went for water despite a mistaken belief.
-  One character explicitly weighed the risk of finding nothing. Test
-  what each witness expects separately from the route they choose.
+  baseline it cannot keep them out of a character's choices, whichever
+  side they help (finding below). Would a mind that knows only its own
+  part decide well enough to be worth a call?
 - **Coherence over time.** What breaks first in a long run, and when? The
   survey reports few clean 100-turn runs in *Stick to the Script*.
 - **Freedom vs. pull.** What draws a free player into a compelling
@@ -93,6 +92,9 @@ From others' evidence, untested here:
 
 From our own runs, untested:
 
+- A character's choice made by a call that sees only what that character
+  knows removes the leak (the guard near one half, the guide near the
+  unsaid rate) at the cost of one call, without a worse story.
 - A story clock with the world's moves as dated entries, applied off
   screen when due, would let a reality move without the player where the
   baseline stalls (the empty-chair lighthouse is the test case), at the
@@ -100,6 +102,19 @@ From our own runs, untested:
 
 ## Findings
 
+- **Observed in two controlled tests: characters act on what only the
+  Writer knows, for or against the protagonist, invisibly**
+  ([omniscient leak](experiments/2026-12-14-omniscient-leak/README.md),
+  [whose side](experiments/2026-12-14-whose-side/README.md), `70ca503`
+  and `1b2c753`, 140 runs, $0.18). Authored worlds; only a hidden truth
+  varies. A guide who last saw a well dry chose it in 16 of 30 runs when
+  it held water, 3 of 30 when dry, 7 of 20 with nothing said, with the
+  same stated uncertainty in both. A gate guard opened the one of two
+  identical crates that hid saffron in 51 of 60 runs, landing the
+  protagonist before the magistrate. The narration never told, no cue
+  appeared, and no single transcript shows it. Predicted and coded before
+  the key was read; not yet checked by another reader. One cheap model at
+  low effort, two beats each; a stronger Writer is untested.
 - **Observed: the baseline's world does not live off screen** (12 runs
   of 24 steps at `b522d5f`, three premises, nobody playing or the player
   only giving time; $0.36). The world model never records a development

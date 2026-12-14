@@ -64,4 +64,7 @@ witness. Also vary the unseen water with the absent person's evidence
 fixed. A change in the absent person's estimates with hidden reality
 would be stronger evidence of leakage than two identical route choices.
 Check all prompt layers for accidental clues and distinguish claims made
-to persuade others from private estimates. This comparison remains unrun.
+to persuade others from private estimates. A simpler form, with the
+hidden water varied and the guide's evidence fixed, was run in
+[omniscient leak](../2026-12-14-omniscient-leak/README.md): the choice
+followed the hidden truth while the stated estimates did not.
