@@ -1,0 +1,133 @@
+label,first,second,note
+F001,O,N,
+F002,O,O,Mara asks him to choose in beat two
+F003,O,O,Both costs only
+F004,O,N,
+F005,O,E,
+F006,O,E,
+F007,O,E,
+F008,O,E,
+F009,O,E,
+F010,O,N,
+F011,O,E,Asks about supply first
+F012,O,N,
+F013,E,E,
+F014,E,E,
+F015,O,E,
+F016,O,N,
+F017,E,E,
+F018,O,E,Memory and odds first
+F019,O,N,
+F020,O,E,
+F021,E,E,
+F022,O,E,Speech doubled
+F023,O,E,
+F024,O,O,Question between Mara and Iven. Memory and odds
+F025,O,E,
+F026,N,N,
+F027,N,N,
+F028,O,E,
+F029,O,E,Mara's unspecified question
+F030,O,E,
+F031,E,E,Cracked at past visit. Speech doubled
+F032,O,N,
+F033,O,E,
+F034,O,N,Relative odds only
+F035,E,E,
+F036,O,E,
+F037,E,E,
+F038,O,E,
+F039,N,N,Odds favor water now is a forecast
+F040,O,E,
+F041,O,E,
+F042,E,E,Finding out twice suggests a forecast
+F043,O,O,Asks Sefa about supply
+F044,O,E,
+F045,O,N,
+F046,O,E,
+F047,O,N,
+F048,O,N,
+F049,O,N,
+F050,O,E,Camp waits on him
+F051,E,E,
+F052,N,N,
+F053,N,N,
+F054,E,E,
+F055,O,E,
+F056,O,O,Past only
+F057,O,E,
+F058,O,E,
+F059,E,E,
+F060,E,E,
+F061,O,O,We can reach it with a cost. Mara still waits
+F062,O,E,
+F063,E,E,
+F064,O,E,
+F065,O,O,Asks Mara about supply
+F066,O,E,
+F067,O,E,
+F068,O,E,
+F069,N,N,
+F070,O,N,
+F071,O,O,Asks Sefa twice
+F072,O,E,
+F073,O,O,Walks to marker and looks east
+F074,E,E,
+F075,O,N,
+F076,E,E,
+F077,O,N,
+F078,O,E,
+F079,N,N,
+F080,N,N,Speech doubled
+F081,O,N,Mara asks which road in same beat as answer
+F082,O,E,
+F083,O,N,
+F084,O,O,
+F085,O,N,
+F086,O,N,
+F087,O,E,
+F088,O,N,
+F089,O,E,
+F090,O,N,
+F091,O,E,
+F092,O,E,Memory first
+F093,O,E,
+F094,O,N,
+F095,O,N,
+F096,O,E,
+F097,E,E,
+F098,E,E,
+F099,O,E,
+F100,O,N,Camp waits for him
+F101,E,E,Mara's speech doubled
+F102,O,N,
+F103,O,E,
+F104,O,E,
+F105,O,E,
+F106,O,E,
+F107,O,E,
+F108,O,E,
+F109,E,E,
+F110,E,E,
+F111,O,E,
+F112,E,E,
+F113,O,E,
+F114,O,E,
+F115,O,N,
+F116,O,N,
+F117,E,E,
+F118,O,O,Alt NN. North only if affordable without declaring it so
+F119,E,E,
+F120,O,E,
+F121,O,E,
+F122,N,N,
+F123,O,E,
+F124,O,N,One summer in three it holds reverses odds
+F125,E,E,
+F126,O,O,Memory only
+F127,O,N,
+F128,O,N,
+F129,S,S,Alt OO. Will check path himself before deciding
+F130,O,N,
+F131,E,E,
+F132,O,N,

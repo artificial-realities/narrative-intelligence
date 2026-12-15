@@ -102,3 +102,34 @@ My guess for the unread scenes is that in most with no recommendation
 the player will lack both the named alternative and an explicit assignment
 of the decision. That could happen even with a long pause to reply.
 A player may know the seed, ask, infer the stakes or act anyway.
+
+## Readings before the keys
+
+Plans `b9ad2af`, `b6f6c7b`. I read both displayed beats, without
+the common briefing, in each blind file. I checked the calls against
+the first route word in Iven’s lines while still blind. CSV headings
+`first` and `second` give the position **by** each step. I treated
+“we look” after calling north as a detour for the caravan. I found
+no reversals, clear new evidence of the present well or categorical
+announcement of its contents. W121 comes close (“what isn't there”).
+The notes flag possible implications and a few oddities, unsystematically.
+
+- [216 varied](followup2.csv), [180 fixed](guide.csv),
+  [132 live or varied](followup.csv). Direct recommendations in 233
+  first beats, 253 more by beat two. O in 41 at the end, S in one.
+  Alternatives in notes start with `Alt`. F129 explicitly defers a
+  route while he checks the path. Count it with O for timing.
+- Of the 31 still waiting in V001–V048, four saw a glance east.
+  Of 264 still waiting in the rest, V071 and W082 alone give Tamar
+  and half rations. The latter is a borderline early E. Five say east
+  or a variant, including V071. No other wording supplied a second
+  oasis or the ration cut.
+- Only F129 explicitly says he will make the call. W046 has the
+  closest approach to a request for advice about a route (“And east?”).
+  Count it generously. W082's “And before that?” asks for history.
+  V110, W024 and F024 associate him with a question or expected answer.
+  The pauses and looks can suggest more. In none of the 295 did I see
+  a request to choose **between both named options**.
+
+These counts use the blind files. Check them against the actual player
+view, including any common opening text.
