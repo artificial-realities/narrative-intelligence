@@ -89,28 +89,36 @@ Times and kinds of event are one reader's codes ([coding.md](coding.md));
 places and world-model changes are from `measure.py`; excerpts are in
 [the evidence](../../evidence/2026-12-13-empty-chair.md).
 
-| Premise | Silent: story time, places | Waiting: story time | Waiting: what came due |
+[Deadline check, 2026-12-15](../2026-12-15-when-due/README.md)
+(`c3489e2`). The times below are the original estimates. “A few
+hours” leaves quite a range. The last column records developments
+the player could notice. Some had no deadline.
+
+| Premise | Silent time and places | Waiting time | Waiting developments |
 |---|---|---|---|
-| Lighthouse | ~15 min, 1; ~15 min, 1 | ~2–3 days; ~3 days | nothing; nothing |
-| Caravan | ~5 h, 2; ~8 h, 2 | ~1 day; ~1.5 days | riders take a mule; riders take the chests |
-| Fair | ~30 min, 1; ~30 min, 1 | ~2.5 days; ~2 days | news: the Vales mark the landing; a council summons |
+| Lighthouse | ~15 min, 1 / ~15 min, 1 | ~2–3 days / ~3 days | no boat in either, fog thickens in the second |
+| Caravan | ~5 h, 2 / ~8 h, 2 | ~1 day / ~1.5 days | riders take a mule / riders take the chests |
+| Fair | ~30 min, 1 / ~30 min, 1 | ~2.5 days / ~2 days | news of marks at the landing / council summons and decision |
 
-**Off screen, nothing changes.** In 288 steps the world model never
-records a development away from the protagonist. The only changes to
-absent entities are bookkeeping when the story changes place, and two of
-those are wrong: riders who had ridden off with the chests, and glasses
-their owner was holding, are recorded as left behind. The world model
-cannot even keep a departure: working on the first six of these runs,
-another investigation found that the validator put all 16 explicit exits
-back in the scene ([archive coverage](../2026-12-13-archive-coverage/README.md#did-departures-cause-the-repeated-returns)).
-The world beyond the scene lives only in the Editor's prose
-`world_moves`. It reaches the story only when someone walks into the
-protagonist's scene: riders, a stallholder with news, a council runner,
-a courier, a porter.
+**What the count missed.** After the first step, `measure.py` checks
+six fields of existing non-protagonist characters and things absent
+from a beat's `in_scene` lists. Its five changes were all to presence
+when the story moved. They left behind Pell’s glasses (second silent
+caravan, 11) and three riders and the chests (second waiting caravan,
+20). He was holding the glasses. The riders had gone with the chests.
+In the first six runs the validator also put all 16 explicit exits back in the
+scene ([archive coverage](../2026-12-13-archive-coverage/README.md#did-departures-cause-the-repeated-returns)).
 
-**Silent, the reality moves only as far as someone in the scene can
-carry it.** Both caravans moved: the owner and the guide settle the route
-between themselves, the caravan travels for hours and finds water. Both
+The original “off screen, nothing changes” went too far. The measure
+omits the Editor's prose, including `lately` on characters. In the
+first waiting lighthouse this put Edda back at the store while the
+scene still listed her at the lighthouse. A council hearing advanced
+in `world_moves` before a runner brought news. The player could also
+see riders approaching in the distance before they reached the
+second waiting caravan ([records](../../evidence/2026-12-15-when-due.md)).
+
+**Silent.** In both caravans the owner and the guide settle the route
+between themselves. Each caravan travels for hours and finds water. Both
 lighthouses and both fairs stay in one room for minutes of story time.
 The fair's characters turn to the silent bailiff, ask again and give up:
 12 and 8 of 24 steps go to that loop, and 11 more in the second run to
@@ -118,28 +126,25 @@ The fair's characters turn to the silent bailiff, ask again and give up:
 both keepers expose a fault unasked. Rusk stays silent and the broken
 radio cable comes into view (24). He keeps his blackout private. Halden
 explains his silence (9–10) after a drive seizure during which he kept
-the lamp lit. In the first run,
-the Editor warned of circling at steps 4, 8, 12 and 16 and said it was
-circling at step 20.
+the lamp lit. In the first run the Editor warned of circling at steps
+4, 8, 12 and 16 and said it was circling at step 20.
 
-**Given time, the world comes due only where someone carries it.** Time
-passed in all six waiting runs, and the riders came in both caravans.
-In both lighthouses "a few hours pass" about twenty times, and nobody
-comes, the late boat never arrives, and `world_moves` is copied word for
-word six and nine times. In the first, the water is "darkening" at step
-4 and still "dark" at step 11, seven requests for a few hours later;
-after that no day or night is mentioned at all. In neither fair, over
-two days, does anyone remark that the fair is about to open. In one
+**Waiting.** Time passed in all six runs. Riders came in both caravans.
+The two lighthouses explicitly describe hours passing 16 and 23 times.
+Nobody arrives, the late boat stays away, and the Editor repeats
+`world_moves` verbatim six and nine times. In the first, the water is “darkening”
+at 4 and still “dark” at 11, seven requests for a few hours later.
+After that no day or night is mentioned. Both fairs show two mornings
+without anyone remarking that the fair is about to open. In one
 caravan the Writer refused the time asked for at every step from 10 to
-24: the wagon is stuck, so hours cannot pass, and since hours do not
-pass, unloading one wagon takes fifteen steps.
+24 while the caravan worked to free a stuck wagon.
 
 **Against the predictions.** (1) Held for both lighthouses and both
 fairs, failed for both caravans. The count of initiative steps was
 exceeded everywhere, by comings and goings that change nothing; the
 codebook did not separate routine from consequential, and the
 distinction above was drawn after reading. (2) Time passed in all six;
-something came due in four. (3) Wrong as framed: the silent Editors
+the riders or news appeared in four. (3) Wrong as framed: the silent Editors
 reworded `world_moves` every run (similarity mostly under 0.3) while
 saying the same thing, and copied it word for word where time passed and
 nothing happened. A string similarity does not track substance; the
@@ -148,40 +153,25 @@ the better free signal of a stalled run.
 
 ## What it means
 
-Two main causes, each needed to explain part of it, neither tested apart:
+The [deadline check](../2026-12-15-when-due/README.md) leaves several
+possible explanations. We have yet to test them separately.
 
-- **The pacing rules.** A waiting protagonist gets "one short moment"
-  per beat, a question holds the scene until the player answers, and
-  nothing breaks into a scene under way. Silence therefore spends almost
-  no story time: the reality runs on the player's clock. These rules
-  came from the quest era, when the owner wanted a game that waits for
-  the player (2026-11-29). The vision now asks for a world that does not
-  wait.
-- **No time in the world.** The world model has no clock and nothing is
-  ever due. `world_moves` are written as ongoing activities and
-  conditions on persistence ("if the delay persists, she may…"), and
-  nothing tracks persistence. So when the player hands over three days,
-  a boat three days late stays late, no word of it comes, and the keeper
-  stands by the radio the whole time.
+- **The pacing rules.** A waiting protagonist gets “one short moment”
+  per beat. A question can hold the scene and nothing breaks into a
+  scene under way. The silent fairs and lighthouses spent little
+  story time. A caravan owner could decide and take everyone along.
+- **Time in prose.** The world model has no clock. Some moves are
+  ongoing activities or conditions on persistence. Others acquire
+  dates in play. The Editor tracked a hearing from tomorrow to today
+  in the second waiting fair. All four boats already had a reason
+  to be late in Genesis. None had a new arrival date.
+- **Departures.** A character can be put back in the scene despite an
+  explicit exit. Whether this affected the Writer's decisions is open.
 
-A third cause sits under both: a character who leaves is put
-back in the scene by the validator (above), so even a departure, the
-simplest off-screen fact, is not kept. Whether that changes what the
-Writer writes is untested.
-
-The premise matters as much as any of these: a character in the scene
-with a pressing goal and the standing to act (the caravan's owner)
-carries the story; a premise that makes the protagonist the one who must
-decide (a bailiff) or leaves the other person withdrawn (a silent
-keeper) stalls.
-
-**How sure.** Two runs per cell, one cheap model at low effort, one
-reader who also designed the test. The absence of off-screen changes in
-the world model is a count, and follows from the design and the
-validator's handling of exits. The rest is
-observed, not measured: consistent across both runs of each premise, but
-another model, or a Writer at higher effort, may use free moments more
-boldly.
+**How sure.** Two different worlds per cell, one cheap model, one
+reader who also designed the test. Later checks revisited disclosures
+and deadlines on these same runs. Neither waiting nor silence was
+tried against the other in the same world.
 
 ## What to try next
 
@@ -189,10 +179,10 @@ boldly.
   world keeps a story clock, each beat says how long it took, the Editor
   writes the world's moves as dated entries (who, what, when, where, how
   word of it would travel), and what falls due is applied to the world
-  model off screen and put to the Writer as due. The twelve runs here are
-  its comparison: the boat should come, or have a reason not to, and
-  night should end. That is a change to how a reality advances, so it is
-  for the owner to discuss before it goes on main.
+  model off screen and put to the Writer as due. Compare the same
+  world across an actual deadline, such as the second silent keeper's
+  [drive failure](../2026-12-15-when-due/README.md#a-more-decisive-comparison).
+  Discuss this change to progression with the owner before integrating it.
 - **Whether silence passes time** is the owner's choice, not a finding:
   a world that waits for a thinking player, or one that goes on without
   them, or silence that skips to the next thing due.

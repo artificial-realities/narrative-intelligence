@@ -14,12 +14,11 @@ independent scrutiny), *dead end* (tried, failed, why).
 
 ## Open questions
 
-- **Progression.** Is a turn-like step of a few moments the right unit at
-  all? What should advance a reality when nobody acts: time, events,
-  characters' intentions? In the baseline, nothing does unless someone in
-  the protagonist's scene carries it (finding below). Whether silence
-  should pass time is a design choice for the owner: the quest era chose
-  a world that waits for the player, the vision one that does not.
+- **Progression.** Should time, events or characters' intentions drive the
+  next step? How far should the world advance while a player thinks?
+  If a long action spans a deadline, when can the player intervene?
+  The quest era chose to wait for the player. Silence and explicitly
+  asking for time to pass are different tests.
 - **Genesis.** How much should be authored before a reality begins, and in
   what form: a premise, a typed world, a set of characters with histories?
 - **Memory.** What must be kept as fact, and what can be summarised?
@@ -51,7 +50,8 @@ independent scrutiny), *dead end* (tried, failed, why).
   establish a preference. No human players tested.
 - **A world of its own.** Does off-screen life (threats, ambitions that
   advance unseen) make a reality feel alive, and does a player notice?
-  The baseline has none yet to notice (finding below).
+  Can we distinguish an event established before anyone reports it
+  from one invented when the news arrives?
 - **Evaluation.** Which checks, judges and simulated players agree with a
   human reader, and where do they mislead? The survey flags risks with
   short runs, missed plot holes and cooperative simulated players.
@@ -97,10 +97,10 @@ From our own runs, untested:
 - The one-paragraph instruction that removed the guide's leak keeps
   doing so with the Editor live, which doubles that leak, and in other
   scenes where the chooser has grounds.
-- A story clock with the world's moves as dated entries, applied off
-  screen when due, would let a reality move without the player where the
-  baseline stalls (the empty-chair lighthouse is the test case), at the
-  risk of a world that lurches.
+- Keeping the time of a trigger and what can cancel its consequence
+  would help carry commitments across scenes. Test the same cracked
+  drive across its deadline, with and without intervention. Advancing
+  the world and deciding when to tell the player are separate problems.
 
 ## Findings
 
@@ -134,20 +134,23 @@ From our own runs, untested:
   0.0006 against +44; −3 in an earlier arm) and made the guide more
   cautious; the reasoning schema did not (+36), its `unaware` naming the
   well's state in all 70 choices. Two scenes, two beats, no second coder.
-- **Observed: the baseline's world does not live off screen** (12 runs
-  of 24 steps at `b522d5f`, three premises, nobody playing or the player
-  only giving time; $0.36). The world model never records a development
-  away from the protagonist; off-screen life exists only as the Editor's
-  prose and arrives only when someone walks into the scene. It cannot
-  even keep a departure (the validator item below). With nobody playing,
-  a premise moved only where a character in the scene could carry it
-  (both caravans), and stalled for minutes of story time where the
-  protagonist was the one asked to decide or the other person was
-  withdrawn (both fairs, both lighthouses). Handing over two or three
-  days did not help where no one in the scene carried it: no one came to
-  either lighthouse, the late boat never arrived, and the Editor copied
-  its `world_moves` word for word. One reader's codes, one cheap model;
-  [experiment, codes and what to try next](experiments/2026-12-13-empty-chair/README.md).
+- **Revised after [checking deadlines](experiments/2026-12-15-when-due/README.md)**
+  (`c3489e2`). In the twelve [empty-chair runs](experiments/2026-12-13-empty-chair/README.md)
+  (24 steps at `b522d5fd`, one model, $0.36), both silent caravans
+  travelled for hours while fairs and lighthouses stayed in one room.
+  The waiting keepers repeated chores for hours. None of the four
+  boats had a new arrival date. Off-screen life can progress in prose.
+  A runner reported a council decision in the bailiff’s absence. The
+  Editor tracked the next hearing from tomorrow to today before news
+  arrived. Edda's portrait put her back at work in the store while the
+  scene still listed her at the lighthouse. This is a second reading
+  of the same stories. There was no separate council simulation.
+- **Observed in [paired replays](experiments/2026-12-15-when-due/README.md#same-hour-different-deadline).**
+  At hour 60 a hypothetical report was due in one history and an
+  hour away in the other. Even with the first fog check dated in a
+  summary, each role received identical messages across the pair.
+  Keeping the date in the notebook distinguished them. Scripted times
+  and fixed replies on one lighthouse record (`b522d5fd`, replay `97910c9`).
 - **Revised after [checking the disclosures](experiments/2026-12-14-keeper-disclosure/README.md)**
   in the same records (`b522d5f`, plan `eacd72f`). Both silent keepers
   exposed a fault unasked. Only Halden explained his silence. His lamp

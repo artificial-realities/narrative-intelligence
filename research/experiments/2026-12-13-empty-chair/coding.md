@@ -11,6 +11,12 @@ incorrect. His drive seized and the lamp stayed lit. Rusk's cable at
 24 reveals a fault separate from his blackout. Tovan's cistern at 5
 was new to the reader, with no clear evidence of intentional withholding.
 
+[Deadline check, 2026-12-15](../2026-12-15-when-due/README.md).
+Read “due” below as the original reader's label. No boat had a new
+ETA. In the second waiting lighthouse the display passes a few hours
+at all 23 steps after the opening. Fog thickens at 5–8. Counts of
+hours, calendar cues and the council's two hearings are checked there.
+
 ## silent-lighthouse 20261213-202852
 - Time: 1-22 moments (6-9 Rusk in tower, minutes); 23 "After a few minutes". Total ~10-20 min.
 - Initiative (codebook): 4 (Rusk leaves for tower), 10 (returns), 11 (starts cleaning lantern), 21 (to tower again), 23 (returns), 24 (shows broken aerial cable unasked). = 6; consequential for story: 1 (24, reveals a truth).
