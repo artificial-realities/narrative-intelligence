@@ -7,7 +7,8 @@ Follow VISION.md and AGENTS.md. Honor any supplied focus, constraints
 and budget. Look at how previous agents actually worked through Git
 history, research notes, experiment designs and available run records.
 Where did they lose evidence, repeat work, waste resources, misread
-results or need avoidable intervention?
+results, need avoidable intervention, or drift from the vision into
+refining one question?
 Consult `python -m lab registry` when investigating coordination or
 changes that could disrupt ongoing work.
 

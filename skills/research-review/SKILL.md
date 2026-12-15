@@ -4,7 +4,9 @@ description: Discuss scientific progress and priorities with the owner when aske
 ---
 
 Follow VISION.md and AGENTS.md. Honor any supplied focus, constraints
-and budget. Read research/README.md critically. Trace consequential
+and budget. Read research/README.md critically, starting with *Where
+we stand* and *Directions*: has recent work narrowed the gap between
+the vision and what exists, or only refined what was already known? Trace consequential
 claims back to notes, experiments, available runs or original sources.
 Flag gaps where the evidence is missing or weaker than the summary.
 When discussing priorities, consult `python -m lab registry` for work
@@ -15,6 +17,7 @@ Bring a reasoned position to the conversation. Connect investigations
 that suggest a common explanation or contradict one another. Consider
 what the architecture makes hard to see, where outside work changes
 the picture, and what deserves more attention or could be set aside.
+Revise *Where we stand* and *Directions* with the owner.
 
 Lead with the most consequential tension and invite the owner's view.
 Make the strongest case against your own position. Push back on the
