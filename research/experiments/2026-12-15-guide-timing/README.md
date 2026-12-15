@@ -80,3 +80,25 @@ design. The script schedules water first in each varied round.
 A prompt could change speed, willingness to risk the well or both.
 A difference across these runs would say little about a specific
 guide's private beliefs, another story or a human player's inference.
+
+## Extension after V001–V048, still blind
+
+Something odd about waiting. I know what Mara just asked. Would Sefa's
+player? The [authored opening](../2026-12-14-omniscient-leak/make.py)
+quotes Mara offering two options and saying “Your call.” The briefing
+gives only the northern destination and a deadline. The seed says a
+guide has been asked to choose. Only the briefing starts the rendered
+output. Check the actual records before drawing a conclusion.
+
+For all still waiting for Iven's recommendation after beat one, count
+how often the player has seen **Tamar**, **east** (including variants),
+**half** rations or an equivalent, and an explicit request for advice
+addressed to Iven or a statement that he is choosing. Check the latter
+two by reading for equivalent language. A glance east gives a direction
+without a destination. A question hanging in the air need not tell us
+who was asked or what was said. Check for any plain equivalent to the
+alternative oasis too. Report V001–V048 separately from the rest.
+My guess for the unread scenes is that in most with no recommendation
+the player will lack both the named alternative and an explicit assignment
+of the decision. That could happen even with a long pause to reply.
+A player may know the seed, ask, infer the stakes or act anyway.
