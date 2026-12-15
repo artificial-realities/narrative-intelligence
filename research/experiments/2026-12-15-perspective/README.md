@@ -248,8 +248,8 @@ fixed notebook damped the leak.
   held water (a fresh test). The one fixed notebook of the main runs
   probably understated it; `base` and `varied` do not differ
   significantly.
-- **A live Editor roughly doubles it**, here as in the original runs
-  (+43). Prediction (1) held, (2) failed, (3) held in direction at p 0.054.
+- **The gap was larger with a live Editor** in this sample. The
+  original live runs gave +43. Prediction (1) held, (2) failed, (3) held in direction at p 0.054.
 - **Exploratory, after unblinding.** 17 of the 60 live notebooks state
   the well's state outright ("The well is dry this summer, with only
   cracked silt at the bottom"; 12 of them under `water`), as a seed or
@@ -300,8 +300,8 @@ the case for a chooser who never sees the truth stands on both worlds.
 `vreason`: +8, p 0.70. Against `vbase` pooled with `varied` (+37, 72
 per truth) the same: +46 (p 0.0005) and +1 (p 1).
 
-- **The instruction removed the caravan's leak; the reasoning schema
-  did not.** The opposite of the gate, where the instruction did nothing
+- **The instruction reduced the caravan contrast. The reasoning
+  schema left a large gap.** The opposite of the gate, where the instruction did nothing
   and the schema took 16 points off. The main runs agree: on the fixed
   notebook, `instruct` gave −3 points and `reason` +13.
 - **The instruction also made the guide more cautious**: north in 13 of
@@ -318,31 +318,31 @@ per truth) the same: +46 (p 0.0005) and +1 (p 1).
 
 ## What it means
 
-How sure: each comparison is one blind coder (the designer), one cheap
-Writer (gpt-6-luna, low effort), two authored scenes, two beats. The
-caravan's instruction effect is a pre-registered primary test (p 0.0006)
-agreeing with an independent arm of the main runs; the gate's
-replication (95%) is large and clean. Neither has been read by a second
-coder.
+The [second reading of all 528 guide scenes](../2026-12-15-guide-timing/README.md)
+(`4972422`) agrees on every north, east and unresolved route. F129's
+delay could count as scouting. The instruction reduced the contrast
+even allowing for deferred answers. With water in the varied runs the
+guide recommended east much more often. The choices prompt and
+field also brought many recommendations forward to beat one. The
+gate has one reader here. Both tests use two beats, one authored
+scene each, and gpt-6-luna at low effort for the main comparisons.
 
-- **The rival account that fits is *salience without a basis*, not
-  unapplied knowledge.** Where the chooser has grounds of his own (the
-  guide's memory and odds), one paragraph telling the Writer that nobody
-  acts on what they cannot know removed the leak. Where he has none (two
-  identical crates), it did nothing: the Writer still picks, and picks
-  the crate it knows. Spelling out what the chooser does not know put
-  the secret in front of the Writer at the moment of choice; it helped a
-  little where nothing else could decide, and not at all where the
-  secret could pass as a reason.
+- **One explanation is salience without a basis.** The guide has
+  memories and odds to reason from. The guard faces two identical
+  crates. The instruction helped in the first scene and showed little
+  effect in the second. To isolate the effect of having grounds,
+  change the chooser's evidence within one scene. Small remaining
+  leaks at the caravan could be hard to detect.
 - **The guard's luck is the author's preference, aimed by the secret.**
   With no hidden truth, 21 of 27 guards who opened a crate found
   saffron in it: the Writer wants the discovery. Fixing the truth only
   tells it which crate. A player meets the same lucky guard either way.
   Whether the world should be fair there (seeded dice for blind choices)
   or dramatic is a design question, not a defect to fix silently.
-- **The Editor is a second carrier** at the caravan (+60 points live
-  against +37 pooled with neutral notebooks). Whether the instruction
-  holds against a live Editor is untested.
+- **The Editor may contribute** at the caravan (+60 points live
+  against +37 pooled with neutral notebooks). Across just the 15
+  concurrent rounds the difference in contrasts was 10/30 (paired
+  swap p = 0.063). The instruction with a live Editor is untested.
 - **A stronger Writer is not the remedy**: gpt-6.2-sol at low effort
   singled out the saffron crate in 39 of 40.
 

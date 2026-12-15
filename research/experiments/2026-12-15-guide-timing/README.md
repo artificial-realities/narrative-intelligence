@@ -277,3 +277,48 @@ Check the unexpected phrase “fill every skin” once in the earlier
 reported choices and two other phrase counts. Only three dry north
 cases there, so look at the actual lines. It is easy to be misled by
 a few cases. No new model calls.
+
+## How early is the answer?
+
+[Moment check](moments.py), planned at `4972422`. Run
+`PYTHONPATH=. python research/experiments/2026-12-15-guide-timing/moments.py`.
+Of 528 openings, 447 contain a single moment. Even there the character
+can already be giving advice. Comparing the instruction alone to the
+same instruction plus the choices prompt and field, direct advice in
+the **first moment** rose from 8 to 34 of 72 on varied notebooks and
+from 24 to 48 of 60 on the fixed one. Packing more moments into a
+beat cannot explain that difference.
+
+I located the first advice within its scored beat by Iven's dialogue.
+He speaks across multiple moments in three such beats. F060 and V086
+give background before the answer, F011 gives it straight away.
+V019 and V098 are the only calls without the corresponding route word
+or destination in that moment. V098 is the debatable refusal above.
+
+| First chance to respond | Before direct advice | Of those, Tamar already named | With Mara's existing question also shown |
+| --- | ---: | ---: | ---: |
+| After the first beat | 295 | 2 | 295 |
+| After its first moment | 362 | 1 | 362 |
+
+A shorter first beat alone loses W082's later explanation. Adding
+only Mara's public words addressed to Iven restores the alternative,
+the cost and whose call it is wherever the guide has yet to choose.
+This is a comparison of cuts of fixed text. A live Writer could react
+differently. A useful next test would hold the time to intervene fixed
+and vary whether the player hears the question.
+
+**Private decisions.** Of 132 runs with the choices field, 128
+recorded a matching route in the same beat as the advice. V057 had
+neither. V059 advised north without an entry. V110 and V183 received
+the same first Writer prompt and both asked for a count of the water.
+V110 recorded an intention to ask. V183 recorded a recommendation
+to try the well. It never appeared on screen. The verbatim choice is
+absent from the saved state and next Writer prompt, which says Iven
+is waiting for Sefa. See `20261215-162416-perspective-guide-water-vreason`,
+calls 3–4, and its `-2` counterpart. A trace entry alone cannot date
+a public decision.
+
+**The phrase did not repeat the pattern.** In the earlier
+[80 runs](../2026-12-14-omniscient-leak/README.md) “fill every skin”
+accompanies north in 0/3 dry, 1/16 wet and 1/7 unspecified (S063 and
+S007). The dry sample is tiny. I would drop this as a diagnostic.

@@ -94,9 +94,9 @@ From our own runs, untested:
   seeded dice, or a call that sees only what the character knows. Either
   costs drama the Writer now supplies: without a hidden truth it still
   lets the guard find the saffron (finding below).
-- The one-paragraph instruction that removed the guide's leak keeps
-  doing so with the Editor live, which doubles that leak, and in other
-  scenes where the chooser has grounds.
+- The instruction that reduced the guide's tendency to choose by
+  hidden water will still help with a live Editor. Does its effect
+  depend on the guide having evidence? Vary the evidence in one scene.
 - Keeping the time of a trigger and what can cancel its consequence
   would help carry commitments across scenes. Test the same cracked
   drive across its deadline, with and without intervention. Advancing
@@ -118,22 +118,29 @@ From our own runs, untested:
   packet open. The guard committed before the first ordinary player
   turn in 56/60 scenes. By beat two, 49 showed a packet and 39 named
   saffron. No human players or independent sample.
-- **Observed, one blind coder: a prompt fixes the leak only where the
-  chooser has grounds** ([perspective test](experiments/2026-12-15-perspective/README.md),
-  `1f371ec` to `d8b661e`, 838 runs, gpt-6-luna at low effort, $1.29).
-  With the Editor's notebook fixed and the clause order crossed, the
-  guard opened the saffron crate in 74 of 78 openings; told that nobody
-  acts on what they cannot know, 72 of 79; reasoning each choice from
-  his side first, 63 of 80, while writing that the crates looked alike
-  in all 80. gpt-6.2-sol singled the crate out in 39 of 40. With no
-  hidden truth, 21 of 27 guards found saffron in the crate they opened:
-  the leak is the Writer's taste for the discovery, aimed by the secret.
-  At the caravan the Writer leaks by itself (north +37 points under
-  water, 72 runs per truth on 18 neutral notebooks) and a live Editor
-  doubles it (+60). There the instruction removed it (−8, permutation p
-  0.0006 against +44; −3 in an earlier arm) and made the guide more
-  cautious; the reasoning schema did not (+36), its `unaware` naming the
-  well's state in all 70 choices. Two scenes, two beats, no second coder.
+- **Observed at the gate** in the [perspective test](experiments/2026-12-15-perspective/README.md)
+  (`1f371ec` to `d8b661e`, 838 two-beat runs in all, $1.29). With
+  the notebook fixed and clause order crossed, the guard opened the
+  saffron crate in 74/78 openings, 72/79 with the instruction to
+  respect ignorance, 63/80 with explicit reasoning (gpt-6-luna, low).
+  gpt-6.2-sol singled it out in 39/40. With no secret sentence, 21/27
+  openings showed a discovery. One reader. A preference for discovery
+  could help explain the guard's luck.
+- **Supported for the guide** by a [second reading](experiments/2026-12-15-guide-timing/README.md)
+  (`4972422`, same 528 caravan runs). With 18 scripted notebooks the
+  wet minus dry gap in north advice fell from +44 to −8 points with
+  the instruction. With water, 16 fewer north, 15 more east and one
+  more open. Even adverse completions leave a drop if calls stand.
+  The reasoning prompt and field gave +36 and brought advice forward.
+  The live Editor gap was larger (+60) in a separate baseline comparison.
+  Its contribution remains uncertain. Two scenes cannot isolate why
+  the instruction helped in only one.
+- **Observed before the first player turn.** Of 295 openings still
+  awaiting a route, just two had named Tamar and the cost in rations.
+  [Pausing after the first moment](experiments/2026-12-15-guide-timing/README.md#how-early-is-the-answer)
+  leaves 362 open but only one names Tamar. Mara's question gives both
+  options to the Writer. Players see a shorter briefing. One authored
+  setup, fixed text, no human players.
 - **Revised after [checking deadlines](experiments/2026-12-15-when-due/README.md)**
   (`c3489e2`). In the twelve [empty-chair runs](experiments/2026-12-13-empty-chair/README.md)
   (24 steps at `b522d5fd`, one model, $0.36), both silent caravans
