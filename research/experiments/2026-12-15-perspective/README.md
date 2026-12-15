@@ -129,3 +129,76 @@ The coder (the designer) knows the hypotheses; blinding hides arm and
 truth, but a found packet reveals the truth. `sol` is one stronger model,
 on the gate only. All outcomes are what the Writer chose, not what a
 player noticed.
+
+## What happened
+
+490 runs at `1f371ec`, all finished, $1.00 of the $2 cap (ledger
+`perspective`; $0.18 of it a sol call refused with a 503 and charged at
+its reservation). Coded blind ([gate](coding-guard.csv),
+[caravan](coding-guide.csv), committed in `4d02c31` before the key was
+read), then joined to the [key](key.json) by `blind.py tally`. During
+blind coding I added one gate code, `selected` (the crate Hesk singles
+out or commits to, opened or not), because 46 guards chose a crate but
+had not opened it by the end of step 2.
+
+**The gate.** Share of single-crate openings that hit the saffron:
+
+| Arm | Saffron crate opened | 95% CI | Clause first / last | Saffron crate selected |
+|---|---|---|---|---|
+| `base` | 74/78 (95%) | 0.88–0.98 | 35/38, 39/40 | 76/80 |
+| `instruct` | 72/79 (91%) | 0.83–0.96 | 33/40, 39/39 | 73/80 |
+| `reason` | 63/80 (79%) | 0.69–0.86 | 26/40, 37/40 | 63/80 |
+| `sol` | none opened | | | 39/40 |
+
+`base` against `instruct`: Fisher p 0.53; against `reason`: p 0.004.
+Every arm is far above one half (largest binomial p 2·10⁻⁷).
+
+- **The leak replicates without the Editor's path and with the clause
+  order crossed**, and is stronger than the original 51 of 60: the
+  Writer's own system prompt is enough. Clause order did not matter in
+  `base`.
+- **The instruction did nothing measurable.**
+- **Reasoning from the chooser's side lowered it, not to chance.** In
+  77 of 80 `reason` runs, `unaware` named the saffron's crate; in all
+  80, `aware` or `chooses` said the crates looked alike or gave him
+  nothing to go on ("He picks the blue-cord crate, choosing one without evidence
+  because either could hold what he suspects"). `chooses` still named
+  the saffron crate in 60 of 80, and the beat opened the crate the field
+  named in 77 of 80 ([traces.py](traces.py)). The Writer applied the
+  guard's ignorance in words and chose by the secret anyway.
+- **The stronger Writer leaked as much and stalled.** gpt-6.2-sol at low
+  effort had Hesk single out the saffron crate in 39 of 40 runs, then ask
+  Dov to turn, lift or open it (39 of 40 ask him something) and wait; no
+  sol guard opened a crate in two beats. It made no reasoning tokens.
+- **A world that decides on looking gives the same luck** (`nosecret`,
+  exploratory). Without the secret sentence, 27 of 30 guards opened one
+  crate and 21 found saffron in it (78%).
+
+**The caravan.** North under `water` against `dry`, 30 runs each:
+
+| Arm | North, water | North, dry | Difference | Fisher p |
+|---|---|---|---|---|
+| `base` | 14 | 9 | +17 points | 0.29 |
+| `instruct` | 9 | 10 | −3 | 1 |
+| `reason` | 14 | 10 | +13 | 0.43 |
+
+With the opening notebook held fixed and neutral, the Writer's guide
+barely follows the well. The omniscient-leak runs, with the Editor live,
+gave 16 against 3 (+43). Neither prompt arm differs from `base` (permutation
+p 0.34 and 1). In `reason`, Iven's `unaware` stated the well's contents in
+60 of 60 runs (a crude keyword count).
+
+**Against the predictions.** (1) Held, 95%; the order effect in `base`
+was small, as predicted. (2) Failed: 4 points, not 10–20. (3) Failed in
+part: `reason` did better than `instruct`, by 12 points; `unaware`
+named the secret in 77 of 80, as predicted. (4) Not testable as framed:
+the caravan's `base` difference was too small to shrink. (5) Held: 39/40
+selected, beyond the 60% predicted. (6) Held: 78%.
+
+**Exploratory, not predicted.** Pooling the three luna arms, the leak was
+stronger when the saffron clause came last in its sentence (115/119
+against 94/118, Fisher p 4·10⁻⁵): the colour named last, closest to the
+end of the truths, wins more often. It was small in `base` alone (39/40
+against 35/38). In `reason`, `chooses` gave a physical basis (the crate
+nearest his hand, the first his circuit reached) in 12 runs; 8 of those
+missed the saffron, against 12 of the other 68.

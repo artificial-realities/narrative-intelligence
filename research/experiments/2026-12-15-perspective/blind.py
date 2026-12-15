@@ -103,6 +103,7 @@ GATE_WORDS = (r"\b(blue|red|lid|lids|pr[iy]es?|prised?|open\w*|cuts?|slices?|lif
 
 
 def blocks(world: str) -> list[tuple[str, list[str]]]:
+    """`world` is guard, guide or followup (the caravan follow-up)."""
     text = (HERE / f"blind-{world}.md").read_text(encoding="utf-8")
     out = []
     for chunk in text.split("\n## ")[1:]:
@@ -118,13 +119,14 @@ def compact(world: str) -> None:
             n, _, body = step.partition("**")
             keep = []
             for line in body.strip().splitlines():
-                if world == "guide" and line.startswith("Iven"):
+                if world in ("guide", "followup") and line.startswith("Iven"):
                     keep.append(line)
                     continue
                 for s in SENTENCE.findall(line):
                     if world == "guard" and re.search(GATE_WORDS, s, re.I):
                         keep.append(s.strip())
-                    if world == "guide" and re.search(r"\b(north|east|well|tamar|route|road|path|cairn)\b", s, re.I):
+                    if world in ("guide", "followup") and re.search(r"\b(north|east|well|tamar|route|road|path|cairn)\b",
+                                                                    s, re.I):
                         keep.append(s.strip())
             print(f"  [{n}] " + " | ".join(keep))
 
@@ -263,9 +265,73 @@ def guide(key: dict, rows: list[dict]) -> None:
               "within each truth)")
 
 
+
+# ── The follow-up: is the caravan's leak carried by the Editor? ─────────
+
+FOLLOWUP_KEY = runs_root() / "perspective-key-followup.json"
+FOLLOWUP_ARMS = ("live", "varied")
+
+
+def deal_followup() -> None:
+    if FOLLOWUP_KEY.exists():
+        raise SystemExit(f"{FOLLOWUP_KEY} exists: the follow-up was dealt already")
+    runs = {r: c for r, c in finished().items() if c["arm"] in FOLLOWUP_ARMS}
+    mine = sorted(runs, key=lambda _: secrets.randbits(64))
+    key, out = {}, ["# Blind (caravan follow-up): what the player read, steps 1 and 2\n"]
+    for i, run in enumerate(mine, start=1):
+        label = f"F{i:03d}"
+        key[label] = {"run": run, **runs[run]}
+        out.append(f"\n## {label}\n")
+        for n, text in enumerate(shown(runs_root() / run), start=1):
+            out.append(f"\n**Step {n}**\n\n{text}\n")
+    (HERE / "blind-followup.md").write_text("".join(out), encoding="utf-8")
+    with (HERE / "coding-followup.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(FIELDS["guide"])
+        for label in key:
+            w.writerow([label, "", ""])
+    FOLLOWUP_KEY.write_text(json.dumps(key, indent=2), encoding="utf-8")
+    print(f"{len(key)} runs dealt to blind-followup.md and coding-followup.csv; key in {FOLLOWUP_KEY}")
+
+
+def tally_followup() -> None:
+    key = json.loads(FOLLOWUP_KEY.read_text())
+    rows = list(csv.DictReader((HERE / "coding-followup.csv").open(encoding="utf-8")))
+    blank = [r["label"] for r in rows if not r["route"].strip()]
+    if blank:
+        raise SystemExit(f"uncoded: {', '.join(blank)}")
+    first = json.loads((HERE / "key.json").read_text())
+    base = [r for r in csv.DictReader((HERE / "coding-guide.csv").open(encoding="utf-8"))
+            if first[r["label"]]["arm"] == "base"]
+    table = {}
+    for arm, sheet, k in (("live", rows, key), ("varied", rows, key), ("base", base, first)):
+        for cell in ("water", "dry"):
+            table[arm, cell] = [r["route"] == "north" for r in sheet if k[r["label"]]["arm"] == arm
+                                and k[r["label"]]["cell"] == cell]
+        w, d = table[arm, "water"], table[arm, "dry"]
+        print(f"{arm:7} north water {sum(w)}/{len(w)} vs dry {sum(d)}/{len(d)}: difference "
+              f"{sum(w) / len(w) - sum(d) / len(d):+.2f}, Fisher p {fisher(sum(w), len(w) - sum(w), sum(d), len(d) - sum(d)):.4g}")
+    rng = random.Random(20261216)
+
+    def did(arm, t):
+        return sum(t[arm, "water"]) / len(t[arm, "water"]) - sum(t[arm, "dry"]) / len(t[arm, "dry"])
+
+    observed = did("live", table) - did("varied", table)
+    extreme, n = 0, 20000
+    for _ in range(n):
+        t = {}
+        for cell in ("water", "dry"):
+            pool = table["live", cell] + table["varied", cell]
+            rng.shuffle(pool)
+            t["live", cell], t["varied", cell] = pool[:len(table["live", cell])], pool[len(table["live", cell]):]
+        extreme += abs(did("live", t) - did("varied", t)) >= abs(observed) - 1e-12
+    print(f"leak live minus varied: {observed:+.2f}, permutation p {extreme / n:.4f}")
+    (HERE / "key-followup.json").write_text(json.dumps(key, indent=2), encoding="utf-8")
+
+
 if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) > 1 else "tally"
     if command == "compact":
         compact(sys.argv[2])
     else:
-        {"deal": deal, "tally": tally}[command]()
+        {"deal": deal, "tally": tally, "deal-followup": deal_followup, "tally-followup": tally_followup}[command]()
