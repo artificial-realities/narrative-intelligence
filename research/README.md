@@ -111,7 +111,8 @@ From our own runs, untested:
   without a visible clue. Two readers agreed on every choice in the
   same 140 recordings (`70ca503`, `1b2c753`, gpt-6-luna at low effort,
   two beats). The [guide check](experiments/2026-12-14-guide-choice-check/README.md)
-  (`bb477ae`) leaves the Editor and Writer both in play. The
+  (`bb477ae`) left the Editor and Writer both in play; the perspective
+  test below separates them. The
   [guard check](experiments/2026-12-14-guard-choice-check/README.md)
   (`97566d3`) leaves word order and a preference for revealing the
   packet open. The guard committed before the first ordinary player
