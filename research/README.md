@@ -19,30 +19,38 @@ it), *dead end* (tried, failed, why).
 
 The vision asks for a world that exists without the player: characters
 with their own reasons, time that passes, stories that unfold whether
-or not anyone joins in. What exists is one engine, `engine/baseline`:
-the quest game's storyteller with the quest removed. A Writer narrates
-the protagonist's next beat and an Editor keeps rolling summaries.
-Nothing else in it holds time, keeps a promise or decides for a
-character.
+or not anyone joins in. Two engines exist. `engine/baseline` is the
+quest game's storyteller with the quest removed: a Writer narrates the
+protagonist's next beat and an Editor keeps rolling summaries; nothing
+else holds time, keeps a promise or decides for a character.
+`engine/living` (2026-12-15) adds a clock and a World role that keeps
+an agenda for every person and force and decides, when a step comes
+due, what actually happened.
 
-About 1,000 runs ($2) since 2026-12-12 studied that engine closely.
+About 1,000 runs ($2) since 2026-12-12 studied the baseline closely.
 Together they say: **the baseline is a narrator, not a world.** Left
-alone, a lighthouse covers a quarter of an hour in 24 steps; given
-time, days pass and the overdue boat never comes. Off-screen events
-exist only as reports in prose. A date or who spoke can drop out of
-what the roles see. When a character must choose blind, the storyteller
-picks the dramatic outcome: the gate guard finds the saffron, and
-mostly finds saffron even when none was hidden. Details and limits are
-in *Findings*.
+alone, a lighthouse covers a quarter of an hour in 24 steps; asked for
+time, it passes days in which nothing happens. A date or who spoke can
+drop out of what the roles see. When a character must choose blind, the
+storyteller picks the dramatic outcome.
 
-What is missing matters more than any single finding:
+The first comparison of the two (18 runs, one reader) says **the living
+engine moves without the player, mostly by giving the people already
+there intentions that come due**: the keeper fixes the radio and the
+mainland calls, the caravan is stopped by riders, a runner brings a
+note. Its new flaw is a chronicle's flatness: the World fills the day
+with routine and the Writer narrates it, small due steps cut journeys
+and waits into pieces, and the prose starts telling the time. With a
+simulated player who acts, both engines follow the player and the
+difference shrinks. Details and limits are in *Findings*.
 
-- **No alternative.** Every result describes the baseline. No other
-  design has been built or run.
-- **Nobody has played.** Apart from a 10-step harness check, every run
-  is a two-beat probe or a 24-step run in which the player is silent or
-  only lets time pass. No recorded run has a human player.
-- **Nothing long.** No run passes 24 steps. Coherence over time is
+What is missing now:
+
+- **Nobody has played.** No recorded run has a human player. Whether a
+  person feels the difference between the engines is unknown.
+- **No sense of what matters.** The World knows what happens next, not
+  which of it is worth a player's time.
+- **Nothing long.** No run passes 30 steps. Coherence over time is
   unmeasured.
 
 ## Directions
@@ -53,18 +61,16 @@ Not a queue: one session can build a small version of the first and
 watch it played. Challenge these with evidence and replace them when
 they stop being the biggest gaps.
 
-1. **A world that runs on its own.** Build an engine version beside the
-   baseline in which time, characters' intentions and off-screen events
-   advance whether or not the player looks, and the storyteller reports
-   and stages what happens instead of inventing it on demand. A first
-   sign of progress: the [empty-chair configs](experiments/2026-12-13-empty-chair/README.md)
-   come out differently (deadlines come due, people pursue their goals
-   off screen, news reports something that already happened). Open:
-   what the engine holds as fact (a clock, commitments, intentions,
-   places) and who advances it.
-2. **Where the drama comes from.** Characters who choose from their own
-   knowledge and goals make the gate fair, and the discovery stops
-   being guaranteed. What brings the pull back: pressure built into the
+1. **A world that runs on its own.** First version built (`engine/living`,
+   [living-world test](experiments/2026-12-15-living-world/README.md)):
+   the empty-chair premises now move. Open: how fine-grained the World's
+   steps should be (they now chop time), whether the Editor should keep
+   dates, what the engine should hold besides agendas (commitments,
+   what each person knows), and how it holds up past 30 steps.
+2. **Where the drama comes from.** The living engine produces a
+   chronicle: routine and events, without a sense of which matter.
+   Characters who choose from their own knowledge and goals would also
+   make the gate fair, and the discovery would stop being guaranteed. What brings the pull back: pressure built into the
    characters' goals, a storyteller who chooses what to show (sifting,
    in the [landscape](notes/2026-12-13-landscape.md)), or something
    else? This is the vision's space between freedom and direction, a
@@ -150,8 +156,8 @@ From our own runs, untested:
 
 ## Findings
 
-All from the baseline with gpt-6-luna, mostly at low effort, and no
-human players.
+All with gpt-6-luna, mostly at low effort, and no human players; from
+the baseline unless stated.
 
 **Characters' choices.**
 
@@ -190,6 +196,17 @@ human players.
   asked about; only one explained his earlier silence.
 
 **The world off screen.**
+
+- **Observed: an engine-held clock and agendas make the world move
+  without the player** ([living world](experiments/2026-12-15-living-world/README.md),
+  `924a0fb`, 18 runs and 2 pilots, $1.03, one reader who built it). Left
+  alone, the living engine covered 13 to 56 hours with events in every
+  premise; the baseline, minutes to an hour. Of 159 World events in the
+  six silent and waiting runs, 117 happened where the protagonist was:
+  the effect is mostly people near the protagonist acting on schedule.
+  The days fill with routine, small due steps cut a waiting player's
+  hours into pieces, and the prose begins to state the clock. With a
+  simulated player who acts, the engines differ less. One run per cell.
 
 - **Observed: the world moves only in prose, and mostly on the player's
   clock** ([empty chair](experiments/2026-12-13-empty-chair/README.md),

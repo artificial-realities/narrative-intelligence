@@ -33,3 +33,10 @@ knows every truth and every agenda, so the leak at the gate is
 untouched (direction 2). The Editor does not see the clock; dates live
 in the World's chronicle, not in the summaries. The World is one cheap
 call per due batch and may make a world too eventful or too quiet.
+
+**What the first test showed** ([living-world test](../../research/experiments/2026-12-15-living-world/README.md)):
+left alone, the world moves (13 to 56 hours with events, against
+minutes for the baseline), mostly through people near the protagonist
+acting on schedule. Costs: the World fills days with routine, its small
+due steps cut waits and journeys into pieces, the Writer states the
+clock in its prose, and a run costs about twice the baseline's.

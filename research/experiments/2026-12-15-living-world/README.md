@@ -63,3 +63,83 @@ moves as much as `living`, the empty chair was an artefact of silence.
 built the engine and knows which is which. The simulated player is not
 a person. A day of story time is not a living world: what matters is
 whether a player would feel it, which only the owner can say.
+
+## What happened
+
+**In short.** The living engine makes the world move without the player,
+and mostly by giving the people already there intentions of their own:
+the keeper fixes the radio and the mainland calls, the caravan breaks
+camp, reaches the seep and is stopped by riders, a runner brings the
+bailiff a sealed note. The baseline, left alone, stays in one room for
+minutes; given time, it passes days in which almost nothing happens.
+The new costs are a different kind of flatness: the World fills the day
+with routine, which the Writer then narrates as routine; its frequent
+small steps cut a waiting player's hours and a walk into pieces; and the
+Writer starts saying the time aloud ("Nineteen minutes pass", "At 10:10,
+the wind eases"). With a player who acts, both engines follow the player
+and the difference shrinks. One run per cell, one reader who built the
+engine.
+
+**Pilots.** Two pilot runs of the living waiting lighthouse found two
+coupling faults, fixed before the main runs (commits `525afb6`,
+`924a0fb`; runs `20261215-173205-…` and `20261215-173952-…`): the World kept the late boat "sheltered" at every step and
+nobody's agenda touched the protagonist; and the Writer narrated an
+off-screen scene and put its people in the scene, after which the World
+could no longer move them and its record said things they were not
+doing.
+
+**Main runs.** 18 runs at `cbab262b` (code as at `924a0fb`; ids
+`20261215-17*-living-*` and `20261215-18*-living-*` except the pilots), $0.96 of the
+ledger's $3 ($1.03 with the pilots). A living run cost $0.05 to $0.08,
+about twice a silent or waiting baseline run and slightly more with a
+player. Story time for the baseline is my estimate from the text; for
+`living`, the engine's clock.
+
+| | Baseline | Living |
+|---|---|---|
+| Silent lighthouse | minutes, one room; the keeper speaks of a lost boatman | 23 h: radio repaired, mainland calls three times, night and dawn |
+| Silent caravan | about an hour, one long scene: a toll warden rides down, the crew votes on wages | 56 h: breaks camp, reaches the seep, riders impound the cargo, marches on |
+| Silent fair | minutes, one argument | 13 h: one family leaves, the clerk finds a record and asks not to be reported, a runner brings a sealed note |
+| Waiting lighthouse | about two days of identical rounds; a visitor at step 23 | 8 h: keeper and a villager come and go, radio lead traced and fixed |
+| Waiting caravan | about two days: travel, a cistern, a leaking cask, rationing | 60 h: wage dispute with the riders, who ride along; a well |
+| Waiting fair | about three days; "nothing bears on" the disappearance | 10 h: the charter copies compared, a merchant presses, the guildmaster's appeal is delivered |
+| Playing (all three) | the player drives an investigation; riders approach once | the same, plus an unprompted arrival in two premises (the postman, a fisherman with a note) and, off screen, a council that asks for the bailiff while she is away |
+
+Against the predictions:
+
+1. *Silent living covers a day in two premises.* Failed narrowly: the
+   caravan 56 h, the lighthouse 23 h, the fair 13 h. Silent baseline
+   stayed under an hour in the lighthouse and the fair, as predicted.
+2. *Waiting living brings the premise's clock due in two.* Failed:
+   riders in the caravan, word from the vanished guildmaster in the
+   fair (not the fair itself), no boat (the World had scheduled it for
+   days 2 to 4; the run ended on day 1). Waiting baseline: none.
+3. *Events where the protagonist is show up next beat.* Held, crudely:
+   the acting person's name appeared in the next beat for 108 of 125
+   such events in the nine living runs ([here.py](here.py); a name
+   check, not a reading).
+4. *A contradiction between the World's record and the telling.* Seen
+   in the pilot, fixed; not looked for systematically in the main runs.
+   My reading took the first 250 to 330 characters of each beat.
+5. *More unprompted developments with a player.* Held in two of three
+   premises; no run felt overrun, but the fair's walk to the lockhouse
+   was cut into three beats by small due steps.
+
+**What it changes.**
+
+- *Time is not the measure.* The baseline already passes days when
+  asked; what it lacks is anything happening in them. The living engine
+  passes less time for a waiting player, because something near them is
+  always due, and fills it.
+- *The effect is initiative more than off-screen life.* Most World
+  events happened where the protagonist was (117 of 159 in the six silent
+  and waiting runs), so the World mostly decided what people in the
+  scene did next, on schedule. Off-screen events rarely reached the
+  player except by arrival.
+- *A chronicle, not yet a story.* The routine steps ("checks the pace and
+  asks after the water ration" four times in one caravan run) are the
+  emergent-narrative failure the landscape note warned of. This is
+  direction 2's question, now with an engine to ask it of: the World
+  needs pacing and a sense of what matters, or a teller who chooses.
+- *Not shown:* whether a person would feel the difference. The owner
+  playing each engine would say more than another batch.
