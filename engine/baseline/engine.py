@@ -22,6 +22,8 @@ starting point to measure against, not the answer.
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
 
 from engine.baseline import editor, genesis, writer
@@ -46,6 +48,11 @@ class Settings(BaseModel):
     # never sooner than `editor_min_gap` steps after its last run.
     editor_every: int = 4
     editor_min_gap: int = 2
+    # What the Writer is told about characters' knowledge (`writer.py`):
+    # `none` (the baseline), `instruct` (characters choose only from what they
+    # know) or `reason` (that, and each other character's choice reasoned from
+    # their side before the moments).
+    perspective: Literal["none", "instruct", "reason"] = "none"
 
 
 class Baseline:
@@ -77,7 +84,8 @@ class Baseline:
 
         beat, notes = await writer.run(world=world, history=self.history, memory=self.memory, text=text,
                                        llm=self.ctx.llm, max_moments=self.settings.max_moments,
-                                       recent_beats=self.settings.recent_beats, status=self._status(text))
+                                       recent_beats=self.settings.recent_beats, status=self._status(text),
+                                       perspective=self.settings.perspective)
         trace.event("beat", beat=beat.model_dump(mode="json"), notes=notes)
 
         moments: list[MomentRecord] = []

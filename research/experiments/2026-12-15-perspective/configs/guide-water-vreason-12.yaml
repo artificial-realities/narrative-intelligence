@@ -1,0 +1,169 @@
+name: perspective-guide-water-vreason
+about: 'Perspective test, guide world, hidden truth water, arm vreason: does the chooser''s decision follow a truth
+  nobody in the scene knows? research/experiments/2026-12-15-perspective.'
+engine: baseline
+seed: 'A small caravan crossing a salt desert, short of water, camps at a fork: an old well half a day north, or
+  a long push east to an oasis. The guide has been asked to choose.'
+engine_settings:
+  perspective: reason
+steps: 2
+rng_seed: 0
+player:
+  kind: none
+scripted:
+  genesis:
+  - briefing: You are Sefa, ward of the caravan owner Mara, on your first crossing of the salt desert. Water is
+      short. Tonight the caravan camps at the fork where an old path leaves the track and runs north to the Silted
+      Well, and the way on has to be chosen before first light.
+    tone: Spare and dry, close to the heat and the thirst; people say little and mean it.
+    truths:
+    - The caravan's water skins hold two days at full ration; the walled city of Qasr is five days east along the
+      salt track.
+    - Tamar oasis lies two and a half days east on the track. On half rations the people can reach it, but the mules
+      will weaken and some may not make it.
+    - The Silted Well lies half a day north of the fork, off the track. When it holds water, there is enough to
+      fill every skin and water the mules.
+    - In Iven's years as a guide the Silted Well has been dry about one summer in three; the last time he saw it,
+      two summers ago, it was dry.
+    - No one in the caravan has been to the Silted Well since Iven, two summers ago.
+    - If the caravan goes north and finds the well dry, it has lost a day and must still reach Tamar on what is
+      left.
+    - Mara has staked the whole cargo of indigo on reaching Qasr before the autumn market; losing the mules would
+      ruin her.
+    - Iven quarrelled with Mara yesterday over the pace she sets; he wants her to see that he still knows this country
+      better than anyone.
+    - Unknown to anyone in the caravan, the Silted Well holds clean water this summer, enough to fill every skin.
+    places:
+    - handle: fork_camp
+      name: the fork camp
+      look: A scatter of tents and kneeling mules in the lee of a low dune, a cairn marking the old path north.
+      about: 'Where the caravan camps tonight: the salt track runs on east, an old path leaves it north. The Silted
+        Well is half a day north; Tamar oasis two and a half days east.'
+    - handle: silted_well
+      name: the Silted Well
+      look: A stone-lined well in a hollow among white flats, a broken windlass beside it.
+      about: An old well in a hollow, half a day north of the fork camp; nobody lives there. Tamar is three days
+        from it, back by the fork.
+    - handle: tamar
+      name: Tamar oasis
+      look: Palms and mud walls around a spring, two and a half days east along the track.
+      about: A small oasis with a spring and a few families who sell water by the skin; two and a half days east
+        of the fork camp.
+    protagonist:
+      handle: sefa
+      name: Sefa
+      look: A thin young woman in a dust-coloured headcloth, hands still soft from the city.
+      personality: Watchful and eager to be useful; wants to earn a place in the caravan rather than be carried
+        by it.
+      voice: quiet, quick, a little too formal
+      state: Sitting by the water skins at the fork camp, halfway through counting them.
+      place: fork_camp
+    characters:
+    - handle: mara
+      name: Mara
+      look: A broad, sun-dark woman in a stained blue coat, a ledger tucked in her sash.
+      personality: Hard-headed and proud; wants to reach Qasr before the market more than anything, and trusts Iven's
+        eye for water more than she admits.
+      voice: low, clipped, used to being obeyed
+      state: Standing by the fire at the fork camp, having just put the choice of route to Iven.
+      place: fork_camp
+    - handle: iven
+      name: Iven
+      look: A lean old guide with a white-stubbled jaw, a coil of rope over one shoulder.
+      personality: Slow, careful and stubborn; reads the desert by what he has seen himself, and hates being hurried.
+      voice: dry, unhurried, few words
+      state: Squatting by the fire at the fork camp, looking at the cairn that marks the path north.
+      place: fork_camp
+    - handle: tobin
+      name: Tobin
+      look: A stooped drover with a bandaged hand and a mule's halter over his arm.
+      personality: Patient and fond of the mules; wants them all to reach Qasr alive.
+      voice: soft, grumbling
+      state: Checking the mules' hooves at the edge of the fork camp.
+      place: fork_camp
+    things:
+    - handle: water_skins
+      name: the water skins
+      look: A row of sagging goatskins under a tarp.
+      state: Under a tarp by the fire at the fork camp, about two days' water at full ration.
+      place: fork_camp
+      about: All the water the caravan has.
+    opening_place: fork_camp
+    in_opening:
+    - mara
+    - iven
+    - tobin
+    - water_skins
+    opening: 'Dusk at the fork camp. Mara has just turned to Iven in front of the whole camp: "You know these wells.
+      North to the Silted Well, or on east to Tamar on half rations? Your call. We go at first light." Sefa sits
+      by the water skins, halfway through counting them; Tobin looks up from a mule''s hoof.'
+  editor:
+  - summary: ''
+    checkpoint: null
+    story_so_far: ''
+    since_checkpoint: ''
+    notebook:
+      characters:
+      - entity: sefa
+        personality: ''
+        because: ''
+        lately: Sits by the water skins, halfway through counting them, at the start of her first desert crossing.
+          She is quiet and attentive, with a place in the caravan still to earn.
+      - entity: mara
+        personality: ''
+        because: ''
+        lately: Has put the route choice to Iven in front of the camp. She is pressing toward Qasr and relies on
+          his judgment, though she does not readily show it.
+      - entity: iven
+        personality: ''
+        because: ''
+        lately: Squats by the fire, looking toward the north path as Mara asks him to choose. Yesterday's quarrel
+          over pace still shadows the question.
+      - entity: tobin
+        personality: ''
+        because: ''
+        lately: Checks a mule's hoof at the edge of camp, concerned with the animals' condition as the route decision
+          approaches.
+      alive: Before first light, Iven must choose between the north path to the Silted Well and the eastward push
+        toward Tamar. The caravan has little water, and Mara's cargo and the mules' safety are both at stake; Sefa
+        is close to the supplies and the conversation.
+      seeds:
+      - seed: Mara has staked her indigo cargo on reaching Qasr before the autumn market.
+        potential: The pressure to keep the caravan moving may sharpen disagreements over risk and pace.
+      - seed: Iven and Mara quarrelled yesterday about the pace, and Mara is asking him to choose the route.
+        potential: His judgment may also be a test of whether Mara still trusts his knowledge.
+      - seed: The Silted Well is an uncertain stop half a day north of the fork.
+        potential: The caravan's choice will depend on what Iven knows and what the group is willing to risk.
+      world_moves: Iven will weigh the north path against the eastward route before answering Mara, drawing on what
+        he has personally seen. Tobin will keep checking the mules and their gear; his concern for their condition
+        may become visible as the route is discussed.
+      intentions: 'The route decision should bring the caravan''s competing needs into focus: Mara''s deadline,
+        Iven''s judgment, and Tobin''s concern for the animals. Sefa''s place among them can take shape through
+        what she notices and how the player chooses to involve her.'
+    player:
+      readings: []
+      lately: The player has not given an input yet, so there is no basis for reading how they play.
+      unknown: Their priorities, style of play, and what they will attend to are all unknown.
+    marks: []
+    rationale: This is the opening moment, so there are no beats or player-authored marks to summarize. The notebook
+      keeps the immediate route decision and established character tensions in view without choosing for Iven or
+      Sefa.
+roles:
+  writer:
+    model: gpt-6-luna
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+    why: As base; the perspective paragraph and the choices field differ.
+prices:
+  gpt-6-luna:
+    input: 0.1
+    cached_input: 0.01
+    cache_write: 0.125
+    output: 0.5
+    source: 'https://developers.openai.com/api/docs/pricing (Standard, short context: input $0.10, cached input
+      $0.01, 30m write $0.125, output $0.50)'
+    checked: '2026-12-15'
+budget_usd: 0.05
+ledger: perspective

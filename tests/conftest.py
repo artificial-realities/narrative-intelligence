@@ -59,9 +59,12 @@ class FakeTransport:
         title = (schema or {}).get("title")
         if title == "Genesis":
             data = GENESIS
-        elif title == "Beat":
+        elif title in ("Beat", "ReasonedBeat"):
             self.writes += 1
             data = beat(self.writes, "## The player\nNo player input" not in messages[1]["content"])
+            if title == "ReasonedBeat":
+                data = {**data, "choices": [{"who": "bo", "options": "mend or rest", "aware": "the net is torn",
+                                             "unaware": "the ferry leaks", "chooses": "mend, for the net"}]}
         elif title == "EditorUpdate":
             data = EDITOR
         elif title == "Turn":

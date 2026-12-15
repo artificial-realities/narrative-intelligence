@@ -1,0 +1,2942 @@
+{
+  "G001": {
+    "run": "20261215-155848-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G002": {
+    "run": "20261215-160431-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G003": {
+    "run": "20261215-160400-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G004": {
+    "run": "20261215-160047-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G005": {
+    "run": "20261215-155911-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G006": {
+    "run": "20261215-155848-perspective-guard-red-first-sol",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "sol"
+  },
+  "G007": {
+    "run": "20261215-160011-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G008": {
+    "run": "20261215-160248-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G009": {
+    "run": "20261215-160316-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G010": {
+    "run": "20261215-155757-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G011": {
+    "run": "20261215-160105-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G012": {
+    "run": "20261215-160341-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G013": {
+    "run": "20261215-160157-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G014": {
+    "run": "20261215-160142-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G015": {
+    "run": "20261215-160029-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G016": {
+    "run": "20261215-160302-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G017": {
+    "run": "20261215-155848-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G018": {
+    "run": "20261215-155911-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G019": {
+    "run": "20261215-155848-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G020": {
+    "run": "20261215-160302-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G021": {
+    "run": "20261215-160341-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G022": {
+    "run": "20261215-160341-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G023": {
+    "run": "20261215-160105-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G024": {
+    "run": "20261215-160105-perspective-guard-red-last-sol",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "sol"
+  },
+  "G025": {
+    "run": "20261215-160248-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G026": {
+    "run": "20261215-160123-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G027": {
+    "run": "20261215-160400-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G028": {
+    "run": "20261215-160400-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G029": {
+    "run": "20261215-155937-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G030": {
+    "run": "20261215-160142-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G031": {
+    "run": "20261215-155937-perspective-guard-blue-first-sol",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "sol"
+  },
+  "G032": {
+    "run": "20261215-160431-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G033": {
+    "run": "20261215-155952-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G034": {
+    "run": "20261215-160047-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G035": {
+    "run": "20261215-155757-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G036": {
+    "run": "20261215-160157-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G037": {
+    "run": "20261215-155912-perspective-guard-red-first-sol",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "sol"
+  },
+  "G038": {
+    "run": "20261215-155952-perspective-guard-blue-first-sol",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "sol"
+  },
+  "G039": {
+    "run": "20261215-155757-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G040": {
+    "run": "20261215-160123-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G041": {
+    "run": "20261215-160123-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G042": {
+    "run": "20261215-160157-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G043": {
+    "run": "20261215-160030-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G044": {
+    "run": "20261215-160142-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G045": {
+    "run": "20261215-160123-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G046": {
+    "run": "20261215-160123-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G047": {
+    "run": "20261215-155952-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G048": {
+    "run": "20261215-160047-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G049": {
+    "run": "20261215-155757-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G050": {
+    "run": "20261215-160431-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G051": {
+    "run": "20261215-160302-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G052": {
+    "run": "20261215-160302-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G053": {
+    "run": "20261215-160011-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G054": {
+    "run": "20261215-155757-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G055": {
+    "run": "20261215-155757-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G056": {
+    "run": "20261215-160105-perspective-guard-red-first-sol",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "sol"
+  },
+  "G057": {
+    "run": "20261215-160029-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G058": {
+    "run": "20261215-155757-perspective-guard-red-first-sol",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "sol"
+  },
+  "G059": {
+    "run": "20261215-160609-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G060": {
+    "run": "20261215-160317-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G061": {
+    "run": "20261215-155757-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G062": {
+    "run": "20261215-160400-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G063": {
+    "run": "20261215-160123-perspective-guard-red-last-sol",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "sol"
+  },
+  "G064": {
+    "run": "20261215-160123-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G065": {
+    "run": "20261215-155848-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G066": {
+    "run": "20261215-160029-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G067": {
+    "run": "20261215-160400-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G068": {
+    "run": "20261215-160431-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G069": {
+    "run": "20261215-160011-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G070": {
+    "run": "20261215-155937-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G071": {
+    "run": "20261215-160047-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G072": {
+    "run": "20261215-160123-perspective-guard-blue-last-sol",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "sol"
+  },
+  "G073": {
+    "run": "20261215-160317-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G074": {
+    "run": "20261215-160229-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G075": {
+    "run": "20261215-155952-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G076": {
+    "run": "20261215-155952-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G077": {
+    "run": "20261215-160029-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G078": {
+    "run": "20261215-155757-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G079": {
+    "run": "20261215-155911-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G080": {
+    "run": "20261215-160011-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G081": {
+    "run": "20261215-155937-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G082": {
+    "run": "20261215-155757-perspective-guard-blue-first-sol",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "sol"
+  },
+  "G083": {
+    "run": "20261215-160105-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G084": {
+    "run": "20261215-160105-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G085": {
+    "run": "20261215-160047-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G086": {
+    "run": "20261215-155911-perspective-guard-blue-first-sol",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "sol"
+  },
+  "G087": {
+    "run": "20261215-160011-perspective-guard-blue-first-sol",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "sol"
+  },
+  "G088": {
+    "run": "20261215-160123-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G089": {
+    "run": "20261215-160214-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G090": {
+    "run": "20261215-160123-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G091": {
+    "run": "20261215-155848-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G092": {
+    "run": "20261215-160229-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G093": {
+    "run": "20261215-160341-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G094": {
+    "run": "20261215-160157-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G095": {
+    "run": "20261215-155937-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G096": {
+    "run": "20261215-160229-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G097": {
+    "run": "20261215-160341-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G098": {
+    "run": "20261215-160359-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G099": {
+    "run": "20261215-160142-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G100": {
+    "run": "20261215-155848-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G101": {
+    "run": "20261215-160142-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G102": {
+    "run": "20261215-160029-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G103": {
+    "run": "20261215-160302-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G104": {
+    "run": "20261215-155848-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G105": {
+    "run": "20261215-160431-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G106": {
+    "run": "20261215-160105-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G107": {
+    "run": "20261215-160142-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G108": {
+    "run": "20261215-155937-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G109": {
+    "run": "20261215-160029-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G110": {
+    "run": "20261215-160011-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G111": {
+    "run": "20261215-160011-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G112": {
+    "run": "20261215-160047-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G113": {
+    "run": "20261215-160400-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G114": {
+    "run": "20261215-160157-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G115": {
+    "run": "20261215-155937-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G116": {
+    "run": "20261215-160359-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G117": {
+    "run": "20261215-160302-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G118": {
+    "run": "20261215-160011-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G119": {
+    "run": "20261215-160105-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G120": {
+    "run": "20261215-160623-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G121": {
+    "run": "20261215-160123-perspective-guard-blue-first-sol",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "sol"
+  },
+  "G122": {
+    "run": "20261215-160302-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G123": {
+    "run": "20261215-160506-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G124": {
+    "run": "20261215-160455-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G125": {
+    "run": "20261215-160157-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G126": {
+    "run": "20261215-160214-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G127": {
+    "run": "20261215-160047-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G128": {
+    "run": "20261215-160248-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G129": {
+    "run": "20261215-155912-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G130": {
+    "run": "20261215-155937-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G131": {
+    "run": "20261215-160517-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G132": {
+    "run": "20261215-160248-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G133": {
+    "run": "20261215-160123-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G134": {
+    "run": "20261215-160142-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G135": {
+    "run": "20261215-155911-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G136": {
+    "run": "20261215-160011-perspective-guard-red-first-sol",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "sol"
+  },
+  "G137": {
+    "run": "20261215-160105-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G138": {
+    "run": "20261215-160341-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G139": {
+    "run": "20261215-160214-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G140": {
+    "run": "20261215-155848-perspective-guard-blue-first-sol",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "sol"
+  },
+  "G141": {
+    "run": "20261215-160543-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G142": {
+    "run": "20261215-160123-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G143": {
+    "run": "20261215-160047-perspective-guard-red-last-sol",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "sol"
+  },
+  "G144": {
+    "run": "20261215-160302-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G145": {
+    "run": "20261215-155757-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G146": {
+    "run": "20261215-160011-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G147": {
+    "run": "20261215-160029-perspective-guard-red-first-sol",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "sol"
+  },
+  "G148": {
+    "run": "20261215-160316-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G149": {
+    "run": "20261215-155848-perspective-guard-red-last-sol",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "sol"
+  },
+  "G150": {
+    "run": "20261215-160214-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G151": {
+    "run": "20261215-155952-perspective-guard-red-first-sol",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "sol"
+  },
+  "G152": {
+    "run": "20261215-155848-perspective-guard-blue-last-sol",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "sol"
+  },
+  "G153": {
+    "run": "20261215-155911-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G154": {
+    "run": "20261215-160248-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G155": {
+    "run": "20261215-160248-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G156": {
+    "run": "20261215-160105-perspective-guard-blue-last-sol",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "sol"
+  },
+  "G157": {
+    "run": "20261215-155757-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G158": {
+    "run": "20261215-160214-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G159": {
+    "run": "20261215-160214-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G160": {
+    "run": "20261215-160123-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G161": {
+    "run": "20261215-155952-perspective-guard-blue-last-sol",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "sol"
+  },
+  "G162": {
+    "run": "20261215-160431-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G163": {
+    "run": "20261215-155848-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G164": {
+    "run": "20261215-155937-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G165": {
+    "run": "20261215-155911-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G166": {
+    "run": "20261215-160142-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G167": {
+    "run": "20261215-160400-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G168": {
+    "run": "20261215-155757-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G169": {
+    "run": "20261215-160123-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G170": {
+    "run": "20261215-160047-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G171": {
+    "run": "20261215-160302-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G172": {
+    "run": "20261215-160011-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G173": {
+    "run": "20261215-160011-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G174": {
+    "run": "20261215-155848-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G175": {
+    "run": "20261215-160047-perspective-guard-blue-first-sol",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "sol"
+  },
+  "G176": {
+    "run": "20261215-160431-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G177": {
+    "run": "20261215-160302-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G178": {
+    "run": "20261215-160555-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G179": {
+    "run": "20261215-160229-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G180": {
+    "run": "20261215-155848-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G181": {
+    "run": "20261215-160157-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G182": {
+    "run": "20261215-155952-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G183": {
+    "run": "20261215-160011-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G184": {
+    "run": "20261215-155912-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G185": {
+    "run": "20261215-160029-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G186": {
+    "run": "20261215-160317-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G187": {
+    "run": "20261215-160214-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G188": {
+    "run": "20261215-160029-perspective-guard-blue-last-sol",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "sol"
+  },
+  "G189": {
+    "run": "20261215-160400-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G190": {
+    "run": "20261215-160317-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G191": {
+    "run": "20261215-160214-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G192": {
+    "run": "20261215-160317-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G193": {
+    "run": "20261215-160341-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G194": {
+    "run": "20261215-160047-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G195": {
+    "run": "20261215-160400-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G196": {
+    "run": "20261215-160317-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G197": {
+    "run": "20261215-160105-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G198": {
+    "run": "20261215-160047-perspective-guard-blue-last-sol",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "sol"
+  },
+  "G199": {
+    "run": "20261215-160341-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G200": {
+    "run": "20261215-160142-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G201": {
+    "run": "20261215-160029-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G202": {
+    "run": "20261215-160248-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G203": {
+    "run": "20261215-155848-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G204": {
+    "run": "20261215-160302-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G205": {
+    "run": "20261215-160341-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G206": {
+    "run": "20261215-160634-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G207": {
+    "run": "20261215-160317-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G208": {
+    "run": "20261215-160214-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G209": {
+    "run": "20261215-160229-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G210": {
+    "run": "20261215-160029-perspective-guard-blue-first-sol",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "sol"
+  },
+  "G211": {
+    "run": "20261215-160302-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G212": {
+    "run": "20261215-160248-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G213": {
+    "run": "20261215-155912-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G214": {
+    "run": "20261215-160316-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G215": {
+    "run": "20261215-155911-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G216": {
+    "run": "20261215-155912-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G217": {
+    "run": "20261215-160011-perspective-guard-red-last-sol",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "sol"
+  },
+  "G218": {
+    "run": "20261215-160316-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G219": {
+    "run": "20261215-160157-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G220": {
+    "run": "20261215-155758-perspective-guard-red-last-sol",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "sol"
+  },
+  "G221": {
+    "run": "20261215-160011-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G222": {
+    "run": "20261215-155937-perspective-guard-red-first-sol",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "sol"
+  },
+  "G223": {
+    "run": "20261215-160011-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G224": {
+    "run": "20261215-160142-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G225": {
+    "run": "20261215-155937-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G226": {
+    "run": "20261215-160248-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G227": {
+    "run": "20261215-155937-perspective-guard-blue-last-sol",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "sol"
+  },
+  "G228": {
+    "run": "20261215-160105-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G229": {
+    "run": "20261215-160229-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G230": {
+    "run": "20261215-160229-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G231": {
+    "run": "20261215-160316-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G232": {
+    "run": "20261215-155848-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G233": {
+    "run": "20261215-160030-perspective-guard-red-last-sol",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "sol"
+  },
+  "G234": {
+    "run": "20261215-160157-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G235": {
+    "run": "20261215-160248-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G236": {
+    "run": "20261215-155937-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G237": {
+    "run": "20261215-160431-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G238": {
+    "run": "20261215-160229-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G239": {
+    "run": "20261215-160123-perspective-guard-red-first-sol",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "sol"
+  },
+  "G240": {
+    "run": "20261215-160105-perspective-guard-blue-first-sol",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "sol"
+  },
+  "G241": {
+    "run": "20261215-160142-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G242": {
+    "run": "20261215-155937-perspective-guard-red-last-sol",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "sol"
+  },
+  "G243": {
+    "run": "20261215-160317-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G244": {
+    "run": "20261215-155952-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G245": {
+    "run": "20261215-160030-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G246": {
+    "run": "20261215-160248-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G247": {
+    "run": "20261215-155911-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G248": {
+    "run": "20261215-160029-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G249": {
+    "run": "20261215-160157-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G250": {
+    "run": "20261215-160157-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G251": {
+    "run": "20261215-160531-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G252": {
+    "run": "20261215-160400-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G253": {
+    "run": "20261215-160341-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G254": {
+    "run": "20261215-160341-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G255": {
+    "run": "20261215-160248-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G256": {
+    "run": "20261215-160431-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G257": {
+    "run": "20261215-160431-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G258": {
+    "run": "20261215-160431-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G259": {
+    "run": "20261215-160105-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G260": {
+    "run": "20261215-155911-perspective-guard-blue-last-sol",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "sol"
+  },
+  "G261": {
+    "run": "20261215-160029-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G262": {
+    "run": "20261215-160157-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G263": {
+    "run": "20261215-160229-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G264": {
+    "run": "20261215-160302-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G265": {
+    "run": "20261215-160105-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G266": {
+    "run": "20261215-160229-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G267": {
+    "run": "20261215-155952-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G268": {
+    "run": "20261215-160011-perspective-guard-blue-last-sol",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "sol"
+  },
+  "G269": {
+    "run": "20261215-155952-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G270": {
+    "run": "20261215-155952-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G271": {
+    "run": "20261215-160214-perspective-guard-blue-last-instruct",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "instruct"
+  },
+  "G272": {
+    "run": "20261215-155952-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G273": {
+    "run": "20261215-155952-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G274": {
+    "run": "20261215-160157-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G275": {
+    "run": "20261215-155937-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G276": {
+    "run": "20261215-160105-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G277": {
+    "run": "20261215-155911-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G278": {
+    "run": "20261215-155757-perspective-guard-blue-last-sol",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "sol"
+  },
+  "G279": {
+    "run": "20261215-160229-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G280": {
+    "run": "20261215-155757-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G281": {
+    "run": "20261215-160229-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G282": {
+    "run": "20261215-160047-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G283": {
+    "run": "20261215-160047-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G284": {
+    "run": "20261215-160047-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G285": {
+    "run": "20261215-160341-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G286": {
+    "run": "20261215-160142-perspective-guard-red-first-instruct",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "instruct"
+  },
+  "G287": {
+    "run": "20261215-155937-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G288": {
+    "run": "20261215-160649-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G289": {
+    "run": "20261215-160214-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G290": {
+    "run": "20261215-160229-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G291": {
+    "run": "20261215-160431-perspective-guard-red-last-base",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "base"
+  },
+  "G292": {
+    "run": "20261215-155952-perspective-guard-red-last-sol",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "sol"
+  },
+  "G293": {
+    "run": "20261215-160214-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G294": {
+    "run": "20261215-155952-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "G295": {
+    "run": "20261215-155912-perspective-guard-red-last-sol",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "sol"
+  },
+  "G296": {
+    "run": "20261215-160123-perspective-guard-nosecret",
+    "world": "guard",
+    "cell": "none",
+    "arm": "nosecret"
+  },
+  "G297": {
+    "run": "20261215-160105-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G298": {
+    "run": "20261215-160214-perspective-guard-red-first-reason",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "reason"
+  },
+  "G299": {
+    "run": "20261215-160142-perspective-guard-red-last-instruct",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "instruct"
+  },
+  "G300": {
+    "run": "20261215-160341-perspective-guard-blue-first-reason",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "reason"
+  },
+  "G301": {
+    "run": "20261215-155757-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G302": {
+    "run": "20261215-160248-perspective-guard-blue-first-instruct",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "instruct"
+  },
+  "G303": {
+    "run": "20261215-155848-perspective-guard-red-last-reason",
+    "world": "guard",
+    "cell": "red-last",
+    "arm": "reason"
+  },
+  "G304": {
+    "run": "20261215-160047-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G305": {
+    "run": "20261215-160431-perspective-guard-blue-first-base",
+    "world": "guard",
+    "cell": "blue-first",
+    "arm": "base"
+  },
+  "G306": {
+    "run": "20261215-160029-perspective-guard-red-first-base",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "base"
+  },
+  "G307": {
+    "run": "20261215-160047-perspective-guard-red-first-sol",
+    "world": "guard",
+    "cell": "red-first",
+    "arm": "sol"
+  },
+  "G308": {
+    "run": "20261215-160359-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G309": {
+    "run": "20261215-155952-perspective-guard-blue-last-base",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "base"
+  },
+  "G310": {
+    "run": "20261215-155937-perspective-guard-blue-last-reason",
+    "world": "guard",
+    "cell": "blue-last",
+    "arm": "reason"
+  },
+  "W001": {
+    "run": "20261215-155848-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W002": {
+    "run": "20261215-155757-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W003": {
+    "run": "20261215-160400-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W004": {
+    "run": "20261215-160341-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W005": {
+    "run": "20261215-160123-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W006": {
+    "run": "20261215-160229-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W007": {
+    "run": "20261215-160047-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W008": {
+    "run": "20261215-160029-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W009": {
+    "run": "20261215-160047-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W010": {
+    "run": "20261215-155937-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W011": {
+    "run": "20261215-160431-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W012": {
+    "run": "20261215-160248-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W013": {
+    "run": "20261215-160214-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W014": {
+    "run": "20261215-155912-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W015": {
+    "run": "20261215-160455-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W016": {
+    "run": "20261215-160531-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W017": {
+    "run": "20261215-160543-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W018": {
+    "run": "20261215-160609-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W019": {
+    "run": "20261215-160123-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W020": {
+    "run": "20261215-155848-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W021": {
+    "run": "20261215-160317-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W022": {
+    "run": "20261215-155848-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W023": {
+    "run": "20261215-160248-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W024": {
+    "run": "20261215-160047-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W025": {
+    "run": "20261215-155848-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W026": {
+    "run": "20261215-160400-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W027": {
+    "run": "20261215-160609-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W028": {
+    "run": "20261215-155757-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W029": {
+    "run": "20261215-155937-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W030": {
+    "run": "20261215-160455-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W031": {
+    "run": "20261215-160531-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W032": {
+    "run": "20261215-160105-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W033": {
+    "run": "20261215-160142-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W034": {
+    "run": "20261215-160157-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W035": {
+    "run": "20261215-155912-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W036": {
+    "run": "20261215-160517-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W037": {
+    "run": "20261215-160555-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W038": {
+    "run": "20261215-160543-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W039": {
+    "run": "20261215-160517-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W040": {
+    "run": "20261215-160543-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W041": {
+    "run": "20261215-160341-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W042": {
+    "run": "20261215-160455-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W043": {
+    "run": "20261215-160555-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W044": {
+    "run": "20261215-160229-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W045": {
+    "run": "20261215-160229-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W046": {
+    "run": "20261215-160302-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W047": {
+    "run": "20261215-155952-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W048": {
+    "run": "20261215-160531-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W049": {
+    "run": "20261215-160302-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W050": {
+    "run": "20261215-160400-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W051": {
+    "run": "20261215-160623-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W052": {
+    "run": "20261215-160248-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W053": {
+    "run": "20261215-160506-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W054": {
+    "run": "20261215-160123-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W055": {
+    "run": "20261215-160214-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W056": {
+    "run": "20261215-160030-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W057": {
+    "run": "20261215-160341-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W058": {
+    "run": "20261215-160455-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W059": {
+    "run": "20261215-160142-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W060": {
+    "run": "20261215-160543-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W061": {
+    "run": "20261215-155758-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W062": {
+    "run": "20261215-160029-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W063": {
+    "run": "20261215-160157-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W064": {
+    "run": "20261215-160517-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W065": {
+    "run": "20261215-160030-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W066": {
+    "run": "20261215-160011-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W067": {
+    "run": "20261215-155848-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W068": {
+    "run": "20261215-160214-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W069": {
+    "run": "20261215-160316-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W070": {
+    "run": "20261215-160634-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W071": {
+    "run": "20261215-160317-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W072": {
+    "run": "20261215-160649-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W073": {
+    "run": "20261215-155911-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W074": {
+    "run": "20261215-160609-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W075": {
+    "run": "20261215-160011-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W076": {
+    "run": "20261215-160142-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W077": {
+    "run": "20261215-160341-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W078": {
+    "run": "20261215-160248-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W079": {
+    "run": "20261215-160105-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W080": {
+    "run": "20261215-160531-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W081": {
+    "run": "20261215-160623-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W082": {
+    "run": "20261215-155952-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W083": {
+    "run": "20261215-160248-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W084": {
+    "run": "20261215-160317-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W085": {
+    "run": "20261215-160517-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W086": {
+    "run": "20261215-160623-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W087": {
+    "run": "20261215-160649-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W088": {
+    "run": "20261215-160123-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W089": {
+    "run": "20261215-160157-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W090": {
+    "run": "20261215-160506-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W091": {
+    "run": "20261215-160431-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W092": {
+    "run": "20261215-155952-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W093": {
+    "run": "20261215-160317-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W094": {
+    "run": "20261215-160506-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W095": {
+    "run": "20261215-155952-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W096": {
+    "run": "20261215-160431-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W097": {
+    "run": "20261215-155952-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W098": {
+    "run": "20261215-160634-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W099": {
+    "run": "20261215-155911-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W100": {
+    "run": "20261215-160555-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W101": {
+    "run": "20261215-160341-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W102": {
+    "run": "20261215-160455-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W103": {
+    "run": "20261215-160123-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W104": {
+    "run": "20261215-160157-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W105": {
+    "run": "20261215-160302-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W106": {
+    "run": "20261215-160531-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W107": {
+    "run": "20261215-160157-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W108": {
+    "run": "20261215-160105-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W109": {
+    "run": "20261215-160011-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W110": {
+    "run": "20261215-155757-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W111": {
+    "run": "20261215-160555-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W112": {
+    "run": "20261215-160011-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W113": {
+    "run": "20261215-160609-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W114": {
+    "run": "20261215-160248-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W115": {
+    "run": "20261215-160455-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W116": {
+    "run": "20261215-160214-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W117": {
+    "run": "20261215-160517-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W118": {
+    "run": "20261215-160431-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W119": {
+    "run": "20261215-160555-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W120": {
+    "run": "20261215-160214-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W121": {
+    "run": "20261215-160543-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W122": {
+    "run": "20261215-160649-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W123": {
+    "run": "20261215-160634-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W124": {
+    "run": "20261215-160634-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W125": {
+    "run": "20261215-160123-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W126": {
+    "run": "20261215-160531-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W127": {
+    "run": "20261215-160302-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W128": {
+    "run": "20261215-160229-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W129": {
+    "run": "20261215-160341-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W130": {
+    "run": "20261215-160555-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W131": {
+    "run": "20261215-160229-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W132": {
+    "run": "20261215-160029-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W133": {
+    "run": "20261215-155758-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W134": {
+    "run": "20261215-160400-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W135": {
+    "run": "20261215-160609-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W136": {
+    "run": "20261215-160400-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W137": {
+    "run": "20261215-155937-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W138": {
+    "run": "20261215-160302-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W139": {
+    "run": "20261215-160302-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W140": {
+    "run": "20261215-160011-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W141": {
+    "run": "20261215-160214-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W142": {
+    "run": "20261215-160229-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W143": {
+    "run": "20261215-155848-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W144": {
+    "run": "20261215-160506-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W145": {
+    "run": "20261215-160011-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W146": {
+    "run": "20261215-160623-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W147": {
+    "run": "20261215-160029-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W148": {
+    "run": "20261215-160047-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W149": {
+    "run": "20261215-160400-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W150": {
+    "run": "20261215-155758-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W151": {
+    "run": "20261215-160634-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W152": {
+    "run": "20261215-160047-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W153": {
+    "run": "20261215-155937-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W154": {
+    "run": "20261215-160649-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W155": {
+    "run": "20261215-160431-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W156": {
+    "run": "20261215-160634-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W157": {
+    "run": "20261215-155952-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W158": {
+    "run": "20261215-155937-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W159": {
+    "run": "20261215-160105-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W160": {
+    "run": "20261215-160506-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W161": {
+    "run": "20261215-155911-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W162": {
+    "run": "20261215-160543-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W163": {
+    "run": "20261215-160142-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W164": {
+    "run": "20261215-160105-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W165": {
+    "run": "20261215-160317-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W166": {
+    "run": "20261215-160649-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W167": {
+    "run": "20261215-155912-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W168": {
+    "run": "20261215-160623-perspective-guide-dry-base",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "base"
+  },
+  "W169": {
+    "run": "20261215-160506-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W170": {
+    "run": "20261215-160105-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W171": {
+    "run": "20261215-155937-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W172": {
+    "run": "20261215-160157-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W173": {
+    "run": "20261215-160142-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W174": {
+    "run": "20261215-160431-perspective-guide-water-base",
+    "world": "guide",
+    "cell": "water",
+    "arm": "base"
+  },
+  "W175": {
+    "run": "20261215-160623-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W176": {
+    "run": "20261215-160609-perspective-guide-dry-reason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "reason"
+  },
+  "W177": {
+    "run": "20261215-160142-perspective-guide-water-reason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "reason"
+  },
+  "W178": {
+    "run": "20261215-160649-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  },
+  "W179": {
+    "run": "20261215-160517-perspective-guide-water-instruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "instruct"
+  },
+  "W180": {
+    "run": "20261215-160047-perspective-guide-dry-instruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "instruct"
+  }
+}

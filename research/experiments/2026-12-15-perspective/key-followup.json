@@ -1,0 +1,794 @@
+{
+  "F001": {
+    "run": "20261215-161759-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F002": {
+    "run": "20261215-161423-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F003": {
+    "run": "20261215-161759-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F004": {
+    "run": "20261215-161502-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F005": {
+    "run": "20261215-161313-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F006": {
+    "run": "20261215-161527-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F007": {
+    "run": "20261215-161442-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F008": {
+    "run": "20261215-161835-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F009": {
+    "run": "20261215-161336-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F010": {
+    "run": "20261215-161629-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F011": {
+    "run": "20261215-161548-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F012": {
+    "run": "20261215-161548-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F013": {
+    "run": "20261215-161336-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F014": {
+    "run": "20261215-161711-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F015": {
+    "run": "20261215-161650-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F016": {
+    "run": "20261215-161238-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F017": {
+    "run": "20261215-161608-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F018": {
+    "run": "20261215-161313-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F019": {
+    "run": "20261215-161845-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F020": {
+    "run": "20261215-161527-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F021": {
+    "run": "20261215-161650-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F022": {
+    "run": "20261215-161548-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F023": {
+    "run": "20261215-161442-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F024": {
+    "run": "20261215-161758-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F025": {
+    "run": "20261215-161502-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F026": {
+    "run": "20261215-161711-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F027": {
+    "run": "20261215-161629-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F028": {
+    "run": "20261215-161820-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F029": {
+    "run": "20261215-161759-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F030": {
+    "run": "20261215-161313-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F031": {
+    "run": "20261215-161502-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F032": {
+    "run": "20261215-161711-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F033": {
+    "run": "20261215-161238-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F034": {
+    "run": "20261215-161423-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F035": {
+    "run": "20261215-161402-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F036": {
+    "run": "20261215-161502-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F037": {
+    "run": "20261215-161238-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F038": {
+    "run": "20261215-161502-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F039": {
+    "run": "20261215-161711-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F040": {
+    "run": "20261215-161238-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F041": {
+    "run": "20261215-161820-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F042": {
+    "run": "20261215-161527-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F043": {
+    "run": "20261215-161548-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F044": {
+    "run": "20261215-161502-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F045": {
+    "run": "20261215-161402-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F046": {
+    "run": "20261215-161313-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F047": {
+    "run": "20261215-161845-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F048": {
+    "run": "20261215-161845-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F049": {
+    "run": "20261215-161502-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F050": {
+    "run": "20261215-161711-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F051": {
+    "run": "20261215-161336-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F052": {
+    "run": "20261215-161423-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F053": {
+    "run": "20261215-161402-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F054": {
+    "run": "20261215-161737-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F055": {
+    "run": "20261215-161423-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F056": {
+    "run": "20261215-161758-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F057": {
+    "run": "20261215-161650-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F058": {
+    "run": "20261215-161238-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F059": {
+    "run": "20261215-161402-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F060": {
+    "run": "20261215-161711-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F061": {
+    "run": "20261215-161336-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F062": {
+    "run": "20261215-161608-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F063": {
+    "run": "20261215-161711-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F064": {
+    "run": "20261215-161423-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F065": {
+    "run": "20261215-161548-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F066": {
+    "run": "20261215-161737-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F067": {
+    "run": "20261215-161759-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F068": {
+    "run": "20261215-161711-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F069": {
+    "run": "20261215-161835-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F070": {
+    "run": "20261215-161443-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F071": {
+    "run": "20261215-161548-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F072": {
+    "run": "20261215-161336-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F073": {
+    "run": "20261215-161737-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F074": {
+    "run": "20261215-161650-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F075": {
+    "run": "20261215-161608-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F076": {
+    "run": "20261215-161650-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F077": {
+    "run": "20261215-161737-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F078": {
+    "run": "20261215-161737-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F079": {
+    "run": "20261215-161820-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F080": {
+    "run": "20261215-161313-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F081": {
+    "run": "20261215-161629-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F082": {
+    "run": "20261215-161608-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F083": {
+    "run": "20261215-161629-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F084": {
+    "run": "20261215-161238-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F085": {
+    "run": "20261215-161313-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F086": {
+    "run": "20261215-161527-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F087": {
+    "run": "20261215-161402-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F088": {
+    "run": "20261215-161336-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F089": {
+    "run": "20261215-161820-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F090": {
+    "run": "20261215-161423-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F091": {
+    "run": "20261215-161629-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F092": {
+    "run": "20261215-161759-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F093": {
+    "run": "20261215-161608-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F094": {
+    "run": "20261215-161442-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F095": {
+    "run": "20261215-161629-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F096": {
+    "run": "20261215-161502-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F097": {
+    "run": "20261215-161527-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F098": {
+    "run": "20261215-161650-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F099": {
+    "run": "20261215-161313-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F100": {
+    "run": "20261215-161629-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F101": {
+    "run": "20261215-161238-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F102": {
+    "run": "20261215-161313-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F103": {
+    "run": "20261215-161845-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F104": {
+    "run": "20261215-161402-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F105": {
+    "run": "20261215-161629-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F106": {
+    "run": "20261215-161527-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F107": {
+    "run": "20261215-161737-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F108": {
+    "run": "20261215-161442-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F109": {
+    "run": "20261215-161336-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F110": {
+    "run": "20261215-161442-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F111": {
+    "run": "20261215-161442-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F112": {
+    "run": "20261215-161650-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F113": {
+    "run": "20261215-161423-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F114": {
+    "run": "20261215-161737-perspective-guide-dry-live-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F115": {
+    "run": "20261215-161527-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F116": {
+    "run": "20261215-161737-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F117": {
+    "run": "20261215-161548-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F118": {
+    "run": "20261215-161548-perspective-guide-water-live-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F119": {
+    "run": "20261215-161835-perspective-guide-dry-varied-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F120": {
+    "run": "20261215-161608-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F121": {
+    "run": "20261215-161527-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F122": {
+    "run": "20261215-161402-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F123": {
+    "run": "20261215-161423-perspective-guide-dry-live",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "live"
+  },
+  "F124": {
+    "run": "20261215-161650-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F125": {
+    "run": "20261215-161835-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F126": {
+    "run": "20261215-161759-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F127": {
+    "run": "20261215-161238-perspective-guide-water-varied-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F128": {
+    "run": "20261215-161608-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F129": {
+    "run": "20261215-161442-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  },
+  "F130": {
+    "run": "20261215-161608-perspective-guide-water-varied",
+    "world": "guide",
+    "cell": "water",
+    "arm": "varied"
+  },
+  "F131": {
+    "run": "20261215-161402-perspective-guide-dry-varied",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "varied"
+  },
+  "F132": {
+    "run": "20261215-161336-perspective-guide-water-live",
+    "world": "guide",
+    "cell": "water",
+    "arm": "live"
+  }
+}

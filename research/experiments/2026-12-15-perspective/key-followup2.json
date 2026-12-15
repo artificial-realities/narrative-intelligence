@@ -1,0 +1,1298 @@
+{
+  "V001": {
+    "run": "20261215-162402-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V002": {
+    "run": "20261215-162527-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V003": {
+    "run": "20261215-162606-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V004": {
+    "run": "20261215-162515-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V005": {
+    "run": "20261215-162554-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V006": {
+    "run": "20261215-162515-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V007": {
+    "run": "20261215-162515-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V008": {
+    "run": "20261215-162237-perspective-guide-dry-vbase-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V009": {
+    "run": "20261215-162314-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V010": {
+    "run": "20261215-162237-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V011": {
+    "run": "20261215-162237-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V012": {
+    "run": "20261215-162617-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V013": {
+    "run": "20261215-162617-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V014": {
+    "run": "20261215-162237-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V015": {
+    "run": "20261215-162402-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V016": {
+    "run": "20261215-162215-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V017": {
+    "run": "20261215-162237-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V018": {
+    "run": "20261215-162445-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V019": {
+    "run": "20261215-162554-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V020": {
+    "run": "20261215-162432-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V021": {
+    "run": "20261215-162314-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V022": {
+    "run": "20261215-162503-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V023": {
+    "run": "20261215-162617-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V024": {
+    "run": "20261215-162237-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V025": {
+    "run": "20261215-162540-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V026": {
+    "run": "20261215-162347-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V027": {
+    "run": "20261215-162554-perspective-guide-dry-vbase-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V028": {
+    "run": "20261215-162402-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V029": {
+    "run": "20261215-162554-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V030": {
+    "run": "20261215-162503-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V031": {
+    "run": "20261215-162503-perspective-guide-dry-vbase-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V032": {
+    "run": "20261215-162347-perspective-guide-dry-vbase-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V033": {
+    "run": "20261215-162237-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V034": {
+    "run": "20261215-162606-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V035": {
+    "run": "20261215-162445-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V036": {
+    "run": "20261215-162330-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V037": {
+    "run": "20261215-162402-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V038": {
+    "run": "20261215-162527-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V039": {
+    "run": "20261215-162606-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V040": {
+    "run": "20261215-162330-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V041": {
+    "run": "20261215-162540-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V042": {
+    "run": "20261215-162606-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V043": {
+    "run": "20261215-162347-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V044": {
+    "run": "20261215-162314-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V045": {
+    "run": "20261215-162445-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V046": {
+    "run": "20261215-162330-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V047": {
+    "run": "20261215-162330-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V048": {
+    "run": "20261215-162527-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V049": {
+    "run": "20261215-162249-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V050": {
+    "run": "20261215-162503-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V051": {
+    "run": "20261215-162431-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V052": {
+    "run": "20261215-162515-perspective-guide-dry-vbase-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V053": {
+    "run": "20261215-162314-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V054": {
+    "run": "20261215-162445-perspective-guide-dry-vbase-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V055": {
+    "run": "20261215-162249-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V056": {
+    "run": "20261215-162540-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V057": {
+    "run": "20261215-162416-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V058": {
+    "run": "20261215-162214-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V059": {
+    "run": "20261215-162554-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V060": {
+    "run": "20261215-162330-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V061": {
+    "run": "20261215-162416-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V062": {
+    "run": "20261215-162300-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V063": {
+    "run": "20261215-162540-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V064": {
+    "run": "20261215-162554-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V065": {
+    "run": "20261215-162432-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V066": {
+    "run": "20261215-162416-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V067": {
+    "run": "20261215-162432-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V068": {
+    "run": "20261215-162249-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V069": {
+    "run": "20261215-162527-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V070": {
+    "run": "20261215-162300-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V071": {
+    "run": "20261215-162503-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V072": {
+    "run": "20261215-162402-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V073": {
+    "run": "20261215-162314-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V074": {
+    "run": "20261215-162347-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V075": {
+    "run": "20261215-162606-perspective-guide-dry-vbase-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V076": {
+    "run": "20261215-162432-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V077": {
+    "run": "20261215-162540-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V078": {
+    "run": "20261215-162617-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V079": {
+    "run": "20261215-162214-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V080": {
+    "run": "20261215-162503-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V081": {
+    "run": "20261215-162515-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V082": {
+    "run": "20261215-162515-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V083": {
+    "run": "20261215-162617-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V084": {
+    "run": "20261215-162402-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V085": {
+    "run": "20261215-162515-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V086": {
+    "run": "20261215-162416-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V087": {
+    "run": "20261215-162554-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V088": {
+    "run": "20261215-162347-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V089": {
+    "run": "20261215-162503-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V090": {
+    "run": "20261215-162431-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V091": {
+    "run": "20261215-162249-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V092": {
+    "run": "20261215-162314-perspective-guide-dry-vbase-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V093": {
+    "run": "20261215-162515-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V094": {
+    "run": "20261215-162606-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V095": {
+    "run": "20261215-162445-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V096": {
+    "run": "20261215-162314-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V097": {
+    "run": "20261215-162617-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V098": {
+    "run": "20261215-162249-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V099": {
+    "run": "20261215-162606-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V100": {
+    "run": "20261215-162249-perspective-guide-dry-vbase-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V101": {
+    "run": "20261215-162606-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V102": {
+    "run": "20261215-162314-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V103": {
+    "run": "20261215-162237-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V104": {
+    "run": "20261215-162617-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V105": {
+    "run": "20261215-162416-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V106": {
+    "run": "20261215-162215-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V107": {
+    "run": "20261215-162330-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V108": {
+    "run": "20261215-162445-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V109": {
+    "run": "20261215-162416-perspective-guide-dry-vbase-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V110": {
+    "run": "20261215-162416-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V111": {
+    "run": "20261215-162300-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V112": {
+    "run": "20261215-162445-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V113": {
+    "run": "20261215-162249-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V114": {
+    "run": "20261215-162431-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V115": {
+    "run": "20261215-162215-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V116": {
+    "run": "20261215-162259-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V117": {
+    "run": "20261215-162314-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V118": {
+    "run": "20261215-162215-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V119": {
+    "run": "20261215-162249-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V120": {
+    "run": "20261215-162606-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V121": {
+    "run": "20261215-162402-perspective-guide-dry-vbase-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V122": {
+    "run": "20261215-162300-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V123": {
+    "run": "20261215-162554-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V124": {
+    "run": "20261215-162540-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V125": {
+    "run": "20261215-162445-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V126": {
+    "run": "20261215-162416-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V127": {
+    "run": "20261215-162445-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V128": {
+    "run": "20261215-162554-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V129": {
+    "run": "20261215-162527-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V130": {
+    "run": "20261215-162300-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V131": {
+    "run": "20261215-162503-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V132": {
+    "run": "20261215-162554-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V133": {
+    "run": "20261215-162554-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V134": {
+    "run": "20261215-162617-perspective-guide-dry-vbase-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V135": {
+    "run": "20261215-162314-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V136": {
+    "run": "20261215-162515-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V137": {
+    "run": "20261215-162347-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V138": {
+    "run": "20261215-162617-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V139": {
+    "run": "20261215-162540-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V140": {
+    "run": "20261215-162330-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V141": {
+    "run": "20261215-162431-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V142": {
+    "run": "20261215-162445-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V143": {
+    "run": "20261215-162330-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V144": {
+    "run": "20261215-162237-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V145": {
+    "run": "20261215-162503-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V146": {
+    "run": "20261215-162215-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V147": {
+    "run": "20261215-162402-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V148": {
+    "run": "20261215-162347-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V149": {
+    "run": "20261215-162503-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V150": {
+    "run": "20261215-162300-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V151": {
+    "run": "20261215-162417-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V152": {
+    "run": "20261215-162347-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V153": {
+    "run": "20261215-162527-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V154": {
+    "run": "20261215-162431-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V155": {
+    "run": "20261215-162503-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V156": {
+    "run": "20261215-162416-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V157": {
+    "run": "20261215-162606-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V158": {
+    "run": "20261215-162259-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V159": {
+    "run": "20261215-162503-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V160": {
+    "run": "20261215-162330-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V161": {
+    "run": "20261215-162300-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V162": {
+    "run": "20261215-162527-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V163": {
+    "run": "20261215-162314-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V164": {
+    "run": "20261215-162540-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V165": {
+    "run": "20261215-162515-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V166": {
+    "run": "20261215-162300-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V167": {
+    "run": "20261215-162617-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V168": {
+    "run": "20261215-162237-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V169": {
+    "run": "20261215-162215-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V170": {
+    "run": "20261215-162249-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V171": {
+    "run": "20261215-162617-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V172": {
+    "run": "20261215-162300-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V173": {
+    "run": "20261215-162540-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V174": {
+    "run": "20261215-162330-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V175": {
+    "run": "20261215-162347-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V176": {
+    "run": "20261215-162215-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V177": {
+    "run": "20261215-162330-perspective-guide-dry-vbase-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V178": {
+    "run": "20261215-162347-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V179": {
+    "run": "20261215-162402-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V180": {
+    "run": "20261215-162540-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V181": {
+    "run": "20261215-162606-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V182": {
+    "run": "20261215-162402-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V183": {
+    "run": "20261215-162416-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V184": {
+    "run": "20261215-162249-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V185": {
+    "run": "20261215-162540-perspective-guide-dry-vbase-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V186": {
+    "run": "20261215-162237-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V187": {
+    "run": "20261215-162606-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V188": {
+    "run": "20261215-162237-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V189": {
+    "run": "20261215-162527-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V190": {
+    "run": "20261215-162431-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V191": {
+    "run": "20261215-162347-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V192": {
+    "run": "20261215-162554-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V193": {
+    "run": "20261215-162445-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V194": {
+    "run": "20261215-162249-perspective-guide-water-vinstruct-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V195": {
+    "run": "20261215-162540-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V196": {
+    "run": "20261215-162330-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V197": {
+    "run": "20261215-162617-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V198": {
+    "run": "20261215-162515-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V199": {
+    "run": "20261215-162300-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V200": {
+    "run": "20261215-162214-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V201": {
+    "run": "20261215-162416-perspective-guide-water-vbase-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V202": {
+    "run": "20261215-162432-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V203": {
+    "run": "20261215-162314-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V204": {
+    "run": "20261215-162402-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V205": {
+    "run": "20261215-162527-perspective-guide-dry-vreason-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V206": {
+    "run": "20261215-162431-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  },
+  "V207": {
+    "run": "20261215-162527-perspective-guide-dry-vinstruct-2",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V208": {
+    "run": "20261215-162215-perspective-guide-water-vreason",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V209": {
+    "run": "20261215-162249-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V210": {
+    "run": "20261215-162402-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V211": {
+    "run": "20261215-162527-perspective-guide-water-vinstruct",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vinstruct"
+  },
+  "V212": {
+    "run": "20261215-162515-perspective-guide-water-vbase",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vbase"
+  },
+  "V213": {
+    "run": "20261215-162215-perspective-guide-dry-vreason",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vreason"
+  },
+  "V214": {
+    "run": "20261215-162347-perspective-guide-dry-vinstruct",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vinstruct"
+  },
+  "V215": {
+    "run": "20261215-162445-perspective-guide-water-vreason-2",
+    "world": "guide",
+    "cell": "water",
+    "arm": "vreason"
+  },
+  "V216": {
+    "run": "20261215-162528-perspective-guide-dry-vbase",
+    "world": "guide",
+    "cell": "dry",
+    "arm": "vbase"
+  }
+}
