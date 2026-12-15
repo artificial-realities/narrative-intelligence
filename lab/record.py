@@ -8,7 +8,7 @@
       events.jsonl    what happened: the player's inputs, the engine's own
                       events, what each step showed, errors, the stop
       states.jsonl    the engine's whole state after each step
-      transcript.md   the run as a person reads it
+      transcript.md   the experiment header and the steps a player reads
       budget.jsonl    the run's own spending ledger (`budget.py`)
       summary.json    written when the run ends: steps, why it stopped, calls,
                       tokens, cost, where a replay diverged
@@ -206,3 +206,47 @@ def message_text(run: Path, message: dict) -> str:
     if "blob" in message:
         return (run / "blobs" / f"{message['blob']}.txt").read_text(encoding="utf-8")
     return message.get("content", "")
+
+
+def player_steps(run: Path, *, through: int | None = None) -> list[dict]:
+    """Read just the recorded inputs and outputs, including any public briefing.
+
+    A last input with no output belongs to an unfinished step. A gap inside
+    the log could hide an input and make a player look silent.
+    """
+    steps = []
+    typed = []
+    for n, e in enumerate(read_jsonl(run / "events.jsonl"), 1):
+        if through is not None and len(steps) >= through:
+            break
+        if e.get("n") != n:
+            raise SystemExit(f"{run.name}: gap in recorded events at event {n}")
+        if e["kind"] not in ("input", "output"):
+            continue
+        if e["step"] != len(steps) + 1:
+            raise SystemExit(f"{run.name}: expected input or output for step {len(steps) + 1}, got {e['step']}")
+        if e["kind"] == "input":
+            typed.extend(e["data"]["texts"])
+        else:
+            steps.append({"step": e["step"], "typed": typed, "text": e["data"]["text"]})
+            typed = []
+    # A missing final output leaves no later event number to reveal the gap.
+    summary = run / "summary.json"
+    if summary.is_file():
+        done = json.loads(summary.read_text()).get("steps", 0)
+        if len(steps) < (done if through is None else min(through, done)):
+            raise SystemExit(f"{run.name}: missing recorded output at step {len(steps) + 1}")
+    return steps
+
+
+def render_step(step: int, typed: list[str], text: str) -> str:
+    lines = "".join(f"> **Player:** {t}\n\n" for t in typed)
+    return f"## Step {step}\n\n{lines}{text.strip()}\n"
+
+
+def player_view(run: Path) -> str:
+    """The story for a reader or judge, without the experiment header."""
+    steps = player_steps(run)
+    if not steps:
+        raise SystemExit(f"{run.name}: no recorded story to read")
+    return "\n".join(render_step(**s) for s in steps)

@@ -5,7 +5,7 @@
     rerun RUN --ledger NAME           a recorded run's config again, live (paid)
     replay RUN [--live-from N --ledger NAME]   free replay or paid fork
     list                              recorded runs, newest last
-    show RUN [--call N | --state STEP | --events]
+    show RUN [--player-view | --call N | --state STEP | --events]
     check RUN                         deterministic checks (free)
     judge CONFIG RUN_A RUN_B          a model compares two runs, both orders (paid)
     audit CONFIG RUN [--steps N]      continuity: a ledger, contradictions flagged and checked (paid)
@@ -28,7 +28,7 @@ from dotenv import load_dotenv
 
 from lab import checks, config as cfg
 from lab.durable import read_jsonl
-from lab.record import REPO, find_run, main_checkout, message_text, runs_root
+from lab.record import REPO, find_run, main_checkout, message_text, player_view, runs_root
 
 
 def _run_config(run: Path) -> cfg.RunConfig:
@@ -49,8 +49,10 @@ def doctor(online: bool) -> None:
         print(f"the key works; {len(models)} models available:\n  " + "\n  ".join(models))
 
 
-def show(run: Path, call: int | None, state: int | None, events: bool) -> None:
-    if call is not None:
+def show(run: Path, call: int | None, state: int | None, events: bool, story: bool = False) -> None:
+    if story:
+        print(player_view(run), end="")
+    elif call is not None:
         rec = next((c for c in read_jsonl(run / "calls.jsonl") if c.get("n") == call), None)
         if rec is None:
             raise SystemExit(f"no call {call}")
@@ -127,6 +129,7 @@ def main() -> None:
     s = sub.add_parser("show", help="a run's transcript, or one call, state or its events")
     s.add_argument("run")
     g = s.add_mutually_exclusive_group()
+    g.add_argument("--player-view", action="store_true", help="only the player's inputs and what each step showed")
     g.add_argument("--call", type=int, help="a call by its number: the whole prompt and reply")
     g.add_argument("--state", type=int, help="the engine's state after a step")
     g.add_argument("--events", action="store_true")
@@ -198,7 +201,7 @@ def main() -> None:
     elif a.command == "list":
         list_runs()
     elif a.command == "show":
-        show(find_run(a.run), a.call, a.state, a.events)
+        show(find_run(a.run), a.call, a.state, a.events, a.player_view)
     elif a.command == "check":
         run_dir = find_run(a.run)
         print(json.dumps(checks.check(run_dir), indent=2, ensure_ascii=False))

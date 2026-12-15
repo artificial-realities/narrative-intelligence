@@ -29,7 +29,7 @@ from lab.budget import Budget, Ledger
 from lab.config import Paid, RunConfig
 from lab.durable import read_jsonl
 from lab.llm import Client, Recording, Transport
-from lab.record import Recorder, code_state, environment, new_run_dir, now, runs_root
+from lab.record import Recorder, code_state, environment, new_run_dir, now, render_step, runs_root
 
 
 def ledger_path(name: str) -> Path:
@@ -108,8 +108,7 @@ async def run(config: RunConfig, *, kind: str = "run", parent: Path | None = Non
             text = await eng.step(inputs)
             recorder.event("output", text=text, seconds=round(time.monotonic() - t0, 3))
             recorder.state(step, eng.state())
-            recorder.transcript(f"\n## Step {step}\n\n" + "".join(f"> **Player:** {i}\n\n" for i in inputs)
-                                + text.strip() + "\n")
+            recorder.transcript("\n" + render_step(step, inputs, text))
             player.observe(step, text)
             if not quiet and not isinstance(player, players.Human):
                 print(f"step {step}: {sum(t['usd'] for t in client.totals.values()):.4f} USD", flush=True)

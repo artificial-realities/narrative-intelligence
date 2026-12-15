@@ -55,7 +55,7 @@ from engine.interface import Halt
 from lab.config import AuditConfig
 from lab.durable import read_jsonl
 from lab.llm import Client, Transport
-from lab.record import Recorder, code_state, environment, find_run, new_run_dir, now
+from lab.record import Recorder, code_state, environment, find_run, new_run_dir, now, player_steps
 from lab.run import run_budget
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
@@ -122,23 +122,16 @@ def load_plants(path: Path | str) -> list[Plant]:
     return [Plant(**p) for p in data.get("plants", [])]
 
 
-def steps_of(run: Path, plants: list[Plant] = ()) -> list[dict]:
-    """Each step of a run as the player saw it: what they typed before it and
-    what it showed, with the plants put in."""
-    typed: dict[int, list[str]] = {}
-    shown: dict[int, str] = {}
-    for e in read_jsonl(run / "events.jsonl"):
-        if e.get("kind") == "input":
-            typed[e["step"]] = list(e["data"].get("texts", []))
-        elif e.get("kind") == "output":
-            shown[e["step"]] = e["data"].get("text", "")
+def steps_of(run: Path, plants: list[Plant] = (), *, through: int | None = None) -> list[dict]:
+    """The player's steps with any plants put in."""
+    steps = player_steps(run, through=through)
     for p in plants:
-        text = shown.get(p.step, "")
+        text = steps[p.step - 1]["text"] if p.step <= len(steps) else ""
         if text.count(p.find) != 1:
             raise SystemExit(f"plant at step {p.step}: {p.find!r} occurs {text.count(p.find)} times in it, "
                              "not once")
-        shown[p.step] = text.replace(p.find, p.replace)
-    return [{"step": s, "typed": typed.get(s, []), "text": shown[s]} for s in sorted(shown)]
+        steps[p.step - 1]["text"] = text.replace(p.find, p.replace)
+    return steps
 
 
 def render(step: dict) -> str:
@@ -330,8 +323,8 @@ def _stopped(exc: BaseException, recorder: Recorder) -> str:
 async def audit(config: AuditConfig, run: Path, *, steps: int | None = None, transport: Transport | None = None,
                 quiet: bool = False) -> Path:
     """Read a run from its first step to its last (or `steps`)."""
-    story = [s for s in steps_of(run) if steps is None or s["step"] <= steps]
-    if not story or any(s["step"] != i for i, s in enumerate(story, 1)):
+    story = player_steps(run, through=steps)
+    if not story:
         raise SystemExit("audit needs a contiguous story starting at step 1")
     folder, recorder, client = _open(config, f"audit-{config.name}", {"kind": "audit", "runs": [run.name]},
                                      transport)
@@ -404,7 +397,7 @@ async def probe(config: AuditConfig, base: Path, plants: list[Plant], *, plant_f
     results, stop = [], "done"
     try:
         for j, p in enumerate(plants, 1):
-            story = steps_of(run, [p])
+            story = steps_of(run, [p], through=p.step)
             i = next(n for n, s in enumerate(story) if s["step"] == p.step)
             prior = p.step - 1
             ledger = json.loads(json.dumps(states[prior]["ledger"])) if prior else []
