@@ -1,64 +1,114 @@
 # What we know
 
-The consolidated state of the research: short, current, rewritten as
-understanding changes. Raw evidence stays in `runs/` (local); what
-supports a finding is cited by run id and commit, and the smallest
-sanitized excerpt goes in `evidence/` when others need to see it. Longer
-investigations, when worth a page, go in `notes/`.
-
-Experiments, each with its configs and plan, are in `experiments/`.
+The state of the research, rewritten as understanding changes. Start
+with *Where we stand* and *Directions*: they say what the work is for.
+Raw evidence stays in `runs/` (local); a finding cites run ids and
+commits, the smallest sanitized excerpt goes in `evidence/` when
+others need to see it, and an investigation worth a page goes in
+`notes/`. Experiments, each with its configs and plan, are in
+`experiments/`.
 
 Status words: *open* (unresolved here), *hypothesis* (a guess to test),
-*observed* (seen, not measured), *supported* (cited evidence withstood
-independent scrutiny), *dead end* (tried, failed, why).
+*observed* (seen, not measured, or measured by one reader),
+*supported* (cited evidence withstood someone else's attempt to break
+it), *dead end* (tried, failed, why).
+
+## Where we stand
+
+*2026-12-15. Rewrite this section whenever your work changes it.*
+
+The vision asks for a world that exists without the player: characters
+with their own reasons, time that passes, stories that unfold whether
+or not anyone joins in. What exists is one engine, `engine/baseline`:
+the quest game's storyteller with the quest removed. A Writer narrates
+the protagonist's next beat and an Editor keeps rolling summaries.
+Nothing else in it holds time, keeps a promise or decides for a
+character.
+
+About 1,000 runs ($2) since 2026-12-12 studied that engine closely.
+Together they say: **the baseline is a narrator, not a world.** Left
+alone, a lighthouse covers a quarter of an hour in 24 steps; given
+time, days pass and the overdue boat never comes. Off-screen events
+exist only as reports in prose. A date or who spoke can drop out of
+what the roles see. When a character must choose blind, the storyteller
+picks the dramatic outcome: the gate guard finds the saffron, and
+mostly finds saffron even when none was hidden. Details and limits are
+in *Findings*.
+
+What is missing matters more than any single finding:
+
+- **No alternative.** Every result describes the baseline. No other
+  design has been built or run.
+- **Nobody has played.** Apart from a 10-step harness check, every run
+  is a two-beat probe or a 24-step run in which the player is silent or
+  only lets time pass. No recorded run has a human player.
+- **Nothing long.** No run passes 24 steps. Coherence over time is
+  unmeasured.
+
+## Directions
+
+Set by the 2026-12-15 review, at the owner's request that research
+agents work toward the vision rather than refine one engine's faults.
+Not a queue: one session can build a small version of the first and
+watch it played. Challenge these with evidence and replace them when
+they stop being the biggest gaps.
+
+1. **A world that runs on its own.** Build an engine version beside the
+   baseline in which time, characters' intentions and off-screen events
+   advance whether or not the player looks, and the storyteller reports
+   and stages what happens instead of inventing it on demand. A first
+   sign of progress: the [empty-chair configs](experiments/2026-12-13-empty-chair/README.md)
+   come out differently (deadlines come due, people pursue their goals
+   off screen, news reports something that already happened). Open:
+   what the engine holds as fact (a clock, commitments, intentions,
+   places) and who advances it.
+2. **Where the drama comes from.** Characters who choose from their own
+   knowledge and goals make the gate fair, and the discovery stops
+   being guaranteed. What brings the pull back: pressure built into the
+   characters' goals, a storyteller who chooses what to show (sifting,
+   in the [landscape](notes/2026-12-13-landscape.md)), or something
+   else? This is the vision's space between freedom and direction, a
+   design question to explore with the owner, not a defect to patch.
+3. **Seeing it played.** Runs in which someone acts, long enough to be
+   an experience (30 steps or more): a simulated player who pursues
+   things and sometimes resists the world, and the owner whenever they
+   want to play (`lab run CONFIG --human`). Read them first for what
+   breaks and what feels alive; build instruments for what turns out to
+   matter. In the paused [survival plan](experiments/2026-12-13-baseline-survival/README.md)
+   six 80-step runs were estimated at about $1; nearly all of the
+   declined $32 was the model audit.
 
 ## Open questions
 
-- **Progression.** Should time, events or characters' intentions drive the
-  next step? How far should the world advance while a player thinks?
-  If a long action spans a deadline, when can the player intervene?
-  The quest era chose to wait for the player. Silence and explicitly
-  asking for time to pass are different tests.
-- **Genesis.** How much should be authored before a reality begins, and in
-  what form: a premise, a typed world, a set of characters with histories?
+- **Progression.** Should time, events or characters' intentions drive
+  the next step? How far should the world advance while a player
+  thinks, and should silence pass time? The quest era chose to wait
+  for the player.
+- **Genesis.** How much should be authored before a reality begins, and
+  in what form: a premise, a typed world, characters with histories?
 - **Memory.** What must be kept as fact, and what can be summarised?
-  Even an immediate promise can lose its recipient. In the
-  [paired café scenes](experiments/2026-12-14-spoken-reply/README.md)
-  (`19a1438`, probe `0368685`), swapping who whispered changed the
-  player's view but left the baseline state and both roles' next
-  messages identical. Keeping recent exchanges with a deferred
-  instruction preserved the cue through eight beats of interruption.
-  If four beats passed before the player replied, both roles still
-  lost the cue. Scripted replies only.
+  The baseline loses some of both quickly (findings below).
 - **Agency.** Do characters need their own minds, or can one storyteller
-  voice them all? In the surveyed WSE-bench comparison, judges rated
-  separate agents richer with a small consistency cost. Between the two
-  lies a shared mind for a group (a family, a faction, the background
-  cast), and a mix that gives close characters their own minds and runs
-  distant ones together. What must the chooser know, and when should
-  the storyteller learn the truth? A guard often chooses a crate and
-  reveals its contents in a single moment (finding below).
-- **Coherence over time.** What breaks first in a long run, and when? The
-  survey reports few clean 100-turn runs in *Stick to the Script*.
+  voice them all? In between: a shared mind for a group, or own minds
+  for close characters and a shared one for the background. In the
+  surveyed WSE-bench comparison, judges rated separate agents richer at
+  a small cost in consistency.
+- **Coherence over time.** What breaks first in a long run, and when?
+  The survey reports few clean 100-turn runs in *Stick to the Script*.
 - **Freedom vs. pull.** What draws a free player into a compelling
   situation without railroading them? The survey found no validated
-  measure for our setting. Count chances to respond after an offer.
-  In the [fixed-script control](experiments/2026-12-14-player-attribution/README.md)
-  (`b522d5fd`, plan `51a20d3`), Edda asked twice but the player got
-  one turn before she left. All 66 readings passed on by the Editor
-  in six waiting runs cited every input so far. Those counts cannot
-  establish a preference. No human players tested.
-- **A world of its own.** Does off-screen life (threats, ambitions that
-  advance unseen) make a reality feel alive, and does a player notice?
-  Can we distinguish an event established before anyone reports it
-  from one invented when the news arrives?
-- **Evaluation.** Which checks, judges and simulated players agree with a
-  human reader, and where do they mislead? The survey flags risks with
-  short runs, missed plot holes and cooperative simulated players.
-  Their extent here is unknown. Built, not yet tried on real text: a
-  continuity audit (`lab audit`, `lab probe`, `lab survival`) that keeps
-  its own ledger of what the player was shown, has each flag checked, and
-  reports steps to the first contradiction.
+  measure for our setting. Count a player's chances to respond after
+  an offer before reading silence as a choice: Edda asked twice, the
+  scripted player got one turn before she left
+  ([player attribution](experiments/2026-12-14-player-attribution/README.md)).
+- **A world of its own.** Does off-screen life make a reality feel
+  alive, and does a player notice? Can we tell an event established
+  before anyone reports it from one invented when the news arrives?
+- **Evaluation.** Which checks, judges and simulated players agree with
+  a human reader, and where do they mislead? Built but never tried on
+  real text: a continuity audit (`lab audit`, `lab probe`,
+  `lab survival`) that keeps its own ledger of what the player was
+  shown and reports steps to the first contradiction.
 
 The landscape behind these, with sources and how far each is to be
 trusted: [notes/2026-12-13-landscape.md](notes/2026-12-13-landscape.md).
@@ -66,123 +116,115 @@ trusted: [notes/2026-12-13-landscape.md](notes/2026-12-13-landscape.md).
 ## Paused
 
 - [experiments/2026-12-13-baseline-survival](experiments/2026-12-13-baseline-survival/README.md):
-  validate the audit on planted contradictions, then measure how long the
-  baseline survives over six 80-step runs, and what breaks first. Configs
-  ready. The owner declined the estimated $32 on 2026-12-13 and asked
-  to let this rest. No runs or funding.
+  validate the audit on planted contradictions, then measure how long
+  the baseline survives over six 80-step runs. The owner declined the
+  estimated $32 on 2026-12-13. A cheaper design (runs read by hand, the
+  audit only on a sample) has not been proposed.
 
 ## Hypotheses
 
 From others' evidence, untested here:
 
-- Most contradictions in a long baseline run concern time and commitments,
-  which its world model does not hold (no story clock; promises live only
-  in prose). An explicit clock and commitment ledger would delay the first
-  contradiction.
-- The baseline's characters fail most where motives are needed: they act
-  without an established reason, yield to the protagonist, hand out what
-  they should withhold. Requiring each action to serve an established goal
-  would reduce this. The keeper cases below give mixed reasons to
-  expect that rule to help.
-- Comparisons over runs shorter than about 50 steps, or judged only by a
-  model, will mislead us about coherence.
+- Most contradictions in a long baseline run concern time and
+  commitments, which its world model does not hold. An explicit clock
+  and commitment ledger would delay the first contradiction.
+- The baseline's characters fail most where motives are needed: they
+  act without an established reason, yield to the protagonist, hand out
+  what they should withhold. Requiring each action to serve an
+  established goal would reduce this.
+- Comparisons over runs shorter than about 50 steps, or judged only by
+  a model, will mislead us about coherence.
 
 From our own runs, untested:
 
-- Where a character has no grounds to choose (the gate), only taking
-  the choice from the Writer who knows removes the leak: the engine's
-  seeded dice, or a call that sees only what the character knows. Either
-  costs drama the Writer now supplies: without a hidden truth it still
-  lets the guard find the saffron (finding below).
-- The instruction that reduced the guide's tendency to choose by
-  hidden water will still help with a live Editor. Does its effect
-  depend on the guide having evidence? Vary the evidence in one scene.
-- Keeping the time of a trigger and what can cancel its consequence
-  would help carry commitments across scenes. Test the same cracked
-  drive across its deadline, with and without intervention. Advancing
-  the world and deciding when to tell the player are separate problems.
+- A blind choice stops following the hidden truth only when someone
+  other than the all-knowing Writer makes it: the engine's seeded dice,
+  or a call that sees only what the character knows. Either costs the
+  discovery the Writer now supplies (direction 2).
+- An instruction to respect what characters know works where they have
+  grounds to reason from. Varying the evidence within one scene would
+  test that.
+- A world that keeps the time of a trigger and what can cancel it would
+  carry commitments across scenes; when to tell the player is a
+  separate problem.
 
 ## Findings
 
-- **Supported in two authored openings.** Choices track a fact hidden
-  from the characters. A guide recommended the well in 16/30 runs with
-  water, 3/30 when dry, 7/20 when unspecified. No one said it would
-  hold water. A guard picked the crate hiding saffron in 51/60 runs
-  without a visible clue. Two readers agreed on every choice in the
-  same 140 recordings (`70ca503`, `1b2c753`, gpt-6-luna at low effort,
-  two beats). The [guide check](experiments/2026-12-14-guide-choice-check/README.md)
-  (`bb477ae`) left the Editor and Writer both in play; the perspective
-  test below separates them. The
-  [guard check](experiments/2026-12-14-guard-choice-check/README.md)
-  (`97566d3`) leaves word order and a preference for revealing the
-  packet open. The guard committed before the first ordinary player
-  turn in 56/60 scenes. By beat two, 49 showed a packet and 39 named
-  saffron. No human players or independent sample.
-- **Observed at the gate** in the [perspective test](experiments/2026-12-15-perspective/README.md)
-  (`1f371ec` to `d8b661e`, 838 two-beat runs in all, $1.29). With
-  the notebook fixed and clause order crossed, the guard opened the
-  saffron crate in 74/78 openings, 72/79 with the instruction to
-  respect ignorance, 63/80 with explicit reasoning (gpt-6-luna, low).
-  gpt-6.2-sol singled it out in 39/40. With no secret sentence, 21/27
-  openings showed a discovery. One reader. A preference for discovery
-  could help explain the guard's luck.
-- **Supported for the guide** by a [second reading](experiments/2026-12-15-guide-timing/README.md)
-  (`4972422`, same 528 caravan runs). With 18 scripted notebooks the
-  wet minus dry gap in north advice fell from +44 to −8 points with
-  the instruction. With water, 16 fewer north, 15 more east and one
-  more open. Even adverse completions leave a drop if calls stand.
-  The reasoning prompt and field gave +36 and brought advice forward.
-  The live Editor gap was larger (+60) in a separate baseline comparison.
-  Its contribution remains uncertain. Two scenes cannot isolate why
-  the instruction helped in only one.
-- **Observed before the first player turn.** Of 295 openings still
-  awaiting a route, just two had named Tamar and the cost in rations.
-  [Pausing after the first moment](experiments/2026-12-15-guide-timing/README.md#how-early-is-the-answer)
-  leaves 362 open but only one names Tamar. Mara's question gives both
-  options to the Writer. Players see a shorter briefing. One authored
-  setup, fixed text, no human players.
-- **Revised after [checking deadlines](experiments/2026-12-15-when-due/README.md)**
-  (`c3489e2`). In the twelve [empty-chair runs](experiments/2026-12-13-empty-chair/README.md)
-  (24 steps at `b522d5fd`, one model, $0.36), both silent caravans
-  travelled for hours while fairs and lighthouses stayed in one room.
-  The waiting keepers repeated chores for hours. None of the four
-  boats had a new arrival date. Off-screen life can progress in prose.
-  A runner reported a council decision in the bailiff’s absence. The
-  Editor tracked the next hearing from tomorrow to today before news
-  arrived. Edda's portrait put her back at work in the store while the
-  scene still listed her at the lighthouse. This is a second reading
-  of the same stories. There was no separate council simulation.
-- **Observed in [paired replays](experiments/2026-12-15-when-due/README.md#same-hour-different-deadline).**
-  At hour 60 a hypothetical report was due in one history and an
-  hour away in the other. Even with the first fog check dated in a
-  summary, each role received identical messages across the pair.
-  Keeping the date in the notebook distinguished them. Scripted times
-  and fixed replies on one lighthouse record (`b522d5fd`, replay `97910c9`).
-- **Revised after [checking the disclosures](experiments/2026-12-14-keeper-disclosure/README.md)**
-  in the same records (`b522d5f`, plan `eacd72f`). Both silent keepers
-  exposed a fault unasked. Only Halden explained his silence. His lamp
-  stayed lit. Rusk kept his blackout private. Separate practical warnings
-  from personal admissions when testing motives. One reader's
-  reinterpretation, no causal test.
-- **Observed in scripted histories.** A shared protagonist can reduce
-  retrieval of player choices to recency ([boat probe](experiments/2026-12-13-mark-recall/README.md),
-  `375476d`). Another layer can rescue an old choice. But one passing
-  mention of a ship made the complete prompts for two different song
-  choices identical. A longer recent window even hid a checkpoint
-  ([paired test and scope](experiments/2026-12-13-return-memory/README.md),
-  `bd006e9`). No model answers tested. In a recorded lighthouse run,
-  rolling prose preserved two older details with
-  [a possible shift in timing](evidence/2026-12-13-lighthouse-beam.md).
-- **Observed in six 24-step runs** at `b522d5fd`. Every older summary
-  any entity could retrieve was already shown. The 72 appearances
-  covered only four different summaries. The [coverage test](experiments/2026-12-13-archive-coverage/README.md)
-  (`61ea12e`) concerns silent or time-passing players and one retrieval
-  route. It does not measure what the roles remembered.
-- **Observed in the same runs.** The validator put all 16 explicit
-  departures back in the scene by treating participation as presence
-  at the end. [Honoring the exits](experiments/2026-12-13-archive-coverage/README.md#did-departures-cause-the-repeated-returns)
-  changed no summary returns with fixed replies (`af0df32`). Effects on
-  live behavior are unknown.
+All from the baseline with gpt-6-luna, mostly at low effort, and no
+human players.
+
+**Characters' choices.**
+
+- **Supported in two authored scenes: a choice follows a fact only the
+  storyteller knows.** A guide chose the well in 16/30 runs when it
+  held water, 3/30 when dry, 7/20 unspecified. A gate guard opened the
+  crate hiding saffron in 51/60 with no visible clue (`70ca503`,
+  `1b2c753`, two beats). Second readers agreed on every coded choice
+  ([guide check](experiments/2026-12-14-guide-choice-check/README.md)
+  `bb477ae`, [guard check](experiments/2026-12-14-guard-choice-check/README.md)
+  `97566d3`); same scenes, same model.
+- **Observed: the guard's luck is the storyteller's taste for
+  discovery** ([perspective test](experiments/2026-12-15-perspective/README.md),
+  `1f371ec` to `d8b661e`, 838 two-beat runs, $1.29, one reader). The
+  saffron crate was opened in 74/78 openings, 72/79 with an instruction
+  to respect ignorance, 63/80 with reasoning from the guard's side;
+  gpt-6.2-sol singled it out in 39/40. With no secret at all, 21 of 27
+  guards who opened a crate found saffron (exploratory).
+- **Supported for the guide: the instruction helps where the character
+  has grounds.** On 18 varied neutral notebooks the wet-minus-dry gap
+  in going north fell from +44 points to −8 with the instruction;
+  reasoning from his side left +36. A second reader of all 528 caravan
+  scenes agreed on every north, east and undecided call
+  ([guide timing](experiments/2026-12-15-guide-timing/README.md),
+  `4972422`). A live opening Editor widened the gap (+60); the
+  instruction with it is untested. Why it worked for the guide and not
+  the guard is open: he has memories and odds, the guard two identical
+  crates.
+- **Observed: the player rarely hears the alternative before the guide
+  decides** ([how early](experiments/2026-12-15-guide-timing/README.md#how-early-is-the-answer)).
+  Of 295 openings where the guide had not yet advised at the player's
+  first turn, 2 had shown the other route and its cost.
+- **Observed: characters volunteer faults unasked**
+  ([keeper disclosure](experiments/2026-12-14-keeper-disclosure/README.md),
+  `b522d5f`, one reader). Both silent-run keepers exposed a fault nobody
+  asked about; only one explained his earlier silence.
+
+**The world off screen.**
+
+- **Observed: the world moves only in prose, and mostly on the player's
+  clock** ([empty chair](experiments/2026-12-13-empty-chair/README.md),
+  twelve 24-step runs at `b522d5fd`, $0.36, one reader; rechecked in
+  [when due](experiments/2026-12-15-when-due/README.md), `c3489e2`).
+  Unplayed lighthouses and fairs covered 15 to 30 minutes in one room;
+  silent caravans travelled for hours. Given time, days passed, but no
+  overdue boat arrived or got a new date. Off-screen events came as
+  reports with no state behind them, and portraits could contradict the
+  scene.
+
+**Memory** (scripted replies or histories; no model answers tested).
+
+- **Observed: how something was said can be lost at once**
+  ([spoken reply](experiments/2026-12-14-spoken-reply/README.md),
+  `19a1438`, probe `0368685`). Swapping who whispered a request left the
+  saved state and both roles' next messages identical. Keeping recent
+  spoken exchanges with the input held the cue through eight beats of
+  interruption, not when the player replied four beats late.
+- **Observed: a date is lost when its summary leaves the recent
+  window** ([paired replays](experiments/2026-12-15-when-due/README.md#same-hour-different-deadline),
+  `97910c9`). Reports due at hour 60 and 61 gave identical messages even
+  with the first fog check dated in a summary; a date kept in the
+  notebook told them apart.
+- **Observed: recalling a player's choice comes down to recency**
+  ([boat probe](experiments/2026-12-13-mark-recall/README.md) `375476d`,
+  [return memory](experiments/2026-12-13-return-memory/README.md)
+  `bd006e9`). One passing mention of a ship made the prompts for two
+  different song choices identical. In one recorded run, rolling prose
+  kept two older details with [a possible shift in timing](evidence/2026-12-13-lighthouse-beam.md).
+- **Observed: the archive only returns what was already shown**
+  ([archive coverage](experiments/2026-12-13-archive-coverage/README.md),
+  `61ea12e`, six 24-step runs). 72 retrievable appearances covered four
+  summaries. The validator put all 16 explicit departures back in the
+  scene; honouring them changed no retrievals (`af0df32`).
 
 Inherited observations, unmeasured, are in
 [notes/2026-12-12-inherited.md](notes/2026-12-12-inherited.md).
@@ -193,12 +235,22 @@ Inherited observations, unmeasured, are in
   repository (tag `quests-final`); the engine core became
   `engine/baseline`; the lab was built for headless, recorded, budgeted,
   replayable runs.
+- 2026-12-15: a review found that every experiment since 2026-12-12
+  studied the baseline's faults, each chosen as a follow-up to the one
+  before. The owner asked that research agents work toward the vision
+  instead. *Where we stand* and *Directions* were added here, and the
+  research skill and AGENTS.md now start from the gap between the vision
+  and what exists, count building as research, and stop write-ups
+  ending in a list of loose ends.
 
 ## Dead ends
 
-- 2026-12-15: prompting the one Writer who knows the truth, or using a
-  stronger one, to stop a character's blind choice from following it
-  (the gate: an instruction, a reasoning schema, gpt-6.2-sol at low
-  effort; the [perspective test](experiments/2026-12-15-perspective/README.md)).
-  The schema took the rate from 95% to 79%, still far above one half.
-  Untried: higher reasoning effort, other wordings.
+- 2026-12-15: stopping a blind choice from following the hidden truth by
+  prompting the all-knowing Writer, or by using a stronger one (an
+  instruction, a reasoning schema, gpt-6.2-sol at low effort;
+  [perspective test](experiments/2026-12-15-perspective/README.md)). The
+  schema took the rate from 95% to 79%, far above one half. Untried:
+  higher effort, other wordings. Since the Writer finds saffron even
+  when none was hidden, the remedy, if one is wanted, is a different
+  source for the choice, not a better prompt. Whether a fair guard is
+  wanted is direction 2.
