@@ -89,9 +89,14 @@ From others' evidence, untested here:
 
 From our own runs, untested:
 
-- A character's choice made by a call that sees only what that character
-  knows removes the leak (the guard near one half, the guide near the
-  unsaid rate) at the cost of one call, without a worse story.
+- Where a character has no grounds to choose (the gate), only taking
+  the choice from the Writer who knows removes the leak: the engine's
+  seeded dice, or a call that sees only what the character knows. Either
+  costs drama the Writer now supplies: without a hidden truth it still
+  lets the guard find the saffron (finding below).
+- The one-paragraph instruction that removed the guide's leak keeps
+  doing so with the Editor live, which doubles that leak, and in other
+  scenes where the chooser has grounds.
 - A story clock with the world's moves as dated entries, applied off
   screen when due, would let a reality move without the player where the
   baseline stalls (the empty-chair lighthouse is the test case), at the
@@ -112,6 +117,22 @@ From our own runs, untested:
   packet open. The guard committed before the first ordinary player
   turn in 56/60 scenes. By beat two, 49 showed a packet and 39 named
   saffron. No human players or independent sample.
+- **Observed, one blind coder: a prompt fixes the leak only where the
+  chooser has grounds** ([perspective test](experiments/2026-12-15-perspective/README.md),
+  `1f371ec` to `d8b661e`, 838 runs, gpt-6-luna at low effort, $1.29).
+  With the Editor's notebook fixed and the clause order crossed, the
+  guard opened the saffron crate in 74 of 78 openings; told that nobody
+  acts on what they cannot know, 72 of 79; reasoning each choice from
+  his side first, 63 of 80, while writing that the crates looked alike
+  in all 80. gpt-6.2-sol singled the crate out in 39 of 40. With no
+  hidden truth, 21 of 27 guards found saffron in the crate they opened:
+  the leak is the Writer's taste for the discovery, aimed by the secret.
+  At the caravan the Writer leaks by itself (north +37 points under
+  water, 72 runs per truth on 18 neutral notebooks) and a live Editor
+  doubles it (+60). There the instruction removed it (−8, permutation p
+  0.0006 against +44; −3 in an earlier arm) and made the guide more
+  cautious; the reasoning schema did not (+36), its `unaware` naming the
+  well's state in all 70 choices. Two scenes, two beats, no second coder.
 - **Observed: the baseline's world does not live off screen** (12 runs
   of 24 steps at `b522d5f`, three premises, nobody playing or the player
   only giving time; $0.36). The world model never records a development
@@ -164,4 +185,9 @@ Inherited observations, unmeasured, are in
 
 ## Dead ends
 
-None recorded yet.
+- 2026-12-15: prompting the one Writer who knows the truth, or using a
+  stronger one, to stop a character's blind choice from following it
+  (the gate: an instruction, a reasoning schema, gpt-6.2-sol at low
+  effort; the [perspective test](experiments/2026-12-15-perspective/README.md)).
+  The schema took the rate from 95% to 79%, still far above one half.
+  Untried: higher reasoning effort, other wordings.
