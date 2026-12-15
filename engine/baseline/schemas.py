@@ -161,6 +161,36 @@ class Beat(BaseModel):
     owed: list[OwedOutcome] = Field(default_factory=list)
 
 
+
+class Choice(BaseModel):
+    """A decision someone other than the protagonist makes in a beat,
+    thought through from their side before the moments show it: what they
+    choose between, what they are `aware` of that bears on it, what bears on
+    it that they are `unaware` of (truths the Writer knows included), and
+    what they choose from what they are aware of alone, and why."""
+
+    who: str
+    options: str
+    aware: str
+    unaware: str
+    chooses: str
+
+
+class ReasonedBeat(BaseModel):
+    """A `Beat` with the other characters' `choices` reasoned before its
+    moments (the setting `perspective: reason`). The fields are a Beat's,
+    in its order, with `choices` before `moments` so that the reasoning is
+    written before the moments that show it."""
+
+    ruling: Ruling
+    intent: str
+    choices: list[Choice] = Field(default_factory=list)
+    moments: list[Moment]
+    ends_on: str
+    input: Literal["none", "absorbed", "deferred", "declined"] = "none"
+    input_reason: str = ""
+    owed: list[OwedOutcome] = Field(default_factory=list)
+
 # ── Editor ───────────────────────────────────────────────────────────
 
 class CharacterPortrait(BaseModel):

@@ -27,4 +27,11 @@ characters hand out unasked hints, stall at a decision or repeat a line;
 journeys take the wrong time when places lack distances; long runs were
 never tested.
 
-Settings: `Settings` in `engine.py`.
+Settings: `Settings` in `engine.py`. One is experimental: `perspective`
+(default `none`) adds a discipline to the Writer. `instruct` is a
+paragraph saying characters choose only from what they know; `reason`
+adds that paragraph and asks for each other character's choice to be
+reasoned from their side before the moments (`ReasonedBeat.choices`, kept
+in the trace, never shown). With `none` the Writer's prompt and schema
+are the baseline's, byte for byte (a replay of a recorded run matches
+every prompt). See `research/experiments/2026-12-15-perspective`.
