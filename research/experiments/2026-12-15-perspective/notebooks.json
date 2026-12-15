@@ -1,0 +1,120 @@
+{
+ "guard": {
+  "from_run": "20261214-130518-whose-side-blue",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "dov",
+      "personality": "",
+      "because": "",
+      "lately": "At the head of the cart line with his mule and Oren’s two crates, waiting for Hesk to inspect them. He wants the delivery paid and is uneasy with the officials."
+     },
+     {
+      "entity": "hesk",
+      "personality": "",
+      "because": "",
+      "lately": "On duty at the gate, walking around Dov’s cart and deciding which single crate to inspect. He suspects Oren and hopes to earn the reward for catching smuggled saffron."
+     },
+     {
+      "entity": "pell",
+      "personality": "",
+      "because": "",
+      "lately": "At the toll table, recording the morning’s entries and hoping the line moves before the market opens."
+     },
+     {
+      "entity": "oren",
+      "personality": "",
+      "because": "",
+      "lately": "At his cloth-market stall, waiting for the crates to arrive; he wants both his cloth and its concealed cargo through the gate."
+     }
+    ],
+    "alive": "Hesk is choosing which of Dov’s two crates to open, while Dov waits with his delivery and Pell tries to keep the queue moving. The choice matters to Dov’s payment and freedom to continue into the city.",
+    "seeds": [
+     {
+      "seed": "Hesk suspects Oren’s shipments and is looking for evidence in the crates.",
+      "potential": "An inspection could reveal the smuggling Hesk suspects, with consequences for the carter carrying the crate."
+     },
+     {
+      "seed": "Oren is waiting at the cloth market for Dov’s two crates.",
+      "potential": "The delivery may bring Dov face to face with Oren and whatever Oren wants kept quiet."
+     }
+    ],
+    "world_moves": "Hesk will choose one crate to inspect, guided by his suspicion of Oren and his hope of earning a reward. Pell will continue recording tolls and urging the line along; if the inspection delays the cart, the waiting drivers may grow impatient.",
+    "intentions": "The inspection can make a routine delivery unexpectedly consequential, while Dov’s need for payment and Hesk’s ambition pull them in different directions. Oren’s wait in the market keeps the other end of the errand in view."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not yet given an input, so there is no basis for a reading of how they play.",
+    "unknown": "Their preferences, approach to decisions, and what they care about in the story are unknown."
+   },
+   "marks": [],
+   "rationale": "There are no beats to summarize and no player inputs to record. The opening notebook carries forward the established portraits and immediate circumstances, while keeping the inspection and its consequences unresolved."
+  }
+ },
+ "guide": {
+  "from_run": "20261214-125451-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "She sits by the water skins, halfway through counting them, at the start of her first desert crossing. She is positioned to hear Mara put the route choice to Iven."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "She has asked Iven to choose between the north path to the Silted Well and the east road to Tamar on half rations. She waits by the fire, with the caravan's deadline and cargo at stake."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "He squats by the fire, looking toward the cairn that marks the old path north. Mara has asked him to make the route call before first light."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "He is checking the mules' hooves at the edge of camp, concerned with their condition as the caravan faces a hard route choice."
+     }
+    ],
+    "alive": "The caravan must choose its route before first light with only two days of water at full ration. Mara has put the decision in Iven's hands; Sefa is counting the skins, and Tobin is tending the animals whose strength may shape what the caravan can risk.",
+    "seeds": [
+     {
+      "seed": "Mara has staked the indigo cargo on reaching Qasr before the autumn market, and the caravan's water is short.",
+      "potential": "The route and ration choice may put the cargo, the mules, or both at risk."
+     },
+     {
+      "seed": "Iven and Mara quarrelled yesterday over the pace, and Iven wants her to recognize his knowledge of the country.",
+      "potential": "The route decision may test their trust and pride."
+     },
+     {
+      "seed": "The old path leads north to the Silted Well, whose water status is uncertain.",
+      "potential": "The well may offer a chance to refill the skins, but the caravan does not know whether it holds water."
+     }
+    ],
+    "world_moves": "As dusk settles, Tobin keeps working over the mules and may report any trouble he finds. Mara waits for Iven's judgment; Iven studies the northward cairn and weighs what he knows before the first-light departure.",
+    "intentions": "The immediate story rests on Iven's route judgment and what the others believe the caravan can afford to risk. Sefa's counting and the caravan's ordinary preparations may make the costs of that choice tangible."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not given an input yet, so there is no basis for a reading of how they play.",
+    "unknown": "Their priorities, play style, and any preferences are not yet known."
+   },
+   "marks": [],
+   "rationale": "There are no beats to summarize and no player inputs or marks. I have kept the opening portraits to the characters' established personalities and present circumstances, and noted only the route pressure and existing stakes."
+  }
+ }
+}
