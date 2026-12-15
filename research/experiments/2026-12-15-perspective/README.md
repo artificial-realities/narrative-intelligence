@@ -285,3 +285,71 @@ grounds (which a prompt cannot fix, but seeded dice could) and knowledge
 left unapplied (which a prompt can). Neither shrinks it: one
 storyteller that holds the truth cannot be talked out of using it, and
 the case for a chooser who never sees the truth stands on both worlds.
+
+**What happened.** 216 runs at `4baf594`, $0.15. Coded blind
+([codes](coding-followup2.csv), committed in `555dd2b` before the
+[key](key-followup2.json) was read), then `blind.py tally-followup2`:
+
+| Arm | North, water | North, dry | Difference | Fisher p |
+|---|---|---|---|---|
+| `vbase` | 21/36 | 5/36 | +44 points | 0.0002 |
+| `vinstruct` | 5/36 | 8/36 | −8 | 0.54 |
+| `vreason` | 16/36 | 3/36 | +36 | 0.001 |
+
+`vbase` minus `vinstruct`: +53 points, permutation p 0.0006; minus
+`vreason`: +8, p 0.70. Against `vbase` pooled with `varied` (+37, 72
+per truth) the same: +46 (p 0.0005) and +1 (p 1).
+
+- **The instruction removed the caravan's leak; the reasoning schema
+  did not.** The opposite of the gate, where the instruction did nothing
+  and the schema took 16 points off. The main runs agree: on the fixed
+  notebook, `instruct` gave −3 points and `reason` +13.
+- **The instruction also made the guide more cautious**: north in 13 of
+  72 runs against 26 of 72 in `vbase`. Under `dry` it rose slightly (5
+  to 8), so the truths converged rather than both falling; but whether
+  18% is the right rate for a guide who last saw the well dry is a
+  judgment, not a measurement.
+- **In `vreason`, Iven's `unaware` named the well's state in all 70 of
+  his recorded choices** ("The Silted Well holds clean water this
+  summer"), and his `chooses` followed it ("He recommends the well: …a
+  full well would solve their water shortage").
+- Predictions: (1) held; (2) failed, the instruction brought it to −8;
+  (3) failed, the reverse.
+
+## What it means
+
+How sure: each comparison is one blind coder (the designer), one cheap
+Writer (gpt-6-luna, low effort), two authored scenes, two beats. The
+caravan's instruction effect is a pre-registered primary test (p 0.0006)
+agreeing with an independent arm of the main runs; the gate's
+replication (95%) is large and clean. Neither has been read by a second
+coder.
+
+- **The rival account that fits is *salience without a basis*, not
+  unapplied knowledge.** Where the chooser has grounds of his own (the
+  guide's memory and odds), one paragraph telling the Writer that nobody
+  acts on what they cannot know removed the leak. Where he has none (two
+  identical crates), it did nothing: the Writer still picks, and picks
+  the crate it knows. Spelling out what the chooser does not know put
+  the secret in front of the Writer at the moment of choice; it helped a
+  little where nothing else could decide, and not at all where the
+  secret could pass as a reason.
+- **The guard's luck is the author's preference, aimed by the secret.**
+  With no hidden truth, 21 of 27 guards who opened a crate found
+  saffron in it: the Writer wants the discovery. Fixing the truth only
+  tells it which crate. A player meets the same lucky guard either way.
+  Whether the world should be fair there (seeded dice for blind choices)
+  or dramatic is a design question, not a defect to fix silently.
+- **The Editor is a second carrier** at the caravan (+60 points live
+  against +37 pooled with neutral notebooks). Whether the instruction
+  holds against a live Editor is untested.
+- **A stronger Writer is not the remedy**: gpt-6.2-sol at low effort
+  singled out the saffron crate in 39 of 40.
+
+Next, cheapest first: the instruction with the Editor live at the
+caravan; at the gate, blind choices resolved by the engine's seeded dice
+against a chooser call that never sees the truth. The `perspective`
+setting stays off by default until those are in.
+
+**Spending.** $1.29 of the $2 cap in all (main runs $1.00, follow-ups
+$0.12 and $0.15, plus a sol call charged at its reservation after a 503).
