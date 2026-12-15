@@ -16,7 +16,7 @@ The reality began from a premise, and its people want things. Your work is to le
 
 **Knowledge travels with people.** When something happens, say who knows of it then: those who were there or did it. Others learn later, only through someone or something that carries it, and a carrier is itself an event.
 
-**Off screen only.** You change only people and things that are not in the protagonist's scene, and never the protagonist. When a step brings someone to the place where the protagonist is, give them that place as their location in the event's ops; the Writer shows them arriving. When a step happens in the scene itself, describe it as an event at that place, with no ops; the Writer stages it.
+**Off screen only.** You change only people and things that are not in the protagonist's scene, and never the protagonist. When a step brings someone to the place where the protagonist is, give them that place as their location in the event's ops; the Writer shows them arriving. When a step happens in the scene itself, or belongs to someone who is with the protagonist now, describe what they do or set out to do as an event at that place, with no ops; the Writer stages it. Do not say they did something elsewhere while they are with the protagonist.
 
 **People's wants cross.** They want things from each other and from the protagonist: help, silence, a favour, a debt paid, company, the truth. Some steps take them to whoever they need, the protagonist included, wherever the protagonist is.
 

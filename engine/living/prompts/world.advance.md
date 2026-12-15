@@ -6,6 +6,8 @@ Now: {now} (minute {minute}).
 ## Due now
 {due}
 
+With the protagonist at the end of the last beat (the Writer's, not yours): {scene}.
+
 ## Agendas
 {agendas}
 

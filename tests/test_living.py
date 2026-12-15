@@ -145,3 +145,18 @@ def test_an_arrival_where_the_protagonist_is_is_marked_for_the_writer():
                            changes=["update cy: state=walking, location=dock"])
     text = offscreen.format_offscreen(world, off, [h])
     assert "← HERE" in text and "in 1 h" in text
+
+
+def test_the_world_moves_someone_the_writer_showed_leaving():
+    from engine.baseline.schemas import EntityOp, Genesis
+    from engine.baseline.world import BeatRecord, MomentRecord
+
+    world = WorldModel.from_genesis(Genesis(**LIVING_GENESIS), "")
+    world.entities["cy"].present, world.entities["cy"].location = True, "dock"  # a stale flag
+    world.beats.append(BeatRecord(step=1, moments=[MomentRecord(action="Cy walks off.", in_scene=["ada", "bo"])]))
+    ops = [EntityOp(op="update", entity="cy", state="at the inn", location="inn"),
+           EntityOp(op="update", entity="bo", state="gone home", location="inn")]
+    applied, refused = offscreen.apply_offscreen(world, ops, step=2)
+    assert world.entities["cy"].location == "inn" and not world.entities["cy"].present
+    assert any("left the scene" in a for a in applied)
+    assert refused and refused[0].startswith("update bo") and world.entities["bo"].location == "dock"

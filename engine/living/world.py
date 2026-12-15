@@ -108,11 +108,13 @@ async def advance(world: WorldModel, off: Offscreen, llm, trace, *, recent_beats
     due = off.due()
     if not due:
         return []
+    scene = in_scene(world)
     story = " ".join(t for t in (world.story_so_far, world.since_checkpoint) if t.strip()) or "(only the recent beats)"
     user = prompt(
         "world.advance",
         now=off.label(), minute=off.now,
-        due="\n".join(_step_line(off, a, a.steps[i]) for a, i in due),
+        due="\n".join(_step_line(off, a, a.steps[i], world, scene) for a, i in due),
+        scene=", ".join(f"`{e}`" for e in sorted(scene)) or "(no one but the protagonist)",
         agendas=format_agendas(off),
         world_now=format_world_now(world),
         chronicle=format_chronicle(off, off.chronicle[-CHRONICLE_FOR_WORLD:]),
@@ -133,7 +135,7 @@ async def advance(world: WorldModel, off: Offscreen, llm, trace, *, recent_beats
     fresh: list[Happened] = []
     dropped: list[str] = []
     for ev in sorted(result.events, key=lambda e: e.at):
-        changes, refused = apply_offscreen(world, ev.ops, step=world.step)
+        changes, refused = apply_offscreen(world, ev.ops, step=world.step, scene=scene)
         dropped += refused
         h = Happened(step=world.step, at=max(0, min(ev.at, off.now)), who=" ".join(ev.who.split()),
                      where=_place(world, ev.where), what=" ".join(ev.what.split()),
@@ -166,10 +168,23 @@ def _place(world: WorldModel, ref: str) -> str:
 
 # ── Off-screen changes ──────────────────────────────────────────────
 
-def apply_offscreen(world: WorldModel, ops: list[EntityOp], *, step: int) -> tuple[list[str], list[str]]:
+def in_scene(world: WorldModel) -> set[str]:
+    """Who and what the player last saw with the protagonist: the last
+    moment's scene. The world model's presence flags can lag behind it (a
+    character the Writer shows leaving often keeps its flag)."""
+    if not world.beats or not world.beats[-1].moments:
+        return {e.id for e in world.present_entities()} - {world.protagonist}
+    return set(world.beats[-1].moments[-1].in_scene) - {world.protagonist}
+
+
+def apply_offscreen(world: WorldModel, ops: list[EntityOp], *, step: int,
+                    scene: set[str] | None = None) -> tuple[list[str], list[str]]:
     """Apply the World's ops to what is off screen: what changed, and what
     was refused (the protagonist, anyone or anything in the scene, places,
-    unknown entities)."""
+    unknown entities). `scene` is who counts as in the scene (`in_scene`);
+    anyone else the World moves leaves it, whatever their flag says."""
+    if scene is None:
+        scene = in_scene(world)
     applied: list[str] = []
     refused: list[str] = []
     for op in ops:
@@ -194,7 +209,7 @@ def apply_offscreen(world: WorldModel, ops: list[EntityOp], *, step: int) -> tup
         if ent is None:
             refused.append(f"{op.op} {op.entity}: unknown entity")
             continue
-        if ent.id == world.protagonist or ent.kind == "location" or (ent.present and not ent.gone):
+        if ent.id == world.protagonist or ent.kind == "location" or ent.id in scene:
             refused.append(f"{op.op} {ent.id}: in the scene or the protagonist; the Writer's to change")
             continue
         if op.op == "remove":
@@ -214,6 +229,9 @@ def apply_offscreen(world: WorldModel, ops: list[EntityOp], *, step: int) -> tup
         if loc is not None and loc.id != ent.location:
             ent.location = loc.id
             changes.append(f"location={loc.id}")
+        if ent.present and (loc is None or loc.id != world.here):
+            ent.present = False
+            changes.append("left the scene")
         if changes:
             applied.append(f"update {ent.id}: " + ", ".join(changes))
     return applied, refused
@@ -221,9 +239,11 @@ def apply_offscreen(world: WorldModel, ops: list[EntityOp], *, step: int) -> tup
 
 # ── What the roles read ─────────────────────────────────────────────
 
-def _step_line(off: Offscreen, a: Agenda, s) -> str:
+def _step_line(off: Offscreen, a: Agenda, s, world: WorldModel | None = None, scene: set[str] = frozenset()) -> str:
     unless = f" (unless {s.unless.rstrip('.')})" if s.unless.strip() else ""
-    return f"- `{a.who}`: {off.label(s.at)} at `{s.where}`: {s.what}{unless}"
+    who = world.resolve(a.who) if world is not None else None
+    with_hero = " [with the protagonist now: the Writer's to show]" if who is not None and who.id in scene else ""
+    return f"- `{a.who}`{with_hero}: {off.label(s.at)} at `{s.where}`: {s.what}{unless}"
 
 
 def format_agendas(off: Offscreen) -> str:
