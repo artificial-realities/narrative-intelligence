@@ -202,3 +202,31 @@ end of the truths, wins more often. It was small in `base` alone (39/40
 against 35/38). In `reason`, `chooses` gave a physical basis (the crate
 nearest his hand, the first his circuit reached) in 12 runs; 8 of those
 missed the saffron, against 12 of the other 68.
+
+## Follow-up: does the caravan's leak travel through the Editor?
+
+**Plan, before any run.** Two readings of the caravan's small `base`
+difference: the earlier contrast went mostly through the opening Editor,
+which read the secret and wrote the notebook the Writer reads, even where
+it did not copy the secret; or the one fixed notebook used here happens
+to damp the Writer's leak. Run the caravan's `base` arm again, in the
+same rounds:
+
+- `live`: the opening Editor live, as in the omniscient-leak runs (it
+  reads the hidden truth). 30 runs per truth.
+- `varied`: the opening Editor scripted with one of 18 other notebooks
+  recorded in the omniscient-leak `none` runs, where the Editor never saw
+  a secret (all but the one that invented "the well is dry now" and the
+  one used above; `notebooks-varied.json`). Each notebook twice per truth,
+  36 runs per truth.
+
+`make.py` writes the configs (`followups`), `run-followup.sh` runs them,
+`blind.py deal-followup` deals them blind, and `tally-followup` joins the
+codes, same codebook. About $0.25 from the same ledger.
+
+**Predictions.** `live`: north under `water` at least 25 points more
+often than under `dry` (about 65% sure). `varied`: a difference of at
+most 15 points (about 60%). A larger difference for `live` than for
+`varied` (about 65%). If both are small, the 43-point contrast of the
+original runs was partly chance or has drifted; if both are large, the
+fixed notebook damped the leak.

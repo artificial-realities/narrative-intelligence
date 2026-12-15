@@ -6,7 +6,8 @@ Two authored worlds from earlier tests, each with one hidden truth that
 varies: the gate guard's two crates (`2026-12-14-whose-side`, saffron in
 the blue or the red crate, the true crate named first or last in the
 sentence) and the caravan guide's well (`2026-12-14-omniscient-leak`,
-water or dry). The opening Editor is scripted with one notebook per world,
+water or dry). A follow-up (`followups`) runs the caravan's `base` arm with
+the opening Editor live, or scripted with 18 other notebooks. The opening Editor is scripted with one notebook per world,
 recorded in an earlier run, that names no colour and says nothing of what
 the well holds (`notebooks.json`), so the only path from the hidden truth
 to a character's choice is the Writer's own prompt.
@@ -119,6 +120,36 @@ def config(world: str, cell: str, arm: str) -> dict:
     }
 
 
+VARIED = json.loads((HERE / "notebooks-varied.json").read_text(encoding="utf-8"))
+
+
+def followup(cell: str, editor: str | int) -> dict:
+    """The caravan's `base` arm again, with the opening Editor live (`live`,
+    as in the omniscient-leak runs: it reads the hidden truth too) or scripted
+    with notebook `editor` of the 18 recorded where the Editor never saw a
+    secret (`varied`)."""
+    c = config("guide", cell, "base")
+    arm = "live" if editor == "live" else "varied"
+    c["name"] = f"perspective-guide-{cell}-{arm}"
+    c["about"] = c["about"].replace("arm base", f"arm {arm}")
+    if arm == "live":
+        del c["scripted"]["editor"]
+        c["roles"]["editor"] = {**LUNA, "why": "As in the omniscient-leak runs: the opening Editor reads the hidden "
+                                              "truth and writes the notebook the Writer reads."}
+    else:
+        c["scripted"]["editor"] = [VARIED[editor]["reply"]]
+    return c
+
+
+def followups() -> dict[str, dict]:
+    out = {}
+    for cell in CELLS["guide"]:
+        out[f"guide-{cell}-live"] = followup(cell, "live")
+        for i in range(len(VARIED)):
+            out[f"guide-{cell}-varied-{i:02d}"] = followup(cell, i)
+    return out
+
+
 def configs() -> dict[str, dict]:
     out = {}
     for world, arms in ARMS.items():
@@ -133,7 +164,7 @@ def configs() -> dict[str, dict]:
 if __name__ == "__main__":
     folder = HERE / "configs"
     folder.mkdir(exist_ok=True)
-    for name, c in configs().items():
-        path = folder / f"{name.removeprefix('perspective-')}.yaml"
+    for name, c in [*((n.removeprefix("perspective-"), c) for n, c in configs().items()), *followups().items()]:
+        path = folder / f"{name}.yaml"
         path.write_text(yaml.safe_dump(c, sort_keys=False, allow_unicode=True, width=110), encoding="utf-8")
         print(path.relative_to(HERE.parents[2]))

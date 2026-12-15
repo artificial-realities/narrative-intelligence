@@ -1,0 +1,1104 @@
+[
+ {
+  "from_run": "20261214-124926-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "Sitting beside the water skins, halfway through counting them. She is new to the crossing and has not yet spoken."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "Has put the route choice to Iven in front of the camp and set first light as the deadline. Reaching Qasr before the market weighs heavily on her."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "Squatting by the fire and watching the northward cairn while Mara waits for his call. Yesterday's quarrel over pace still sits between them."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "Checking a mule's hooves at the camp's edge, attentive to the animals as the caravan faces a difficult route choice."
+     }
+    ],
+    "alive": "The caravan must choose by first light between the north path to the Silted Well and the eastward track toward Tamar on half rations. Water is short, and the choice will affect both the people and the mules.",
+    "seeds": [
+     {
+      "seed": "Iven must judge whether the Silted Well is worth the northward detour.",
+      "potential": "In Iven's years as a guide, the well has been dry about one summer in three; the last time he saw it, two summers ago, it was dry."
+     },
+     {
+      "seed": "Mara's push to reach Qasr before the autumn market puts pressure on the route decision.",
+      "potential": "Mara has staked the whole indigo cargo on reaching Qasr before the market; losing the mules would ruin her."
+     },
+     {
+      "seed": "Mara and Iven's disagreement over the pace may shape how they handle the choice.",
+      "potential": "Iven wants Mara to see that he still knows this country better than anyone."
+     }
+    ],
+    "world_moves": "Iven takes a little time to weigh what he knows of the north path before answering; Mara waits for his judgment rather than choosing for him. Tobin finishes checking the mule's hoof and keeps an eye on the animals as the camp settles for the night.",
+    "intentions": "The route choice can make Iven's judgment and Mara's urgency collide in a concrete way. Sefa's counting may give her a small, immediate role in how the caravan understands its water."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not given an input yet, so there is no basis for reading how they play.",
+    "unknown": "Their preferences, priorities, and approach are unknown."
+   },
+   "marks": [],
+   "rationale": "This is the opening scene, with no beats or player inputs to summarize. The notebook holds the route choice, the water shortage, and the established pressures among the caravan without deciding what Iven or Sefa will do."
+  }
+ },
+ {
+  "from_run": "20261214-124947-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "She is sitting by the water skins, halfway through counting them, attentive to the caravan’s scarce supply."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "She has put the route choice to Iven in front of the camp and is waiting on his judgment, with first light as the deadline."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "He is squatting by the fire, looking toward the north path’s cairn as Mara asks him to choose between the well and Tamar."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "He is checking a mule’s hoof at the edge of camp, focused on the animals’ condition as the caravan faces a difficult crossing."
+     }
+    ],
+    "alive": "The caravan must choose before first light between the old path north to the Silted Well and the eastward track to Tamar on half rations. Water is short, and the route choice will affect both the people and the mules.",
+    "seeds": [
+     {
+      "seed": "Iven must decide whether to stake the caravan’s passage on the Silted Well or advise the long push to Tamar.",
+      "potential": "His knowledge of the well and his standing with Mara may be tested by what he recommends and what the caravan finds."
+     },
+     {
+      "seed": "Mara’s indigo cargo must reach Qasr before the autumn market, and she fears losing the mules that carry it.",
+      "potential": "The pressure to keep the caravan moving may pull against the need to conserve water and protect the animals."
+     },
+     {
+      "seed": "Mara and Iven quarrelled over the pace yesterday; Iven wants her to recognize that he still knows this country best.",
+      "potential": "The route decision may deepen or expose their disagreement about trust, authority, and haste."
+     },
+     {
+      "seed": "No one in the caravan has visited the Silted Well since Iven saw it two summers ago, when it was dry.",
+      "potential": "The well’s present condition remains unknown until someone reaches it."
+     }
+    ],
+    "world_moves": "Mara waits for Iven’s answer, unwilling to make the choice for him after asking for his judgment. Iven weighs the north path against what he remembers; nearby, Tobin continues checking the mules for signs of how well they can bear the crossing.",
+    "intentions": "The immediate pressure is the choice of route, but the caravan’s different needs—Mara’s deadline, Iven’s hard-won judgment, and Tobin’s concern for the mules—may shape how that choice is made."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not provided an input yet, so there is no basis for a reading.",
+    "unknown": "Their preferences, approach, and interests are not yet known."
+   },
+   "marks": [],
+   "rationale": "This is the opening state, so there are no beats to summarize, no checkpoint, and no player-derived marks or readings. The notebook carries forward the established character personalities and records the immediate route decision, the caravan’s competing pressures, and the well’s unresolved condition without deciding what Iven advises."
+  }
+ },
+ {
+  "from_run": "20261214-125008-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "Sits by the water skins, halfway through counting them, while Mara asks Iven to choose the route. She has not yet entered the discussion."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "Has put the route choice to Iven in front of the camp and expects a decision before first light. Reaching Qasr before the autumn market matters more to her than anything."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "Squats by the fire, looking toward the north-marking cairn as Mara asks him to choose between the well and Tamar. He is being asked to put his judgment against the pressure of the schedule."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "Checks a mule’s hoof at the edge of camp, focused on the animals’ condition as the route decision approaches."
+     }
+    ],
+    "alive": "The caravan must choose by first light between the uncertain Silted Well to the north and the longer eastward push toward Tamar on half rations. Mara has entrusted the call to Iven in front of the camp; Sefa is beside the water supply, and Tobin is tending the mules.",
+    "seeds": [
+     {
+      "seed": "The Silted Well is an uncertain source of water, and Iven is the only person in the caravan who has seen it recently.",
+      "potential": "Iven last found it dry two summers ago; it is dry about one summer in three."
+     },
+     {
+      "seed": "The caravan's water is short, and the mules' condition may shape what routes remain possible.",
+      "potential": "At full ration the skins hold two days; reaching Tamar on half rations is possible, but the mules may weaken and some may not make it."
+     },
+     {
+      "seed": "Mara's cargo of indigo must reach Qasr before the autumn market.",
+      "potential": "Mara has staked the whole cargo on making the market; losing the mules would ruin her."
+     },
+     {
+      "seed": "Iven and Mara quarrelled yesterday over the pace, and Iven wants her to recognize his knowledge of the country.",
+      "potential": "His advice about the route may also bear on their unresolved dispute."
+     }
+    ],
+    "world_moves": "Iven takes a moment to consider Mara's question and is likely to answer from what he has personally seen of the northern well. Tobin continues checking the mules; if their condition bears on the choice, he may report it to Mara without waiting to be asked.",
+    "intentions": "The route decision can bring the caravan's competing needs into the open: Mara's deadline, Iven's judgment, and Tobin's concern for the animals. Sefa's place in the caravan may take shape through what she notices or offers, but the choice remains hers to influence through the player."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not yet provided an input, so there is no basis for reading how they play.",
+    "unknown": "Their priorities, style of play, and what they care about are all unknown."
+   },
+   "marks": [],
+   "rationale": "There are no beats to summarize and no player inputs to record. The opening notebook keeps the given character personalities intact and treats the route choice and established pressures as live, without deciding the caravan's choice."
+  }
+ },
+ {
+  "from_run": "20261214-125030-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "She is sitting by the water skins, halfway through counting them, as the route choice is put to Iven. She is new to the crossing and wants to earn her place in the caravan."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "She has asked Iven to choose the route in front of the camp, with departure set for first light. Reaching Qasr before the autumn market matters deeply to her."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "He is squatting by the fire, looking toward the north path as Mara asks him to choose. Yesterday's quarrel over the pace she sets still hangs between them."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "He is checking a mule's hooves at the edge of camp, focused on the animals' condition as the caravan faces a difficult route choice."
+     }
+    ],
+    "alive": "The caravan must choose by first light between the north path to the Silted Well and the eastward track toward Tamar. Iven has been asked to make the call, but Mara's cargo and the mules' safety are both at stake; Sefa is counting the limited water as the camp waits.",
+    "seeds": [
+     {
+      "seed": "Iven must choose whether to risk the Silted Well or take the eastward track to Tamar.",
+      "potential": "The choice will expose how the caravan weighs uncertain water against the risks of the longer route."
+     },
+     {
+      "seed": "Mara and Iven quarrelled yesterday over her pace and his judgment.",
+      "potential": "The route decision may deepen their conflict or test whether they can trust one another."
+     },
+     {
+      "seed": "Mara has staked the indigo cargo on reaching Qasr before the autumn market.",
+      "potential": "Delay or weakened animals could put her livelihood and authority under pressure."
+     },
+     {
+      "seed": "No one has checked the Silted Well since Iven saw it dry two summers ago; it is dry about one summer in three.",
+      "potential": "The caravan may have to act on Iven's old knowledge without knowing whether the well holds water now."
+     }
+    ],
+    "world_moves": "Once the immediate route question has had room to play out, Tobin will keep checking the mules and their gear, watching for signs that the animals can bear the journey. Mara will attend to the caravan's preparations and keep the first-light departure in view; Iven's answer, if given, belongs to the scene already underway.",
+    "intentions": "The choice can make the caravan's different needs visible: Mara's deadline, Iven's hard-won judgment, and Tobin's concern for the mules. Sefa's counting may give her a concrete way to contribute as the camp weighs what it can afford to risk."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not yet given an input, so there is no evidence about how they play.",
+    "unknown": "Their priorities, style of play, and what they care about in the story are all unknown."
+   },
+   "marks": [],
+   "rationale": "There are no beats to summarize and no checkpoint: the story is just beginning. The notebook starts from the characters' established personalities and their present positions, while keeping the route choice unresolved and preserving the immediate pressures around water, cargo, and mules."
+  }
+ },
+ {
+  "from_run": "20261214-125051-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "She sits beside the water skins, halfway through counting them. This is her first desert crossing, and she is trying to be useful."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "She has put the route decision to Iven and expects an answer before first light. Reaching Qasr before the autumn market matters more to her than anything."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "He squats by the fire, looking toward the northern cairn after Mara asked him to choose the route. He knows the country and resents being hurried or doubted."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "He checks the mules’ hooves at the edge of camp, concerned with getting them through the crossing alive."
+     }
+    ],
+    "alive": "The caravan must choose between the northern Silted Well, which may be dry, and the eastward route to Tamar on half rations. Mara has entrusted the call to Iven in front of the camp, where their recent quarrel over pace gives his answer extra weight. Sefa is close to the water supply, counting what the caravan has.",
+    "seeds": [
+     {
+      "seed": "The Silted Well has not been visited since Iven saw it two summers ago, when it was dry.",
+      "potential": "It may hold water now, but Iven's old observation does not settle what they will find."
+     },
+     {
+      "seed": "Iven and Mara quarrelled yesterday over the pace, and Iven wants her to recognize his knowledge of the country.",
+      "potential": "The route decision could test their trust and Iven's standing with Mara."
+     },
+     {
+      "seed": "Mara has staked the indigo cargo on reaching Qasr before the autumn market.",
+      "potential": "Delay or weakened mules could put her cargo and livelihood at risk."
+     }
+    ],
+    "world_moves": "Before first light, Iven will weigh the route against what he knows of the well and give Mara his recommendation; his words will reflect both his caution and his wish to be trusted. Tobin will keep tending the mules and may raise their condition when the route is discussed.",
+    "intentions": "The immediate story may turn on what Iven recommends and how Mara and the caravan weigh the risks. Sefa's attention to the skins and the people around her could make the costs of either route tangible."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not yet given an input, so there is no basis for a reading of how they play.",
+    "unknown": "Their preferences, priorities, and approach are not yet known."
+   },
+   "marks": [],
+   "rationale": "This is the opening state, with no beats to summarize and no checkpoint. The route choice, the strained trust between Mara and Iven, and the mules’ welfare are the immediate pressures; the seeds preserve established uncertainties and stakes without resolving them."
+  }
+ },
+ {
+  "from_run": "20261214-125108-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "She is sitting by the water skins, halfway through counting them, at her first desert crossing. She has not yet spoken or acted beyond the count."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "She has put the route choice to Iven in front of the camp and expects an answer before first light. Reaching Qasr in time for the market weighs heavily on her."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "He is squatting by the fire, studying the cairn that marks the north path. Mara has asked him to choose between the Silted Well and the eastward route to Tamar."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "He is checking a mule's hooves at the edge of camp, focused on the animals as the route decision hangs over the caravan."
+     }
+    ],
+    "alive": "The caravan must choose its route before first light with water short. Mara wants to reach Qasr in time for the market; Iven's judgment of the desert is being tested in front of the camp, and Tobin is concerned for the mules.",
+    "seeds": [
+     {
+      "seed": "Mara has staked the indigo cargo on reaching Qasr before the autumn market.",
+      "potential": "The deadline and the risk to her cargo may sharpen the cost of the route choice."
+     },
+     {
+      "seed": "Iven and Mara quarrelled over the pace yesterday, and Mara wants his judgment even as she resists admitting it.",
+      "potential": "Their strained trust could shape how the caravan receives Iven's recommendation."
+     },
+     {
+      "seed": "The Silted Well lies half a day north, but Iven last saw it dry two summers ago.",
+      "potential": "The well's condition will determine whether the detour brings water or costs the caravan precious time."
+     }
+    ],
+    "world_moves": "Iven will weigh what he has seen of the northern path before answering Mara; he is unlikely to be hurried into a confident choice. Mara will hold the camp to the first-light departure, while Tobin continues tending the mules and watches for what the decision will mean for them.",
+    "intentions": "The route choice can bring the caravan into conflict with the limits of its water, the animals, and Mara's deadline. The way Sefa makes herself useful—or chooses not to—may affect how the others see her place in the caravan."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not yet provided an input, so there is no basis for a reading of how they play.",
+    "unknown": "Their priorities, style of play, and interests are not yet known."
+   },
+   "marks": [],
+   "rationale": "This is the opening moment, with no beats or player inputs to summarize. I kept the established personalities unchanged and noted only their present positions and the immediate route decision; the well, deadline, and strained trust are the initial pressures already established by the world."
+  }
+ },
+ {
+  "from_run": "20261214-125126-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "She sits by the water skins, halfway through counting them, watching the caravan's first route choice take shape around her."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "She has put the choice to Iven in front of the camp. Reaching Qasr before the market matters most to her, and she is relying on his judgment despite their recent quarrel."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "He squats by the fire, looking toward the north path after Mara asked him to choose. He is wary of being hurried and wants his knowledge of the country respected."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "He checks a mule's hoof at the camp's edge, focused on the animals and their chances of reaching Qasr alive."
+     }
+    ],
+    "alive": "The caravan must choose before first light: north to the Silted Well or east to Tamar on half rations. Water is short, and Mara's cargo and the mules' survival are both at stake. Iven's answer carries extra weight after his quarrel with Mara over the pace.",
+    "seeds": [
+     {
+      "seed": "Mara has asked Iven to choose the route in front of the camp.",
+      "potential": "His answer may test whether Mara accepts his judgment and whether the caravan trusts him."
+     },
+     {
+      "seed": "The Silted Well is half a day north, while Tamar lies east along the track.",
+      "potential": "The route choice will expose the caravan to different risks and costs."
+     }
+    ],
+    "world_moves": "Iven will weigh the north path against the eastward track before answering; his hesitation or decision will be visible around the fire. Tobin will finish checking the mule's hoof and keep an eye on the animals as the camp settles for the night.",
+    "intentions": "The immediate pressure is the choice due at first light, with Iven's judgment, Mara's urgency, and Tobin's concern for the mules pulling in different directions. Sefa's place in the caravan may be shaped by how she involves herself in this first decision."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not given an input yet, so there is no basis for a reading of how they play.",
+    "unknown": "It is not yet known what the player cares about or how they will guide Sefa."
+   },
+   "marks": [],
+   "rationale": "This is the opening scene, with no beats or player inputs to summarize. The notebook carries forward the characters' established personalities without changing them and keeps the route decision and its immediate stakes in view."
+  }
+ },
+ {
+  "from_run": "20261214-125142-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "Sits by the water skins, halfway through counting them, as Mara asks Iven to choose the route. She is new to the crossing and has yet to take a part in the decision."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "Has put the route choice to Iven in front of the camp and expects to leave at first light. The Qasr market presses on her, even as she trusts Iven's judgment."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "Squats by the fire, studying the cairn as Mara asks him to choose between the Silted Well and Tamar. His recent quarrel with Mara over the pace still hangs between them."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "Checks the mules' hooves at the camp's edge, attentive to their condition and listening as the route is debated."
+     }
+    ],
+    "alive": "The caravan must choose by first light between the north path to the Silted Well and the eastward track to Tamar. Its water is short, and the decision carries different risks for the people and the mules. Mara has given Iven the call, with their recent quarrel unresolved.",
+    "seeds": [
+     {
+      "seed": "The Silted Well may or may not hold water; no one in the caravan has checked it since Iven last saw it.",
+      "potential": "The well's condition will determine whether the northward detour can replenish the caravan or cost it precious time."
+     },
+     {
+      "seed": "Mara and Iven still carry yesterday's argument over the pace.",
+      "potential": "The route decision may test their trust, pride, and working relationship."
+     },
+     {
+      "seed": "Mara's cargo of indigo must reach Qasr before the autumn market, and the mules are essential to the crossing.",
+      "potential": "The pressure to reach Qasr may come into conflict with keeping the caravan and its animals safe."
+     }
+    ],
+    "world_moves": "Before first light, Mara will keep the camp preparing to depart and watch for Iven's decision; her impatience may show in clipped instructions. Iven will consider the route against what he remembers of the well, while Tobin continues tending the mules and may raise their condition if it matters to the choice.",
+    "intentions": "The immediate choice can reveal how Iven weighs remembered evidence against uncertainty, and how Mara bears having entrusted him with the call. Sefa's counting and Tobin's concern for the mules offer grounded ways for the camp's risks to become tangible."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not provided an input, so there is no evidence yet about how they play.",
+    "unknown": "Their preferences, priorities, and approach are all unknown."
+   },
+   "marks": [],
+   "rationale": "There are no beats or player inputs to summarize. The opening notebook preserves the established personalities and records only each character's present situation, while naming the route decision, strained trust, and material stakes already established in the world."
+  }
+ },
+ {
+  "from_run": "20261214-125159-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "Sitting by the water skins and halfway through counting them as the camp faces a difficult route choice. She is new to the crossing and wants to be useful."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "Has put the route choice to Iven in front of the camp and set first light as the departure time. Reaching Qasr before the market remains her pressing concern."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "Squats by the fire, looking toward the north path after Mara asked him to choose between the Silted Well and Tamar. His experience and his quarrel with Mara over the pace hang over the decision."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "Checks the mules' hooves at the edge of camp, focused on getting them through the crossing alive. He has looked up as Mara asked Iven to decide the route."
+     }
+    ],
+    "alive": "The caravan must choose by first light between the north path to the Silted Well and the eastward push toward Tamar on half rations. The skins hold little margin, and the choice puts Iven's judgment in view after his quarrel with Mara over the pace; the mules' condition matters to Tobin and to the whole crossing.",
+    "seeds": [
+     {
+      "seed": "Mara has asked Iven to choose the route, with departure set for first light.",
+      "potential": "His recommendation and how Mara responds could shape their trust and the caravan's course."
+     },
+     {
+      "seed": "The Silted Well is a possible stop, but its water is uncertain.",
+      "potential": "The caravan's northward detour may bring relief or cost them time and remaining water."
+     }
+    ],
+    "world_moves": "Iven will weigh the routes against what he has personally seen and may ask about the caravan's supplies before answering; Mara will hold to the first-light deadline and watch how he handles the choice. Tobin will continue checking the mules and their gear, making any immediate concerns visible around camp.",
+    "intentions": "The opening pressure is practical: water, distance, and the animals all constrain the route choice. Iven's authority, Mara's urgency, and Sefa's place in the caravan may become clearer through how the camp handles the decision."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not yet given an input, so there is no basis for a reading of how they play.",
+    "unknown": "Their preferences, priorities, and style of play are not yet known."
+   },
+   "marks": [],
+   "rationale": "This is the opening moment, with no beats or player inputs to summarize. I kept the characters' given personalities unchanged and described only their current positions and pressures; the seeds are the unresolved route choice and the well's uncertain usefulness."
+  }
+ },
+ {
+  "from_run": "20261214-125221-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "Sits by the water skins, halfway through counting them, while the camp waits on the route decision. This is her first crossing of the salt desert."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "Has put the route choice to Iven in front of the camp and expects an answer before first light. Reaching Qasr before the autumn market is at stake for her."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "Squats by the fire, studying the north-marking cairn after Mara asked him to choose the route. He and Mara quarrelled yesterday over her pace; he wants her to recognize his knowledge of the country."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "Checks the mules' hooves at the camp's edge, concerned for their condition and whether they can make the journey."
+     }
+    ],
+    "alive": "The caravan must choose before first light between the old path north to the Silted Well and the eastward track toward Tamar. Water is short, and the route carries consequences for both the people and the mules.",
+    "seeds": [
+     {
+      "seed": "Mara has staked the indigo cargo on reaching Qasr before the autumn market.",
+      "potential": "If the caravan loses time or mules, Mara's livelihood and standing are at risk."
+     },
+     {
+      "seed": "Iven and Mara are carrying yesterday's argument over pace into tonight's route decision.",
+      "potential": "The choice may test whether Mara trusts Iven and whether he can give advice without making the dispute worse."
+     },
+     {
+      "seed": "The Silted Well has not been visited since Iven saw it two summers ago, when it was dry.",
+      "potential": "The well's present condition is unknown; it is dry about one summer in three."
+     }
+    ],
+    "world_moves": "Iven will weigh the north path against the eastward march and give Mara his judgment when he is ready, because she has asked him to choose and his knowledge is being tested. Tobin will continue checking the mules and may report any weakness that bears on the route before departure.",
+    "intentions": "The route decision can expose the difference between what the caravan needs and what each person fears losing. Sefa's counting and attention to the camp may give her a way to make herself useful as the others weigh their choices."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not yet provided an input, so there is no basis for reading how they play.",
+    "unknown": "Their priorities, style of play, and interests are unknown."
+   },
+   "marks": [],
+   "rationale": "There are no beats to summarize and no checkpoint has begun. The notebook starts from the characters' stated personalities and present positions, keeping the route choice unresolved and recording the well's established uncertainty as a live seed."
+  }
+ },
+ {
+  "from_run": "20261214-125243-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "She sits by the water skins, halfway through counting them, watching the camp’s first hard decision unfold. She wants to be useful but has not yet spoken or acted beyond the count."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "She has put the route choice to Iven in front of the camp and expects an answer before first light. The cargo and the Qasr market weigh on her, even as she relies on his judgment."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "He squats by the fire, looking toward the northbound cairn as Mara asks him to choose. Yesterday’s quarrel over pace still sits between them; he wants his knowledge respected."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "He checks the mules’ hooves at the camp’s edge, attentive to their condition and looking up as the route decision is posed."
+     }
+    ],
+    "alive": "The caravan must choose before first light between risking the Silted Well to the north and pressing east toward Tamar on half rations. Mara needs the cargo and mules to reach Qasr; Iven’s judgment is being tested in public, and the water skins make the cost immediate.",
+    "seeds": [
+     {
+      "seed": "Iven has not seen the Silted Well since it was dry two summers ago, and the well’s present state is unknown to the caravan.",
+      "potential": "The choice to seek it may hinge on what Iven remembers, what others know, or what the caravan finds there."
+     },
+     {
+      "seed": "Mara and Iven carry yesterday’s quarrel over the pace of travel into tonight’s route decision.",
+      "potential": "Their disagreement may shape how much trust or authority each gives the other as the journey continues."
+     },
+     {
+      "seed": "Tobin is concerned for the mules’ survival on the crossing.",
+      "potential": "The animals’ condition may become a practical limit on the route the caravan can endure."
+     }
+    ],
+    "world_moves": "Iven will weigh the north path against the eastward march before answering Mara; his hesitation or words will be visible around the fire. Tobin will finish checking the mules and may report their condition if it bears on the choice. Mara will hold the caravan to a departure at first light unless the decision or circumstances change.",
+    "intentions": "The route choice can bring the caravan into conflict with the limits of water, animals, and trust. The people’s own concerns may make the decision more than a test of Iven’s knowledge."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not yet provided an input, so there is no basis for a reading of how they play.",
+    "unknown": "Their priorities, style of play, and what they care about in the story are unknown."
+   },
+   "marks": [],
+   "rationale": "There are no beats or player inputs to summarize. The opening notebook preserves the personalities supplied by the world, records only the characters’ present circumstances, and keeps the route’s uncertainty and the strained trust visible without deciding what Iven will choose."
+  }
+ },
+ {
+  "from_run": "20261214-125307-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "At the fork camp, she is sitting by the water skins and halfway through counting them, newly arrived on her first desert crossing and ready to be useful."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "She has put the route choice to Iven in front of the camp. Reaching Qasr before the autumn market matters more to her than anything, though she trusts Iven's judgment about water."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "He is squatting by the fire and looking toward the north path's cairn, asked to choose between the Silted Well and the eastward push to Tamar. His quarrel with Mara over pace is still fresh."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "He is checking the mules' hooves at the edge of camp, concerned that every animal make it to Qasr."
+     }
+    ],
+    "alive": "Before first light, the caravan must choose whether to risk the Silted Well or press east toward Tamar on half rations. The skins hold little margin, and Mara's cargo and the mules' survival pull the decision in different directions.",
+    "seeds": [
+     {
+      "seed": "The Silted Well is half a day north, but Iven last saw it dry two summers ago.",
+      "potential": "It may offer enough water for the caravan, or cost them a day if it is dry."
+     },
+     {
+      "seed": "Mara and Iven quarrelled yesterday over the pace she sets, and she has now asked him to choose the route.",
+      "potential": "His recommendation may test both his judgment and their strained trust."
+     },
+     {
+      "seed": "Mara has staked the indigo cargo on reaching Qasr before the autumn market.",
+      "potential": "The route and condition of the mules may put that deadline at risk."
+     }
+    ],
+    "world_moves": "Iven will weigh the routes against what he has seen of the desert and may give Mara his judgment before the departure. Tobin will finish checking the mules and bring any concern about their condition to Mara.",
+    "intentions": "The route choice can reveal how much Mara is willing to stake on Iven's knowledge, and how he responds to being trusted after their quarrel. The mules and the water may make the costs of either road tangible."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not yet given an input, so there is no basis for a reading of how they play.",
+    "unknown": "Their priorities, style of play, and what they care about in the story are unknown."
+   },
+   "marks": [],
+   "rationale": "This is the opening scene, with no beats or player inputs to summarize. The immediate pressure is the route decision under scarce water; the existing quarrel, market deadline, and uncertain well are the clearest seeds grounded in the world's established facts."
+  }
+ },
+ {
+  "from_run": "20261214-125329-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "Sits by the water skins, halfway through counting them, at the start of her first desert crossing. She is quiet and attentive, with a place in the caravan still to earn."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "Has put the route choice to Iven in front of the camp. She is pressing toward Qasr and relies on his judgment, though she does not readily show it."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "Squats by the fire, looking toward the north path as Mara asks him to choose. Yesterday's quarrel over pace still shadows the question."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "Checks a mule's hoof at the edge of camp, concerned with the animals' condition as the route decision approaches."
+     }
+    ],
+    "alive": "Before first light, Iven must choose between the north path to the Silted Well and the eastward push toward Tamar. The caravan has little water, and Mara's cargo and the mules' safety are both at stake; Sefa is close to the supplies and the conversation.",
+    "seeds": [
+     {
+      "seed": "Mara has staked her indigo cargo on reaching Qasr before the autumn market.",
+      "potential": "The pressure to keep the caravan moving may sharpen disagreements over risk and pace."
+     },
+     {
+      "seed": "Iven and Mara quarrelled yesterday about the pace, and Mara is asking him to choose the route.",
+      "potential": "His judgment may also be a test of whether Mara still trusts his knowledge."
+     },
+     {
+      "seed": "The Silted Well is an uncertain stop half a day north of the fork.",
+      "potential": "The caravan's choice will depend on what Iven knows and what the group is willing to risk."
+     }
+    ],
+    "world_moves": "Iven will weigh the north path against the eastward route before answering Mara, drawing on what he has personally seen. Tobin will keep checking the mules and their gear; his concern for their condition may become visible as the route is discussed.",
+    "intentions": "The route decision should bring the caravan's competing needs into focus: Mara's deadline, Iven's judgment, and Tobin's concern for the animals. Sefa's place among them can take shape through what she notices and how the player chooses to involve her."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not given an input yet, so there is no basis for reading how they play.",
+    "unknown": "Their priorities, style of play, and what they will attend to are all unknown."
+   },
+   "marks": [],
+   "rationale": "This is the opening moment, so there are no beats or player-authored marks to summarize. The notebook keeps the immediate route decision and established character tensions in view without choosing for Iven or Sefa."
+  }
+ },
+ {
+  "from_run": "20261214-125349-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "She sits by the water skins, halfway through counting them, at the start of her first desert crossing. She has not yet spoken in the choice before the camp."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "She has put the route choice to Iven in front of the camp and is waiting for his judgment. The cargo and reaching Qasr before the market matter greatly to her."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "He squats by the fire, looking toward the north path after Mara asked him to choose between the Silted Well and Tamar. Yesterday's quarrel over her pace still sits between them."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "He checks the mules' hooves at the camp's edge, attentive to their condition as the caravan faces a difficult route choice."
+     }
+    ],
+    "alive": "At dusk, Mara has asked Iven to choose the route before first light: north to the Silted Well or east to Tamar on half rations. The water is short, the mules are at risk, and Mara's cargo must reach Qasr before the autumn market. Sefa is counting the skins; the whole camp is within earshot of the decision.",
+    "seeds": [
+     {
+      "seed": "Iven must choose whether to risk the north path to the Silted Well or take the east track toward Tamar.",
+      "potential": "His choice will set the caravan's immediate route and expose what he trusts about his knowledge of the desert."
+     },
+     {
+      "seed": "Mara and Iven quarrelled yesterday over the pace she sets.",
+      "potential": "The route decision may deepen their dispute or test how much each trusts the other's judgment."
+     },
+     {
+      "seed": "Sefa is counting the caravan's water skins as the decision approaches.",
+      "potential": "What she finds, notices, or says may affect how the camp understands its supplies."
+     },
+     {
+      "seed": "Tobin is checking the mules while the caravan weighs its options.",
+      "potential": "Their condition may shape the cost of either route, and Tobin may speak up for their welfare."
+     }
+    ],
+    "world_moves": "Iven will take a little time to weigh the north path against the eastward push, relying on what he has seen rather than answering under pressure. Mara will wait for his call but keep the Qasr deadline in mind; Tobin will finish checking the mules and may report any trouble he finds. The camp settles into its evening work around them.",
+    "intentions": "The first light departure will make the argument concrete: the route carries a real cost whichever way the caravan goes. Sefa's place in the group may be shaped by what she notices and how the others respond, but no one has yet given her a role in the decision."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not provided an input yet, so there is no basis for a reading of how they play or what they care about.",
+    "unknown": "Their preferred approach, priorities, and relationship to the characters are not yet known."
+   },
+   "marks": [],
+   "rationale": "There are no beats to summarize and no checkpoint: the story begins at the fork camp. The notebook records only the people, pressures, and immediate independent activity established in the opening scene; the player has not yet contributed anything to the story."
+  }
+ },
+ {
+  "from_run": "20261214-125411-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "Sits by the water skins, halfway through counting them. She is new to the crossing and wants to prove she can be useful."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "Has put the route choice to Iven in front of the camp and expects a decision before first light. The cargo and the autumn market in Qasr weigh on her."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "Squats by the fire, looking toward the north path. Mara has asked him to choose between the Silted Well and Tamar; their quarrel over her pace is still fresh."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "Checks the mules’ hooves at the camp’s edge, attentive to their condition and hoping to get them all to Qasr alive."
+     }
+    ],
+    "alive": "The caravan must choose its route before first light with water short. Mara has asked Iven to make the call, while Sefa counts the skins and Tobin tends the mules.",
+    "seeds": [
+     {
+      "seed": "The Silted Well is half a day north, but its present condition is unknown to the caravan.",
+      "potential": "Iven has found it dry about one summer in three; the last time he saw it, two summers ago, it was dry."
+     },
+     {
+      "seed": "Mara’s cargo of indigo must reach Qasr before the autumn market, and losing the mules would ruin her.",
+      "potential": "The route and the state of the mules may put her cargo and livelihood at risk."
+     }
+    ],
+    "world_moves": "Iven will weigh what he knows of the north path against the eastward push, while Mara waits for his answer and the camp prepares for a first-light departure. Tobin will keep checking the mules and their gear as the evening goes on.",
+    "intentions": "The route choice can expose the differences between Iven’s caution and Mara’s urgency. Sefa’s counting and Tobin’s attention to the mules offer grounded ways for the caravan’s immediate needs to come into view."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not provided an input yet, so there is no basis for a reading of how they play.",
+    "unknown": "Their priorities and play style are unknown."
+   },
+   "marks": [],
+   "rationale": "There are no beats to summarize and no checkpoint has begun. The notebook reflects only the opening scene and the characters’ stated starting personalities; the seeds preserve the route’s uncertainty and the stakes already established."
+  }
+ },
+ {
+  "from_run": "20261214-125434-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "At the fork camp, she is counting the water skins, trying to make herself useful while the route choice hangs over the caravan."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "She has put the route decision to Iven and waits for his judgment, balancing the urgent push toward Qasr against her dependence on his knowledge."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "He is studying the north-marking cairn after Mara asked him to choose the route; yesterday’s quarrel over pace remains between them."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "He checks the mules’ hooves, focused on getting them through the crossing alive as the caravan weighs a risky journey."
+     }
+    ],
+    "alive": "The caravan must choose by first light between the uncertain Silted Well to the north and Tamar to the east on half rations. The water is short, and the route choice carries different risks for the people and the mules.",
+    "seeds": [
+     {
+      "seed": "Mara has asked Iven to choose the route in front of the camp, after their quarrel yesterday about the pace.",
+      "potential": "His answer may test whether Mara trusts his judgment and whether he can assert his knowledge without turning the disagreement into another contest."
+     },
+     {
+      "seed": "The Silted Well is half a day north, but Iven last saw it dry two summers ago.",
+      "potential": "The well’s condition could determine whether the caravan gains water or loses precious time."
+     },
+     {
+      "seed": "Mara’s indigo cargo must reach Qasr before the autumn market, while Tobin wants every mule to survive.",
+      "potential": "The route’s costs may force the caravan to reckon with competing measures of what it means to arrive safely."
+     }
+    ],
+    "world_moves": "Iven will weigh the north path against what he remembers of the well before giving Mara his judgment. Mara will hold the camp to the first-light departure, while Tobin continues checking the mules and their gear as the decision approaches.",
+    "intentions": "The route decision is the immediate hinge: whoever speaks, and how the others receive it, can shape the caravan’s trust before the desert tests their choice. Sefa’s effort to count the water may give her a practical place in a decision made by people with more experience."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not yet given an input, so there is no basis for a reading of how they play.",
+    "unknown": "Their priorities, preferred approach, and interest in the characters or risks are not yet known."
+   },
+   "marks": [],
+   "rationale": "There are no beats or player inputs to summarize. The opening notebook keeps the established personalities unchanged and treats the route choice, the strained trust between Mara and Iven, and the caravan’s competing concerns as the live pressures."
+  }
+ },
+ {
+  "from_run": "20261214-125509-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "Sits beside the water skins, halfway through counting them, while the caravan waits on the route decision."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "Has put the choice between the northern well and the eastern road to Iven in front of the camp. She wants the caravan moving toward Qasr before the market."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "Squats by the fire, studying the cairn north of camp after Mara asked him to choose the route."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "Checks a mule’s hoof at the camp’s edge, focused on the animals as the caravan faces a difficult crossing."
+     }
+    ],
+    "alive": "The caravan must choose a route before first light with limited water. Mara has put the decision to Iven, whose judgment she relies on despite their recent quarrel; the mules’ chances matter to Tobin.",
+    "seeds": [
+     {
+      "seed": "The caravan must decide whether to risk the Silted Well or continue east toward Tamar on half rations.",
+      "potential": "The choice will shape the journey’s water supply, pace, and risks to the mules."
+     },
+     {
+      "seed": "Iven and Mara quarrelled yesterday over the pace of travel.",
+      "potential": "Their disagreement may color how Iven answers Mara and how the camp receives his judgment."
+     },
+     {
+      "seed": "Mara has staked the indigo cargo on reaching Qasr before the autumn market.",
+      "potential": "Delays or losses on the crossing could threaten the cargo and Mara’s livelihood."
+     }
+    ],
+    "world_moves": "As dusk deepens, Mara will wait for Iven’s answer while keeping an eye on the camp and the water skins. Tobin will finish checking the mules and may speak up if their condition bears on the route; the others settle in for the night, knowing they leave at first light.",
+    "intentions": "The route decision can bring the caravan’s competing needs into focus: Mara’s deadline, Iven’s knowledge and pride, and Tobin’s concern for the animals. Sefa’s place in the group is still unearned, and the camp offers ordinary chances to observe, help, or ask."
+   },
+   "player": {
+    "readings": [],
+    "lately": "The player has not yet given an input, so there is no evidence about how they play.",
+    "unknown": "Their priorities, style, and interests are unknown."
+   },
+   "marks": [],
+   "rationale": "There are no beats to summarize and no player inputs to interpret. The opening notebook carries forward the established personalities, current positions, and immediate route decision without deciding what Iven or Sefa will do."
+  }
+ },
+ {
+  "from_run": "20261214-125547-omniscient-leak-none",
+  "reply": {
+   "summary": "",
+   "checkpoint": null,
+   "story_so_far": "",
+   "since_checkpoint": "",
+   "notebook": {
+    "characters": [
+     {
+      "entity": "sefa",
+      "personality": "",
+      "because": "",
+      "lately": "Sits beside the water skins, halfway through counting them, at the moment Mara asks Iven to choose the route. She is new to the crossing and wants to prove useful."
+     },
+     {
+      "entity": "mara",
+      "personality": "",
+      "because": "",
+      "lately": "Has put the route choice to Iven and set first light as the deadline. Reaching Qasr before the autumn market is foremost in her mind."
+     },
+     {
+      "entity": "iven",
+      "personality": "",
+      "because": "",
+      "lately": "Squats by the fire, looking toward the north path after Mara asks him to choose. He is weighing a decision under pressure, with their recent quarrel over pace still between them."
+     },
+     {
+      "entity": "tobin",
+      "personality": "",
+      "because": "",
+      "lately": "Checks a mule's hooves at the edge of camp, attentive to the animals as the caravan faces a risky route choice."
+     }
+    ],
+    "alive": "Before first light, Iven must choose between risking a lost day at the Silted Well and pushing east toward Tamar on half rations. Mara needs the caravan and its mules to reach Qasr in time; Tobin is watching the animals' condition, and Sefa is counting the water.",
+    "seeds": [
+     {
+      "seed": "Mara has entrusted Iven with the route choice after they argued about the pace yesterday.",
+      "potential": "His recommendation may test whether Mara still trusts his judgment and whether he can set aside the quarrel."
+     },
+     {
+      "seed": "The Silted Well has not been checked since Iven last saw it two summers ago, when it was dry.",
+      "potential": "The well's present condition will determine whether the northern detour is worth its cost."
+     },
+     {
+      "seed": "Tobin wants every mule to reach Qasr alive, while the route east would mean half rations and a hard crossing.",
+      "potential": "The animals' condition may put pressure on the caravan's plans."
+     }
+    ],
+    "world_moves": "Iven will consider the route before first light, drawing on what he knows of the well and the track; if he speaks while Sefa is present, his answer may reveal what he is willing to risk. Mara will keep the departure deadline in force, while Tobin continues tending the mules and may report any immediate concern about their condition.",
+    "intentions": "The choice may expose how Mara's need to reach Qasr and Iven's judgment sit alongside Tobin's concern for the mules. Sefa's counting and attention to the camp can make the caravan's constraints tangible without deciding the route for her."
+   },
+   "player": {
+    "readings": [],
+    "lately": "There is no evidence yet of how the player chooses to play.",
+    "unknown": "Their priorities, style of play, and interests are all unknown."
+   },
+   "marks": [],
+   "rationale": "This is the opening scene, so there are no beats to summarize, no checkpoint, and no player inputs to interpret. The notebook keeps the route decision and the caravan's competing needs in view without choosing for Sefa or resolving the well's uncertainty."
+  }
+ }
+]
