@@ -110,8 +110,8 @@ class JudgeConfig(Paid):
     about: str = ""
     # What the judge compares, one question each.
     questions: list[str] = Field(min_length=1)
-    # The most characters of each transcript the judge reads (the middle is cut).
-    max_chars: int = 60000
+    # Characters kept from each player view, excluding the cut marker.
+    max_chars: int = Field(default=60000, ge=0)
 
     @model_validator(mode="after")
     def _judge(self):

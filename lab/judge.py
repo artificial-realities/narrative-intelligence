@@ -1,15 +1,17 @@
 """A model's opinion of two runs, side by side: evidence, never a verdict.
 
-The judge (role `judge`) reads both transcripts and answers each question
-of the judge config: which is better, or neither, and why. It reads them in
-both orders, since a judge tends to favour one position; a question counts
-for a run only when both orders agree. Every call is recorded in a judge
-run folder like any other (`kind: judge`), with the questions, the two
-runs and the result in `summary.json`.
+The judge (role `judge`) reads the player inputs and displayed text from
+both runs. A transcript header can name the condition even after the order
+is reversed. Keep it out of the prompt. The story and the questions can
+still give the condition away.
 
-A judge is a reader with known biases (position, length, its own style),
-not a measure. Compare it with human reading before leaning on it, and
-change the questions, the prompt or the method when they prove wrong.
+The judge answers each question in both orders. A question counts for a
+run only when both orders agree. Every call is recorded in a judge run
+folder (`kind: judge`), with the questions, run IDs and result in
+`summary.json`.
+
+A judge may favour one position, longer stories or its own style.
+Compare it with human reading before relying on it.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from pydantic import BaseModel, ConfigDict
 
 from lab.config import JudgeConfig
 from lab.llm import Client, Transport
-from lab.record import Recorder, code_state, environment, new_run_dir, now
+from lab.record import Recorder, code_state, environment, new_run_dir, now, player_view
 from lab.run import run_budget
 
 PROMPT = Path(__file__).resolve().parent / "prompts" / "judge.md"
@@ -43,11 +45,13 @@ class Answers(BaseModel):
 def _clip(text: str, limit: int) -> str:
     if len(text) <= limit:
         return text
-    half = limit // 2
-    return text[:half] + f"\n\n[… {len(text) - limit} characters cut …]\n\n" + text[-half:]
+    start = limit // 2
+    cut = len(text) - limit
+    return text[:start] + f"\n\n[… {cut} characters cut …]\n\n" + text[start + cut:]
 
 
 async def judge(config: JudgeConfig, a: Path, b: Path, *, transport: Transport | None = None) -> Path:
+    texts = {r: _clip(player_view(r), config.max_chars) for r in (a, b)}
     folder = new_run_dir(f"judge-{config.name}")
     recorder = Recorder(folder)
     budget = run_budget(folder, config)
@@ -55,7 +59,6 @@ async def judge(config: JudgeConfig, a: Path, b: Path, *, transport: Transport |
                        "runs": [a.name, b.name], "code": code_state(folder), "environment": environment()})
     client = Client(roles=config.roles, prices=config.prices, budget=budget, recorder=recorder,
                     transport=transport)
-    texts = {r: _clip((r / "transcript.md").read_text(encoding="utf-8"), config.max_chars) for r in (a, b)}
     questions = "\n".join(f"{i}. {q}" for i, q in enumerate(config.questions, start=1))
     system = PROMPT.read_text(encoding="utf-8").strip()
 

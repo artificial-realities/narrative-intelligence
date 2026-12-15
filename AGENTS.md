@@ -84,8 +84,11 @@ python -m lab registry [--help]              # current investigations across wor
 python -m lab budget NAME --cap USD          # a shared ledger for an objective
 ```
 
-`show RUN --call N` prints a call's whole prompt and reply; `--state STEP`
-the engine's state after a step.
+`show RUN --player-view` prints the inputs and displayed text of completed
+steps. The judge sees this view, clipped to `max_chars` per story. For
+blind coding, keep run IDs out of the reader's copy. Story details and
+questions can still reveal the condition. Use `--call N` for a whole
+prompt and reply or `--state STEP` for the engine state after a step.
 
 The registry is advisory. It lives in the main checkout's ignored
 `runs/registry.json`. If overriding `LAB_RUNS`, use the same absolute

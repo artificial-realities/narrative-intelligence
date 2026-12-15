@@ -36,9 +36,16 @@ No live models, trials of research agents or scientific results.
   (`33c8bcf`). Older gapped audits cannot support the same comparison.
   Even a valid prefix can bias survival if hard cases exhaust the budget
   sooner. Inspect stop reasons and compare coverage across conditions.
-  A judge that agrees in both orders can still prefer a style or respond
-  to labels in the transcript. Blind comparisons and independent checks
-  matter before making strong claims.
+  A judge that agrees in both orders can still prefer a style.
+- **Giving the judge the answer.** In a follow-up at `c238cb1`, the
+  headers the judge would receive named the condition in all
+  [80 guide](../experiments/2026-12-14-omniscient-leak/key.json) and
+  [60 guard](../experiments/2026-12-14-whose-side/key.json) recordings.
+  The original readers used separate files. A [fake judge](../../tests/test_judge.py)
+  could pick the same label in both orders even with identical stories.
+  The judge now reads the inputs and outputs in `show RUN --player-view`.
+  A real disclosure stays visible. For instance, 39 guard stories name
+  saffron, as did all 60 headers. No live judge tested.
 - **Losing a finished investigation.** The registry correctly serializes
   starts, including deliberate overlaps. Closing removes the notice. In
   two temporary linked checkouts, separate edits to the same index line

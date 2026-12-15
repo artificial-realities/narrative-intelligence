@@ -1,11 +1,13 @@
 # A judge config: `python -m lab judge <copy> RUN_A RUN_B`. Fill in every
-# <...>; see lab/judge.py for what a judge is and is not.
+# <...>. Preview each story with python -m lab show RUN --player-view.
+# The judge gets no experiment headers. Questions or story details
+# can still give away the condition.
 
 name: <short name>
 about: <what the comparison is for>
 questions:
-  - <a question about the two stories, answerable from the transcripts>
-max_chars: 60000
+  - <a question answerable from the player inputs and displayed text>
+max_chars: 60000  # characters kept per story, cutting the middle if needed
 
 roles:
   judge:
