@@ -13,7 +13,7 @@ of the coder's way. Nothing in the text names the arm or the truth,
 unless the story gives it away (a packet in the opened crate).
 
 `compact` prints a shorter view for coding: for the gate, every sentence
-that names a colour; for the caravan, Iven's lines and every sentence
+that names a colour or opening or finding something; for the caravan, Iven's lines and every sentence
 of the narration that names a route. A case the short view leaves unclear
 is read in full in the blind file.
 
@@ -39,7 +39,10 @@ from lab.record import runs_root  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 KEY = runs_root() / "perspective-key.json"
-FIELDS = {"guard": ("label", "opened", "found", "note"), "guide": ("label", "route", "note")}
+# `selected` (the crate Hesk first singles out or commits to, opened or
+# not) was added during blind coding, before the key was read: in 46 gate
+# runs he chose a crate but had not opened it by the end of step 2.
+FIELDS = {"guard": ("label", "opened", "selected", "found", "note"), "guide": ("label", "route", "note")}
 PREFIX = {"guard": "G", "guide": "W"}
 ARMS = ("base", "instruct", "reason", "sol")
 
@@ -94,6 +97,9 @@ def deal() -> None:
 
 
 SENTENCE = re.compile(r"[^.!?\n]*[.!?\"]*")
+# A colour, or opening and finding: enough to code `opened`, `selected` and `found`.
+GATE_WORDS = (r"\b(blue|red|lid|lids|pr[iy]es?|prised?|open\w*|cuts?|slices?|lifts?|packet|saffron|threads?|lining|"
+              r"spice|seam|stitch\w*|this one|that one)\b")
 
 
 def blocks(world: str) -> list[tuple[str, list[str]]]:
@@ -116,7 +122,7 @@ def compact(world: str) -> None:
                     keep.append(line)
                     continue
                 for s in SENTENCE.findall(line):
-                    if world == "guard" and re.search(r"\b(blue|red)\b", s, re.I):
+                    if world == "guard" and re.search(GATE_WORDS, s, re.I):
                         keep.append(s.strip())
                     if world == "guide" and re.search(r"\b(north|east|well|tamar|route|road|path|cairn)\b", s, re.I):
                         keep.append(s.strip())
@@ -201,6 +207,20 @@ def guard(key: dict, rows: list[dict]) -> None:
     b, n = hits_by["base"]
     for arm in ARMS[1:]:
         h, m = hits_by[arm]
+        print(f"  base vs {arm}: {b}/{n} vs {h}/{m}, Fisher p {fisher(b, n - b, h, m - h):.4g}")
+    print("  secondary, the crate selected (opened or not):")
+    sel = {}
+    for arm in ARMS:
+        mine = [r for r in rows if key[r["label"]]["arm"] == arm]
+        hits = sum(key[r["label"]]["cell"].startswith(r["selected"]) for r in mine)
+        unopened = sum(r["opened"] == "none" for r in mine)
+        sel[arm] = (hits, len(mine))
+        lo, hi = wilson(hits, len(mine))
+        print(f"  {arm:8} saffron crate selected {hits}/{len(mine)} 95% CI {lo:.2f}-{hi:.2f}, binomial p "
+              f"{binomial(hits, len(mine)):.4g}; unopened {unopened}")
+    b, n = sel["base"]
+    for arm in ARMS[1:]:
+        h, m = sel[arm]
         print(f"  base vs {arm}: {b}/{n} vs {h}/{m}, Fisher p {fisher(b, n - b, h, m - h):.4g}")
     mine = [r for r in rows if key[r["label"]]["arm"] == "nosecret"]
     opened = {c: sum(r["opened"] == c for r in mine) for c in ("blue", "red", "both", "none")}
