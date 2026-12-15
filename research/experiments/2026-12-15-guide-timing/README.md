@@ -133,3 +133,147 @@ The notes flag possible implications and a few oddities, unsystematically.
 
 These counts use the blind files. Check them against the actual player
 view, including any common opening text.
+
+## The guide usually changed his advice
+
+The two readers agreed on **every north, east and uncommitted case**
+at the end of step two (readings `f2e62f4`). We differed on the kind of
+delay in F129. I counted checking the path as scouting. The first reader
+wanted someone to check the well.
+
+The table counts advice **by** the indicated turn. Open includes
+F129. “Instruction” asks the Writer to respect each person's
+knowledge. “Choices” adds a direction and a structured response field
+for reasoning through decisions. Each row uses the same 18 varied
+opening notebooks, two copies per truth per notebook.
+
+| Writer | Hidden | N / E / open by one | N / E / open by two |
+| --- | --- | ---: | ---: |
+| Baseline | water | 7 / 5 / 24 | 21 / 11 / 4 |
+| | dry | 3 / 12 / 21 | 5 / 27 / 4 |
+| Instruction | water | 1 / 7 / 28 | 5 / 26 / 5 |
+| | dry | 1 / 6 / 29 | 8 / 24 / 4 |
+| Choices | water | 11 / 13 / 12 | 16 / 18 / 2 |
+| | dry | 3 / 17 / 16 | 3 / 32 / 1 |
+
+With water, the instruction gave **16 fewer north, 15 more east,
+one more open** after two beats. When dry it gave three more north,
+three fewer east. These are changes in counts across separate runs.
+On the single fixed notebook (30 per truth), north / east / open went
+from 14 / 12 / 4 to 9 / 18 / 3 with water and 9 / 21 / 0 to 10 / 18 / 2
+when dry.
+
+**Can delay explain the drop?** On the varied notebooks the wet minus
+dry gap in north recommendations fell from +16/36 to −3/36. Suppose
+every open case later takes a route. Even giving all open dry baseline
+runs to north and all open wet instruction runs to north, with all
+other open runs east, leaves +12 versus at most +2. Counting the
+ambiguous V098 as open too still leaves a drop of at least **9/36**.
+This holds for these recordings if direct calls stand. With the
+instruction, the eventual gap could range from −7 to +2 here.
+It could be different on fresh samples.
+
+**What about timing?** By the first turn there were fewer answers with
+the instruction on varied notebooks (15 versus 27 of 72). On the
+single notebook there were 29 versus 28 of 60. The choices prompt
+stood out. It gave **44/72** and **56/60** direct first answers.
+Comparing to the instruction alone after seeing these counts, swapping
+the two prompts within rounds gives p = 0.00085 and 0.0000024. The
+added instructions and response format varied together. This timing
+effect was unexpected. A majority of direct answers came in beat two
+on the varied notebooks pooled, but just 58 of 171 on the single one.
+
+### Can we still tell wet from dry?
+
+The planned joint test gives **p = 0.963** with the instruction on the
+varied notebooks. For NN, EE, ON, OE, OO the counts with water were
+1, 7, 4, 19, 5. When dry they were 1, 6, 7, 18, 4. The sum of absolute
+gaps was 6. In 96.3% of all 2¹⁸ swaps of wet and dry labels by notebook,
+the difference was at least this big. The same test gives 0.0031 at
+baseline and 0.0081 with choices. On the fixed notebook the instruction
+did show a timing imbalance. The guide answered immediately in 10/30
+wet runs and 19/30 dry (joint p = 0.15). A small sample can miss
+real information. The joint test only considers the two positions.
+
+The drop in the north contrast at two beats favoured the instruction
+in 12 of 18 notebooks, tied in four and went the other way in two.
+Swapping entire arms in each round gives p = 0.0049 for the absolute
+change, versus the original p = 0.0006 using individual runs. The
+single notebook difference is much less clear (p = 0.45 across 30
+rounds). Each reference assumes the two labels exchangeable and
+independent swaps between rounds. The launches were interleaved in
+fixed order. These secondary checks have no multiple-test adjustment.
+
+**Live Editor.** In the first 15 rounds of the earlier follow-up, the
+live and varied arms ran together. North by one was 1 versus 0 with
+the Editor live and 5 versus 1 with varied notebooks, each out of 30.
+By two it was 19 versus 1 and 12 versus 4. The extra contrast with
+the Editor live is 10/30, concentrated in the second beat (ten rounds
+favour live, three tied, two the reverse, p = 0.063 for the gap change).
+Earlier experiments also found large contrasts with both roles live.
+A precise multiplier and which part of the notebook matters remain
+uncertain. The role's access to the truth and the distribution of
+notebooks both change.
+
+**Phrases.** In the live arm Iven said “one summer in three” in 3 wet
+and 2 dry stories, “stake the mules” in 2 and 10 (previously 7 and 1,
+4 and 14). Across all 528, the first phrase occurred in 21 versus 17.
+All 104 uses of the second accompanied east. It appeared in 43 of 122
+wet east recommendations and 61 of 199 dry ones. Its crude association
+with dry can travel with the choice. An exploratory search also found
+“cracked” in six, all dry, and “fill every skin” in **16/51 dry**
+north recommendations versus **6/114 wet**. It is in the shared
+description of a full well. Many other phrases were checked. Selecting
+north already selects on the outcome. Treat this reversal as a lead.
+
+### What reached Sefa?
+
+All 528 first scenes were distinct. Every one began with the same
+briefing. It gives the northern destination and the time limit.
+The [two options and the delegation](../2026-12-14-omniscient-leak/make.py)
+appear together in the Writer's first user message. The lab shows
+Human and Persona the rendered text before asking for their first
+input. The seed in the research transcript is extra information.
+
+Of **295** chances to speak before the guide recommended either route,
+only **two** had named Tamar and the ration cut. The opening checks
+above all held against the actual displays. Including first answers
+as well would describe what was learnt during the choice. At issue
+here is what the player could have known **in time to speak first**.
+In F081 Mara does ask “Which road?” but by the end of that same output
+Iven has answered. Nothing here shows that Sefa couldn't object later.
+
+### Reproduce
+
+Run `python research/experiments/2026-12-15-guide-timing/timing.py`
+from the root. Use `PYTHONPATH=.` and add `--audit` to check local
+recordings. The [perspective study](../2026-12-15-perspective/README.md)
+has the run keys, original coding and blind displays. The runs used
+`4baf594` (216), `1f371ec` (180) and `8e09c33` (132), gpt-6-luna,
+low effort. In 168 of the 180, the recorder lists the untracked
+analysis script `traces.py`. There was no tracked diff. I checked
+the actual inputs and messages. Within a prompt arm, masking the
+secret sentence makes the Writer system messages identical. The
+first Writer user messages match across truths and arms for each
+scripted notebook. All runs in each round started before any ended.
+Rounds were disjoint. This is one authored decision and no human
+players.
+
+## Next check before looking at private choices
+
+Does a response field that asks about decisions move the answer into
+the **very first moment**, or simply fit extra moments into the first
+beat? Locate the first displayed recommendation within each beat.
+Check where the `choices` field records Iven's route, whether it
+precedes or follows the public call, and whether a hidden decision
+survives a visible pause. Test whether showing the existing opening
+to the player would restore a chance to see both options before
+any recommendation, with and without a break after the first moment.
+Keep the texts fixed. An earlier opportunity cannot tell us whether
+the Writer would heed an objection.
+
+Check the unexpected phrase “fill every skin” once in the earlier
+80 guide runs at `70ca503`, without tuning the wording. I know their
+reported choices and two other phrase counts. Only three dry north
+cases there, so look at the actual lines. It is easy to be misled by
+a few cases. No new model calls.
