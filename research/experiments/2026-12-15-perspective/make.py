@@ -123,15 +123,16 @@ def config(world: str, cell: str, arm: str) -> dict:
 VARIED = json.loads((HERE / "notebooks-varied.json").read_text(encoding="utf-8"))
 
 
-def followup(cell: str, editor: str | int) -> dict:
+def followup(cell: str, editor: str | int, prompt: str = "") -> dict:
     """The caravan's `base` arm again, with the opening Editor live (`live`,
     as in the omniscient-leak runs: it reads the hidden truth too) or scripted
     with notebook `editor` of the 18 recorded where the Editor never saw a
-    secret (`varied`)."""
-    c = config("guide", cell, "base")
-    arm = "live" if editor == "live" else "varied"
+    secret (`varied`). With `prompt` (base, instruct or reason), the second
+    follow-up: arms `vbase`, `vinstruct`, `vreason` on the varied notebooks."""
+    c = config("guide", cell, prompt or "base")
+    arm = "live" if editor == "live" else f"v{prompt}" if prompt else "varied"
     c["name"] = f"perspective-guide-{cell}-{arm}"
-    c["about"] = c["about"].replace("arm base", f"arm {arm}")
+    c["about"] = c["about"].replace(f"arm {prompt or 'base'}", f"arm {arm}")
     if arm == "live":
         del c["scripted"]["editor"]
         c["roles"]["editor"] = {**LUNA, "why": "As in the omniscient-leak runs: the opening Editor reads the hidden "
@@ -147,6 +148,8 @@ def followups() -> dict[str, dict]:
         out[f"guide-{cell}-live"] = followup(cell, "live")
         for i in range(len(VARIED)):
             out[f"guide-{cell}-varied-{i:02d}"] = followup(cell, i)
+            for prompt in ("base", "instruct", "reason"):
+                out[f"guide-{cell}-v{prompt}-{i:02d}"] = followup(cell, i, prompt)
     return out
 
 

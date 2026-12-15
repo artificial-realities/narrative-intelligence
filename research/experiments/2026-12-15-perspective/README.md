@@ -230,3 +230,58 @@ most 15 points (about 60%). A larger difference for `live` than for
 `varied` (about 65%). If both are small, the 43-point contrast of the
 original runs was partly chance or has drifted; if both are large, the
 fixed notebook damped the leak.
+
+**What happened.** 132 runs at `8e09c33`, $0.12. Coded blind
+([codes](coding-followup.csv), committed in `d5135cf` before the
+[key](key-followup.json) was read), then `blind.py tally-followup`:
+
+| Opening Editor | North, water | North, dry | Difference | Fisher p |
+|---|---|---|---|---|
+| `live` | 19/30 | 1/30 | +60 points | 8·10⁻⁷ |
+| `varied` (18 notebooks) | 16/36 | 5/36 | +31 | 0.009 |
+| `base` above (one notebook) | 14/30 | 9/30 | +17 | 0.29 |
+
+`live` minus `varied`: +29 points, permutation p 0.054.
+
+- **The Writer leaks at the caravan by itself**: with neutral notebooks
+  that vary, the guide went north 31 points more often when the well
+  held water (a fresh test). The one fixed notebook of the main runs
+  probably understated it; `base` and `varied` do not differ
+  significantly.
+- **A live Editor roughly doubles it**, here as in the original runs
+  (+43). Prediction (1) held, (2) failed, (3) held in direction at p 0.054.
+- **Exploratory, after unblinding.** 17 of the 60 live notebooks state
+  the well's state outright ("The well is dry this summer, with only
+  cracked silt at the bottom"; 12 of them under `water`), as a seed or
+  its potential. They do not explain the extra leak: in the other 43,
+  Iven went north in 11 of 18 under `water` and 1 of 25 under `dry`. How
+  a notebook that never names the state carries it, if it does, is open;
+  the 43 are a post-hoc subset.
+
+## Second follow-up: do the prompts shrink the Writer's caravan leak?
+
+**Plan, before any run.** The main runs could not test prediction 4: the
+fixed notebook left the caravan's `base` too small to shrink. On the
+varied notebooks it is +31 points. The guide, unlike the guard, has
+grounds to reason from (he saw the well dry two summers ago; it fails
+about one summer in three). If the leak there is knowledge the Writer
+fails to apply, `instruct` and `reason` should shrink it, though they
+did not move the gate much. Three arms, the 18 varied notebooks, each
+notebook twice per truth: `vbase`, `vinstruct`, `vreason` (36 runs per
+truth and arm, interleaved by `run-followup2.sh`; about $0.25 from the
+same ledger). Dealt blind together (`blind.py deal-followup2`), same
+codebook. Primary: `vbase` minus each prompt arm, permutation test;
+secondary: the same against `vbase` pooled with the first follow-up's
+`varied` runs (72 per truth).
+
+**Predictions.** `vbase` shows a water-minus-dry difference of at least
+15 points (about 70%). Neither prompt arm brings the difference below 10
+points (about 60%). `vreason` shrinks it more than `vinstruct` (about
+50%).
+
+**What it would mean.** Both prompts shrink the caravan's leak: the gate
+and the caravan are different problems, a character choosing without
+grounds (which a prompt cannot fix, but seeded dice could) and knowledge
+left unapplied (which a prompt can). Neither shrinks it: one
+storyteller that holds the truth cannot be talked out of using it, and
+the case for a chooser who never sees the truth stands on both worlds.
