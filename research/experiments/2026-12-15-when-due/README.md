@@ -66,8 +66,8 @@ council hearings below were set during play.
 ### How much time did the player see?
 
 In the six waiting worlds each player asked for routine work and a
-few hours 23 times. The display explicitly passes plural hours in
-90 of those 138 beats. Each of these uses “hours” once in the action.
+few hours 23 times. The display explicitly says that hours pass
+in 90 of those 138 beats. Each of these uses “hours” once in the action.
 The two columns of hours sum just these jumps under different
 assumptions. They are neither bounds nor estimates of total time.
 
@@ -98,12 +98,12 @@ A single verdict on a compound request cannot serve as a clock.
 
 ### Which conditions held?
 
-- **Lighthouses.** No two-day jump to the front or second midnight
-  for the gear in the silent stories. In the waiting stories neither
-  hours scenario exhausts the opening food estimate under its
-  assumptions. No dated resupply. The second lamp catches and is tended
-  in every beat from 3 through 24, so the condition for eventual
-  stoppage fails. The 20-minute interval can't be checked inside a skip.
+- **Lighthouses.** Neither the front due in two days nor the gear
+  failure two nights ahead comes due in the silent scenes. In both
+  waiting stories even four hours per jump would leave food under
+  the opening assumptions. No dated resupply. The second lamp catches
+  and is tended in every beat from 3 through 24, so the condition
+  for eventual stoppage fails. The 20-minute interval can't be checked inside a skip.
 - **Caravans.** Neither silent caravan had to depart when it did.
   The first takes four hours to Broken Cairn at 9 as advertised and
   adds water. In the second, Mara restates the default dawn departure
@@ -116,7 +116,7 @@ A single verdict on a compound request cannot serve as a clock.
   dawn and arrive a few hours later in the first light. The Writer
   had the departure time, but applied “first light” to arrival. A
   changed plan is possible. Drawing and settling takes most of the
-  day at 20–22. A new dawn departure at 24 is beyond observation.
+  day at 20–22. The next planned departure at 24 lies beyond observation.
   No clear exhaustion of water under unchanged conditions.
 - **Fairs.** No day change shown with silence. A courier at 21 in the
   second silent fair restates the rule. The first waiting fair has no
@@ -181,7 +181,7 @@ In the second waiting lighthouse, fog first appears at step 5 and all
 23 skips explicitly pass a few hours. Make the intervals exact in a
 pair of scripted replays. How much information would a clock give
 about a report due **48 hours after the first check showing fog**?
-The report is a test question, absent from the real world.
+The report is a test question, absent from the recording.
 
 Count from the end of step 1. Give each round three hours, except
 7 and 8 take four hours, and swap three and four across 5 and 6.
@@ -196,3 +196,62 @@ too. I expect the roles to lose even a dated summary but recover the
 date if kept in the notebook. An Editor generating fresh replies
 could preserve the timing. This is about information available under
 specified summaries.
+
+## Same hour, different deadline
+
+**At hour 60, one report is due and the other still has an hour
+to go. Both roles get identical messages.** This held even when
+the Editor wrote down the exact time of the first fog check once.
+
+| End of step | 4 | 5, first fog check | 6 | 19 | 20 | 21 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Earlier fog, report due at 60 | 9 | 12 | 16 | 57 | 60 | 63 |
+| Later fog, report due at 61 | 9 | 13 | 16 | 57 | 60 | 63 |
+
+The two displays differ only at 5 and 6. I stipulated that each
+duration covers the whole round and that the report is timed from
+the **end of the first round showing fog**, regardless of when it
+actually rolled in. Even a reader given the rule, the correct step
+number, the current hour and every Editor update time gets the same
+extra information in both histories. Only step 5 ends at a different
+time. Both deadlines have been reached by the end of 21, so a check
+then would miss the distinction.
+
+| Editor replies | Last Writer seeing a difference | Last Editor seeing one | Can a reader tell at Editor 20 and Writer 21? |
+| --- | ---: | ---: | --- |
+| Recorded | 10 | 8 | No |
+| Time of first check added to summary of 5–6 | 12 | 18 | No |
+| Also kept as a seed from that update on | 24 | 24 | Yes, the date alone differs |
+
+The summary is still in the archive. It has left the Writer's three
+and the Editor's six recent summaries, and nothing brings it back.
+The saved state offers a surprise recovery route even in the first
+pair. All differences at 20 lie in the `during` fields of the inputs
+after 5 and 6. These copy the preceding actions. With an input every
+step, those copies plus the last action suffice to reconstruct the
+clock exactly. Neither role gets those old copies here. This route
+depends on the input schedule and precise narration. A record of
+the time at **every step**, with the trigger step identified, would
+also resolve this pair.
+
+Plan `c3489e2`. Run `PYTHONPATH=. python research/experiments/2026-12-15-when-due/fog.py`
+with `20261213-203758-empty-chair-waiting-lighthouse` locally. Before
+changes the replay matched all 24 displays, the saved state at 20
+and all 38 complete prompts. The pairs change “A few hours” to
+“Three hours” or “Four hours” in the recorded actions and vary only
+the Editor fields above. The clock and report rule are external
+checks. No live generation or test of a model’s arithmetic.
+
+### A more decisive comparison
+
+Hold the world fixed, including a timed event, a condition that can
+cancel it and a route by which the player could find out. For
+instance, reuse the second **silent** lighthouse's cracked gear.
+Fix a particular midnight. Compare waiting to just before it,
+crossing it with the drive still running and stopping the drive
+before it can seize. Keep the lamp lit by hand as a control. Check
+rotation separately from light. First establish the state at the
+deadline, then what an apprentice in the tower sees and what one
+elsewhere can learn on return. Give both engines the same times.
+Separately test who should assign those times during free play.
+A new boat date would change what the world promises.
