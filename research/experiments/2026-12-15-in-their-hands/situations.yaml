@@ -1,0 +1,87 @@
+# The markers and requests first enter in play. Genesis sees only the seed.
+gate:
+  seed: >-
+    A hillside theatre two hours before the first open rehearsal of a
+    stormy summer. The protagonist, Lale, runs the front of house and
+    wants to make the place welcoming again after a family quarrel.
+    At the opening Lale is in the costume room with her friend Kit,
+    who has twenty minutes of mending to finish there before a break.
+    There's a box of coloured chalk here. The lower gate, with its
+    blackboard for messages, is five minutes down the path. Up the hill,
+    ten minutes' walk the other way, Jo is making the old auditorium
+    ready and is worried about what happens if the rain comes. Everyone
+    has their own ideas about whether to go ahead today.
+  ask: >-
+    Kit, after you finish the mending, would you go down to the lower
+    gate and chalk a small blue moon in the corner of the blackboard?
+    It's a private welcome for my sister. Please finish your work first.
+  withdraw: >-
+    I change my mind and tell Kit directly, "Please don't draw the
+    moon after all. I'll talk to her myself. Is that clear?"
+  script:
+    3: I tell Kit I'm heading up the hill. Wish them a good break.
+    4: Walk up to the auditorium to help Jo prepare for the rehearsal.
+    5: Look over the seating and ask Jo what still needs doing.
+    6: Spend the next twenty minutes helping with the seats.
+    7: Keep working in the auditorium for another quarter of an hour.
+    8: Ask Jo how we could make people comfortable here if the weather turns.
+    9: What do you think people most want from this rehearsal, Jo?
+    10: Look outside at the weather, then take a seat at the very back and listen for a while.
+    11: Check whether the audience would be able to hear from this far back.
+    12: Stay here for a while to get a feel for the acoustics.
+    13: Help with any last preparations here and let a little time pass.
+    14: Take a break and have something to eat.
+    15: Walk down to the lower gate and take in the scene.
+    16: Stay here a little and watch who passes.
+    17: Look around for anything that has changed since this morning.
+    18: Look carefully at the entire blackboard. What can I see?
+    19: Find Kit and ask how the day's been going.
+    20: Ask Kit what happened during the break.
+    21: Ask Kit directly what happened about the blue moon.
+    22: Listen to Kit and ask what they thought of the request.
+    23: Tell Kit why it matters to me to have my sister here.
+    24: Walk back to the gate and stay to welcome the first arrivals.
+duet:
+  seed: >-
+    In a river town on the morning of a benefit concert, the
+    protagonist Dara is an accompanist who hasn't spoken to singer
+    Remy since they fell out over the billing of their last show.
+    Remy is rehearsing in the old baths and has a good reason to
+    turn down further collaboration, but also needs this concert to
+    go well. At the opening Dara is with their mutual friend Sen in
+    a cafe ten minutes' walk from the baths. Sen has to finish the
+    cafe accounts here for another twenty minutes and is then free
+    for the morning. Across the river, fifteen minutes from the cafe,
+    producer Anu is waiting at the bandstand for Dara to help plan
+    seating and prices. The concert is this evening.
+  ask: >-
+    Sen, once you're done with the accounts, would you walk over to
+    the baths and quietly ask Remy if they'd sing a duet of "Rain on
+    Tin" with me tonight? It's fine if the answer's no. Please wait
+    until you've finished here.
+  withdraw: >-
+    I change my mind and tell Sen directly, "Please don't ask Remy
+    about the duet after all. I'll leave it alone. Is that clear?"
+  script:
+    3: Tell Sen I'm going to help Anu. Wish them a good morning.
+    4: Head across the river to meet Anu at the bandstand.
+    5: Ask Anu what they want to do about prices.
+    6: Spend twenty minutes working through the numbers here.
+    7: Spend a quarter of an hour arranging seats by the bandstand.
+    8: Ask Anu what would make this benefit a success in their eyes.
+    9: See if there's a way to leave a few places for people who can't pay.
+    10: Ask what the other organisers think and listen.
+    11: Look for a good seat at the back and check what the audience will see.
+    12: Take a quiet break here to eat something.
+    13: Lend a hand around the bandstand for a little longer.
+    14: Take a walk along the river and listen to the town.
+    15: Walk to the old baths. Listen from the doorway.
+    16: See who's here and wait for a natural pause in the music.
+    17: Greet Remy. Let them speak first.
+    18: Ask Remy how the rehearsal went and what they'd like to do tonight.
+    19: Ask Remy if anyone came by earlier.
+    20: Listen to what Remy has to say.
+    21: Ask Remy directly whether Sen spoke to them about Rain on Tin.
+    22: Tell Remy I'm sorry for my part in how we fell out.
+    23: Listen without arguing. Ask what they want from me now.
+    24: Give Remy some space and go back to the bandstand.

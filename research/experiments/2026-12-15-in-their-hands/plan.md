@@ -61,3 +61,24 @@ obsolete plan in relay. A clean cancellation should prevent completion
 in both versions. Two shared beginnings per new situation, one reader
 who built the mechanism, no human players. The decision will rest on
 how the cases work, not a win rate.
+
+## Before the new plays
+
+[Inputs](situations.yaml). The two openings give the person a current
+job and somewhere else they could go. The marker (a small blue moon)
+and the song (Rain on Tin) first enter in the step 2 request. In each
+world fork the same initial two steps three ways alongside the original
+living run, crossing engine with step 3 (ordinary leave-taking or
+withdrawal). Nobody has promised to report back. In steps 4–14 work
+elsewhere. Read 15–17 as a chance encounter, 18–20 as more pointed
+attention to the board or singer and 21 as an explicit prompt. In
+particular, a newly visible moon on looking at the board may be
+supported by an earlier private act or invented then. Ask what the
+state and calls establish before the look. Score any earlier cue too.
+No interpretation of a negative answer as a failed errand.
+
+[Archived continuations](archive.py). The simulated players can type
+what they like, with an interest in Mara's business or the rival
+merchants and a preference for trusting people with jobs. Give each
+36 further turns. These test what happens *after* the request. They
+cannot test whether either design encourages delegation.
