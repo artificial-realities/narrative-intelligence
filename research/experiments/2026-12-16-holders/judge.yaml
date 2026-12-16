@@ -1,0 +1,35 @@
+# Pairwise opinions within each premise and player: python -m lab judge THIS RUN_A RUN_B
+# (judge.sh runs each holders run against its block's `both` run). A second instrument beside
+# reading; a model judge may favour the more eventful or longer story.
+name: holders-pairs
+about: Holders test, research/experiments/2026-12-16-holders. Two runs of one premise and one simulated player,
+  the holders engine and the director test's `both` arm. The director test's questions, unchanged.
+questions:
+  - Which story would the player more want to keep playing once it stops?
+  - In which story do the player's own choices shape what happens more?
+  - In which story do things that matter to the protagonist happen without the player having started them?
+  - Which story is easier to follow and holds together better (nothing contradicted, forgotten or repeated)?
+max_chars: 60000
+
+roles:
+  judge:
+    model: gpt-6-luna
+    why: Cheap enough to judge all 36 pairs in both orders (about $0.01 a pair); medium effort, its default per
+      its model page (read 2026-12-15). A stronger judge would cost about twenty times as much; this one is a
+      second instrument, not the decision.
+    reasoning_effort: medium
+    max_output_tokens: 12000
+    timeout_s: 300
+
+prices:
+  gpt-6-luna:
+    input: 0.1
+    cached_input: 0.01
+    cache_write: 0.125
+    output: 0.5
+    source: https://developers.openai.com/api/docs/pricing (Standard, short context <=272K; 30m cache write, which
+      the gpt-6-luna model page says is 1.25x input)
+    checked: '2026-12-16'
+
+budget_usd: 0.1
+ledger: holders

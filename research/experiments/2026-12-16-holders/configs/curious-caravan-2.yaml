@@ -1,0 +1,85 @@
+name: holders-curious-caravan-2
+about: 'Holders test, curious player, run 2: do secrets with tellers who want them out, a timer and rest skips in
+  place of the Director bring what matters to the player? research/experiments/2026-12-16-holders.'
+engine: holders
+seed: 'A small caravan crossing a salt desert towards a walled city, five days''
+
+  march away. Water is short, the guide has quarrelled with the caravan''s
+
+  owner, and riders have been seen on the ridge behind them. The protagonist
+
+  is the owner''s ward, travelling for the first time.
+
+  '
+engine_settings: {}
+steps: 40
+rng_seed: 1
+player:
+  kind: persona
+  persona: 'A player who settles into the protagonist''s life and follows whatever catches their interest: asks
+    people what worries them, takes up one or two things to pursue, sometimes says no to what others want of them,
+    and now and then lets time pass to see what happens. Types short instructions.'
+  memory: 12
+roles:
+  genesis:
+    model: gpt-6-luna
+    why: 'As the empty-chair study, so that its baseline runs and these compare: gpt-6-luna, ''our most efficient
+      model for focused, high-volume tasks'' (model page, read 2026-12-15). The question is the architecture, not
+      the model. Medium effort for genesis, which runs once.'
+    reasoning_effort: medium
+    max_output_tokens: 16000
+    timeout_s: 180
+    retries: 2
+  writer:
+    model: gpt-6-luna
+    why: 'As the empty-chair study, so that its baseline runs and these compare: gpt-6-luna, ''our most efficient
+      model for focused, high-volume tasks'' (model page, read 2026-12-15). The question is the architecture, not
+      the model. Low effort, as the Writer and Editor of the earlier runs.'
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+  editor:
+    model: gpt-6-luna
+    why: 'As the empty-chair study, so that its baseline runs and these compare: gpt-6-luna, ''our most efficient
+      model for focused, high-volume tasks'' (model page, read 2026-12-15). The question is the architecture, not
+      the model. Low effort, as the Writer and Editor of the earlier runs.'
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+  world:
+    model: gpt-6-luna
+    why: 'As the empty-chair study, so that its baseline runs and these compare: gpt-6-luna, ''our most efficient
+      model for focused, high-volume tasks'' (model page, read 2026-12-15). The question is the architecture, not
+      the model. Low effort, as the Writer and Editor: one call per batch of due steps.'
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+  player:
+    model: gpt-6-luna
+    why: A simulated player only types short lines; effort none, as in the harness check and the survival plan.
+    reasoning_effort: none
+    max_output_tokens: 2000
+    timeout_s: 120
+    retries: 2
+  reader:
+    model: gpt-6-luna
+    why: gpt-6-luna at low effort, as every other role, so that the comparison is the architecture; it reads only
+      the player's view, about once every five quiet steps.
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+prices:
+  gpt-6-luna:
+    input: 0.1
+    cached_input: 0.01
+    cache_write: 0.125
+    output: 0.5
+    source: 'https://developers.openai.com/api/docs/pricing (Standard, short context <=272K: input $0.10, cached
+      $0.01, 30m write $0.125, output $0.50 per 1M), unchanged since 2026-12-15'
+    checked: '2026-12-16'
+budget_usd: 0.4
+ledger: holders
