@@ -16,6 +16,22 @@ the whole story for what matters and paces what reaches the player
 reason, frame the beat). Which one makes a played world more
 compelling, does either railroad the player, and do they add up?
 
+**Result** (24 runs of 40 steps, $3.61 with pilots and judge; one
+reader who built it, and a model judge; one run per cell, so
+exploratory). The two add up, and neither railroads. In one reader's
+blinded reading and in the judge's "keep playing", **both together
+did best** and plain living did worst. Neither alone was clearly
+better: fronts helped the curious player most, who pulls on
+pressure that is there; the Director helped the homebody most, who
+only meets what comes to them. What the Director contributed was
+mechanical. It never once chose to press on its own, so every press
+came from the code's timer, and its readings followed how busy the
+player was. The useful parts were a timer that sends someone to the
+protagonist after five quiet steps and cuts over sleep and waiting.
+It cost coherence (the judge preferred director-off 8 to 3 on that
+question). Deep secrets stayed buried about as often in every arm.
+[Details](#what-happened).
+
 **Built** (`engine/director`, offline tests in `tests/test_director.py`):
 the living engine with two switches. `world: fronts` replaces the World's
 "Ordinary is fine" paragraph with one on fronts. `direct: true` adds the
@@ -108,6 +124,80 @@ are compliant and are not people; the homebody is told to resist, so
 its being drawn in is weaker evidence than a person's. 40 steps is still
 short of an evening's play. Whether a person finds any of this
 compelling is for the owner to say by playing (`lab run CONFIG --human`).
+
+## What happened
+
+Runs `20261215-21*-director-{curious,homebody}-*` at `c428b68` (engine
+unchanged since). Coding in [coding.md](coding.md), done blind before
+each key was opened; measures from `measure.py`, judge tallies from
+`tally.py` (36 pairs, both orders; a question counts only when the
+orders agree).
+
+| arm | turns (sum of 6) | longest flat (mean) | stakes reached (mean share) | homebody drawn in | my rank (mean, 1 best) | judge "keep playing" won–lost | judge "holds together" won–lost |
+|---|---|---|---|---|---|---|---|
+| plain | 16 | 10.7 | 0.53 | 0 of 3 (1 weak) | 7.8 | 2–8 | 11–1 |
+| fronts | 21 | 9.0 | 0.51 | 1 of 3 | 6.5 | 6–5 | 4–6 |
+| director | 27 | 8.0 | 0.56 | 1 of 3 (1 weak) | 6.5 | 4–7 | 1–8 |
+| both | 28 | 6.8 | 0.55 | 2 of 3 (1 weak) | 5.2 | 10–2 | 6–7 |
+
+By player, my ranking split: with the curious player fronts ranked
+best (4.3 of 12) and director worst-but-plain (8.0); with the homebody
+director and both tied best (5.0) and fronts ranked last (8.7; the
+homebody's fronts lighthouse slept through 16 beats). The judge said
+director-on runs had the most happen without the player (9–1 for
+director alone).
+
+**Predictions.**
+
+1. Director raises turns in ≥ 8 of 12 pairs: **met at the threshold**
+   (8 of 12, one tie). Most of those turns came from code-timed presses.
+2. Director beats fronts on turns in ≥ 4 of 6 blocks: **not met** (3).
+3. Director-on runs cover twice the story time: **not met** (median
+   19.6 hours against 24.5). Cuts skip sleep and waits, but the World's
+   due steps fill time in every arm.
+4. More stakes reached in ≥ 7 of 12 pairs: **met narrowly** (7, by
+   share), but the means are equal (0.55 against 0.52). In effect no.
+5. Forcing in a third of director-on runs: **not met**. No run had a
+   beat I coded as forced. The homebody turned down the guildmaster
+   herself, charter in hand (fair, plain), and a request to fix the
+   aerial (lighthouse, both), and both engines let it.
+6. Homebody drawn in on ≥ 4 of 6 director-on and ≤ 2 of 6 off: **met
+   only if weak cases count** (5 against 2; strictly 3 against 1).
+7. Judge prefers director-on to keep playing in ≥ 8 of 12 pairs: **not
+   met** (4 on, 3 off, 5 undecided).
+
+**What the Director did.** In 24 runs and three pilots, the model
+never chose a press itself (585 moves: 468 holds, 82 cuts). All 35 presses were the code's timer
+making the press the model had to propose. The model's part was who
+and what. For the curious player it picked errands: a worker asks
+whether the landing is settled, Ivo brings wire. For the homebody it
+more often picked people who held a stake: the clerk who found the
+altered ledger, the guildmaster's message about the charter, the
+creditor's rider riding down to settle the claim. Cuts worked as
+intended over sleep and waits. Without them, a homebody's night is
+narrated beat by beat ("Mara sleeps on", 16 beats). In two runs the
+Writer echoed the cut note in the prose ("After the 27-minute cut").
+The Director adds a call a step, about $0.05 a run.
+
+**What stays unsolved.** In every arm, about half the truths that
+concern the protagonist reached the player, and the best secrets
+mostly stayed buried: a voice on a dead partner's call sign, a keeper
+who saw a light from a dismantled beacon. A secret came out when the
+player dug, or when someone who held it was sent to the protagonist
+by a press or a front. Nobody in these worlds wants a secret out.
+
+**What it changes.** The pull came from people coming to the
+protagonist with something at stake, and two cheap sources did that:
+fronts in the World's plans, and a timer. A model reading the story
+for what matters added nothing measurable on top. The model's
+judgement failed in the same direction in all three pilots: it judged
+by activity, not stakes. The next engine should keep fronts. It could
+replace the Director call with two rules the World or the engine can
+carry: skip to the next due step while the protagonist sleeps or
+waits, and after a few steps with nobody coming, have the World bring
+someone with a stake. That is a hypothesis; nothing here tested the
+rules without the model. The secrets need characters who want them
+out, not a curator.
 
 ## Pilots
 

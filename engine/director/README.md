@@ -20,6 +20,13 @@ player knows, how close it is to a head) and makes one move:
   scene, and at least `press_gap` steps after the last press. The World
   still decides what happens when it comes due.
 
+The Director always proposes a press and dates the last *turn* (a beat
+in which something that mattered to the protagonist changed that the
+player did not start). When `press_after` steps (5) have passed since
+the last turn or press and no pressed step is still to come, the engine
+makes the proposed press although the move was `hold` (a "rhythm
+press"). The model chooses who and what, code chooses when.
+
 Its `frame`, a note on what the beat could turn on, reaches the Writer
 at the end of *Where the story stands*; the Writer's system prompt gains
 a short section on the Director (`prompts/writer.director.md`). Every
@@ -40,3 +47,12 @@ Director cannot press them by name, only the force's agenda. The
 Director reads about as much as the World and costs about as much a
 step. It sees every secret; whether it leaks them as the Writer does
 is open.
+
+**What the test found** ([director test](../../research/experiments/2026-12-15-director/README.md),
+24 runs, one reader, exploratory). Fronts and Director together read
+best and plain living worst; neither railroaded the player. The
+model never chose a press itself: every press was a rhythm press, and
+its readings followed how busy the player was, not what was at stake.
+What helped was mechanical: the timer and cuts over sleep and waits.
+It cost coherence, and twice the Writer echoed the cut note in the
+prose ("After the 27-minute cut").
