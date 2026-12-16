@@ -15,7 +15,7 @@ it), *dead end* (tried, failed, why).
 
 ## Where we stand
 
-*2026-12-15. Rewrite this section whenever your work changes it.*
+*2026-12-16. Rewrite this section whenever your work changes it.*
 
 The vision asks for a world that keeps moving when the player leaves,
 and that moves differently because they were there.
@@ -56,14 +56,25 @@ anyone itself, and what helped was a timer and cuts over sleep. In
 every arm about half of what concerned the protagonist reached the
 player; the best secrets stayed buried.
 
+**Secrets with someone who wants them out.** `engine/holders` keeps
+fronts, drops the Director, and has the World name once, at the start,
+the secrets that matter, each with a teller who has a reason and a
+cost. A timer sends a teller when nobody has come for five steps. In 12
+runs (one reader) 0.80 of what concerned the protagonist reached the
+player, against 0.60, even a player who never went looking. But the
+secrets came by recital: the teller walks in and states the truth. The
+reveals that read as drama met a moment that made silence cost
+something. Without the Director's cuts, runs were slower and flatter.
+
 What is missing now:
 
 - **Nobody has played.** No recorded run has a human player. Whether a
   person feels the difference between the engines is unknown.
-- **No sense of what matters.** The World knows what happens next, not
-  which of it is worth a player's time. A model asked to judge this
-  judged activity instead. Pressure now comes from fronts and a timer;
-  nobody yet wants a secret out.
+- **What matters arrives as information, not drama.** A ledger fixed at
+  the start (who holds which secret and why they'd tell) gets the
+  stakes to the player; a model judging each step did not. Nothing yet
+  builds the situation in which a secret has to come out, so tellers
+  recite.
 - **Little long play.** We've followed a few simulated players to
   48–56 steps. Coherence over sustained play is unmeasured.
 
@@ -85,11 +96,15 @@ they stop being the biggest gaps.
 2. **Where the drama comes from.** First answer in the
    [director test](experiments/2026-12-15-director/README.md): pressure
    in the World's plans (fronts) plus a timer that sends someone with a
-   stake to the protagonist, not a model curating. Next: drop the
-   Director call for those rules and check nothing is lost. Give secrets
-   holders who want them out, with their own reasons and costs, so a
-   secret can surface without the player digging or the Writer
-   volunteering it. The space between freedom and direction is still a
+   stake to the protagonist, not a model curating. Second answer in
+   the [holders test](experiments/2026-12-16-holders/README.md): a
+   ledger of secrets whose holders want them out gets the stakes to the
+   player, but by recital. Next: press situations, not tellers. Bring
+   about the moment in which a secret bears on someone's decision (asked
+   to trust, about to be found out, out of water) and let telling be
+   what they do in it. Keep the secret's sentence out of anything the
+   Writer stages. Skip waits as well as sleep, as the Director's cuts
+   did. The space between freedom and direction is still a
    design question to explore with the owner; the homebody's refusals
    (the guildmaster brought the charter to her desk and she sent her
    away) show that the freedom half held.
@@ -227,6 +242,18 @@ the baseline unless stated.
   of 35 was the timer's. Its readings followed activity. It cost
   coherence (judge 3–8 against director-off). No forced beats in any
   run. Stakes reached were about half in every arm.
+- **Observed: a ledger of secrets with tellers who want them out gets
+  the stakes to the player, by recital**
+  ([holders test](experiments/2026-12-16-holders/README.md), `1697894`,
+  12 runs of 40 steps against the director test's 6 `both` runs, $1.65
+  with two pilots and the judge; one reader who built it, partly blind:
+  I recognised the `both` runs). Truths about the protagonist reached:
+  0.80 against 0.60, homebody 0.79 against 0.51. All 24 secrets brought
+  unasked followed a timer press, and 12 read as convenient. The pressed
+  step carries the secret's sentence and the Writer stages it. Fewer
+  turns (2.8 a run against 4.5) and longer flat stretches without the
+  Director's cuts. Judge "keep playing" 2–2; the player's choices shaped
+  less in holders (3–7). No forcing.
 
 **The world off screen.**
 

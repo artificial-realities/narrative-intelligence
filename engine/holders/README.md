@@ -47,3 +47,13 @@ timer counts arrivals from the World's ops, so someone already present
 acting on schedule does not reset it. A rest skip passes over steps
 due at the protagonist's place, so an arrival in the night is reported
 after the fact. The Writer still knows every truth.
+
+**What the test found** ([holders test](../../research/experiments/2026-12-16-holders/README.md),
+12 runs, one reader, exploratory). More of what matters reached the
+player (0.80 of the truths about the protagonist against 0.60 for the
+director version's best arm; 0.79 for a player who never goes looking),
+without forcing. But every secret brought to the player followed a timer
+press, and half were recited: the pressed step carries the secret's
+sentence, the World records it and the Writer stages it as written. The
+`rest` field skipped only sleep, so runs had fewer turns and longer flat
+stretches than with the Director's cuts.
