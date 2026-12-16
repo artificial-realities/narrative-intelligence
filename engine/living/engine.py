@@ -31,6 +31,7 @@ from engine.baseline.world import BeatRecord, MomentRecord
 from engine.interface import Context
 from engine.living import world as offscreen
 from engine.living import writer
+from engine.living.schemas import TimedBeat
 
 
 class Settings(BaseModel):
@@ -84,7 +85,7 @@ class Living(Baseline):
                                        max_moments=s.max_moments, recent_beats=s.recent_beats,
                                        status=self._status(text) + note, clock=clock,
                                        offscreen=offscreen.format_offscreen(world, self.off, fresh),
-                                       silence=s.silence, extra=self._writer_extra())
+                                       silence=s.silence, extra=self._writer_extra(), schema=self._beat_schema())
         trace.event("beat", beat=beat.model_dump(mode="json"), notes=notes)
 
         outcomes: list[tuple[list[int], str, str]] = []
@@ -107,7 +108,7 @@ class Living(Baseline):
             if ids:
                 self.memory.add(Outcome(inputs=ids, step=step, outcome=how, reason=why, beat=beat.intent))
 
-        moved = self._elapse(beat.minutes)
+        moved = self._elapse(beat.minutes, beat)
         trace.event("clock", began=clock, asked=beat.minutes, moved=moved, now=self.off.label())
 
         reason = self._editor_due()
@@ -132,7 +133,11 @@ class Living(Baseline):
         """A section added to the Writer's system prompt."""
         return ""
 
-    def _elapse(self, asked: int) -> int:
+    def _beat_schema(self) -> type[TimedBeat]:
+        """The Writer's beat schema."""
+        return TimedBeat
+
+    def _elapse(self, asked: int, beat: TimedBeat | None = None) -> int:
         """Move the clock by what the beat covered: at least a minute, at most
         `longest_beat`, never past the next step due."""
         limit = self.settings.longest_beat

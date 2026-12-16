@@ -50,10 +50,11 @@ def notebook(world: WorldModel) -> str:
 
 async def run(*, world: WorldModel, history: History, memory: PlayerMemory, text: str, llm,
               max_moments: int, recent_beats: int, status: str, clock: str, offscreen: str,
-              silence: str, extra: str = "") -> tuple[TimedBeat, list[str]]:
+              silence: str, extra: str = "", schema: type[TimedBeat] = TimedBeat) -> tuple[TimedBeat, list[str]]:
     """The beat for `world.step`, answering `text` ("" for none), with notes
-    on what went wrong on the way. `extra` is added to the system prompt (a
-    version that builds on this one)."""
+    on what went wrong on the way. `extra` is added to the system prompt and
+    `schema` (a `TimedBeat` with more fields) replaces the beat's, for a
+    version that builds on this one."""
     system = system_prompt(world, max_moments, silence)
     if extra:
         system = insert_section(system, extra)
@@ -77,7 +78,7 @@ async def run(*, world: WorldModel, history: History, memory: PlayerMemory, text
     failures: list[str] = []
     beat = None
     for attempt in range(1, ATTEMPTS + 1):
-        beat, why = await ask(llm, "writer", system, user, TimedBeat)
+        beat, why = await ask(llm, "writer", system, user, schema)
         if beat is not None:
             break
         failures.append(why)
@@ -91,7 +92,7 @@ async def run(*, world: WorldModel, history: History, memory: PlayerMemory, text
         retry = (user + "\n\n## Corrections required\n\nYour previous beat was rejected:\n"
                  + "\n".join(f"- {v}" for v in report.violations)
                  + "\n\nReturn a corrected beat as a single JSON object.")
-        second, why = await ask(llm, "writer", system, retry, TimedBeat)
+        second, why = await ask(llm, "writer", system, retry, schema)
         if second is None:
             notes.append(f"re-ask failed ({why}); the first beat is used, its invalid parts dropped")
         else:
