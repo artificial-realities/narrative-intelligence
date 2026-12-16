@@ -25,9 +25,12 @@ the player knows, heat) and makes one move: `hold`, `cut` (skip the
 clock ahead up to a day; the World decides everything due on the way)
 or `press` (add one step to someone's agenda, now to a day ahead, for
 their own reasons; never the protagonist or anyone in the scene; at
-least three steps apart). After pilot 2 it also always proposes a press,
-and the engine makes it when three readings in a row were flat or
-circling: the model chooses what to press, code decides when. Its `frame` goes to the Writer as a note. The
+least three steps apart). After the pilots it also always proposes a press
+and dates the last *turn* (a beat in which something that matters to the
+protagonist changed that the player did not start); the engine makes
+the proposed press when five steps have passed since the last turn or
+press and no pressed step is still to come. The model chooses what to
+press, code decides when. Its `frame` goes to the Writer as a note. The
 Director changes no fact: the World still decides what a pressed step
 does. With both switches off, the Writer and World prompts are the
 living engine's (tested).
@@ -132,3 +135,18 @@ Director always proposes a press, and the engine makes the proposal after
 three flat or circling readings in a row (`press_after: 3`), still within
 the three-step gap and the other limits. The timing becomes code's, like
 a game's AI director; the content stays the model's. Not counted.
+
+**Pilot 3** (`20261215-205312-director-curious-fair-director`, at
+`9b884c4`, $0.158). Cuts now happen (5, over a quiet afternoon and a
+night), but no press: the Director called a long office search, item by
+item ("record each item inspected", steps 18 to 38), `building` or
+`alive`, so three flat readings in a row never came. Its judgement of
+how the story stands follows whether the player is busy, not whether
+anything is at stake. Revised: the timing rests on a narrower, factual
+question, the step of the last turn, with a definition that excludes a
+character answering what was asked and a search finding what it sought;
+the engine presses after five steps without a turn or press, and not
+while a pressed step is still to come. Not counted. The three pilots
+cost $0.43; what is left buys the 24 runs and the judge with little
+spare, so there will be no fourth pilot: the curious director-on runs go
+first, and if their presses still never fire, I stop there.

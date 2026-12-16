@@ -9,8 +9,9 @@ Code applies the move within limits it can check:
 - a **press** adds one step to an agenda, no earlier than now and at most a
   day ahead, never for the protagonist or anyone in the scene, and not
   within `press_gap` steps of the last press. Code also makes the
-  Director's proposed press when it holds after `press_after` readings in
-  a row of flat or circling (a *rhythm* press): the model reads the story
+  Director's proposed press when it holds and `press_after` steps have
+  passed since the last turn (as the Director dates it) or press, with no
+  pressed step still to come (a *rhythm* press): the model reads the story
   and chooses what to press, the engine decides when;
 - the **frame** is passed to the Writer as a note.
 
@@ -31,7 +32,6 @@ from engine.living.schemas import Agenda, AgendaStep
 ATTEMPTS = 2
 INPUTS_SHOWN = 6
 MOVES_SHOWN = 8
-STALLED = ("flat", "circling")
 DAY = 24 * 60
 
 
@@ -50,19 +50,13 @@ class Notes(BaseModel):
 
     threads: list[Thread] = Field(default_factory=list)
     moves: list[Move] = Field(default_factory=list)
+    # The minutes at which pressed steps are due.
+    pressed: list[int] = Field(default_factory=list)
 
     def last_press(self) -> int | None:
         steps = [m.step for m in self.moves if m.move in ("press", "rhythm press")]
         return max(steps) if steps else None
 
-    def stalled(self) -> int:
-        """How many readings in a row, newest back, were flat or circling."""
-        n = 0
-        for m in reversed(self.moves):
-            if m.reading not in STALLED:
-                break
-            n += 1
-        return n
 
 
 def system_prompt(world: WorldModel) -> str:
@@ -121,15 +115,16 @@ async def direct(world: WorldModel, off: offscreen.Offscreen, notes: Notes, llm,
 def apply(d: Direction, world: WorldModel, off: offscreen.Offscreen, notes: Notes, *, longest_cut: int,
           press_gap: int, press_after: int = 0) -> tuple[str, list[str], str]:
     """Apply the move: returns what was done (`hold`, `cut`, `press`, or
-    `rhythm press` when the engine made the proposed press on a run of
-    flat or circling readings), the refusals, and the note for the Writer.
-    `press_after` 0 never presses on rhythm."""
+    `rhythm press` when the engine made the proposed press because nothing
+    turned for `press_after` steps), the refusals, and the note for the
+    Writer. `press_after` 0 never presses on rhythm."""
     step = world.step
     notes.threads = d.threads[:5]
     refused: list[str] = []
     done, what, note = "hold", "", ""
-    stalled = notes.stalled() + 1 if d.reading in STALLED else 0
-    rhythm = d.move == "hold" and press_after > 0 and stalled >= press_after
+    quiet = step - max(min(d.last_turn, step), notes.last_press() or 0)
+    waiting = any(at > off.now for at in notes.pressed)
+    rhythm = d.move == "hold" and press_after > 0 and quiet >= press_after and not waiting
     if d.move == "cut":
         target = min(d.cut_to, off.now + longest_cut)
         if target <= off.now:
@@ -184,6 +179,7 @@ def _press(p: Press, world: WorldModel, off: offscreen.Offscreen, notes: Notes, 
         off.agendas.append(Agenda(who=ent.id, wants=" ".join(p.wants.split()) or "(unstated)", steps=[new]))
     else:
         agenda.steps = sorted(agenda.steps + [new], key=lambda s: s.at)
+    notes.pressed = [at for at in notes.pressed if at > off.now] + [p.at]
     return ""
 
 
