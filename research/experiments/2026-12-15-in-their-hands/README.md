@@ -42,3 +42,20 @@ report back. If the plays barely exercise this, build a controlled
 comparison that does, including a refusal or revocation. No incentive
 to make every character comply. Test with fixed histories first, and
 reserve claims about model behaviour for real plays.
+
+## What the earlier plays showed
+
+[Readings](readings.md) saved at `b7ba076`, then the
+[private records](../../evidence/2026-12-15-in-their-hands.md). Reread
+with `PYTHONPATH=. python research/experiments/2026-12-15-in-their-hands/plays.py E`
+from the checkout. Substitute A–F or `key`.
+
+The scout surprised me. His solo trip replaced other plans, and the
+World recorded his private discovery three steps before he told anyone.
+The player kept mentioning him, so this only partly challenges my bet.
+It also took over eight hours of story time for the World to reconsider
+what he was doing. The keeper's messenger got no World call at all
+after he set off. The clerk's count was still in view of the World
+five calls later without ever entering her agenda. Neither was proved
+forgotten. A player can already change plans. *When the change gets a
+turn* looks like a better lever than more reminders in the summary.
