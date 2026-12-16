@@ -91,3 +91,18 @@ record or say about the old favour. Predict a weaker difference in the
 same direction, including at least one pair in people. If the shift goes
 away, separate history from a current motive in future designs. Matching
 start order does not control independent model sampling.
+
+## One check of an apparent turn, planned after reading the history runs
+
+In the two people runs starting with Ada, the same eight tasks led to
+different cargo on watch 9, then Ada rowed it in each. Earlier speech
+and memories also differed. For a controlled check use the **Bram**
+parent because its watch 8 Kit note no longer names the benefactor.
+Replay through 8, even for changed prompts on 3 and 6. Change only
+Bram to Ada in the history. Verify identical state at 8, a single word
+difference in the live Kit prompt at 9 and no private history reaching
+Ada at 10. Twelve fresh forks per name, interleaved. Compare Kit loads
+and what Ada actually delivers. I expect more apples for Ada as helper
+but some tiles either way. If this disappears under repetition, give
+little weight to an explanation based on this debt. This checks a
+selected situation in the same model, not generality.
