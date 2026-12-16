@@ -16,6 +16,9 @@ class Settings(LivingSettings):
     # First *displayed* scene to listen to. A later one allows a matched
     # fork after a scene in a recorded living play.
     first_scene: int = Field(default=1, ge=1)
+    # In the original runs, the Listener copied a passage. In this
+    # variant it points to a numbered line in the displayed scene.
+    cite_lines: bool = False
 
 
 class Relay(Living):
@@ -23,7 +26,7 @@ class Relay(Living):
         # At the end time of the previous beat. No access to the next
         # instruction, even when the lab has already obtained it.
         if self.world is not None and self.world.step >= self.settings.first_scene:
-            await listen(self.world, self.off, self.ctx)
+            await listen(self.world, self.off, self.ctx, cite_lines=self.settings.cite_lines)
         return await super().step(inputs)
 
 

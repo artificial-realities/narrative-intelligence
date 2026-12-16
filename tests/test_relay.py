@@ -11,7 +11,7 @@ from engine.baseline.schemas import Genesis
 from engine.baseline.world import BeatRecord, MomentRecord, WorldModel
 from engine.living.schemas import Agenda
 from engine.living.world import Offscreen
-from engine.relay.listener import Edit, Review, apply
+from engine.relay.listener import Edit, Review, apply, sources
 from lab.durable import read_jsonl
 from lab.record import message_text, player_steps
 from lab.run import run
@@ -58,6 +58,23 @@ def test_unsupported_edits_leave_the_plan_alone(change):
     assert off.model_dump() == copy
 
 
+def test_line_must_pick_the_right_person_in_the_right_moment():
+    world, off = waiting()
+    # The order, Bo's reply and a later moment where only Ada is
+    # present all appear, but only the first moment can support Bo.
+    lines, eligible = sources(world)
+    assert list(lines) == ["L1", "L2", "L3", "L4"]
+    assert eligible == {"bo": {"L1": "Bo takes Ada's note.", "L3": "I'll take the message."}}
+    for ref in ("L2", "L4", "L5", "1", "L3 | I'll take the message.", TRIP["evidence"]):
+        review = Review(edits=[{**TRIP, "evidence": ref}])
+        assert apply(world, off, review, cite_lines=True)[1]
+        assert off.next_due() == 30
+    for ref in ("L1", "L3"):
+        review = Review(edits=[{**TRIP, "evidence": ref}])
+        applied, refused = apply(world, off.model_copy(deep=True), review, cite_lines=True)
+        assert not refused and applied[0]["evidence"] == eligible["bo"][ref]
+
+
 def test_reschedule_and_cancel_number_the_original_plan_even_after_sorting():
     world, off = waiting()
     off.agendas[0].who = "bo"
@@ -94,7 +111,8 @@ def test_listener_withdrawal_at_a_later_scene_releases_the_clock():
     assert off.agendas == [Agenda(**a) for a in PLAN["agendas"]]
 
 
-def test_fork_shares_the_living_scene_then_reviews_before_the_next_instruction(runs, config):
+@pytest.mark.parametrize("cite_lines", [False, True])
+def test_fork_shares_the_living_scene_then_reviews_before_the_next_instruction(runs, config, cite_lines):
     # The listener takes no part in the opening or the first two beats.
     def said(n):
         b = beat(n, spoke=n > 1)
@@ -106,8 +124,9 @@ def test_fork_shares_the_living_scene_then_reviews_before_the_next_instruction(r
                "world": [PLAN, {"events": [{"at": 4, "who": "bo", "where": "inn", "what": "Cy has left.",
                                              "known_by": ["bo"]}], "agendas": PLAN["agendas"]}]}
     parent = asyncio.run(run(config(engine="living", steps=2, roles={}, player=msgs, scripted=replies), quiet=True))
-    c = config(engine="relay", engine_settings={"first_scene": 2}, player=msgs, steps=4, roles={},
-               scripted={**replies, "listener": [{"edits": [TRIP]}, {"edits": []}]})
+    trip = {**TRIP, "evidence": "L2"} if cite_lines else TRIP
+    c = config(engine="relay", engine_settings={"first_scene": 2, "cite_lines": cite_lines}, player=msgs,
+               steps=4, roles={}, scripted={**replies, "listener": [{"edits": [trip]}, {"edits": []}]})
     folder = asyncio.run(run(c, kind="fork", parent=parent, live_from=3, quiet=True))
     assert json.loads((folder / "summary.json").read_text())["divergence"] is None
     assert player_steps(folder)[:2] == player_steps(parent)
@@ -119,6 +138,10 @@ def test_fork_shares_the_living_scene_then_reviews_before_the_next_instruction(r
     user = message_text(folder, listen["messages"][1])
     assert "I'll take the message." in user and "Private next instruction" not in user
     assert "Ask Bo to carry" not in user
+    system = message_text(folder, listen["messages"][0])
+    assert ("L2 | Bo: I'll take the message." in user) is cite_lines
+    assert ("give the label" in system) is cite_lines
+    assert events(folder, "relay")[0]["applied"][0]["evidence"] == TRIP["evidence"]
     advance = next(c for c in calls if c["schema"] == "WorldAdvance")
     assert advance["step"] == 4 and TRIP["check"] in message_text(folder, advance["messages"][1])
     replay = asyncio.run(run(c, kind="replay", parent=folder, quiet=True))

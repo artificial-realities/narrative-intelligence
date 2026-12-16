@@ -32,7 +32,7 @@ class Capture:
         raise AssertionError(f"Unexpected event before first call: {kind}")
 
 
-async def probe(config, state, inputs, review, asked):
+async def probe(config, state, inputs, review, asked, *, cite_lines=False):
     # Living does exactly the step following the Listener's edit.
     settings = Settings(**{k: v for k, v in config["engine_settings"].items() if k != "first_scene"})
     capture = Capture()
@@ -42,7 +42,7 @@ async def probe(config, state, inputs, review, asked):
     eng.memory = PlayerMemory(records=state["player"])
     eng.history = History([RECORD.validate_python(r) for r in state["history"]])
     assert eng.state() == state
-    applied, refused = apply(eng.world, eng.off, review)
+    applied, refused = apply(eng.world, eng.off, review, cite_lines=cite_lines)
     due = eng.off.label(eng.off.next_due())
     try:
         await eng.step(inputs)
@@ -78,6 +78,13 @@ async def check(code, name, shared):
         result, after, edits, refused, moved = await probe(config, state, inputs, review, asked)
         if label == "recorded":
             assert result == expected and (edits, refused) == (relay["applied"], relay["refused"])
+        else:
+            # Added after the original probe. Hand-supply the line labels
+            # for the same two speakers in the optional citation mode.
+            cited = review.model_copy(deep=True)
+            cited.edits[0].evidence = {"Iven": "L4", "Mara": "L3"}[label]
+            trial = await probe(config, state, inputs, cited, asked, cite_lines=True)
+            assert trial == (result, after, edits, refused, moved)
         print(code, label, before, "->", after, result[0], "changed" if control != result else "unchanged",
               f"{len(edits)} applied", refused, f"clock for {asked}: {moved}" if code == "08" else "")
         if control != result:

@@ -4,7 +4,7 @@ Most scenes need no edits. Look for a person other than the protagonist taking o
 
 For each change return one edit:
 - `who`: the id of the person whose decision this was.
-- `evidence`: copy a short exact passage from this scene showing their decision, from their own line without the speaker label, or a visible action. Never use a request made of them as evidence of agreement.
+- `evidence`: {evidence} Never use a request made of them as evidence of agreement.
 - `replace`: 0 to add a step. To change or cancel a step which this decision supersedes, use its listed number. Leave unrelated plans intact. If they finish a scheduled job early, retire the obsolete step. The World handles steps already due.
 - `after`: how many whole minutes from now until the first meaningful independent result or obstacle could occur. Allow real travel and work time using the places. Do not postpone a short job to the next unrelated item. For a cancellation use 0 and leave the three text fields below empty.
 - `where`: a place id where that next step would occur.

@@ -29,24 +29,29 @@ class Review(BaseModel):
     edits: list[Edit]
 
 
-def witnesses(world: WorldModel) -> dict[str, list[str]]:
-    """Candidate sources per actor, including someone seen leaving.
+def sources(world: WorldModel) -> tuple[dict[str, str], dict[str, dict[str, str]]]:
+    """Lines for the prompt and eligible lines per actor, including someone seen leaving.
 
     The recorded dialogue has display names. An action names no speaker,
     so it is eligible for anyone in that moment. This checks provenance,
     not whether the passage really implies agreement.
     """
-    sources: dict[str, list[str]] = {}
+    lines: dict[str, str] = {}
+    eligible: dict[str, dict[str, str]] = {}
     for moment in world.beats[-1].moments:
+        action = f"L{len(lines) + 1}"
+        lines[action] = moment.action
+        speech = {f"L{n}": line for n, line in enumerate(moment.dialogue, len(lines) + 1)}
+        lines.update(speech)
         for ref in moment.in_scene:
             ent = world.resolve(ref)
             if ent is None or ent.gone or ent.kind != "character" or ent.id == world.protagonist:
                 continue
-            lines = sources.setdefault(ent.id, [])
-            lines.append(moment.action)
+            allowed = eligible.setdefault(ent.id, {})
+            allowed[action] = moment.action
             prefix = f"{ent.name}: "
-            lines.extend(line[len(prefix):] for line in moment.dialogue if line.startswith(prefix))
-    return sources
+            allowed.update((key, line[len(prefix):]) for key, line in speech.items() if line.startswith(prefix))
+    return lines, eligible
 
 
 def slots(off: Offscreen) -> dict[int, tuple[Agenda, AgendaStep]]:
@@ -54,12 +59,12 @@ def slots(off: Offscreen) -> dict[int, tuple[Agenda, AgendaStep]]:
     return dict(enumerate(((a, s) for a in off.agendas for s in a.steps), start=1))
 
 
-def scene(world: WorldModel, off: Offscreen, people: dict[str, list[str]]) -> str:
+def scene(world: WorldModel, off: Offscreen, lines: dict[str, str],
+          people: dict[str, dict[str, str]], *, cite_lines: bool) -> str:
     beat = world.beats[-1]
     out = [f"Now {off.label()}. Protagonist: {world.protagonist}.",
            f"Scene just shown (step {beat.step}, ending at {beat.here}):"]
-    for m in beat.moments:
-        out.extend([m.action, *m.dialogue])
+    out.extend(f"{label} | {line}" if cite_lines else line for label, line in lines.items())
     out += ["", "People who can change plans, and their state at the end:"]
     for who in people:
         e = world.entities[who]
@@ -80,20 +85,22 @@ def _line(s: str) -> str:
     return " ".join(s.split())
 
 
-def apply(world: WorldModel, off: Offscreen, review: Review) -> tuple[list[dict], list[str]]:
+def apply(world: WorldModel, off: Offscreen, review: Review, *, cite_lines: bool = False) -> tuple[list[dict], list[str]]:
     """Edit only the named person's future. The World will rewrite this
     plan as usual on its next call, even if a different step comes first."""
-    people = witnesses(world)
+    _, people = sources(world)
     numbered = slots(off)
     retired: set[int] = set()
     added: set[tuple[str, str]] = set()
     applied, refused = [], []
     for edit in review.edits:
-        who, quote = edit.who, _line(edit.evidence)
+        who, source = edit.who, _line(edit.evidence)
+        eligible = people.get(who, {})
+        quote = eligible.get(source, "") if cite_lines else source
         place = world.entities.get(edit.where)
         check = _line(edit.check)
         reason = ""
-        if not quote or not any(quote in line for line in people.get(who, [])):
+        if not quote or (not cite_lines and not any(quote in line for line in eligible.values())):
             reason = "no matching evidence for this person"
         elif edit.replace and (edit.replace in retired or edit.replace not in numbered
                                or numbered[edit.replace][0].who != who):
@@ -134,13 +141,15 @@ def apply(world: WorldModel, off: Offscreen, review: Review) -> tuple[list[dict]
     return applied, refused
 
 
-async def listen(world: WorldModel, off: Offscreen, ctx: Context) -> None:
-    people = witnesses(world)
+async def listen(world: WorldModel, off: Offscreen, ctx: Context, *, cite_lines: bool = False) -> None:
+    lines, people = sources(world)
     if not people:
         return
-    system = PROMPT.read_text(encoding="utf-8").strip().format(policy=policy())
-    review, why = await ask(ctx.llm, "listener", system, scene(world, off, people), Review)
+    evidence = PROMPT.with_name("line.md" if cite_lines else "quote.md").read_text(encoding="utf-8").strip()
+    system = PROMPT.read_text(encoding="utf-8").strip().format(policy=policy(), evidence=evidence)
+    user = scene(world, off, lines, people, cite_lines=cite_lines)
+    review, why = await ask(ctx.llm, "listener", system, user, Review)
     before = off.next_due()
-    applied, refused = apply(world, off, review) if review else ([], [why])
+    applied, refused = apply(world, off, review, cite_lines=cite_lines) if review else ([], [why])
     ctx.trace.event("relay", scene=world.step, now=off.now, before=before, after=off.next_due(),
                     applied=applied, refused=refused)

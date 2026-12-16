@@ -27,3 +27,37 @@ eligible evidence of agreement. If the existing Writer or World never
 sees the new step even then, address what gets into its prompt first.
 Keep this separate from the question of whether Iven would actually
 return sooner.
+
+## What changed
+
+[Probe](handover.py) at `98e8ea9`, using the [recorded plays](displays.md)
+and their [key](compare.py). Run from the checkout with
+`PYTHONPATH=. python research/experiments/2026-12-15-in-their-hands/handover.py`.
+All seven unmodified next prompts and edit decisions matched the records.
+Deleting the first edit in each play gave these comparisons.
+
+| Play | Next role | Effect of the recorded first review |
+|---|---|---|
+| Pilot | Writer | Len's delivery, next due 16:04 instead of 16:15 |
+| 02 | World | One extra line on Nessa's agenda. Still due at 18:20 |
+| 04, 12 | World | One line for Kit added in 04, replaced in 12. Still due at 16:45 |
+| 08 | Writer | Identical, still due at 16:30 |
+| 09, 11 | Writer | Identical, still due at 09:35 |
+
+In 08, supplying Iven's “I will.” in place of the state quote showed
+the inspection to the Writer, set the next deadline to 09:34 and
+limited a 491-minute request to 75 minutes. Mara's “Go, then.” did
+none of those things. Both outcomes also reproduced with hand-selected
+lines L4 and L3 in the subsequent `cite_lines` variant. No new reply
+was generated. The original long wait and the [clock issue](clock.md)
+make it particularly important to distinguish a limit on the clock
+from what a Writer would actually show.
+
+**Variation before the player can change their mind.** The two Kit
+Listeners have identical prompt hashes. Both choose 17:25. One
+retains the 17:20 return to the worktable and the other drops it.
+They cannot yet see the player's step 3 withdrawal or departure.
+Both Sen Listeners also match and do nothing. The first Writer inputs
+in 03 and 09 match even across engines. Yet in 03 Sen stays for coffee
+and in 09 leaves (World step 5). No Listener edit anywhere in 09.
+Resampling after the fork can readily make a difference on its own.

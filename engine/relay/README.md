@@ -31,3 +31,15 @@ Use the living configuration with `engine: relay` and one more role,
 `listener`. For matched forks set `engine_settings.first_scene` to
 the number of the last shared step. The first new call reads that step
 before the next one plays. The default is 1.
+
+By default the Listener quotes part of a line. The pilot and twelve
+comparison plays used this setting wherever there was a Listener.
+One lost the scout's proposed inspection because the Listener quoted
+his state. With `engine_settings.cite_lines: true` the prompt labels
+each action and speech in order. The Listener selects a label like
+`L4`. The call records the label, the event the corresponding text
+if accepted. The same limits on the speaker and moment apply. A line
+of narration can still be about someone else in the scene.
+[Tested offline](../../research/experiments/2026-12-15-in-their-hands/handover.md)
+with supplied selections. Whether a model picks better evidence this
+way is open.
