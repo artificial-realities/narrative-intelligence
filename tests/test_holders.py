@@ -128,3 +128,11 @@ def test_replay_reproduces_a_holders_run(runs, config):
     assert never.calls == []
     assert ([s["state"] for s in read_jsonl(replay / "states.jsonl")]
             == [s["state"] for s in read_jsonl(live / "states.jsonl")])
+
+
+def test_no_second_teller_until_the_first_arrives(runs, config):
+    folder = asyncio.run(run(holders(config, {"press_after": 2, "most_presses": 5}, steps=9),
+                             transport=HoldersTransport(), quiet=True))
+    steps = [p["step"] for p in read_jsonl(folder / "events.jsonl") if p["kind"] == "press" and p["data"]["done"]]
+    # Cy never reaches the scene in these beats: after the first press, the next waits twice press_after.
+    assert steps and all(b - a >= 4 for a, b in zip(steps, steps[1:]))

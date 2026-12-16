@@ -27,6 +27,8 @@ player knows of each secret. If something came out, that counts as a
 turn and nothing is pressed. Otherwise the engine sends the teller of a
 buried secret (nothing or a hint known; the least pressed first, at most
 `most_presses` each) to the protagonist: a step on their agenda, due now.
+One at a time: no new press while the last teller sent has not reached
+the scene, for up to twice `press_after` steps.
 The World decides what actually happens: they may arrive and speak, lose
 their nerve, or be stopped.
 

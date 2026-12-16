@@ -15,7 +15,9 @@ Everything is the living version's except:
    (who sees only what the player saw) says how much of each secret the
    player knows; if nothing came out since its last reading, the engine
    sends the teller of a buried secret to the protagonist now, and the
-   World decides what happens. No model judges when;
+   World decides what happens. One at a time: not while the last teller
+   sent has not yet reached the scene (for up to twice `press_after`
+   steps). No model judges when;
 4. **rest** (`rest: true`): the Writer says how much longer the protagonist
    would sleep or wait after a beat (`rest`), and the engine skips that
    time, at most `longest_rest` minutes; the World decides what came due
@@ -63,6 +65,8 @@ class Holders(Living):
         self.last_press = 0
         self.skipped = ""  # the note for the Writer after a rest skip
         self.here_before = ""
+        # The teller last sent, until they reach the protagonist's scene.
+        self.awaiting = ""
 
     # ── The World ───────────────────────────────────────────────────
 
@@ -115,6 +119,9 @@ class Holders(Living):
         quiet = world.step - max(self.last_arrival, self.last_press)
         if quiet < s.press_after:
             return note
+        if self.awaiting and quiet < 2 * s.press_after:
+            # One at a time: the last teller sent has not reached the scene yet.
+            return note
         rose = await ledger_.read(world, self.ledger, self.ctx.llm, trace)
         if rose:
             # Something came out since the last reading: that was a turn.
@@ -127,6 +134,7 @@ class Holders(Living):
             return note
         step = ledger_.press(world, self.off, h)
         self.last_press = world.step
+        self.awaiting = h.secret.teller
         trace.event("press", done=True, secret=h.secret.truth, teller=h.secret.teller, quiet=quiet,
                     step=step.model_dump())
         return note
@@ -141,6 +149,8 @@ class Holders(Living):
                 self.last_arrival = world.step
         if not self.settings.secrets:
             return out
+        if self.awaiting and world.beats and any(self.awaiting in m.in_scene for m in world.beats[-1].moments):
+            self.awaiting = ""
         said = " / ".join(i.text for i in world.inputs if i.step == world.step and i.text.strip())
         self.ledger.unread.append(f"### Step {world.step}\n" + (f"The player typed: {said}\n\n" if said else "")
                                   + out)
@@ -148,4 +158,5 @@ class Holders(Living):
 
     def state(self) -> dict:
         return {**super().state(), "secrets": self.ledger.model_dump(mode="json"),
-                "timer": {"last_arrival": self.last_arrival, "last_press": self.last_press}}
+                "timer": {"last_arrival": self.last_arrival, "last_press": self.last_press,
+                          "awaiting": self.awaiting}}
