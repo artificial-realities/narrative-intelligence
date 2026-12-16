@@ -14,6 +14,8 @@ is arrives there but is not yet in the scene; the Writer shows them coming.
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from engine.baseline.context import format_canon, format_recent, format_world_now
@@ -28,6 +30,7 @@ DAY = 24 * 60
 CHRONICLE_FOR_WRITER = 6
 CHRONICLE_FOR_WORLD = 12
 ATTEMPTS = 2
+Ownership = Literal["unchecked", "veto", "restore"]
 
 
 class Happened(BaseModel):
@@ -91,7 +94,8 @@ async def _ask(llm, system: str, user: str, schema, trace, what: str):
     return None
 
 
-async def plan(world: WorldModel, off: Offscreen, llm, trace, *, system: str | None = None) -> None:
+async def plan(world: WorldModel, off: Offscreen, llm, trace, *, system: str | None = None,
+               ownership: Ownership = "unchecked") -> None:
     """The time of day the story opens and the first agendas. `system`
     replaces the World's system prompt (a version that builds on this one)."""
     user = prompt("world.plan", premise=world.canon.premise.strip() or "(none)", opening=world.canon.opening,
@@ -101,11 +105,13 @@ async def plan(world: WorldModel, off: Offscreen, llm, trace, *, system: str | N
         return
     off.opens_at = result.opens_at % DAY
     off.agendas, late = _future(result.agendas, after=0, strict=False)
+    if ownership != "unchecked":
+        off.agendas = _owners(world, [], off.agendas, ownership, trace)
     trace.event("world_plan", opens_at=off.label(0), agendas=[a.model_dump() for a in off.agendas], dropped=late)
 
 
 async def advance(world: WorldModel, off: Offscreen, llm, trace, *, recent_beats: int,
-                  system: str | None = None) -> list[Happened]:
+                  system: str | None = None, ownership: Ownership = "unchecked") -> list[Happened]:
     """Decide the steps due by now; returns what happened. `system` as in
     `plan`."""
     due = off.due()
@@ -138,6 +144,9 @@ async def advance(world: WorldModel, off: Offscreen, llm, trace, *, recent_beats
     fresh: list[Happened] = []
     dropped: list[str] = []
     for ev in sorted(result.events, key=lambda e: e.at):
+        if ownership != "unchecked" and _player(world, ev.who):
+            trace.event("world_veto", actor=ev.who, event=ev.what)
+            continue
         changes, refused = apply_offscreen(world, ev.ops, step=world.step, scene=scene)
         dropped += refused
         h = Happened(step=world.step, at=max(0, min(ev.at, off.now)), who=" ".join(ev.who.split()),
@@ -145,11 +154,41 @@ async def advance(world: WorldModel, off: Offscreen, llm, trace, *, recent_beats
                      known_by=[k for k in ev.known_by if k.strip()], changes=changes)
         off.chronicle.append(h)
         fresh.append(h)
-    off.agendas, late = _future(result.agendas, after=off.now, strict=True)
+    future, late = _future(result.agendas, after=off.now, strict=True)
+    off.agendas = future if ownership == "unchecked" else _owners(world, off.agendas, future, ownership, trace)
     trace.event("world", now=off.label(), due=[_step_line(off, a, a.steps[i]) for a, i in due],
                 events=[h.model_dump() for h in fresh], refused=dropped + late,
                 agendas=[a.model_dump() for a in off.agendas])
     return fresh
+
+
+def _player(world: WorldModel, who: str) -> bool:
+    actor = world.resolve(who)
+    return actor is not None and actor.id == world.protagonist
+
+
+def _owners(world: WorldModel, previous: list[Agenda], future: list[Agenda], ownership: Ownership,
+            trace) -> list[Agenda]:
+    """A rewritten agenda can switch owners even when nothing else changes.
+    Restore only an exact copy from one live character, at most once.
+    A new plan or an event has no such evidence of authorship.
+    """
+    claimed = {actor.id for a in future if (actor := world.resolve(a.who)) is not None}
+    kept = []
+    for agenda in future:
+        if not _player(world, agenda.who):
+            kept.append(agenda)
+            continue
+        matches = [old for old in previous if old.wants == agenda.wants and old.steps == agenda.steps]
+        if ownership == "restore" and len(matches) == 1:
+            actor = world.resolve(matches[0].who)
+            if actor and actor.kind == "character" and not actor.gone and actor.id not in claimed:
+                kept.append(agenda.model_copy(update={"who": actor.id}))
+                claimed.add(actor.id)
+                trace.event("world_restore", actor=agenda.who, owner=actor.id, wants=agenda.wants)
+                continue
+        trace.event("world_veto", actor=agenda.who, wants=agenda.wants)
+    return kept
 
 
 def _future(agendas: list[Agenda], *, after: int, strict: bool) -> tuple[list[Agenda], list[str]]:

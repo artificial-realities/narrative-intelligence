@@ -40,3 +40,16 @@ minutes for the baseline), mostly through people near the protagonist
 acting on schedule. Costs: the World fills days with routine, its small
 due steps cut waits and journeys into pieces, the Writer states the
 clock in its prose, and a run costs about twice the baseline's.
+
+**Whose decision?** The optional `world_ownership` setting also works
+in director and relay. The default `unchecked` keeps earlier behavior.
+In `veto`, the World cannot name the protagonist as the actor of an
+agenda or event. An excluded event loses its operations too. In
+`restore`, an agenda that matches exactly one previous plan in its goal
+and all pending steps goes back to the former owner if they are a live
+character without another plan in this rewrite. Everything else gets
+the same veto. The trace records `world_restore` and `world_veto`.
+Both variants check only the actor field via entity resolution.
+An unrecognized name, a choice embedded in prose or a choice invented
+by the Writer can still get through. Vetoing a plan can stop someone's
+story, especially if it was the only thing on the clock.

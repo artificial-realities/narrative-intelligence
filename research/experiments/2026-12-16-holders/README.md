@@ -175,7 +175,9 @@ without the player 6–1; holds together 4–3.
 4. Most of the gain is brought, not dug: **met** (24 brought reveals
    against 5).
 5. A third of brought reveals convenient: **met, worse** (12 of 24).
-6. Forcing in at most 2 of 12: **met** (none; the homebody kept
+6. Forcing in at most 2 of 12: **met** in my reading, which was mostly
+   of clipped beats, so it could miss a decisive line (see the
+   [refusal reading](../2026-12-16-refusal/README.md)). None seen; the homebody kept
    refusing, and a keeper's first spoken words got "thanks, we're
    counting the stores now").
 7. Turns at least equal to `both`: **not met** (34 in 12 runs against

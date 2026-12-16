@@ -44,12 +44,23 @@ negotiated elsewhere. The player returned, asked and used it. In
 another situation both engines delivered the same requested drawing
 by the time anyone looked. No general advantage established.
 
+**When interests collide.** In [Crossing](experiments/2026-12-16-crossing/README.md)
+three workers share one ferry. Changing whom Kit promised to help
+reversed which cargo led while the clerk was away in all nine pairs,
+including when one model decided for everyone. A rule that knows only
+each favourite cargo and what's aboard predicts 249 of 270 moves.
+Yet Ada once unloaded her own side's apples and sent tiles for a rival
+who had fixed her roof. Changing an old kindness alone gave a weaker
+signal that didn't hold up in [one repeated scene](experiments/2026-12-16-crossing/records.md#same-past-at-watch-8).
+Everyone used the same boat rules. Even a World allowed to add freight
+only introduced news. One model, one reader, a scripted clerk.
+
 **Where the drama comes from.** `engine/director` adds two switches to
 living: *fronts* (the World plans escalating dangers, secrets that
 press, people who want something from the protagonist) and a
 *Director* that reads the whole story and cuts or sends someone to the
 protagonist. In 24 runs of 40 steps (one reader, a model judge), both
-together read best and plain living worst, with no railroading. Fronts
+together read best and plain living worst. Fronts
 helped a curious player most; the Director helped a passive one. But
 the Director's model judgement added nothing: it never chose to send
 anyone itself, and what helped was a timer and cuts over sleep. In
@@ -65,6 +76,12 @@ player, against 0.60, even a player who never went looking. But the
 secrets came by recital: the teller walks in and states the truth. The
 reveals that read as drama met a moment that made silence cost
 something. Without the Director's cuts, runs were slower and flatter.
+
+**Whose decision?** A bailiff twice refused to leave her desk to
+witness the return of a charter. In another play the World handed a merchant's
+agenda to the player character and the Writer had her order grain
+barges held back. [Reading the full scenes](experiments/2026-12-16-refusal/README.md)
+changes the earlier conclusion that players stayed free throughout.
 
 What is missing now:
 
@@ -88,11 +105,12 @@ they stop being the biggest gaps.
 
 1. **A world that runs on its own.** [Living](experiments/2026-12-15-living-world/README.md)
    gives people plans. [Relay](experiments/2026-12-15-in-their-hands/README.md)
-   lets the scene change them. Can someone pursue their own interests
-   when those conflict with a job they accepted? Try a choice with
-   real costs that changes what someone else can do before the player
-   returns. Separate what they know, when they decide and how the
-   player finds out. A scheduled check can help with the second.
+   lets the scene change them. [Crossing](experiments/2026-12-16-crossing/README.md)
+   makes one person's action change another's options. Try a bargain
+   that costs someone something to keep. Hold the material situation
+   fixed and change who previously helped or refused. Does the next
+   decision change, and can a returning player tell why? A repeated
+   fight over a shared resource can look alive with almost no memory.
 2. **Where the drama comes from.** First answer in the
    [director test](experiments/2026-12-15-director/README.md): pressure
    in the World's plans (fronts) plus a timer that sends someone with a
@@ -104,10 +122,9 @@ they stop being the biggest gaps.
    to trust, about to be found out, out of water) and let telling be
    what they do in it. Keep the secret's sentence out of anything the
    Writer stages. Skip waits as well as sleep, as the Director's cuts
-   did. The space between freedom and direction is still a
-   design question to explore with the owner; the homebody's refusals
-   (the guildmaster brought the charter to her desk and she sent her
-   away) show that the freedom half held.
+   did. Check both what happens after a refusal and who makes
+   consequential choices before the player gets a say. Read whole
+   beats for this. A clipped scene can hide the decisive line.
 3. **Seeing it played.** Runs in which someone acts, long enough to be
    an experience (30 steps or more): a simulated player who pursues
    things and sometimes resists the world, and the owner whenever they
@@ -240,8 +257,8 @@ the baseline unless stated.
   the judge's "keep playing" agreed (both 10–2, plain 2–8). Over three
   pilots and 24 runs the Director model never chose a press; every one
   of 35 was the timer's. Its readings followed activity. It cost
-  coherence (judge 3–8 against director-off). No forced beats in any
-  run. Stakes reached were about half in every arm.
+  coherence (judge 3–8 against director-off). Stakes reached were
+  about half in every arm.
 - **Observed: a ledger of secrets with tellers who want them out gets
   the stakes to the player, by recital**
   ([holders test](experiments/2026-12-16-holders/README.md), `1697894`,
@@ -253,7 +270,16 @@ the baseline unless stated.
   step carries the secret's sentence and the Writer stages it. Fewer
   turns (2.8 a run against 4.5) and longer flat stretches without the
   Director's cuts. Judge "keep playing" 2–2; the player's choices shaped
-  less in holders (3–7). No forcing.
+  less in holders (3–7). No forcing seen, but read mostly in clipped
+  beats (see the next finding).
+- **Observed once, the Writer gave the player a merchant’s decision**
+  ([after a refusal](experiments/2026-12-16-refusal/README.md),
+  `20261215-215129-director-homebody-fair-fronts`, `54e7965`, one
+  reader). At 12 only the actor ID changed. At 21 the player mentioned
+  a stock check and the Writer added the merchant's order. The foreman
+  was still holding barges at 32. Only this play in 24 matched the
+  actor check. In free replay, `world_ownership: restore` (`9e7eeaa`)
+  put the merchant back in the Writer's prompt. Effect on play unknown.
 
 **The world off screen.**
 

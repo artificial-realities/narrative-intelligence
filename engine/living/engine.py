@@ -51,6 +51,8 @@ class Settings(BaseModel):
     longest_beat: int = 12 * 60
     # Put the day and time above each beat the player reads.
     show_clock: bool = False
+    # What to do when the World names the protagonist as an autonomous actor.
+    world_ownership: offscreen.Ownership = "unchecked"
 
 
 class Living(Baseline):
@@ -63,7 +65,8 @@ class Living(Baseline):
         first = self.world is None
         if first:
             self.world = await genesis.run(self.premise, llm, trace)
-            await offscreen.plan(self.world, self.off, llm, trace, system=self._world_prompt())
+            await offscreen.plan(self.world, self.off, llm, trace, system=self._world_prompt(),
+                                 ownership=s.world_ownership)
             await self._editor("opening", "the story opens")
         world = self.world
         world.step += 1
@@ -79,7 +82,7 @@ class Living(Baseline):
 
         note = await self._direct(text)
         fresh = await offscreen.advance(world, self.off, llm, trace, recent_beats=s.recent_beats,
-                                        system=self._world_prompt())
+                                        system=self._world_prompt(), ownership=s.world_ownership)
         clock = self.off.label()
         beat, notes = await writer.run(world=world, history=self.history, memory=self.memory, text=text, llm=llm,
                                        max_moments=s.max_moments, recent_beats=s.recent_beats,

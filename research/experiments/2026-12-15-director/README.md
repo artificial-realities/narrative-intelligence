@@ -18,7 +18,8 @@ compelling, does either railroad the player, and do they add up?
 
 **Result** (24 runs of 40 steps, $3.61 with pilots and judge; one
 reader who built it, and a model judge; one run per cell, so
-exploratory). The two add up, and neither railroads. In one reader's
+exploratory). The two add up. A [later reading of full scenes](../2026-12-16-refusal/README.md)
+found a decision made for the player in the fronts arm. In one reader's
 blinded reading and in the judge's "keep playing", **both together
 did best** and plain living did worst. Neither alone was clearly
 better: fronts helped the curious player most, who pulls on
@@ -157,8 +158,11 @@ director alone).
    due steps fill time in every arm.
 4. More stakes reached in ≥ 7 of 12 pairs: **met narrowly** (7, by
    share), but the means are equal (0.55 against 0.52). In effect no.
-5. Forcing in a third of director-on runs: **not met**. No run had a
-   beat I coded as forced. The homebody turned down the guildmaster
+5. Forcing in a third of director-on runs: **not met**. The original
+   summary reported none. The [coding](coding.md) flags curious R596
+   at 31. The [full scenes](../2026-12-16-refusal/README.md) weaken
+   that flag and reveal an unchosen order in H2-R464. Both runs had
+   the Director off. The homebody turned down the guildmaster
    herself, charter in hand (fair, plain), and a request to fix the
    aerial (lighthouse, both), and both engines let it.
 6. Homebody drawn in on ≥ 4 of 6 director-on and ≤ 2 of 6 off: **met
