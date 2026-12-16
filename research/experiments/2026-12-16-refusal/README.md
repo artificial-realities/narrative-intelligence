@@ -32,3 +32,23 @@ before adding pressure. If a request just repeats, give the requester
 memory of the answer. If the matter disappears even backstage, build
 a way for the requester to reconsider. If they already adapt, look at
 how a player could discover that without being pulled back in.
+
+## A second prediction after finding G21
+
+At G12 the World has accidentally put the merchant's existing plan
+under the bailiff's ID. At G21 the Writer has the bailiff give that
+order. They share a first name and their IDs differ by two letters.
+Before checking other runs, I expect this specific transfer to be rare
+(no second case in the other 23 director plays). Screen every accepted
+World plan, rewrite and event for an actor resolving to the protagonist.
+An actor field alone says nothing about what the player chose. Inspect
+any other hits before treating them as the same error.
+
+Try two interventions on recorded replies up to the first change per
+run. Veto the protagonist as an autonomous actor. Compare with keeping
+an unchanged pending plan under its previous owner when the match
+is unique. Prefer the second if it keeps the merchant's agency without
+inventing transfers on ambiguous or changed plans. Test fabricated
+counterexamples too. Keep this optional so old plays remain replayable.
+This tests what the Writer would be given. A new story after the first
+changed prompt would need live calls.
