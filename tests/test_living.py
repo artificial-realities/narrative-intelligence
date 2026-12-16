@@ -160,3 +160,63 @@ def test_the_world_moves_someone_the_writer_showed_leaving():
     assert world.entities["cy"].location == "inn" and not world.entities["cy"].present
     assert any("left the scene" in a for a in applied)
     assert refused and refused[0].startswith("update bo") and world.entities["bo"].location == "dock"
+
+
+class SwitchedOwner(LivingTransport):
+    """A boat arrives. The rewrite puts Cy's unchanged plan under Ada's name."""
+
+    async def __call__(self, model, messages, schema, role):
+        reply = await super().__call__(model, messages, schema, role)
+        cy, boat = PLAN["agendas"]
+        boat = {**boat, "steps": [{**boat["steps"][0], "at": 5}]}
+        if schema["title"] == "WorldPlan":
+            reply["text"] = json.dumps({"opens_at": 990, "agendas": [cy, boat, {**cy, "who": "Ada"}]})
+        elif schema["title"] == "WorldAdvance":
+            event = json.loads(reply["text"])["events"][0]
+            reply["text"] = json.dumps({
+                "events": [{**event, "who": "ada", "what": "Ada hires Cy."},
+                           {**event, "who": boat["who"], "what": "The boat docks.", "ops": [], "known_by": ["ada"]}],
+                "agendas": [{**cy, "who": "ada"}],
+            })
+        return reply
+
+
+def test_ownership_keeps_the_player_out_of_world_plans_and_events(runs, config):
+    for mode in ("unchecked", "veto", "restore"):
+        c = living(config, steps=2, engine_settings={"world_ownership": mode})
+        folder = asyncio.run(run(c, transport=SwitchedOwner(), quiet=True))
+        plan, advance = events(folder, "world_plan")[0], events(folder, "world")[0]
+        if mode == "unchecked":
+            assert len(plan["agendas"]) == 3
+            assert advance["agendas"][0]["who"] == "ada" and len(advance["events"]) == 2
+            continue
+        assert [a["who"] for a in plan["agendas"]] == ["cy", "the mail boat"]
+        assert [e["what"] for e in advance["events"]] == ["The boat docks."]
+        assert advance["events"][0]["known_by"] == ["ada"]
+        state = read_jsonl(folder / "states.jsonl")[-1]["state"]
+        assert state["world"]["entities"]["cy"]["state"] == "wiping tables"
+        assert advance["agendas"] == ([PLAN["agendas"][0]] if mode == "restore" else [])
+        assert len(events(folder, "world_veto")) == (2 if mode == "restore" else 3)
+        assert bool(events(folder, "world_restore")) == (mode == "restore")
+
+
+def test_restoration_needs_one_matching_live_owner_without_a_new_plan():
+    from engine.baseline.schemas import Genesis
+
+    world = WorldModel.from_genesis(Genesis(**LIVING_GENESIS), "")
+    cy = Agenda(**PLAN["agendas"][0])
+    switched = cy.model_copy(update={"who": "ada"})
+
+    class Trace:
+        def event(self, kind, **data):
+            assert kind == "world_veto"
+
+    def restore(previous, *other):
+        return offscreen._owners(world, previous, [switched, *other], "restore", Trace())
+
+    assert not restore([cy, cy.model_copy(update={"who": "bo"})])
+    assert not restore([cy.model_copy(update={"steps": cy.steps[:1]})])
+    assert not restore([cy.model_copy(update={"wants": "different"})])
+    assert restore([cy], cy) == [cy]
+    world.entities["cy"].gone = True
+    assert not restore([cy])
