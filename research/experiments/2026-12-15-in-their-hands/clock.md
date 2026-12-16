@@ -23,3 +23,14 @@ suspicion as local to B and E. If the mismatch recurs, favour relative
 durations or named times in a new planner over a general conclusion
 that the clock is slow to respond. Keep any claim about relay to the
 agendas it actually faced. Don't reinterpret recorded history.
+
+**Words alone.** Number actions in the order they occur in each plan
+(`PYTHONPATH=. python research/experiments/2026-12-15-in-their-hands/clock.py`).
+The clear test is 5.18, the wardens close the quay at dawn. Allow
+04:00–09:00, with unknown season and latitude. Weaker ones are 3.1,
+following the morning maintenance routine (05:00–12:00, could be late),
+and 2.14, cancellation if the charter hasn't arrived by tomorrow's
+sunset (plausibly from 16:00–22:00 tomorrow, but it can happen later).
+2.13 and 5.15–17 refer to future deadlines. 1.11 and 4.13–14 say how
+long a journey takes, which survives a constant offset. 6 says nothing
+about time of day.
