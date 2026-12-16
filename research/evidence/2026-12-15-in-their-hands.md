@@ -49,3 +49,22 @@ walk. His state at 30 still has him walking, his location still reads
 16:09. The World was last called at 15:30 and isn't due until 16:15
 (Miri's appointment in the village). There is no evidence it has yet
 considered the delivery. Reaching the village needn't mean finding her.
+
+## What the pilot changed for Len
+
+`20261215-205350-hands-pilot-relay` (`e845e01`, same history through
+B23, then 16 new steps, $0.04366). Listener call 43 puts delivery on
+the agenda for 16:04, ahead of Miri's 16:15 appointment. World call
+47 records delivery, known to Len and Miri, and changes the note's
+location and state. Miri checks the shop records (step 29). Len
+learns of the negative result (30) and searches the post office (31).
+In view, Len comes back asking Oren about spares (31), asks again (35),
+then leaves saying “I’ll tell Miri there’s nothing here” (36).
+Mara never gets the direct answer in these steps.
+
+The check on who can change a plan has a cost. At 34 the Listener
+cites Oren's negative answer to retire Len's further question (call
+79). Code refuses because it is Len's step, even though the answer
+looks like grounds to cancel it. It matters that Len could also
+choose to insist. No pilot changes. There is no matched control for
+this continuation.
