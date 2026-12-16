@@ -1,0 +1,51 @@
+# Shared across the pilot and the comparisons. At most $1.50 across all runs.
+ledger: in-their-hands
+budget_usd: 0.25
+rng_seed: 0
+roles:
+  genesis:
+    model: gpt-6-luna
+    why: Reproduce the parent worlds and use the same economical model at medium effort to set up the new ones once.
+    reasoning_effort: medium
+    max_output_tokens: 16000
+    timeout_s: 180
+  writer:
+    model: gpt-6-luna
+    why: Same model and low effort as the living plays. Keep the role that shows events constant.
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+  editor:
+    model: gpt-6-luna
+    why: Same model and low effort as the living plays to keep the memory mechanism comparable.
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+  world:
+    model: gpt-6-luna
+    why: Same model and low effort as the living plays to isolate when the World is called.
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+  listener:
+    model: gpt-6-luna
+    why: Match the World at low effort. A short scene and a few edits need less room than a full plan.
+    reasoning_effort: low
+    max_output_tokens: 4000
+    timeout_s: 120
+  player:
+    model: gpt-6-luna
+    why: Short instructions at effort none, matching the parent plays and leaving the money for longer continuations.
+    reasoning_effort: none
+    max_output_tokens: 2000
+    timeout_s: 120
+prices:
+  gpt-6-luna:
+    input: 0.10
+    output: 0.50
+    cached_input: 0.01
+    cache_write: 0.125
+    source: >-
+      https://developers.openai.com/api/docs/pricing (Standard, Short, 30m writes)
+      and https://developers.openai.com/api/docs/models/gpt-6-luna
+    checked: '2026-12-15'
