@@ -39,7 +39,7 @@ def measure(folder: Path) -> dict:
             here_events += sum(h["where"] == here for h in d["events"])
     summary = json.loads((folder / "summary.json").read_text())
     return {"run": folder.name, "hours": round(off.get("now", 0) / 60, 1), "world_events": world_events, "here_events": here_events,
-            "cut": moves["cut"], "press": moves["press"], "hold": moves["hold"], "refused": refused,
+            "cut": moves["cut"], "press": moves["press"] + moves["rhythm press"], "hold": moves["hold"], "refused": refused,
             "absorbed": taken["absorbed"], "deferred": taken["deferred"], "declined": taken["declined"],
             "usd": round(summary.get("usd", 0), 3)}
 
