@@ -17,32 +17,32 @@ it), *dead end* (tried, failed, why).
 
 *2026-12-15. Rewrite this section whenever your work changes it.*
 
-The vision asks for a world that exists without the player: characters
-with their own reasons, time that passes, stories that unfold whether
-or not anyone joins in. Two engines exist. `engine/baseline` is the
-quest game's storyteller with the quest removed: a Writer narrates the
-protagonist's next beat and an Editor keeps rolling summaries; nothing
-else holds time, keeps a promise or decides for a character.
-`engine/living` (2026-12-15) adds a clock and a World role that keeps
-an agenda for every person and force and decides, when a step comes
-due, what actually happened.
+The vision asks for a world that keeps moving when the player leaves,
+and that moves differently because they were there.
 
-About 1,000 runs ($2) since 2026-12-12 studied the baseline closely.
-Together they say: **the baseline is a narrator, not a world.** Left
-alone, a lighthouse covers a quarter of an hour in 24 steps; asked for
-time, it passes days in which nothing happens. A date or who spoke can
-drop out of what the roles see. When a character must choose blind, the
-storyteller picks the dramatic outcome.
+**The storyteller.** In `engine/baseline` a Writer narrates the next
+beat and an Editor keeps rolling summaries. About 1,000 runs ($2)
+since 2026-12-12 showed how much depends on the narrator. A lighthouse
+left alone covers a quarter of an hour in 24 steps. Asked for time, it
+passes days with little to show for them. Dates and speakers drop out
+of memory. Blind choices favour dramatic discoveries.
 
-The first comparison of the two (18 runs, one reader) says **the living
-engine moves without the player, mostly by giving the people already
-there intentions that come due**: the keeper fixes the radio and the
-mainland calls, the caravan is stopped by riders, a runner brings a
-note. Its new flaw is a chronicle's flatness: the World fills the day
-with routine and the Writer narrates it, small due steps cut journeys
-and waits into pieces, and the prose starts telling the time. With a
-simulated player who acts, both engines follow the player and the
-difference shrinks. Details and limits are in *Findings*.
+**A world that keeps time.** `engine/living` adds a clock and a World
+that plans for people and forces and decides what happens when a step
+comes due. In the first comparison (18 runs, one reader), the keeper
+fixes the radio, the mainland calls, riders stop the caravan. Much of
+the movement comes from people already on the scene and much of the
+day fills with routine. When a simulated player takes the initiative,
+both engines follow and the difference shrinks.
+
+**Leaving something in another person's hands.** In living a scout
+can go off and find water while the player works with the caravan.
+But it can take hours for the World to reconsider his plans.
+`engine/relay` lets a decision in the scene change an agenda straight
+away. In one play a clerk left a tally on a desk while the player
+negotiated elsewhere. The player returned, asked and used it. In
+another situation both engines delivered the same requested drawing
+by the time anyone looked. No general advantage established.
 
 What is missing now:
 
@@ -50,8 +50,8 @@ What is missing now:
   person feels the difference between the engines is unknown.
 - **No sense of what matters.** The World knows what happens next, not
   which of it is worth a player's time.
-- **Nothing long.** No run passes 30 steps. Coherence over time is
-  unmeasured.
+- **Little long play.** We've followed a few simulated players to
+  48–56 steps. Coherence over sustained play is unmeasured.
 
 ## Directions
 
@@ -61,12 +61,13 @@ Not a queue: one session can build a small version of the first and
 watch it played. Challenge these with evidence and replace them when
 they stop being the biggest gaps.
 
-1. **A world that runs on its own.** First version built (`engine/living`,
-   [living-world test](experiments/2026-12-15-living-world/README.md)):
-   the empty-chair premises now move. Open: how fine-grained the World's
-   steps should be (they now chop time), whether the Editor should keep
-   dates, what the engine should hold besides agendas (commitments,
-   what each person knows), and how it holds up past 30 steps.
+1. **A world that runs on its own.** [Living](experiments/2026-12-15-living-world/README.md)
+   gives people plans. [Relay](experiments/2026-12-15-in-their-hands/README.md)
+   lets the scene change them. Can someone pursue their own interests
+   when those conflict with a job they accepted? Try a choice with
+   real costs that changes what someone else can do before the player
+   returns. Separate what they know, when they decide and how the
+   player finds out. A scheduled check can help with the second.
 2. **Where the drama comes from.** The living engine produces a
    chronicle: routine and events, without a sense of which matter.
    Characters who choose from their own knowledge and goals would also
@@ -150,9 +151,9 @@ From our own runs, untested:
 - An instruction to respect what characters know works where they have
   grounds to reason from. Varying the evidence within one scene would
   test that.
-- A world that keeps the time of a trigger and what can cancel it would
-  carry commitments across scenes; when to tell the player is a
-  separate problem.
+- A consequence left in the world for someone else to act on will
+  outlast one held only in a recent report. A clerk's written count
+  and an older summary already disagreed on the first return.
 
 ## Findings
 
@@ -197,6 +198,19 @@ the baseline unless stated.
 
 **The world off screen.**
 
+- **Observed in four shared histories.** A job can change what happens
+  before anyone asks about it ([in their hands](experiments/2026-12-15-in-their-hands/README.md),
+  `cc5103f`, [records](evidence/2026-12-15-in-their-hands.md#six-comparisons-after-the-pilot)
+  `a8a5aaf`, six pairs and a pilot, $0.85, one reader who built relay).
+  Adding a time for a count was the only change in the next World
+  prompt. In that play the tally was ready before the player asked.
+  Without it the count was still open after two checks. Both engines
+  recorded a scout's private discovery, a chalk drawing when requested
+  and no drawing after cancellation. In one cancellation the Writer
+  blocked five attempts to reach the artist because someone else wanted
+  an answer. In no pair did relay alone show a result before the player checked.
+  Replies after the fork vary even on identical prompts.
+
 - **Observed: an engine-held clock and agendas make the world move
   without the player** ([living world](experiments/2026-12-15-living-world/README.md),
   `924a0fb`, 18 runs and 2 pilots, $1.03, one reader who built it). Left
@@ -207,6 +221,9 @@ the baseline unless stated.
   The days fill with routine, small due steps cut a waiting player's
   hours into pieces, and the prose begins to state the clock. With a
   simulated player who acts, the engines differ less. One run per cell.
+  A [clock check](experiments/2026-12-15-in-their-hands/clock.md)
+  found an appeal at eleven shown twice. The engine capped elapsed
+  time after the Writer had already shown the end of a long wait.
 
 - **Observed: the world moves only in prose, and mostly on the player's
   clock** ([empty chair](experiments/2026-12-13-empty-chair/README.md),
