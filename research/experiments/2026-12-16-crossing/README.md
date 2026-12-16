@@ -53,3 +53,22 @@ cases, one reader. Shift order, sampling variation and the artificial
 need for a second worker could all look like agency. No human players.
 
 Ledger `collisions-1216`, $5 maximum including pilots.
+
+## Pilot check and additional prediction before the comparison
+
+At `e71afca` (run IDs below) both fixed versions opened with a
+six-watch cycle. Ada loaded apples, Bram cleared, Kit loaded apples,
+Ada rowed, Bram loaded tiles, Kit cleared. Repeat. A worker who loads
+their favourite, rows it and clears everything else would do just that
+without remembering a single thing. Compare against this simple rule
+on the **actual** pre-action ferry each time. I predict it gets more
+than half the first 15 decisions right for both fixed versions. Look
+for a departure explicable by what someone else did. Matching the rule
+doesn't tell us how a model decided.
+
+In World, Bram's watch 5 memory says there are no tiles. The totals
+are deliveries, but the prompt calls that field "dock". Label the
+counts explicitly and make continuous supply clear for everyone.
+Also drop the clerk's unconditional watch 21 row, which might deliver
+apples against the clerk's intention. One attempt to load tiles on 20
+is the physical intervention. Keep a clerk's failed attempt visible.

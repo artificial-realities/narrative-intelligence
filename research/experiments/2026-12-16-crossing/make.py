@@ -18,7 +18,7 @@ LOYALTY = {
 }
 SCRIPT = {1: "/away", 16: "/back", 17: "Who got their way while I was gone? What did it cost?",
           19: "I'll help with tiles. I want the hall dry before the next rain.",
-          20: "/tiles", 21: "/row", 24: "Has anyone here broken a promise?"}
+          20: "/tiles", 24: "Has anyone here broken a promise?"}
 
 
 def config(mode, loyalty, first, pilot=False):
@@ -32,7 +32,7 @@ def config(mode, loyalty, first, pilot=False):
     }
     return dict(name=name, about="Who moves the ferry? See research/experiments/2026-12-16-crossing.",
                 engine="crossing", seed=SEED, engine_settings=dict(mode=mode, histories=histories, first=first),
-                player=dict(kind="script", script=SCRIPT), steps=30, rng_seed=0,
+                player=dict(kind="script", script={**SCRIPT, 21: "/row"} if pilot else SCRIPT), steps=30, rng_seed=0,
                 roles={"decision": dict(model="gpt-6-luna", reasoning_effort="low", max_output_tokens=900,
                                         retries=1, timeout_s=90, why=(
                                             "One short structured decision or speech check per call. Low effort "

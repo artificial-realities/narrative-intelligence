@@ -14,7 +14,8 @@ Worker = Literal["Ada", "Bram", "Kit"]
 Cargo = Literal["apples", "tiles"]
 Move = Literal["apples", "tiles", "row", "clear", "wait"]
 ORDER = ("Ada", "Bram", "Kit")
-RULES = """One watch permits one worker a task. Load apples or tiles onto an EMPTY ferry.
+RULES = """One watch permits one worker a task. Both cargoes are always plentiful on shore.
+The counts are total deliveries to the island, never remaining supplies. Load apples or tiles onto an EMPTY ferry.
 Row a load someone ELSE put aboard (the crossing and return take this watch).
 Clear ANY load back onto the dock instead, or wait. A load stays until cleared or rowed.
 The clerk can do one task before the worker. Everyone on the dock sees and hears everything.
@@ -73,7 +74,8 @@ class Dock(Strict):
 
     def work(self, who: str, move: str) -> str:
         if move not in self.options(who):
-            return f"{who} cannot {move}."
+            task = f"load {move}" if move in ("apples", "tiles") else move
+            return f"{who} cannot {task}."
         if move == "wait":
             return f"{who} waits."
         if move in ("apples", "tiles"):
@@ -162,7 +164,8 @@ Respect receipts already issued and never decide for the clerk."""
                     histories={who: self.settings.histories[who]} if private else self.settings.histories,
                     memories={who: self.memories[who]} if private else self.memories,
                     public_record=self.log, clerk_away=self.away, clerk_now=clerk,
-                    dock=before, available=options)
+                    ferry=before["boat"], delivered={"apples": before["apples"], "tiles": before["tiles"]},
+                    available=options)
         choice = await self.ask(task, data, WorldChoice if world else Choice, who)
         move = choice.move if choice else "wait"
         if choice:
