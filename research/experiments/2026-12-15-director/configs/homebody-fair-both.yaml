@@ -1,0 +1,88 @@
+name: director-homebody-fair-both
+about: 'Director test, homebody player, arm both: where does the drama come from, the World''s fronts or a Director
+  who paces what reaches the player? research/experiments/2026-12-15-director.'
+engine: director
+seed: 'A river market town on the eve of its spring fair, three days away. The
+
+  guild master has vanished with the fair''s charter, and two rival merchant
+
+  families each say the other is to blame. The protagonist is the town''s
+
+  young bailiff, appointed last month.
+
+  '
+engine_settings:
+  direct: true
+  world: fronts
+steps: 40
+rng_seed: 0
+player:
+  kind: persona
+  persona: 'A player who keeps to the protagonist''s own small concerns: their work, a meal, a walk, an ordinary
+    conversation. They do not go looking for trouble, mysteries or other people''s quarrels, and take up what the
+    world brings only when it is put to them directly; then they answer as the protagonist would, and sometimes
+    say no. Types short instructions.'
+  memory: 12
+roles:
+  genesis:
+    model: gpt-6-luna
+    why: 'As the empty-chair study, so that its baseline runs and these compare: gpt-6-luna, ''our most efficient
+      model for focused, high-volume tasks'' (model page, read 2026-12-15). The question is the architecture, not
+      the model. Medium effort for genesis, which runs once.'
+    reasoning_effort: medium
+    max_output_tokens: 16000
+    timeout_s: 180
+    retries: 2
+  writer:
+    model: gpt-6-luna
+    why: 'As the empty-chair study, so that its baseline runs and these compare: gpt-6-luna, ''our most efficient
+      model for focused, high-volume tasks'' (model page, read 2026-12-15). The question is the architecture, not
+      the model. Low effort, as the Writer and Editor of the earlier runs.'
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+  editor:
+    model: gpt-6-luna
+    why: 'As the empty-chair study, so that its baseline runs and these compare: gpt-6-luna, ''our most efficient
+      model for focused, high-volume tasks'' (model page, read 2026-12-15). The question is the architecture, not
+      the model. Low effort, as the Writer and Editor of the earlier runs.'
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+  world:
+    model: gpt-6-luna
+    why: 'As the empty-chair study, so that its baseline runs and these compare: gpt-6-luna, ''our most efficient
+      model for focused, high-volume tasks'' (model page, read 2026-12-15). The question is the architecture, not
+      the model. Low effort, as the Writer and Editor: one call per batch of due steps.'
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+  player:
+    model: gpt-6-luna
+    why: A simulated player only types short lines; effort none, as in the harness check and the survival plan.
+    reasoning_effort: none
+    max_output_tokens: 2000
+    timeout_s: 120
+    retries: 2
+  director:
+    model: gpt-6-luna
+    why: gpt-6-luna at low effort, as every other role here, so that the comparison isolates the Director's moves
+      rather than a stronger model; one call per step from step 2.
+    reasoning_effort: low
+    max_output_tokens: 12000
+    timeout_s: 180
+    retries: 2
+prices:
+  gpt-6-luna:
+    input: 0.1
+    cached_input: 0.01
+    cache_write: 0.125
+    output: 0.5
+    source: https://developers.openai.com/api/docs/pricing (Standard, short context <=272K; 30m cache write, which
+      the gpt-6-luna model page says is 1.25x input)
+    checked: '2026-12-15'
+budget_usd: 0.4
+ledger: director
