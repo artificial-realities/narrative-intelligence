@@ -91,11 +91,12 @@ async def _ask(llm, system: str, user: str, schema, trace, what: str):
     return None
 
 
-async def plan(world: WorldModel, off: Offscreen, llm, trace) -> None:
-    """The time of day the story opens and the first agendas."""
+async def plan(world: WorldModel, off: Offscreen, llm, trace, *, system: str | None = None) -> None:
+    """The time of day the story opens and the first agendas. `system`
+    replaces the World's system prompt (a version that builds on this one)."""
     user = prompt("world.plan", premise=world.canon.premise.strip() or "(none)", opening=world.canon.opening,
                   world_now=format_world_now(world))
-    result = await _ask(llm, system_prompt(world), user, WorldPlan, trace, "plan")
+    result = await _ask(llm, system or system_prompt(world), user, WorldPlan, trace, "plan")
     if result is None:
         return
     off.opens_at = result.opens_at % DAY
@@ -103,8 +104,10 @@ async def plan(world: WorldModel, off: Offscreen, llm, trace) -> None:
     trace.event("world_plan", opens_at=off.label(0), agendas=[a.model_dump() for a in off.agendas], dropped=late)
 
 
-async def advance(world: WorldModel, off: Offscreen, llm, trace, *, recent_beats: int) -> list[Happened]:
-    """Decide the steps due by now; returns what happened."""
+async def advance(world: WorldModel, off: Offscreen, llm, trace, *, recent_beats: int,
+                  system: str | None = None) -> list[Happened]:
+    """Decide the steps due by now; returns what happened. `system` as in
+    `plan`."""
     due = off.due()
     if not due:
         return []
@@ -122,7 +125,7 @@ async def advance(world: WorldModel, off: Offscreen, llm, trace, *, recent_beats
         recent=format_recent(world, recent_beats),
         moves=world.notebook.world_moves or "(none yet)",
     )
-    result = await _ask(llm, system_prompt(world), user, WorldAdvance, trace, "advance")
+    result = await _ask(llm, system or system_prompt(world), user, WorldAdvance, trace, "advance")
     if result is None:
         # The due steps lapse rather than ask again every step.
         for a, i in due:

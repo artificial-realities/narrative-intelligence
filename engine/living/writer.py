@@ -50,10 +50,13 @@ def notebook(world: WorldModel) -> str:
 
 async def run(*, world: WorldModel, history: History, memory: PlayerMemory, text: str, llm,
               max_moments: int, recent_beats: int, status: str, clock: str, offscreen: str,
-              silence: str) -> tuple[TimedBeat, list[str]]:
+              silence: str, extra: str = "") -> tuple[TimedBeat, list[str]]:
     """The beat for `world.step`, answering `text` ("" for none), with notes
-    on what went wrong on the way."""
+    on what went wrong on the way. `extra` is added to the system prompt (a
+    version that builds on this one)."""
     system = system_prompt(world, max_moments, silence)
+    if extra:
+        system = insert_section(system, extra)
     named = named_now(world, text, recent_beats, memory)
     recall = recalled(world, named)
     back = coming_back(world, history, in_play(world, named, recall), shown=SUMMARIES_FOR_WRITER)
@@ -100,6 +103,15 @@ async def run(*, world: WorldModel, history: History, memory: PlayerMemory, text
     notes += [f"warning: {w}" for w in report.warnings]
     beat.moments = beat.moments[:max_moments]
     return beat, notes
+
+
+def insert_section(system: str, section: str) -> str:
+    """`section` placed as the last part of the storytelling guidance, just
+    before *Reading the context*."""
+    marker = "\n\n# Reading the context\n"
+    if system.count(marker) != 1:
+        raise ValueError("the Writer's prompt has no single 'Reading the context' section")
+    return system.replace(marker, "\n\n" + section.strip() + marker)
 
 
 def system_prompt(world: WorldModel, max_moments: int, silence: str) -> str:

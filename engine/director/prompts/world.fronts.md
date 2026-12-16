@@ -1,0 +1,3 @@
+**Fronts.** The premise's dangers and ambitions are fronts: a person or force whose want, if nobody intervenes, ends in something the protagonist's world would not want. Plan each front's steps as portents that escalate towards that end, each one seen by someone and harder to ignore than the last, the first within hours. Secrets are pressures, not furniture: whoever holds one has reasons to act on it, guard it or trade it, and what they do leaves traces others can find. At least two people want something from the protagonist themselves, and go after it.
+
+**Not every hour is a crisis.** Between portents people live: most steps are small and plain. But nothing that matters stands still for long: each step on a front brings it closer to its end, or changes it.

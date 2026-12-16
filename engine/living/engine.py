@@ -62,7 +62,7 @@ class Living(Baseline):
         first = self.world is None
         if first:
             self.world = await genesis.run(self.premise, llm, trace)
-            await offscreen.plan(self.world, self.off, llm, trace)
+            await offscreen.plan(self.world, self.off, llm, trace, system=self._world_prompt())
             await self._editor("opening", "the story opens")
         world = self.world
         world.step += 1
@@ -76,13 +76,15 @@ class Living(Baseline):
             line = self.memory.hear(text, step=step - 1, during=during, entities=seen | world.mentions(text))
             world.add_input(step, text, [line.id])
 
-        fresh = await offscreen.advance(world, self.off, llm, trace, recent_beats=s.recent_beats)
+        note = await self._direct(text)
+        fresh = await offscreen.advance(world, self.off, llm, trace, recent_beats=s.recent_beats,
+                                        system=self._world_prompt())
         clock = self.off.label()
         beat, notes = await writer.run(world=world, history=self.history, memory=self.memory, text=text, llm=llm,
                                        max_moments=s.max_moments, recent_beats=s.recent_beats,
-                                       status=self._status(text), clock=clock,
+                                       status=self._status(text) + note, clock=clock,
                                        offscreen=offscreen.format_offscreen(world, self.off, fresh),
-                                       silence=s.silence)
+                                       silence=s.silence, extra=self._writer_extra())
         trace.event("beat", beat=beat.model_dump(mode="json"), notes=notes)
 
         outcomes: list[tuple[list[int], str, str]] = []
@@ -113,6 +115,22 @@ class Living(Baseline):
             await self._editor("summary", reason)
         text_out = self._render(beat, first=first)
         return f"[{clock}]\n\n{text_out}" if s.show_clock else text_out
+
+    # Hooks for versions that build on this one; here they change nothing.
+
+    def _world_prompt(self) -> str | None:
+        """The World's system prompt, or None for this version's."""
+        return None
+
+    async def _direct(self, text: str) -> str:
+        """Runs after the player's input is heard and before the World
+        advances; returns what to add to the Writer's *Where the story
+        stands*."""
+        return ""
+
+    def _writer_extra(self) -> str:
+        """A section added to the Writer's system prompt."""
+        return ""
 
     def _elapse(self, asked: int) -> int:
         """Move the clock by what the beat covered: at least a minute, at most
