@@ -25,7 +25,9 @@ the player knows, heat) and makes one move: `hold`, `cut` (skip the
 clock ahead up to a day; the World decides everything due on the way)
 or `press` (add one step to someone's agenda, now to a day ahead, for
 their own reasons; never the protagonist or anyone in the scene; at
-least three steps apart). Its `frame` goes to the Writer as a note. The
+least three steps apart). After pilot 2 it also always proposes a press,
+and the engine makes it when three readings in a row were flat or
+circling: the model chooses what to press, code decides when. Its `frame` goes to the Writer as a note. The
 Director changes no fact: the World still decides what a pressed step
 does. With both switches off, the Writer and World prompts are the
 living engine's (tested).
@@ -118,3 +120,15 @@ about a visible clue). Revised (`director.system.md`): a player who
 types does not make a scene alive; judge by what changed; a watch or
 routine task is a cut even if the player chose it; frame for a decision
 when the story circles. The pilot is not counted; its cell is rerun.
+
+**Pilot 2** (`20261215-204031-director-curious-fair-director`, at
+`5fe0ff4`, $0.133). Still one cut and no press in 39 moves, though the Director
+itself read the story as flat or circling at 14 of them (steps 9 to 23,
+while the player asked after the missing guildmaster again and again).
+It diagnosed and did not act; its notes mostly restated the Writer's own
+rules ("let her answer from what she knows"). The player then found the
+trail on their own. Revised: the reading is one of five words, the
+Director always proposes a press, and the engine makes the proposal after
+three flat or circling readings in a row (`press_after: 3`), still within
+the three-step gap and the other limits. The timing becomes code's, like
+a game's AI director; the content stays the model's. Not counted.

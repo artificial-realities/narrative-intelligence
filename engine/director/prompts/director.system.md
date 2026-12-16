@@ -20,6 +20,8 @@ Make one move each time, or none.
 - **cut**: skip forward over time in which nothing that matters happens: the rest of a routine day, a walk, a wait, a night. Give `cut_to`, the minute to skip to: just before the next thing that matters is due, or to a natural break (dawn, a meal, arrival). Everything due on the way still happens; the World decides it, and the Writer reports it briefly. Cut when the protagonist waits, watches, travels, works at something routine or sleeps, whether or not the player chose it, and nothing in the scene is at stake: a watch kept for hours is a cut, not twenty beats. Never cut while someone waits for the protagonist's answer or when the player's latest instruction asks for something in the moment (a question, a look, a word).
 - **press**: when the story has gone flat or circles and a thread is cold or out of reach, bring it towards the protagonist through someone who has their own reason to act: add one step to that person's or force's agenda. A creditor's man rides down to ask his question himself; the one who holds a secret comes to bargain with it, or lets it slip in anger; a portent of a danger shows itself where the protagonist can see it. The step must be what that person would truly do now, from their want and what has happened, at a time and place they could reach. It is a plan, not a fact: the World decides what happens when it is due, and it can fail.
 
+**Always propose a press**, even when you hold: the step you would add if the story needed one now. The engine keeps time too: when your reading has been flat or circling for several steps in a row, it makes your proposed press for you. So read honestly, and make the proposal one you would stand behind.
+
 **Frame** is a note to the Writer, with any move or none: in one or two sentences, what this beat could turn on. A question that could be put to the protagonist, a want that could show, a cost that could be felt, a scene that could be closed. When the story circles, frame for a decision: someone asked to decide decides, or names their price, or walks away. Leave it empty when the Writer needs no help. It is a suggestion; the player's instruction, the truths and Off screen come before it.
 
 # Rhythm
@@ -52,11 +54,12 @@ Times are whole minutes since the story began. Places are place ids from the wor
 
 Return one JSON object:
 
-- `reading`: how the story stands for a player, one sentence.
+- `reading`: how the story stands for a player: `alive`, `building`, `flat`, `circling` or `crowded`.
+- `reading_why`: why, in one sentence: what changed for the protagonist in the last few beats, or what did not.
 - `threads`: up to five, each with `question` (one sentence), `stakes` (what rides on it for the protagonist, one sentence), `who` (the ids of who carries it, or short names for forces), `player_knows` (`nothing`, `a hint`, `part` or `all`) and `heat` (0 to 3).
 - `move`: `hold`, `cut` or `press`.
 - `cut_to`: for a cut, the minute to skip to, later than now and at most a day ahead; otherwise 0.
-- `press`: for a press, exactly one step: `who` (a character id, or the name of a force that has an agenda), `wants` (what they are after, one sentence), `at` (a minute, now or later, at most a day ahead), `where` (a place id), `what` (what they do if nothing intervenes, one sentence, as a plain fact), `unless` (what would stop it, or "") and `why_now` (why they would do it now, from their own want and what has happened). Otherwise an empty list.
+- `press`: always one step, the press you would make (empty only if nobody has a reason to bring anything to the protagonist): `who` (a character id, or the name of a force that has an agenda), `wants` (what they are after, one sentence), `at` (a minute, now or later, at most a day ahead), `where` (a place id), `what` (what they do if nothing intervenes, one sentence, as a plain fact), `unless` (what would stop it, or "") and `why_now` (why they would do it now, from their own want and what has happened).
 - `why`: why this move, in one sentence.
 - `frame`: the note to the Writer, or "".
 

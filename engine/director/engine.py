@@ -46,6 +46,9 @@ class Settings(LivingSettings):
     world: Literal["plain", "fronts"] = "plain"
     longest_cut: int = 24 * 60
     press_gap: int = 3
+    # Make the Director's proposed press after this many flat or circling
+    # readings in a row (0: only when it chooses to press).
+    press_after: int = 3
 
 
 def fronts_prompt(world) -> str:
@@ -78,8 +81,8 @@ class Directed(Living):
             return ""
         began = self.off.label()
         done, refused, note = director.apply(d, world, self.off, self.notes, longest_cut=s.longest_cut,
-                                             press_gap=s.press_gap)
-        self.ctx.trace.event("director", now=began, reading=d.reading, move=d.move, done=done, refused=refused,
+                                             press_gap=s.press_gap, press_after=s.press_after)
+        self.ctx.trace.event("director", now=began, reading=d.reading, reading_why=d.reading_why, move=d.move, done=done, refused=refused,
                              why=d.why, frame=d.frame, cut_to=d.cut_to,
                              press=[p.model_dump() for p in d.press],
                              threads=[t.model_dump() for t in d.threads])

@@ -22,7 +22,7 @@ from lab.run import run
 from conftest import role
 from test_living import LivingTransport, events
 
-HOLD = {"reading": "alive", "threads": [], "move": "hold", "cut_to": 0, "press": [], "why": "the scene plays",
+HOLD = {"reading": "alive", "reading_why": "a quarrel", "threads": [], "move": "hold", "cut_to": 0, "press": [], "why": "the scene plays",
         "frame": ""}
 
 
@@ -164,3 +164,30 @@ def test_a_cut_moves_the_clock_forward_only_and_not_too_far():
     assert done == "cut" and off.now == 700
     assert note.startswith(" **The story cuts ahead** 10 h") and note.endswith("Close the evening.")
     assert [m.move for m in notes.moves] == ["cut (refused)", "cut"]
+
+
+def test_a_run_of_flat_readings_makes_the_proposed_press():
+    world, off = _world()
+    notes = director.Notes()
+    candidate = [Press(**press("cy", 150))]
+    done = []
+    for step, reading in zip(range(5, 11), ("flat", "circling", "alive", "flat", "flat", "circling")):
+        world.step = step
+        d, _, _ = director.apply(_direction(reading=reading, press=candidate), world, off, notes, longest_cut=600,
+                                 press_gap=3, press_after=3)
+        done.append(d)
+    # Steps 8, 9, 10 are flat, flat, circling: the third in a row makes the press.
+    assert done == ["hold"] * 5 + ["rhythm press"]
+    assert notes.moves[-1].move == "rhythm press" and notes.last_press() == 10
+    assert any(s.what == "Cy comes to ask a favour." for a in off.agendas for s in a.steps)
+    # Never on rhythm with press_after 0, and the gap still holds.
+    world.step = 11
+    d, refused, _ = director.apply(_direction(reading="flat", press=candidate), world, off, notes, longest_cut=600,
+                                   press_gap=3, press_after=3)
+    assert d == "hold" and "wait 3 steps" in refused[0] and notes.moves[-1].move == "rhythm press (refused)"
+    fresh = director.Notes()
+    for step in range(20, 26):
+        world.step = step
+        d, _, _ = director.apply(_direction(reading="flat", press=candidate), world, off, fresh, longest_cut=600,
+                                 press_gap=3, press_after=0)
+        assert d == "hold"

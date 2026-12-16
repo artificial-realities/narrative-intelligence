@@ -8,7 +8,10 @@ Code applies the move within limits it can check:
   backwards; the World then decides everything that came due on the way;
 - a **press** adds one step to an agenda, no earlier than now and at most a
   day ahead, never for the protagonist or anyone in the scene, and not
-  within `press_gap` steps of the last press;
+  within `press_gap` steps of the last press. Code also makes the
+  Director's proposed press when it holds after `press_after` readings in
+  a row of flat or circling (a *rhythm* press): the model reads the story
+  and chooses what to press, the engine decides when;
 - the **frame** is passed to the Writer as a note.
 
 Whatever is refused is traced with the reason.
@@ -28,15 +31,18 @@ from engine.living.schemas import Agenda, AgendaStep
 ATTEMPTS = 2
 INPUTS_SHOWN = 6
 MOVES_SHOWN = 8
+STALLED = ("flat", "circling")
 DAY = 24 * 60
 
 
 class Move(BaseModel):
-    """One applied (or refused) move, for the Director's own memory."""
+    """One applied (or refused) move and the reading it was made on, for the
+    Director's own memory."""
 
     step: int
     move: str
     what: str
+    reading: str = ""
 
 
 class Notes(BaseModel):
@@ -46,8 +52,17 @@ class Notes(BaseModel):
     moves: list[Move] = Field(default_factory=list)
 
     def last_press(self) -> int | None:
-        steps = [m.step for m in self.moves if m.move == "press"]
+        steps = [m.step for m in self.moves if m.move in ("press", "rhythm press")]
         return max(steps) if steps else None
+
+    def stalled(self) -> int:
+        """How many readings in a row, newest back, were flat or circling."""
+        n = 0
+        for m in reversed(self.moves):
+            if m.reading not in STALLED:
+                break
+            n += 1
+        return n
 
 
 def system_prompt(world: WorldModel) -> str:
@@ -62,7 +77,7 @@ def format_threads(threads: list[Thread]) -> str:
 
 
 def format_moves(moves: list[Move]) -> str:
-    return "\n".join(f"- step {m.step}: {m.move}" + (f": {m.what}" if m.what else "")
+    return "\n".join(f"- step {m.step} ({m.reading}): {m.move}" + (f": {m.what}" if m.what else "")
                      for m in moves[-MOVES_SHOWN:]) or "(none yet)"
 
 
@@ -104,13 +119,17 @@ async def direct(world: WorldModel, off: offscreen.Offscreen, notes: Notes, llm,
 
 
 def apply(d: Direction, world: WorldModel, off: offscreen.Offscreen, notes: Notes, *, longest_cut: int,
-          press_gap: int) -> tuple[str, list[str], str]:
-    """Apply the move: returns what was done (`hold`, `cut`, `press` or
-    `hold` after a refusal), the refusals, and the note for the Writer."""
+          press_gap: int, press_after: int = 0) -> tuple[str, list[str], str]:
+    """Apply the move: returns what was done (`hold`, `cut`, `press`, or
+    `rhythm press` when the engine made the proposed press on a run of
+    flat or circling readings), the refusals, and the note for the Writer.
+    `press_after` 0 never presses on rhythm."""
     step = world.step
     notes.threads = d.threads[:5]
     refused: list[str] = []
     done, what, note = "hold", "", ""
+    stalled = notes.stalled() + 1 if d.reading in STALLED else 0
+    rhythm = d.move == "hold" and press_after > 0 and stalled >= press_after
     if d.move == "cut":
         target = min(d.cut_to, off.now + longest_cut)
         if target <= off.now:
@@ -120,20 +139,22 @@ def apply(d: Direction, world: WorldModel, off: offscreen.Offscreen, notes: Note
             off.now = target
             done, what = "cut", f"{began} to {off.label()}"
             note = f" **The story cuts ahead** {skipped}, from {began} to {off.label()}."
-    elif d.move == "press":
+    elif d.move == "press" or rhythm:
+        kind = "press" if d.move == "press" else "rhythm press"
         if not d.press:
-            refused.append("press with no step")
+            refused.append(f"{kind} with no step")
         else:
             why = _press(d.press[0], world, off, notes, step=step, press_gap=press_gap)
             if why:
-                refused.append(why)
+                refused.append(f"{kind}: {why}")
             else:
                 p = d.press[0]
-                done, what = "press", f"{p.who} at {off.label(p.at)}: {' '.join(p.what.split())}"
+                done, what = kind, f"{p.who} at {off.label(p.at)}: {' '.join(p.what.split())}"
     frame = " ".join(d.frame.split())
     if frame:
         note += f" **The Director's note for this beat:** {frame}"
-    notes.moves.append(Move(step=step, move=done if not refused else f"{d.move} (refused)", what=what))
+    move = done if not refused else ("rhythm press" if rhythm else d.move) + " (refused)"
+    notes.moves.append(Move(step=step, move=move, what=what, reading=d.reading))
     notes.moves = notes.moves[-MOVES_SHOWN:]
     return done, refused, note
 
@@ -143,7 +164,7 @@ def _press(p: Press, world: WorldModel, off: offscreen.Offscreen, notes: Notes, 
     """Add the pressed step to its agenda; returns why not, or ""."""
     last = notes.last_press()
     if last is not None and step - last < press_gap:
-        return f"press: the last press was at step {last}; wait {press_gap} steps between presses"
+        return f"the last press was at step {last}; wait {press_gap} steps between presses"
     if not (off.now <= p.at <= off.now + DAY):
         return f"press at minute {p.at}: not between now ({off.now}) and a day ahead"
     if not p.what.strip():

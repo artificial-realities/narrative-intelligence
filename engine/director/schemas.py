@@ -8,6 +8,12 @@ matter, and one move.
   that a thread reaches the protagonist sooner, for that person's own
   reasons. The World still decides what actually happens when it is due.
 
+`reading` is how the story stands for a player. The Director always
+proposes the press it would make (`press`, one candidate) even when it
+holds: the engine makes it when the readings have been flat or circling
+for some steps in a row, so that the timing is code's and the content
+the Director's.
+
 `frame` is a note for the Writer on what this beat could turn on, with any
 move or none.
 """
@@ -47,7 +53,8 @@ class Press(BaseModel):
 
 
 class Direction(BaseModel):
-    reading: str
+    reading: Literal["alive", "building", "flat", "circling", "crowded"]
+    reading_why: str
     threads: list[Thread]
     move: Literal["hold", "cut", "press"]
     cut_to: int
