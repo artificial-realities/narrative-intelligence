@@ -49,7 +49,7 @@ def reveal(out):
         folder = Path(path)
         rows = records(folder, "events")
         turns = [r["data"] for r in rows if r["kind"] == "watch"]
-        assert len(turns) == 30
+        assert len(turns) in (15, 30)
         receipts = [f"{t['after']['apples']}/{t['after']['tiles']}" for t in (turns[14], turns[-1])]
         extras = [t["event"] for t in turns if t["event"]]
         dry = longest = 0

@@ -72,3 +72,22 @@ counts explicitly and make continuous supply clear for everyone.
 Also drop the clerk's unconditional watch 21 row, which might deliver
 apples against the clerk's intention. One attempt to load tiles on 20
 is the physical intervention. Keep a clerk's failed attempt visible.
+
+## A separate test of history, planned before reading the 18 runs
+
+A stated preference for cargo could explain a complete reversal in
+deliveries. If so we would learn little about the value of giving
+people histories. Before building longer biographies, try changing one
+word. Kit wants a permanent job. When Kit's father died, **Ada** or
+**Bram** fed the family. No promise or instructions to repay. Everything
+else fixed, including Kit's present aim. The other two histories stay
+as they were. In people, the name reaches the others only through Kit's
+public behaviour, if at all.
+
+Repeat the same three modes, three starting workers and 15 absent watches
+(18 fresh runs). No clerk intervention. Compare the same delivery balance
+and Kit's first move and later choices. Inspect what Kit and the others
+record or say about the old favour. Predict a weaker difference in the
+same direction, including at least one pair in people. If the shift goes
+away, separate history from a current motive in future designs. Matching
+start order does not control independent model sampling.
