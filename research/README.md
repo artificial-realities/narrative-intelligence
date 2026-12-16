@@ -15,7 +15,7 @@ it), *dead end* (tried, failed, why).
 
 ## Where we stand
 
-*2026-12-15. Rewrite this section whenever your work changes it.*
+*2026-12-16. Rewrite this section whenever your work changes it.*
 
 The vision asks for a world that keeps moving when the player leaves,
 and that moves differently because they were there.
@@ -49,12 +49,18 @@ living: *fronts* (the World plans escalating dangers, secrets that
 press, people who want something from the protagonist) and a
 *Director* that reads the whole story and cuts or sends someone to the
 protagonist. In 24 runs of 40 steps (one reader, a model judge), both
-together read best and plain living worst, with no railroading. Fronts
+together read best and plain living worst. Fronts
 helped a curious player most; the Director helped a passive one. But
 the Director's model judgement added nothing: it never chose to send
 anyone itself, and what helped was a timer and cuts over sleep. In
 every arm about half of what concerned the protagonist reached the
 player; the best secrets stayed buried.
+
+**Whose decision?** A bailiff twice refused to leave her desk to
+witness the return of a charter. In another play the World handed a merchant's
+agenda to the player character and the Writer had her order grain
+barges held back. [Reading the full scenes](experiments/2026-12-16-refusal/README.md)
+changes the earlier conclusion that players stayed free throughout.
 
 What is missing now:
 
@@ -89,10 +95,9 @@ they stop being the biggest gaps.
    Director call for those rules and check nothing is lost. Give secrets
    holders who want them out, with their own reasons and costs, so a
    secret can surface without the player digging or the Writer
-   volunteering it. The space between freedom and direction is still a
-   design question to explore with the owner; the homebody's refusals
-   (the guildmaster brought the charter to her desk and she sent her
-   away) show that the freedom half held.
+   volunteering it. Check both what happens after a refusal and who
+   makes consequential choices before the player gets a say. Read
+   whole beats for this. A clipped scene can hide the decisive line.
 3. **Seeing it played.** Runs in which someone acts, long enough to be
    an experience (30 steps or more): a simulated player who pursues
    things and sometimes resists the world, and the owner whenever they
@@ -225,8 +230,16 @@ the baseline unless stated.
   the judge's "keep playing" agreed (both 10–2, plain 2–8). Over three
   pilots and 24 runs the Director model never chose a press; every one
   of 35 was the timer's. Its readings followed activity. It cost
-  coherence (judge 3–8 against director-off). No forced beats in any
-  run. Stakes reached were about half in every arm.
+  coherence (judge 3–8 against director-off). Stakes reached were
+  about half in every arm.
+- **Observed once, the Writer gave the player a merchant’s decision**
+  ([after a refusal](experiments/2026-12-16-refusal/README.md),
+  `20261215-215129-director-homebody-fair-fronts`, `54e7965`, one
+  reader). At 12 only the actor ID changed. At 21 the player mentioned
+  a stock check and the Writer added the merchant's order. The foreman
+  was still holding barges at 32. Only this play in 24 matched the
+  actor check. In free replay, `world_ownership: restore` (`9e7eeaa`)
+  put the merchant back in the Writer's prompt. Effect on play unknown.
 
 **The world off screen.**
 

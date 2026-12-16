@@ -50,8 +50,11 @@ is open.
 
 **What the test found** ([director test](../../research/experiments/2026-12-15-director/README.md),
 24 runs, one reader, exploratory). Fronts and Director together read
-best and plain living worst; neither railroaded the player. The
-model never chose a press itself: every press was a rhythm press, and
+best and plain living worst. A [later reading](../../research/experiments/2026-12-16-refusal/README.md)
+found the Writer made a decision for the player in one fronts play.
+The optional [living setting](../living/README.md) `world_ownership`
+tests two ways to keep the World from assigning the player an agenda.
+The Director model never chose a press itself: every press was a rhythm press, and
 its readings followed how busy the player was, not what was at stake.
 What helped was mechanical: the timer and cuts over sleep and waits.
 It cost coherence, and twice the Writer echoed the cut note in the
