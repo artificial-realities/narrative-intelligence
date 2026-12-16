@@ -44,12 +44,26 @@ negotiated elsewhere. The player returned, asked and used it. In
 another situation both engines delivered the same requested drawing
 by the time anyone looked. No general advantage established.
 
+**Where the drama comes from.** `engine/director` adds two switches to
+living: *fronts* (the World plans escalating dangers, secrets that
+press, people who want something from the protagonist) and a
+*Director* that reads the whole story and cuts or sends someone to the
+protagonist. In 24 runs of 40 steps (one reader, a model judge), both
+together read best and plain living worst, with no railroading. Fronts
+helped a curious player most; the Director helped a passive one. But
+the Director's model judgement added nothing: it never chose to send
+anyone itself, and what helped was a timer and cuts over sleep. In
+every arm about half of what concerned the protagonist reached the
+player; the best secrets stayed buried.
+
 What is missing now:
 
 - **Nobody has played.** No recorded run has a human player. Whether a
   person feels the difference between the engines is unknown.
 - **No sense of what matters.** The World knows what happens next, not
-  which of it is worth a player's time.
+  which of it is worth a player's time. A model asked to judge this
+  judged activity instead. Pressure now comes from fronts and a timer;
+  nobody yet wants a secret out.
 - **Little long play.** We've followed a few simulated players to
   48–56 steps. Coherence over sustained play is unmeasured.
 
@@ -68,14 +82,17 @@ they stop being the biggest gaps.
    real costs that changes what someone else can do before the player
    returns. Separate what they know, when they decide and how the
    player finds out. A scheduled check can help with the second.
-2. **Where the drama comes from.** The living engine produces a
-   chronicle: routine and events, without a sense of which matter.
-   Characters who choose from their own knowledge and goals would also
-   make the gate fair, and the discovery would stop being guaranteed. What brings the pull back: pressure built into the
-   characters' goals, a storyteller who chooses what to show (sifting,
-   in the [landscape](notes/2026-12-13-landscape.md)), or something
-   else? This is the vision's space between freedom and direction, a
-   design question to explore with the owner, not a defect to patch.
+2. **Where the drama comes from.** First answer in the
+   [director test](experiments/2026-12-15-director/README.md): pressure
+   in the World's plans (fronts) plus a timer that sends someone with a
+   stake to the protagonist, not a model curating. Next: drop the
+   Director call for those rules and check nothing is lost. Give secrets
+   holders who want them out, with their own reasons and costs, so a
+   secret can surface without the player digging or the Writer
+   volunteering it. The space between freedom and direction is still a
+   design question to explore with the owner; the homebody's refusals
+   (the guildmaster brought the charter to her desk and she sent her
+   away) show that the freedom half held.
 3. **Seeing it played.** Runs in which someone acts, long enough to be
    an experience (30 steps or more): a simulated player who pursues
    things and sometimes resists the world, and the owner whenever they
@@ -195,6 +212,21 @@ the baseline unless stated.
   ([keeper disclosure](experiments/2026-12-14-keeper-disclosure/README.md),
   `b522d5f`, one reader). Both silent-run keepers exposed a fault nobody
   asked about; only one explained his earlier silence.
+
+**Where the drama comes from.**
+
+- **Observed: fronts and a code-timed press add pull; a model's
+  judgement of what matters does not**
+  ([director test](experiments/2026-12-15-director/README.md),
+  `c428b68`, 24 runs of 40 steps, $3.61 with three pilots and the judge;
+  one reader who built it, blinded; one run per cell). Turns the player
+  did not start: plain 16, fronts 21, Director 27, both 28. Mean rank
+  by my blinded reading: both 5.2, fronts 6.5, Director 6.5, plain 7.8;
+  the judge's "keep playing" agreed (both 10–2, plain 2–8). Over three
+  pilots and 24 runs the Director model never chose a press; every one
+  of 35 was the timer's. Its readings followed activity. It cost
+  coherence (judge 3–8 against director-off). No forced beats in any
+  run. Stakes reached were about half in every arm.
 
 **The world off screen.**
 
