@@ -103,3 +103,18 @@ are compliant and are not people; the homebody is told to resist, so
 its being drawn in is weaker evidence than a person's. 40 steps is still
 short of an evening's play. Whether a person finds any of this
 compelling is for the owner to say by playing (`lab run CONFIG --human`).
+
+## Pilots
+
+**Pilot 1** (`20261215-202607-director-curious-caravan-both`, $0.134, at
+`1907f42`). The Director held 38 times, cut once and never pressed: it
+read every step in which the player asked something as "alive", and its
+prompt told it both to hold "whenever the player is in the middle of
+something they chose" and to cut a vigil. A five-beat watch over a
+leaking cask, and five beats deciding who should check the cistern,
+passed without a move. The fronts World did escalate (the riders came
+down on day 2 and followed; the debt surfaced when the player asked
+about a visible clue). Revised (`director.system.md`): a player who
+types does not make a scene alive; judge by what changed; a watch or
+routine task is a cut even if the player chose it; frame for a decision
+when the story circles. The pilot is not counted; its cell is rerun.
