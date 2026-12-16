@@ -61,3 +61,14 @@ Both Sen Listeners also match and do nothing. The first Writer inputs
 in 03 and 09 match even across engines. Yet in 03 Sen stays for coffee
 and in 09 leaves (World step 5). No Listener edit anywhere in 09.
 Resampling after the fork can readily make a difference on its own.
+
+**Did these comparisons isolate the first change?** I also compared
+the no-edit prompts to the *actual* next call in each living play.
+Settings, model, schema and system message match in all six pairs.
+Both messages match exactly after removing the edit in five pairs,
+including the clerk. Despite slight differences in what the players
+typed, the World did not see the new instruction. Only the scout pair
+differs. There the next call went straight to the Writer, with two
+different instructions about how to help while Iven was gone. The
+check isolates the first difference in the clerk's World input.
+It doesn't control the answer or any later part of the play.

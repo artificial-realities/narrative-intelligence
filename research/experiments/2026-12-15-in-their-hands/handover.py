@@ -7,7 +7,7 @@ import difflib
 import json
 import random
 
-from compare import series
+from compare import PILOT, series
 
 from engine.baseline.history import RECORD, History
 from engine.baseline.player import PlayerMemory
@@ -68,6 +68,17 @@ async def check(code, name, shared):
                                   for m in recorded["messages"]]
     original = Review.model_validate_json(listener["reply"]["text"])
     control, before, *_ = await probe(config, state, inputs, Review(edits=[]), asked)
+    if code != "pilot":
+        # Compare the no-edit control to the actual other play. Simulated
+        # players may have typed different things by this point.
+        suffix = name.partition("-hands-")[2].replace("-relay", "-living")
+        other = next(find_run(n) for n, _ in series().values() if n.endswith("-hands-" + suffix))
+        live = next(c for c in read_jsonl(other / "calls.jsonl")
+                    if c["step"] == shared + 1 and c["role"] != "player")
+        for key in ("role", "settings", "model", "schema", "schema_blob"):
+            assert live[key] == recorded[key]
+        match = control[1] == [{"role": m["role"], "content": message_text(other, m)} for m in live["messages"]]
+        print(code, "without edit matches living:", match)
     variants = {"recorded": original}
     if code == "08":
         for who, line in (("Iven", "I will."), ("Mara", "Go, then.")):
@@ -97,7 +108,7 @@ async def check(code, name, shared):
 
 
 async def main():
-    await check("pilot", "20261215-205350-hands-pilot-relay", 23)
+    await check("pilot", PILOT, 23)
     hashes = {c: await check(c, name, n) for c, (name, n) in series().items() if "-relay" in name}
     for a, b in (("04", "12"), ("09", "11")):
         print(a, b, "same Listener prompt:", hashes[a] == hashes[b])
