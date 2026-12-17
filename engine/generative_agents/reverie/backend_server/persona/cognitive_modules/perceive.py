@@ -52,13 +52,14 @@ def _score_new_events(persona, perceived_events):
     jobs += [("poig", desc)]
   jobs = list(dict.fromkeys(jobs))
 
-  def run(job): 
+  # Named so that a call record says it came from perceiving an event.
+  def perceive_event(job): 
     kind, desc = job
     if kind == "emb": 
       return get_embedding(desc)
     return generate_poig_score(persona, "event", desc)
 
-  return dict(zip(jobs, map_calls(run, jobs)))
+  return dict(zip(jobs, map_calls(perceive_event, jobs)))
 
 
 def perceive(persona, maze): 
