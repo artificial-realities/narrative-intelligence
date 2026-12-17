@@ -60,7 +60,8 @@ def sim_of(path: Path) -> Path:
     sims = [d for d in (path / "storage").glob("*") if (d / "movement").is_dir()]
     if not sims:
         raise SystemExit(f"no simulation under {path}")
-    return sims[-1]
+    # a continued run also holds the saved sim it started from: take the furthest
+    return max(sims, key=lambda d: json.loads((d / "reverie" / "meta.json").read_text())["step"])
 
 
 def norm(text: str) -> str:
