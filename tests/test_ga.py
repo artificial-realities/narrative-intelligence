@@ -16,11 +16,13 @@ from lab.ga import analyze  # noqa: E402
 def test_drop_echo_removes_a_restated_prompt_tail():
     assert ga_hook._drop_echo("list:\n1) Klaus is", "1) Klaus is turning off") == " turning off"
     assert ga_hook._drop_echo("Activity: Isabella is", "Isabella is sleeping") == " sleeping"
+    assert ga_hook._drop_echo("insights:\n1.", "1. Ann is kind") == " Ann is kind"
+    assert ga_hook._drop_echo("Activity: Klaus is", "is reading") == " reading"
 
 
 def test_drop_echo_leaves_a_true_continuation():
     assert ga_hook._drop_echo("the following area: {", "Hobbs Cafe}") == "Hobbs Cafe}"
-    assert ga_hook._drop_echo("Activity: Klaus is", "is reading") == "is reading"  # too short to be an echo
+    assert ga_hook._drop_echo("Activity: Klaus is", "reading") == "reading"
     assert ga_hook._drop_echo("", "x") == "x"
 
 

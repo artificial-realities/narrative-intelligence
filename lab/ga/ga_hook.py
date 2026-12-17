@@ -223,11 +223,11 @@ def _truncate_at_stop(text: str, stop) -> str:
     return text[:cut]
 
 
-def _drop_echo(prompt: str, text: str, shortest: int = 6) -> str:
+def _drop_echo(prompt: str, text: str, shortest: int = 2) -> str:
     """A completion never repeats its prompt; a chat model sometimes starts
     by restating the prompt's unfinished last line ("1) Klaus is ..."). Drop
     the longest tail of that line, starting at a word, that the reply
-    begins with."""
+    begins with ("1." before a numbered list counts too)."""
     lines = prompt.rstrip().splitlines()
     if not lines:
         return text
