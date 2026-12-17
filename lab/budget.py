@@ -49,6 +49,7 @@ class Ledger:
         """Open the ledger at `path`, or create it with `cap_usd` (a new ledger
         needs one). Passing a cap always means create."""
         self.path = Path(path)
+        self._seen = None  # (file identity, bytes read, cap, open reservations, spent)
         if cap_usd is None:
             if not self.path.is_file():
                 raise ValueError(f"no ledger at {self.path}")
@@ -68,20 +69,33 @@ class Ledger:
         f.flush()
         os.fsync(f.fileno())
 
-    def _tally(self, text: str, *, settling: str | None = None) -> dict:
+    def _tally(self, f, *, settling: str | None = None) -> dict:
+        """The ledger's state, from the locked file `f`. A ledger is only
+        appended to, so this reads only the lines added since this object
+        last read it (a long run's ledger grows to many thousands of lines,
+        and every call reads it twice); a replaced or shortened file is read
+        again from the start."""
+        fd = f.fileno()
+        st = os.fstat(fd)
+        ident = (st.st_dev, st.st_ino)
+        seen = self._seen
+        if seen is None or seen[0] != ident or st.st_size < seen[1]:
+            seen = (ident, 0, None, {}, Decimal(0))
+        _, offset, cap, held, spent = seen
+        held = dict(held)
         # Skipping a torn line could erase a reservation or join it to the
         # next one. Preserve the ledger for reconciliation and refuse calls.
-        held = {}
-        spent = Decimal(0)
         try:
-            if not text.endswith("\n"):
+            text = os.pread(fd, st.st_size - offset, offset).decode("utf-8")
+            if (text or cap is None) and not text.endswith("\n"):
                 raise ValueError
-            header, *lines = text.splitlines()
-            opened = json.loads(header)
-            if opened["op"] != "open":
-                raise ValueError
-            _validate_amount(opened["cap"])
-            cap = Decimal(str(opened["cap"]))
+            lines = text.splitlines()
+            if cap is None:
+                opened = json.loads(lines.pop(0))
+                if opened["op"] != "open":
+                    raise ValueError
+                _validate_amount(opened["cap"])
+                cap = Decimal(str(opened["cap"]))
             for line in lines:
                 r = json.loads(line)
                 _validate_amount(r["usd"])
@@ -93,8 +107,9 @@ class Ledger:
                     spent += amount
                 else:
                     raise ValueError
-        except (ValueError, KeyError, TypeError, OverflowError):
+        except (ValueError, KeyError, TypeError, OverflowError, UnicodeDecodeError):
             raise ValueError(f"damaged ledger at {self.path}; reconcile before spending") from None
+        self._seen = (ident, st.st_size, cap, held, spent)
         if settling is not None and settling not in held:
             raise ValueError("unknown or already settled reservation")
         reserved = sum(held.values())
@@ -103,12 +118,12 @@ class Ledger:
 
     def status(self) -> dict:
         with locked(self.path) as f:
-            return self._tally(f.read())
+            return self._tally(f)
 
     def reserve(self, usd: float, what: str) -> str:
         _validate_amount(usd)
         with locked(self.path) as f:
-            state = self._tally(f.read())
+            state = self._tally(f)
             if usd > state["left"]:
                 raise BudgetExhausted(f"{self.path}: the next call may cost up to ${usd:.4f}, and "
                                       f"${max(state['left'], 0):.4f} of ${state['cap']:.2f} is left")
@@ -119,7 +134,7 @@ class Ledger:
     def settle(self, rid: str, usd: float) -> None:
         _validate_amount(usd)
         with locked(self.path) as f:
-            self._tally(f.read(), settling=rid)
+            self._tally(f, settling=rid)
             self._append(f, {"op": "settle", "id": rid, "usd": usd})
 
 

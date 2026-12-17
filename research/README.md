@@ -26,9 +26,9 @@ owner decided to start from Stanford's Generative Agents (Park et al.
 daily plans and reflection, walking a tile map and meeting by chance,
 with no player. Their code is imported unchanged in
 `engine/generative_agents` and runs headless through `lab/ga`
-(recorded, priced, capped). Next, our own place and characters defined
-by a *cornerstone*, a core backstory, then change a character and watch
-the town change.
+(recorded, priced, capped). The owner's path from here (*Directions*):
+replicate their town faithfully, keep benchmarks beside it, refine it,
+then bring in narrative, then a player.
 
 **What the replication shows** ([experiment](experiments/2026-12-16-generative-agents/README.md),
 [how it works](notes/2026-12-16-generative-agents-engine.md); one or two
@@ -66,24 +66,44 @@ What is missing now:
 
 ## Directions
 
-Set 2026-12-17 after the replication. Not a queue. Challenge these with
-evidence and replace them when they stop being the biggest gaps.
+**The owner's path (2026-12-17).** Stages, each kept working before the
+next:
 
-1. **Make the 25-person town run, then compare it with the paper.** Let
-   characters think in parallel within a step (5 to 10 times faster,
-   a small departure from their ordering; the experiment's *how to run
-   it*), continue the stopped run from its save, and ask the paper's
-   interview questions after two game days.
-2. **Change a character and watch.** The owner's experiment, already
-   possible: fork a saved town, change one character's backstory, run
-   on and compare what happens to everyone. Start with 3 characters.
-3. **Our own town on what we learned.** Keep agents, places not tiles,
-   daily plans and the nightly rewrite of who someone is now. Add a
-   cornerstone that beliefs are checked against, reasons to seek
-   someone out, and agreements that become plans. Drop object states
-   as memories. Compare with their engine on the same town.
-4. **Seeing it played**, once a town lives on its own: a player walking
-   in, the owner whenever they want.
+1. **Replicate their world and setup**: the 25-person town for two game
+   days, broadly matching the paper. Speed matters more than a perfect
+   copy: the world must work and make sense, and tests must not take
+   long. Then shrink to 10 to 15 persons as the well-researched starting
+   point the later stages build on.
+2. **Benchmarks kept alongside it**: the paper's measures (how far the
+   party and the candidacy spread, who knows whom, who came to the party)
+   and ours (memory, repetition, cost, wall time), rerun after every
+   change.
+3. **Refine their engine** where it is broken or wasteful (the
+   conversation fail-safe, object states as memory, news that never
+   becomes plans), without losing those benchmarks.
+4. **Narrative in an ordinary town**: what gives this world stories (the
+   vision's drama, cornerstones, changing a character and watching).
+5. **Benchmarks for narrative and creativity**, kept beside the ones
+   that check the world works and makes sense.
+6. **Make it very good.**
+7. **A player in the world**: how they change the town and its stories.
+8. On toward the vision.
+
+Where we are on it (set 2026-12-17; challenge with evidence):
+
+1. **Stage 1: make the 25-person town run, then compare with the paper.**
+   Personas now think in parallel within a step
+   ([experiment](experiments/2026-12-17-ga-parallel/README.md)), a small
+   departure from their order (the owner prefers speed to a perfect
+   copy). Further speed-ups that keep the town sensible are welcome. Then
+   continue the stopped run from its save and interview every agent after
+   two game days; then a 10 to 15 person town as the base.
+2. **Stage 2: turn the measures we have** (`lab.ga.analyze`,
+   `lab.ga.interview`) into a suite that runs on any saved town and
+   reports beside the paper's numbers and their saved day.
+3. Later stages draw on what the replication showed: why two people talk
+   has to be designed, agreements have to become plans, and object states
+   are most of the cost (the [engine note](notes/2026-12-16-generative-agents-engine.md)).
 
 ## Open questions
 
