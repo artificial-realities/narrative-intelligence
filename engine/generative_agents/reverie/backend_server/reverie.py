@@ -370,21 +370,7 @@ class ReverieServer:
           # This is where the core brains of the personas are invoked. 
           movements = {"persona": dict(), 
                        "meta": dict()}
-          for persona_name, persona in self.personas.items(): 
-            # <next_tile> is a x,y coordinate. e.g., (58, 9)
-            # <pronunciatio> is an emoji. e.g., "\ud83d\udca4"
-            # <description> is a string description of the movement. e.g., 
-            #   writing her next novel (editing her novel) 
-            #   @ double studio:double studio:common room:sofa
-            next_tile, pronunciatio, description = persona.move(
-              self.maze, self.personas, self.personas_tile[persona_name], 
-              self.curr_time)
-            movements["persona"][persona_name] = {}
-            movements["persona"][persona_name]["movement"] = next_tile
-            movements["persona"][persona_name]["pronunciatio"] = pronunciatio
-            movements["persona"][persona_name]["description"] = description
-            movements["persona"][persona_name]["chat"] = (persona
-                                                          .scratch.chat)
+          movements["persona"] = self.move_personas()
 
           # Include the meta information about the current stage in the 
           # movements dictionary. 
@@ -410,6 +396,34 @@ class ReverieServer:
           
       # Sleep so we don't burn our machines. 
       time.sleep(self.server_sleep)
+
+
+  def move_personas(self): 
+    """
+    Each persona perceives, plans and moves once, one after another in the
+    order of <self.personas>; the cognitive core of one step of
+    start_server(). A caller may replace it, for example to let the
+    personas think at the same time (Persona.think and Persona.react).
+
+    OUTPUT
+      {persona name: {"movement": <next_tile>, "pronunciatio": <emoji>,
+                      "description": <description>, "chat": <chat>}}
+    """
+    out = dict()
+    for persona_name, persona in self.personas.items(): 
+      # <next_tile> is a x,y coordinate. e.g., (58, 9)
+      # <pronunciatio> is an emoji. e.g., "\ud83d\udca4"
+      # <description> is a string description of the movement. e.g., 
+      #   writing her next novel (editing her novel) 
+      #   @ double studio:double studio:common room:sofa
+      next_tile, pronunciatio, description = persona.move(
+        self.maze, self.personas, self.personas_tile[persona_name], 
+        self.curr_time)
+      out[persona_name] = {"movement": next_tile, 
+                           "pronunciatio": pronunciatio, 
+                           "description": description, 
+                           "chat": persona.scratch.chat}
+    return out
 
 
   def open_server(self): 

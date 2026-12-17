@@ -928,16 +928,15 @@ def _wait_react(persona, reaction_mode):
     act_pronunciatio, act_obj_description, act_obj_pronunciatio, act_obj_event)
 
 
-def plan(persona, maze, personas, new_day, retrieved): 
+def plan_think(persona, maze, new_day, retrieved): 
   """
   Main cognitive function of the chain. It takes the retrieved memory and 
   perception, as well as the maze and the first day state to conduct both 
-  the long term and short term planning for the persona. 
+  the long term and short term planning for the persona. This first half
+  of plan() reads the maze and writes only <persona>.
 
   INPUT: 
     maze: Current <Maze> instance of the world. 
-    personas: A dictionary that contains all persona names as keys, and the 
-              Persona instance as values. 
     new_day: This can take one of the three values. 
       1) <Boolean> False -- It is not a "new day" cycle (if it is, we would
          need to call the long term planning sequence for the persona). 
@@ -948,7 +947,7 @@ def plan(persona, maze, personas, new_day, retrieved):
                while the latter layer specifies the "curr_event", "events", 
                and "thoughts" that are relevant.
   OUTPUT 
-    The target action address of the persona (persona.scratch.act_address).
+    The event to react to (see _choose_retrieved), or False.
   """ 
   # PART 1: Generate the hourly schedule. 
   if new_day: 
@@ -970,7 +969,18 @@ def plan(persona, maze, personas, new_day, retrieved):
   focused_event = False
   if retrieved.keys(): 
     focused_event = _choose_retrieved(persona, retrieved)
-  
+  return focused_event
+
+
+def plan_react(persona, maze, personas, focused_event):
+  """
+  The second half of plan(): react to <focused_event> (start a conversation,
+  wait, or carry on) and clean up chat state. Starting a conversation
+  rewrites the other persona's schedule, so this half reads and writes
+  other personas; plan_think() touches only <persona>.
+  OUTPUT 
+    The target action address of the persona (persona.scratch.act_address).
+  """
   # Step 2: Once we choose an event, we need to determine whether the
   #         persona will take any actions for the perceived event. There are
   #         three possible modes of reaction returned by _should_react. 
@@ -1005,6 +1015,17 @@ def plan(persona, maze, personas, new_day, retrieved):
       persona.scratch.chatting_with_buffer[persona_name] -= 1
 
   return persona.scratch.act_address
+
+
+def plan(persona, maze, personas, new_day, retrieved): 
+  """
+  Long and short term planning, then the reaction to what was perceived:
+  plan_think() followed by plan_react(). See plan_think() for the inputs.
+  OUTPUT 
+    The target action address of the persona (persona.scratch.act_address).
+  """
+  focused_event = plan_think(persona, maze, new_day, retrieved)
+  return plan_react(persona, maze, personas, focused_event)
 
 
 

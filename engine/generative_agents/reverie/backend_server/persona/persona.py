@@ -201,25 +201,12 @@ class Persona:
         writing her next novel (editing her novel) 
         @ double studio:double studio:common room:sofa
     """
-    # Updating persona's scratch memory with <curr_tile>. 
-    self.scratch.curr_tile = curr_tile
-
-    # We figure out whether the persona started a new day, and if it is a new
-    # day, whether it is the very first day of the simulation. This is 
-    # important because we set up the persona's long term plan at the start of
-    # a new day. 
-    new_day = False
-    if not self.scratch.curr_time: 
-      new_day = "First day"
-    elif (self.scratch.curr_time.strftime('%A %B %d')
-          != curr_time.strftime('%A %B %d')):
-      new_day = "New day"
-    self.scratch.curr_time = curr_time
-
-    # Main cognitive sequence begins here. 
-    perceived = self.perceive(maze)
-    retrieved = self.retrieve(perceived)
-    plan = self.plan(maze, personas, new_day, retrieved)
+    # Main cognitive sequence. think() updates the scratch memory with
+    # <curr_tile> and <curr_time> (a new day sets up the long term plan),
+    # perceives, retrieves and plans; react() decides on a reaction to what
+    # was perceived.
+    focused_event = self.think(maze, curr_tile, curr_time)
+    plan = self.react(maze, personas, focused_event)
     self.reflect()
 
     # <execution> is a triple set that contains the following components: 
@@ -229,6 +216,42 @@ class Persona:
     #   writing her next novel (editing her novel) 
     #   @ double studio:double studio:common room:sofa
     return self.execute(maze, personas, plan)
+
+
+  def think(self, maze, curr_tile, curr_time):
+    """
+    The part of move() that reads the world and writes only this persona:
+    perceive, retrieve and plan_think. Returns the event to react to, for
+    react(). move() is think(), react(), reflect() and execute() in that
+    order; a caller may run think() for several personas at once, since
+    none reads what another's think() writes.
+    """
+    self.scratch.curr_tile = curr_tile
+
+    # We figure out whether the persona started a new day, and if it is a new
+    # day, whether it is the very first day of the simulation. This is
+    # important because we set up the persona's long term plan at the start of
+    # a new day.
+    new_day = False
+    if not self.scratch.curr_time:
+      new_day = "First day"
+    elif (self.scratch.curr_time.strftime('%A %B %d')
+          != curr_time.strftime('%A %B %d')):
+      new_day = "New day"
+    self.scratch.curr_time = curr_time
+
+    perceived = self.perceive(maze)
+    retrieved = self.retrieve(perceived)
+    return plan_think(self, maze, new_day, retrieved)
+
+
+  def react(self, maze, personas, focused_event):
+    """
+    The part of move() that may change other personas (starting a
+    conversation rewrites the other's schedule): plan_react. Returns the
+    plan for execute().
+    """
+    return plan_react(self, maze, personas, focused_event)
 
 
   def open_convo_session(self, convo_mode): 
