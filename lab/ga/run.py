@@ -56,6 +56,35 @@ def place(maze, tile) -> str:
     return ":".join(x for x in (d["sector"], d["arena"], d["game_object"]) if x)
 
 
+STOP = False
+
+
+def on_term(signum, frame) -> None:
+    """Their bare excepts would swallow an exception, so a stop is a flag
+    read between steps: the run saves and writes its summary."""
+    global STOP
+    STOP = True
+
+
+def load_history(rs, history: str) -> None:
+    """Their `call -- load history <file>` command (reverie.py, open_server),
+    line for line: each agent's history whispered to it as thoughts."""
+    from global_methods import read_file_to_list
+    from persona.cognitive_modules.converse import load_history_via_whisper
+    from utils import maze_assets_loc
+
+    curr_file = maze_assets_loc + "/" + history
+    rows = read_file_to_list(curr_file, header=True, strip_trail=True)[1]
+    clean_whispers = []
+    for row in rows:
+        agent_name = row[0].strip()
+        whispers = row[1].split(";")
+        whispers = [whisper.strip() for whisper in whispers]
+        for whisper in whispers:
+            clean_whispers += [[agent_name, whisper]]
+    load_history_via_whisper(rs.personas, clean_whispers)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("config")
@@ -105,6 +134,9 @@ def main() -> None:
                                capture_output=True, text=True).stdout.strip()
     except OSError:
         commit, dirty = "", ""
+    import signal
+
+    signal.signal(signal.SIGTERM, on_term)
     status, started = "running", time.monotonic()
     summary = {"run": run_id, "config": args.config, "commit": commit, "dirty": bool(dirty), "fork": fork,
                "steps_asked": steps}
@@ -125,6 +157,11 @@ def main() -> None:
             summary["start_step"], summary["start_time"] = rs.step, rs.curr_time.isoformat()
             every = cfg.get("checkpoint_every", 360)
             for i in range(steps):
+                if STOP:
+                    status = "stopped"
+                    break
+                if cfg.get("history") and i == cfg.get("history_after_steps", 0):
+                    load_history(rs, cfg["history"])
                 s = rs.step
                 ga_hook.set_step(s, rs.curr_time.strftime("%Y-%m-%d %H:%M:%S"))
                 n_before = ga_hook.STATE["n"]
@@ -153,7 +190,8 @@ def main() -> None:
                     print(f"  step {s + 1}  {rs.curr_time:%H:%M}  calls {t['calls']}  ${t['usd']:.3f}  "
                           f"{time.monotonic() - started:.0f}s", file=out, flush=True)
             rs.save()
-            status = "finished"
+            if status == "running":
+                status = "finished"
     except KeyboardInterrupt:
         status = "interrupted"
     except Exception as exc:

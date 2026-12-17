@@ -6,6 +6,11 @@ fork: base_the_ville_isabella_maria_klaus   # a folder in engine/generative_agen
 steps: 360
 rng_seed: 0
 checkpoint_every: 360
+# Their saved day loaded the agents' histories (crushes, friendships, Isabella's excitement about the party)
+# with `call -- load history the_ville/agent_history_init_n3.csv` after its first 3 steps: those thoughts are
+# dated 00:00:20 in its memory. Done the same way here.
+history: the_ville/agent_history_init_n3.csv
+history_after_steps: 3
 
 models:
   # Their text-davinci-002/003 calls (legacy completions). Both are shut down, and so is
