@@ -109,7 +109,8 @@ Details and numbers in the [experiment](../experiments/2026-12-16-generative-age
 In short: routines are sensible and cheap; news spreads only as far as
 characters happen to meet; who talks is decided by a bug; reflections
 mostly restate; most of memory and of the calls are object states; an
-invitation does not become anyone's plan, so nobody came to the party.
+invitation reaches the party only if its time and place were said
+(one run each way).
 
 ## Keep, change, drop
 
@@ -177,6 +178,6 @@ reading their code.*
 every perceived state, and the 20-token "think step by step" decisions.
 
 **Open.** Whether separate agents are worth their cost against one
-mind voicing a whole town (25 characters, $1 to $2 and a day of wall
-time per game day here) is not settled by this; neither is whether a
+mind voicing a whole town (25 characters: about $2.5 and, stepped one
+after another, over a day of wall time per game day here) is not settled by this; neither is whether a
 player would notice the difference.
