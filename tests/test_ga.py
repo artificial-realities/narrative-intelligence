@@ -103,3 +103,11 @@ def test_answer_decisions_variant_cuts_a_reasoned_reply_to_its_answer():
     assert ga_hook._decision(talk, "They have not talked today.\nAnswer in yes or no: yes") == "yes"
     assert ga_hook._decision(react, "Klaus is eating.\nAnswer: Option 3") == "Answer: Option 3"
     assert ga_hook._decision(talk, "Maria is focused on her work and") == "Maria is focused on her work and"
+
+
+def test_others_home_knows_own_rooms_family_houses_and_shared_bathrooms():
+    assert analyze.others_home("Maria Lopez", "Isabella Rodriguez's apartment", "main room") == \
+        "Isabella Rodriguez's apartment"
+    assert analyze.others_home("Klaus Mueller", "Dorm for Oak Hill College", "Klaus Mueller's room") == ""
+    assert analyze.others_home("Mei Lin", "Lin family's house", "kitchen") == ""
+    assert analyze.others_home("Klaus Mueller", "Dorm for Oak Hill College", "man's bathroom") == ""

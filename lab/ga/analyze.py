@@ -206,12 +206,29 @@ def chats(all_nodes: dict[str, list[dict]]) -> list[dict]:
     return sorted(out, key=lambda c: c["created"])
 
 
+def others_home(name: str, *places: str) -> str:
+    """The owner if one of these place names is someone else's home
+    ("Isabella Rodriguez's apartment", "Klaus Mueller's room"); a family
+    house counts as one's own when the surname is one's own."""
+    for place in places:
+        if "'s " not in place:
+            continue
+        owner = place.split("'s ")[0]
+        if not owner[:1].isupper():  # the dorm's "man's bathroom" is shared
+            continue
+        if owner == name or owner.split()[0] in name.split()[1:]:
+            return ""
+        return place
+    return ""
+
+
 def place_check(sim: Path, m) -> dict:
     """Steps in which an action names another area than the one it was
-    given, and steps in which someone who has stopped moving stands
-    outside the area of their action."""
+    given, steps in which someone who has stopped moving stands outside
+    the area of their action, and steps spent in someone else's home."""
     moves = sorted((sim / "movement").glob("*.json"), key=lambda f: int(f.stem))
     named_other, named, stopped_out, stopped, total = Counter(), Counter(), Counter(), Counter(), Counter()
+    elsewhere, homes = Counter(), {}
     examples: dict[str, list[str]] = {}
     prev: dict[str, list[int]] = {}
     for f in moves:
@@ -241,9 +258,15 @@ def place_check(sim: Path, m) -> dict:
                 if tile["sector"] != sector:
                     stopped_out[name] += 1
             prev[name] = p["movement"]
+            here = m.access_tile(tuple(p["movement"]))
+            owner = others_home(name, here.get("sector", ""), here.get("arena", ""))
+            if owner:
+                elsewhere[name] += 1
+                homes.setdefault(name, Counter())[owner] += 1
     return {name: {"steps": total[name], "action_names_an_area": named[name],
                    "names_another_area": named_other[name], "stopped_steps": stopped[name],
-                   "stopped_outside_area": stopped_out[name], "examples": examples.get(name, [])}
+                   "stopped_outside_area": stopped_out[name], "in_others_home": elsewhere[name],
+                   "whose": dict(homes.get(name, {})), "examples": examples.get(name, [])}
             for name in total}
 
 
@@ -328,7 +351,7 @@ def main() -> None:
     for n, r in result["place"].items():
         print(f"  {n}: {r['steps']} steps; action names an area {r['action_names_an_area']}, another than its "
               f"own {r['names_another_area']}; stopped {r['stopped_steps']}, outside the action's area "
-              f"{r['stopped_outside_area']}")
+              f"{r['stopped_outside_area']}; in someone else's home {r['in_others_home']} {r['whose'] or ''}")
         for e in r["examples"][:4]:
             print(f"    - {e}")
     print(f"\nconversations {len(result['chats'])}: "
