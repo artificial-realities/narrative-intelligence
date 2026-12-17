@@ -144,7 +144,7 @@ def main() -> None:
     status, started = "running", time.monotonic()
     summary = {"run": run_id, "config": args.config, "commit": commit, "dirty": bool(dirty), "fork": fork,
                "steps_asked": steps, "parallel": cfg.get("parallel", 0)}
-    pool = None
+    pools = ()
     out = sys.__stderr__
     log = open(run / "stdout.log", "w", encoding="utf-8")
     steps_log = open(run / "steps.jsonl", "w", encoding="utf-8")
@@ -158,7 +158,7 @@ def main() -> None:
             if cfg.get("parallel"):
                 import parallel
 
-                pool = parallel.install(rs, int(cfg["parallel"]), cfg.get("rng_seed", 0), BACKEND)
+                pools = parallel.install(rs, int(cfg["parallel"]), cfg.get("rng_seed", 0), BACKEND)
             sim = storage / sim_code
             (sim / "movement").mkdir(exist_ok=True)  # the browser made this
             rs.server_sleep = 0
@@ -209,7 +209,7 @@ def main() -> None:
         status = f"crashed: {type(exc).__name__}: {exc}"
         (run / "traceback.txt").write_text(traceback.format_exc())
     finally:
-        if pool is not None:
+        for pool in pools:
             pool.shutdown(wait=False, cancel_futures=True)
         log.close()
         steps_log.close()

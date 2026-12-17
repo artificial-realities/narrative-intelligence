@@ -22,6 +22,45 @@ def generate_poig_score(persona, event_type, description):
     return run_gpt_prompt_chat_poignancy(persona, 
                            persona.scratch.act_description)[0]
 
+# How the embedding and rating calls of the events that may be new are
+# made: the built-in map, one after another. A caller may replace it with a
+# map that makes them at the same time; nothing else changes.
+map_calls = map
+
+
+def _score_new_events(persona, perceived_events): 
+  """
+  The embedding and poignancy of every perceived event that is not among
+  the latest events in memory, computed before any is stored: these calls
+  are independent of one another. Returns {("emb" or "poig", description):
+  result} for perceive's loop, which falls back to its own call for
+  anything missing here.
+  """
+  latest_events = persona.a_mem.get_summarized_latest_events(
+                                  persona.scratch.retention)
+  jobs = []
+  for s, p, o, desc in perceived_events: 
+    if not p: 
+      p, o, desc = "is", "idle", "idle"
+    desc = f"{s.split(':')[-1]} is {desc}"
+    if (s, p, o) in latest_events: 
+      continue
+    if "(" in desc: 
+      desc = desc.split("(")[1].split(")")[0].strip()
+    if desc not in persona.a_mem.embeddings: 
+      jobs += [("emb", desc)]
+    jobs += [("poig", desc)]
+  jobs = list(dict.fromkeys(jobs))
+
+  def run(job): 
+    kind, desc = job
+    if kind == "emb": 
+      return get_embedding(desc)
+    return generate_poig_score(persona, "event", desc)
+
+  return dict(zip(jobs, map_calls(run, jobs)))
+
+
 def perceive(persona, maze): 
   """
   Perceives events around the persona and saves it to the memory, both events 
@@ -106,6 +145,7 @@ def perceive(persona, maze):
   # <ret_events> is a list of <ConceptNode> instances from the persona's 
   # associative memory. 
   ret_events = []
+  scored = _score_new_events(persona, perceived_events)
   for p_event in perceived_events: 
     s, p, o, desc = p_event
     if not p: 
@@ -141,13 +181,17 @@ def perceive(persona, maze):
       if desc_embedding_in in persona.a_mem.embeddings: 
         event_embedding = persona.a_mem.embeddings[desc_embedding_in]
       else: 
-        event_embedding = get_embedding(desc_embedding_in)
+        event_embedding = scored.get(("emb", desc_embedding_in))
+        if event_embedding is None: 
+          event_embedding = get_embedding(desc_embedding_in)
       event_embedding_pair = (desc_embedding_in, event_embedding)
       
       # Get event poignancy. 
-      event_poignancy = generate_poig_score(persona, 
-                                            "event", 
-                                            desc_embedding_in)
+      event_poignancy = scored.get(("poig", desc_embedding_in))
+      if event_poignancy is None: 
+        event_poignancy = generate_poig_score(persona, 
+                                              "event", 
+                                              desc_embedding_in)
 
       # If we observe the persona's self chat, we include that in the memory
       # of the persona here. 

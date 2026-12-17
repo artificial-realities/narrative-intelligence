@@ -127,6 +127,7 @@ def _phased_town(tmp_path, log):
     theirs = types.ModuleType("their_module")
     theirs.__file__ = str(backend / "their_module.py")
     theirs.random = __import__("random")
+    theirs.map_calls = map
     sys.modules["their_module"] = theirs
 
     class P:
@@ -158,11 +159,12 @@ def _phased_town(tmp_path, log):
 
 def test_parallel_step_thinks_all_then_reacts_in_order_then_reflects(tmp_path):
     log = []
-    rs, pool, theirs = _phased_town(tmp_path, log)
+    rs, pools, theirs = _phased_town(tmp_path, log)
     try:
         out = rs.move_personas()
     finally:
-        pool.shutdown()
+        for pool in pools:
+            pool.shutdown()
         sys.modules.pop("their_module")
     phases = [k for k, _ in log]
     assert sorted(phases[:3]) == ["think"] * 3
@@ -171,15 +173,17 @@ def test_parallel_step_thinks_all_then_reacts_in_order_then_reflects(tmp_path):
     assert sorted(log[9:]) == [("reflect", n) for n in "abc"]
     assert list(out) == ["a", "b", "c"] and set(out["a"]) == {"movement", "pronunciatio", "description", "chat"}
     assert theirs.random is not __import__("random")
+    assert theirs.map_calls is not map and list(theirs.map_calls(abs, [-1, -2])) == [1, 2]
 
 
 def test_parallel_step_random_draws_do_not_depend_on_thread_timing(tmp_path):
     runs = []
     for _ in range(2):
-        rs, pool, _ = _phased_town(tmp_path, [])
+        rs, pools, _ = _phased_town(tmp_path, [])
         try:
             runs.append({n: m["description"] for n, m in rs.move_personas().items()})
         finally:
-            pool.shutdown()
+            for pool in pools:
+                pool.shutdown()
             sys.modules.pop("their_module")
     assert runs[0] == runs[1] and len(set(runs[0].values())) == 3

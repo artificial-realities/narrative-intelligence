@@ -15,6 +15,11 @@ hour. Within one step (10 game seconds) this runs:
 3. **reflect**, all at once: each persona's reflection reads and writes
    only its own memory, and nothing in phase 2 reads it.
 
+Within phase 1, a persona's embeddings and importance ratings of the events
+it has just noticed are made at once too (`perceive.map_calls`, a second
+pool): they are independent calls, and rating events was the largest share
+of call time.
+
 The departure from their loop: in theirs, a persona later in the order
 thinks after earlier ones have reacted (a conversation one of them started
 is already in its schedule); here everyone thinks first. And a
@@ -47,16 +52,22 @@ class ThreadRandom:
         return getattr(getattr(self.local, "rng", None) or random, name)
 
 
-def install(rs, workers: int, seed, backend) -> ThreadPoolExecutor:
+def install(rs, workers: int, seed, backend) -> tuple[ThreadPoolExecutor, ThreadPoolExecutor]:
     """Replace `rs.move_personas` (reverie.py) with the phased version.
     `backend` is their code's folder, whose modules' `random` is replaced.
-    Returns the pool, for the caller to shut down."""
+    Returns the pools, for the caller to shut down."""
     rng = ThreadRandom()
     for mod in list(sys.modules.values()):  # their modules, under whatever name they were imported
         if (str(getattr(mod, "__file__", None) or "").startswith(str(backend))
                 and getattr(mod, "random", None) is random):
             mod.random = rng
     pool = ThreadPoolExecutor(workers, thread_name_prefix="persona")
+    # A second pool: a persona thread waiting on calls in its own pool could
+    # leave none free for them.
+    calls = ThreadPoolExecutor(workers * 3, thread_name_prefix="calls")
+    for mod in list(sys.modules.values()):
+        if str(getattr(mod, "__file__", None) or "").startswith(str(backend)) and hasattr(mod, "map_calls"):
+            mod.map_calls = calls.map
 
     def each(phase: str, fn) -> list:
         names = list(rs.personas)
@@ -83,4 +94,4 @@ def install(rs, workers: int, seed, backend) -> ThreadPoolExecutor:
         return out
 
     rs.move_personas = move_personas
-    return pool
+    return pool, calls
