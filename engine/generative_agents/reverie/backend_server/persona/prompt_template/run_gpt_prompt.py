@@ -372,6 +372,8 @@ def run_gpt_prompt_task_decomp(persona,
         _cr += [i]
     for count, i in enumerate(_cr): 
       k = [j.strip() for j in i.split("(duration in minutes:")]
+      if len(k) < 2 or not k[0]:  # a blank line, or the last line cut off at max_tokens: skip it
+        continue
       task = k[0]
       if task[-1] == ".": 
         task = task[:-1]
