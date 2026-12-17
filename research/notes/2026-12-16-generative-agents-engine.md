@@ -1,0 +1,98 @@
+# How Generative Agents works, and what to take from it
+
+*2026-12-16. From reading their code (`engine/generative_agents/reverie`,
+imported unchanged at commit 6d2ca28, our changes after it), the paper
+(Park et al. 2023, arXiv 2304.03442, read in its HTML version), their
+saved one-day run of the 3-person town, and our runs
+([experiment](../experiments/2026-12-16-generative-agents/README.md)).
+Where code and paper disagree, both are given.*
+
+## In one paragraph
+
+Each character is a loop that runs every 10 game seconds: look at what
+is near, write what is new into a memory stream, plan the day and the
+next few minutes, sometimes reflect, then take one step on a tile map.
+Everything a character knows is a list of one-sentence memories, each
+with a time, an importance score (a model rates it 1 to 10) and an
+embedding. Whenever the character needs context, it retrieves the
+memories that score highest on importance, relevance and recency. There
+is no story layer, no director and no shared narrator: what happens
+between people comes from where their plans put them and from who
+decides to talk to whom.
+
+## The parts
+
+**The step.** `reverie.py` advances the world by 10 seconds per step.
+For each character in turn, `Persona.move` runs perceive, retrieve,
+plan, reflect and execute, and returns the next tile. A day is 8,640
+steps. Characters are handled one after another, each seeing the
+others' state as it was left by the previous one; all model calls are
+sequential. The browser only moved the sprites: their saved run shows
+that the tile it reported back was always the one the server asked for.
+
+**The world.** A 140 x 100 tile map with four levels of address (world,
+sector such as *Hobbs Cafe*, arena such as *cafe*, object such as
+*counter*), made in the Tiled editor and stored as CSVs. Objects have a
+state (*bed is being slept in*), set when someone uses them and reset to
+idle when they leave. Characters never see tiles: they choose a sector,
+then an arena, then an object from the lists their spatial memory holds,
+and a path finder walks them there. This is why tiles can be swapped for
+something else without touching how they think.
+
+**Perception.** Each step a character sees the events within 8 tiles in
+the same arena (a person's action, an object's state), the 8 nearest.
+An event not among its 8 latest memories is stored as new, with an
+embedding and an importance score. Object states count as events, and
+every one but *idle* gets a model call for its importance.
+
+**Retrieval.** Planning and reactions use the memories most similar to
+the current event (by keyword strength, `retrieve`). Reflection,
+conversation and the new-day summary use `new_retrieve`: a weighted sum
+of recency, importance and relevance, each min-max normalised.
+The paper says all weights are 1 and recency decays by 0.995 per game
+hour since a memory was last retrieved (4.1). The code weights them
+0.5, 2 and 3 (recency, importance, relevance), and decays by rank, not
+hours: it sorts memories oldest first and gives the first the highest
+recency. So the least recently used memory scores as the most recent.
+Relevance and importance dominate, so the effect is muted, but recency
+as the paper describes it is not what runs.
+
+**Reflection.** When the importance of new memories sums past 150, the
+character asks itself 3 questions about its latest memories, retrieves
+for each, and writes 5 insights per question (15 thoughts), each with
+its evidence. Nothing checks whether a thought already exists. The paper
+says agents reflected "roughly two or three times a day" (4.2); in their
+saved day Isabella reflected about nine times, because object states
+feed the 150 as much as anything else. After a conversation each side
+also writes a note for planning and a memo.
+
+**Planning.** At the start of a day: a wake-up hour, a plan in broad
+strokes, an hourly schedule, each from the character's description
+(name, age, traits, *learned*, *currently*, lifestyle). The current
+hour, and the next, are broken into 5-to-15-minute tasks. For each task
+the model picks the sector, arena and object, an emoji, and a
+subject-predicate-object triple for the action and for the object's new
+state: about eight calls per task. On later days, a new-day step
+summarises the previous day into a new *currently* and daily
+requirements.
+
+**Reactions and conversation.** When a character perceives another
+person, it may talk to them, wait for them, or carry on. Talking needs
+both to be awake, not already talking, a cooldown since their last talk
+(800 steps, about 2 h 15 min) and a model's yes. The whole conversation
+is then written at once, up to 8 exchanges, each line by the speaker
+from their own retrieved memories, and both characters' schedules are
+rewritten around a conversation lasting as long as it takes to say.
+
+**Where model calls go.** About XX of every 100 calls in our day
+(see the experiment) — to fill in from the day's calls.
+
+## What the reference run and ours show
+
+To fill in from the experiment.
+
+## Keep, change, drop
+
+*For our engines, with the vision and the cornerstone idea in mind.*
+
+To fill in.
