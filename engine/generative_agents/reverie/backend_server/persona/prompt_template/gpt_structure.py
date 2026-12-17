@@ -6,12 +6,10 @@ Description: Wrapper functions for calling OpenAI APIs.
 """
 import json
 import random
-import openai
 import time 
 
+import ga_hook  # every model call: recorded, priced, capped (lab/ga/ga_hook.py, put on the path by lab/ga/run.py)
 from utils import *
-
-openai.api_key = openai_api_key
 
 def temp_sleep(seconds=0.1):
   time.sleep(seconds)
@@ -19,11 +17,7 @@ def temp_sleep(seconds=0.1):
 def ChatGPT_single_request(prompt): 
   temp_sleep()
 
-  completion = openai.ChatCompletion.create(
-    model="gpt-3.5-turbo", 
-    messages=[{"role": "user", "content": prompt}]
-  )
-  return completion["choices"][0]["message"]["content"]
+  return ga_hook.chat(prompt)
 
 
 # ============================================================================
@@ -45,11 +39,7 @@ def GPT4_request(prompt):
   temp_sleep()
 
   try: 
-    completion = openai.ChatCompletion.create(
-    model="gpt-4", 
-    messages=[{"role": "user", "content": prompt}]
-    )
-    return completion["choices"][0]["message"]["content"]
+    return ga_hook.chat(prompt)
   
   except: 
     print ("ChatGPT ERROR")
@@ -70,11 +60,7 @@ def ChatGPT_request(prompt):
   """
   # temp_sleep()
   try: 
-    completion = openai.ChatCompletion.create(
-    model="gpt-3.5-turbo", 
-    messages=[{"role": "user", "content": prompt}]
-    )
-    return completion["choices"][0]["message"]["content"]
+    return ga_hook.chat(prompt)
   
   except: 
     print ("ChatGPT ERROR")
@@ -139,6 +125,7 @@ def ChatGPT_safe_generate_response(prompt,
     print (prompt)
 
   for i in range(repeat): 
+    curr_gpt_response = None
 
     try: 
       curr_gpt_response = ChatGPT_request(prompt).strip()
@@ -152,15 +139,19 @@ def ChatGPT_safe_generate_response(prompt,
       
       if func_validate(curr_gpt_response, prompt=prompt): 
         return func_clean_up(curr_gpt_response, prompt=prompt)
+      ga_hook.event("rejected", path="chat", attempt=i + 1, response=curr_gpt_response)
       
       if verbose: 
         print ("---- repeat count: \n", i, curr_gpt_response)
         print (curr_gpt_response)
         print ("~~~~")
 
-    except: 
+    except Exception as exc: 
+      ga_hook.event("unparsed", path="chat", attempt=i + 1, response=curr_gpt_response,
+                    error=f"{type(exc).__name__}: {exc}"[:300])
       pass
 
+  ga_hook.event("gave_up", path="chat", fail_safe=fail_safe_response)
   return False
 
 
@@ -179,14 +170,17 @@ def ChatGPT_safe_generate_response_OLD(prompt,
       curr_gpt_response = ChatGPT_request(prompt).strip()
       if func_validate(curr_gpt_response, prompt=prompt): 
         return func_clean_up(curr_gpt_response, prompt=prompt)
+      ga_hook.event("rejected", path="chat_old", attempt=i + 1, response=curr_gpt_response)
       if verbose: 
         print (f"---- repeat count: {i}")
         print (curr_gpt_response)
         print ("~~~~")
 
-    except: 
+    except Exception as exc: 
+      ga_hook.event("unparsed", path="chat_old", attempt=i + 1, error=f"{type(exc).__name__}: {exc}"[:300])
       pass
   print ("FAIL SAFE TRIGGERED") 
+  ga_hook.event("fallback", path="chat_old", fail_safe=fail_safe_response)
   return fail_safe_response
 
 
@@ -208,17 +202,7 @@ def GPT_request(prompt, gpt_parameter):
   """
   temp_sleep()
   try: 
-    response = openai.Completion.create(
-                model=gpt_parameter["engine"],
-                prompt=prompt,
-                temperature=gpt_parameter["temperature"],
-                max_tokens=gpt_parameter["max_tokens"],
-                top_p=gpt_parameter["top_p"],
-                frequency_penalty=gpt_parameter["frequency_penalty"],
-                presence_penalty=gpt_parameter["presence_penalty"],
-                stream=gpt_parameter["stream"],
-                stop=gpt_parameter["stop"],)
-    return response.choices[0].text
+    return ga_hook.complete(prompt, gpt_parameter)
   except: 
     print ("TOKEN LIMIT EXCEEDED")
     return "TOKEN LIMIT EXCEEDED"
@@ -266,10 +250,12 @@ def safe_generate_response(prompt,
     curr_gpt_response = GPT_request(prompt, gpt_parameter)
     if func_validate(curr_gpt_response, prompt=prompt): 
       return func_clean_up(curr_gpt_response, prompt=prompt)
+    ga_hook.event("rejected", path="completion", attempt=i + 1, response=curr_gpt_response)
     if verbose: 
       print ("---- repeat count: ", i, curr_gpt_response)
       print (curr_gpt_response)
       print ("~~~~")
+  ga_hook.event("fallback", path="completion", fail_safe=fail_safe_response)
   return fail_safe_response
 
 
@@ -277,8 +263,7 @@ def get_embedding(text, model="text-embedding-ada-002"):
   text = text.replace("\n", " ")
   if not text: 
     text = "this is blank"
-  return openai.Embedding.create(
-          input=[text], model=model)['data'][0]['embedding']
+  return ga_hook.embed(text)
 
 
 if __name__ == '__main__':
