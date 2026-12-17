@@ -50,7 +50,72 @@ what in it is worth keeping for a world that lives on its own?
 
 ## What we found
 
-To fill in.
+Runs (all in `runs/`, ledger `generative-agents`): their saved day
+`ga-reference/July1_the_ville_isabella_maria_klaus-step-3-20`; our day
+`20261216-222339-ga-n3-day` (seed 0) and `20261216-225637-ga-n3-day-seed1`;
+seed 0 continued through the party day `20261217-005813-ga-n3-day2`; the
+variant where decisions count `20261217-010349-ga-n3-day-decisions`.
+Measures: `python -m lab.ga.analyze RUN`; interviews in runs named
+`*-ga-interview`.
+
+**It runs, cheaply.** A 3-person day is 7,400 to 9,400 calls, $0.28 to
+$0.36 and 2.5 to 4 hours (calls are sequential, 1 to 3 s each). Our
+model follows their formats well enough: every day finished; about 60
+replies a day still fail their checks five times and a fail-safe is used
+silently, most often for the reflection insights (their 150-token limit
+cuts our model's longer insights) and for event triples.
+
+**Compared with their saved day (3-person town, day 1):**
+
+| | theirs | ours, seed 0 | ours, seed 1 |
+|---|---|---|---|
+| conversations | 8 | 5 | 4 |
+| party known at the end (interview) | 3 of 3 | 3 of 3 | 3 of 3 (all with time and place) |
+| memory that is object states (Isabella, Klaus, Maria) | 68, 58, 60 % | 77, 74, 72 % | 76, 74, 75 % |
+| thoughts within cosine 0.9 of an earlier one | 78, 69, 72 % | 45, 65, 65 % | 54, 55, 61 % |
+| exact repeats among thoughts | 83, 55, 57 | 10, 12, 11 | 31, 19, 12 |
+| Isabella calls herself a regular, an employee | 22, 14 times | 0, 0 (1 "customer") | 0, 0 (1 "customer") |
+| steps in someone else's home | 31 (Isabella in Giorgio Rossi's apartment) | 0 | 0 |
+
+The broad behaviour matches: sensible routines (Isabella runs the cafe,
+Klaus writes in the library, Maria studies), the party spreads to both
+others within the day, conversations are polite and agreeable. Ours
+paraphrases where theirs repeats verbatim, and keeps Isabella an owner.
+(Their run's thoughts were re-embedded with our embedding model for the
+comparison.)
+
+**Who talks to whom is not decided by anyone.** Their check for "would
+X start a conversation with Y?" can never pass (20 tokens for
+step-by-step reasoning, and it looks for a label the prompt spells
+differently), so its fail-safe *yes* starts every conversation; this
+holds for their code with any model. When the model's answer counts
+(variant, same seed), it says no 32 times of 33 ("there is no
+indication that she intends to..."), the day has one conversation
+instead of five, Isabella invites Maria, and Klaus never hears of the
+party. Neither is judgement: one is proximity plus a 2-hour cooldown,
+the other a literal reading of a prompt that gives no motive.
+
+**Reflection mostly restates.** Our characters reflected 6 to 17 times
+a day (theirs 6 to 9; Isabella most, as she sees most objects change),
+not the paper's two or three, because object states (*desk is being
+used*) count toward the trigger. Half to two thirds of the thoughts
+are paraphrases of earlier ones (*Klaus has romantic feelings for
+Maria*, ten ways). Object states leak into insight: *The library table
+is consistently occupied across all 30 observations.* 42 % of all calls
+rate the importance of such states.
+
+**The party itself (seed 0, day 2): nobody comes.** Isabella hosts from
+5 to 7. Klaus eats dinner at the cafe at 5:15 and goes back to the
+library: he had said "maybe we can catch up at Isabella's party tonight,
+if the time and place get confirmed", and no one confirmed them. Maria
+helps set up, sorting the same banners by colour in three separate
+conversations, then leaves to stream games from *Isabella's apartment*,
+where she stays for the evening, eating from Isabella's fridge (one bad
+choice of place, then their rule "stay in the current area if the
+activity can be done there" keeps her there). TODO: seed 1, where Klaus
+was told the time and place.
+
+TODO: seed 2; the 25-person town.
 
 ## What it changes
 
