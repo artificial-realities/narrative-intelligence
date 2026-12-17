@@ -181,7 +181,8 @@ def _record(kind: str, model: str, request: dict, reply: dict, usage: dict, usd:
             attempts: int, error: str, extra: dict | None = None) -> int:
     STATE["n"] += 1
     caller, persona = _who()
-    _write(STATE["calls"], {"n": STATE["n"], "step": STATE["step"], "game_time": STATE["game_time"],
+    _write(STATE["calls"], {"n": STATE["n"], "t": time.strftime("%Y-%m-%dT%H:%M:%S"), "step": STATE["step"],
+                            "game_time": STATE["game_time"],
                             "persona": persona, "caller": caller, "kind": kind, "model": model,
                             "request": request, "reply": reply, "usage": usage, "cost_usd": usd,
                             "seconds": round(seconds, 3), "attempts": attempts, "error": error, **(extra or {})})
