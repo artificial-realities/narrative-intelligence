@@ -162,6 +162,7 @@ def test_parallel_step_thinks_all_then_reacts_in_order_then_reflects(tmp_path):
     rs, pools, theirs = _phased_town(tmp_path, log)
     try:
         out = rs.move_personas()
+        assert theirs.map_calls is not map and list(theirs.map_calls(abs, [-1, -2])) == [1, 2]
     finally:
         for pool in pools:
             pool.shutdown()
@@ -173,7 +174,6 @@ def test_parallel_step_thinks_all_then_reacts_in_order_then_reflects(tmp_path):
     assert sorted(log[9:]) == [("reflect", n) for n in "abc"]
     assert list(out) == ["a", "b", "c"] and set(out["a"]) == {"movement", "pronunciatio", "description", "chat"}
     assert theirs.random is not __import__("random")
-    assert theirs.map_calls is not map and list(theirs.map_calls(abs, [-1, -2])) == [1, 2]
 
 
 def test_parallel_step_random_draws_do_not_depend_on_thread_timing(tmp_path):
