@@ -216,7 +216,7 @@ def others_home(name: str, *places: str) -> str:
         owner = place.split("'s ")[0]
         if not owner[:1].isupper():  # the dorm's "man's bathroom" is shared
             continue
-        if owner == name or owner.split()[0] in name.split()[1:]:
+        if name in owner or owner.split()[0] in name.split()[1:]:
             return ""
         return place
     return ""

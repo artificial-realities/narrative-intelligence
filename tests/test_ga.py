@@ -110,4 +110,5 @@ def test_others_home_knows_own_rooms_family_houses_and_shared_bathrooms():
         "Isabella Rodriguez's apartment"
     assert analyze.others_home("Klaus Mueller", "Dorm for Oak Hill College", "Klaus Mueller's room") == ""
     assert analyze.others_home("Mei Lin", "Lin family's house", "kitchen") == ""
+    assert analyze.others_home("Carmen Ortiz", "Tamara Taylor and Carmen Ortiz's house", "kitchen") == ""
     assert analyze.others_home("Klaus Mueller", "Dorm for Oak Hill College", "man's bathroom") == ""
