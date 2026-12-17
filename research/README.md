@@ -69,8 +69,11 @@ What is missing now:
 **The owner's path (2026-12-17).** Stages, each kept working before the
 next:
 
-1. **Replicate their world and setup faithfully**: the 25-person town for
-   two game days, compared with the paper.
+1. **Replicate their world and setup**: the 25-person town for two game
+   days, broadly matching the paper. Speed matters more than a perfect
+   copy: the world must work and make sense, and tests must not take
+   long. Then shrink to 10 to 15 persons as the well-researched starting
+   point the later stages build on.
 2. **Benchmarks kept alongside it**: the paper's measures (how far the
    party and the candidacy spread, who knows whom, who came to the party)
    and ours (memory, repetition, cost, wall time), rerun after every
@@ -91,9 +94,10 @@ Where we are on it (set 2026-12-17; challenge with evidence):
 1. **Stage 1: make the 25-person town run, then compare with the paper.**
    Personas now think in parallel within a step
    ([experiment](experiments/2026-12-17-ga-parallel/README.md)), a small
-   departure from their order kept switchable; the sequential mode stays
-   for a strictly faithful run. Then continue the stopped run from its
-   save and interview every agent after two game days.
+   departure from their order (the owner prefers speed to a perfect
+   copy). Further speed-ups that keep the town sensible are welcome. Then
+   continue the stopped run from its save and interview every agent after
+   two game days; then a 10 to 15 person town as the base.
 2. **Stage 2: turn the measures we have** (`lab.ga.analyze`,
    `lab.ga.interview`) into a suite that runs on any saved town and
    reports beside the paper's numbers and their saved day.
