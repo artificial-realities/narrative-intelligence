@@ -56,6 +56,9 @@ engine/              the subject: engine versions side by side
   interface.py       what the lab needs from a version (provisional)
   policy.md          the content policy every version applies
   baseline/          the quest-era Writer + Editor, quest and video removed
+  generative_agents/ Stanford's Generative Agents (Park et al. 2023), imported;
+                     run headless by lab/ga/ (its calls go through lab/ga/ga_hook.py:
+                     recorded, priced and capped like lab/llm.py, not replayable)
 lab/                 the harness: python -m lab
   llm.py             the only way to call a model: recorded, priced, budgeted, replayable
   budget.py          spending caps (per run and shared ledgers)
@@ -85,6 +88,10 @@ python -m lab probe CONFIG AUDIT PLANTS      # paid: the audit's recall on plant
 python -m lab survival AUDIT...              # free: steps to the first contradiction
 python -m lab registry [--help]              # current investigations across worktrees
 python -m lab budget NAME --cap USD          # a shared ledger for an objective
+python -m lab.ga.run CONFIG                  # paid: Generative Agents town, configs in research/experiments/2026-12-16-generative-agents
+python -m lab.ga.view RUN STEP | --timeline | --chats   # free: map, places, conversations
+python -m lab.ga.analyze RUN                 # free: memory, thoughts, party, places, fail-safes
+python -m lab.ga.interview CONFIG RUN --party  # paid (cents): the paper's end-of-run interview
 ```
 
 `show RUN --player-view` prints the inputs and displayed text of completed

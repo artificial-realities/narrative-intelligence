@@ -15,124 +15,75 @@ it), *dead end* (tried, failed, why).
 
 ## Where we stand
 
-*2026-12-16. Rewrite this section whenever your work changes it.*
+*2026-12-17. Rewrite this section whenever your work changes it.*
 
 The vision asks for a world that keeps moving when the player leaves,
 and that moves differently because they were there.
 
-**The storyteller.** In `engine/baseline` a Writer narrates the next
-beat and an Editor keeps rolling summaries. About 1,000 runs ($2)
-since 2026-12-12 showed how much depends on the narrator. A lighthouse
-left alone covers a quarter of an hour in 24 steps. Asked for time, it
-passes days with little to show for them. Dates and speakers drop out
-of memory. Blind choices favour dramatic discoveries.
+**The main direction since 2026-12-16 is a small town of agents.** The
+owner decided to start from Stanford's Generative Agents (Park et al.
+2023): a few characters, each their own agent with a memory stream,
+daily plans and reflection, walking a tile map and meeting by chance,
+with no player. Their code is imported unchanged in
+`engine/generative_agents` and runs headless through `lab/ga`
+(recorded, priced, capped). Next, our own place and characters defined
+by a *cornerstone*, a core backstory, then change a character and watch
+the town change.
 
-**A world that keeps time.** `engine/living` adds a clock and a World
-that plans for people and forces and decides what happens when a step
-comes due. In the first comparison (18 runs, one reader), the keeper
-fixes the radio, the mainland calls, riders stop the caravan. Much of
-the movement comes from people already on the scene and much of the
-day fills with routine. When a simulated player takes the initiative,
-both engines follow and the difference shrinks.
+**What the replication shows** ([experiment](experiments/2026-12-16-generative-agents/README.md),
+[how it works](notes/2026-12-16-generative-agents-engine.md); one or two
+runs each, one reader). With gpt-6-luna, a 3-person day costs about
+$0.30 and behaves broadly like their saved day: sensible routines, news
+that spreads by meeting, polite and agreeable conversation. Underneath:
 
-**Leaving something in another person's hands.** In living a scout
-can go off and find water while the player works with the caravan.
-But it can take hours for the World to reconsider his plans.
-`engine/relay` lets a decision in the scene change an agenda straight
-away. In one play a clerk left a tally on a desk while the player
-negotiated elsewhere. The player returned, asked and used it. In
-another situation both engines delivered the same requested drawing
-by the time anyone looked. No general advantage established.
+- Every conversation is started by a fail-safe (their yes/no check can
+  never pass, with any model). When the model's answer counts, it says
+  no 32 times of 33 and the town falls silent.
+- An invitation got someone to the party only when its time and place
+  had been said. News does not become plans.
+- Object states (*desk is being used*) are three quarters of memory and
+  42 % of calls; reflections mostly restate earlier ones.
+- Their code steps characters one after another: 25 characters take
+  about two hours per daytime game hour. The 25-person comparison with
+  the paper was stopped on day 1 for that reason, not for cost.
 
-**When interests collide.** In [Crossing](experiments/2026-12-16-crossing/README.md)
-three workers share one ferry. Changing whom Kit promised to help
-reversed which cargo led while the clerk was away in all nine pairs,
-including when one model decided for everyone. A rule that knows only
-each favourite cargo and what's aboard predicts 249 of 270 moves.
-Yet Ada once unloaded her own side's apples and sent tiles for a rival
-who had fixed her roof. Changing an old kindness alone gave a weaker
-signal that didn't hold up in [one repeated scene](experiments/2026-12-16-crossing/records.md#same-past-at-watch-8).
-Everyone used the same boat rules. Even a World allowed to add freight
-only introduced news. One model, one reader, a scripted clerk.
-
-**Where the drama comes from.** `engine/director` adds two switches to
-living: *fronts* (the World plans escalating dangers, secrets that
-press, people who want something from the protagonist) and a
-*Director* that reads the whole story and cuts or sends someone to the
-protagonist. In 24 runs of 40 steps (one reader, a model judge), both
-together read best and plain living worst. Fronts
-helped a curious player most; the Director helped a passive one. But
-the Director's model judgement added nothing: it never chose to send
-anyone itself, and what helped was a timer and cuts over sleep. In
-every arm about half of what concerned the protagonist reached the
-player; the best secrets stayed buried.
-
-**Secrets with someone who wants them out.** `engine/holders` keeps
-fronts, drops the Director, and has the World name once, at the start,
-the secrets that matter, each with a teller who has a reason and a
-cost. A timer sends a teller when nobody has come for five steps. In 12
-runs (one reader) 0.80 of what concerned the protagonist reached the
-player, against 0.60, even a player who never went looking. But the
-secrets came by recital: the teller walks in and states the truth. The
-reveals that read as drama met a moment that made silence cost
-something. Without the Director's cuts, runs were slower and flatter.
-
-**Whose decision?** A bailiff twice refused to leave her desk to
-witness the return of a charter. In another play the World handed a merchant's
-agenda to the player character and the Writer had her order grain
-barges held back. [Reading the full scenes](experiments/2026-12-16-refusal/README.md)
-changes the earlier conclusion that players stayed free throughout.
+**Before this** (paused, still in the repo and its experiments): a
+storyteller engine (`engine/baseline`) and world engines built on it
+(`living`, `relay`, `director`, `holders`; crossing in an experiment).
+They showed that a World with a clock and plans keeps a place moving,
+that pressure built into plans plus a timer brings drama better than a
+model judging each step, and that secrets reach the player best when
+someone wants them out, but by recital. Details in the findings below.
 
 What is missing now:
 
-- **Nobody has played.** No recorded run has a human player. Whether a
-  person feels the difference between the engines is unknown.
-- **What matters arrives as information, not drama.** A ledger fixed at
-  the start (who holds which secret and why they'd tell) gets the
-  stakes to the player; a model judging each step did not. Nothing yet
-  builds the situation in which a secret has to come out, so tellers
-  recite.
-- **Little long play.** We've followed a few simulated players to
-  48–56 steps. Coherence over sustained play is unmeasured.
+- **Nobody has played.** No recorded run has a human player.
+- **Characters have no reason to seek each other out.** Meetings come
+  from schedules and proximity; nothing makes someone want to tell or
+  ask.
+- **No cornerstone yet.** Their characters' fixed backstory (`learned`)
+  is the nearest thing; nothing checks new beliefs against it.
 
 ## Directions
 
-Set by the 2026-12-15 review, at the owner's request that research
-agents work toward the vision rather than refine one engine's faults.
-Not a queue: one session can build a small version of the first and
-watch it played. Challenge these with evidence and replace them when
-they stop being the biggest gaps.
+Set 2026-12-17 after the replication. Not a queue. Challenge these with
+evidence and replace them when they stop being the biggest gaps.
 
-1. **A world that runs on its own.** [Living](experiments/2026-12-15-living-world/README.md)
-   gives people plans. [Relay](experiments/2026-12-15-in-their-hands/README.md)
-   lets the scene change them. [Crossing](experiments/2026-12-16-crossing/README.md)
-   makes one person's action change another's options. Try a bargain
-   that costs someone something to keep. Hold the material situation
-   fixed and change who previously helped or refused. Does the next
-   decision change, and can a returning player tell why? A repeated
-   fight over a shared resource can look alive with almost no memory.
-2. **Where the drama comes from.** First answer in the
-   [director test](experiments/2026-12-15-director/README.md): pressure
-   in the World's plans (fronts) plus a timer that sends someone with a
-   stake to the protagonist, not a model curating. Second answer in
-   the [holders test](experiments/2026-12-16-holders/README.md): a
-   ledger of secrets whose holders want them out gets the stakes to the
-   player, but by recital. Next: press situations, not tellers. Bring
-   about the moment in which a secret bears on someone's decision (asked
-   to trust, about to be found out, out of water) and let telling be
-   what they do in it. Keep the secret's sentence out of anything the
-   Writer stages. Skip waits as well as sleep, as the Director's cuts
-   did. Check both what happens after a refusal and who makes
-   consequential choices before the player gets a say. Read whole
-   beats for this. A clipped scene can hide the decisive line.
-3. **Seeing it played.** Runs in which someone acts, long enough to be
-   an experience (30 steps or more): a simulated player who pursues
-   things and sometimes resists the world, and the owner whenever they
-   want to play (`lab run CONFIG --human`). Read them first for what
-   breaks and what feels alive; build instruments for what turns out to
-   matter. In the paused [survival plan](experiments/2026-12-13-baseline-survival/README.md)
-   six 80-step runs were estimated at about $1; nearly all of the
-   declined $32 was the model audit.
+1. **Make the 25-person town run, then compare it with the paper.** Let
+   characters think in parallel within a step (5 to 10 times faster,
+   a small departure from their ordering; the experiment's *how to run
+   it*), continue the stopped run from its save, and ask the paper's
+   interview questions after two game days.
+2. **Change a character and watch.** The owner's experiment, already
+   possible: fork a saved town, change one character's backstory, run
+   on and compare what happens to everyone. Start with 3 characters.
+3. **Our own town on what we learned.** Keep agents, places not tiles,
+   daily plans and the nightly rewrite of who someone is now. Add a
+   cornerstone that beliefs are checked against, reasons to seek
+   someone out, and agreements that become plans. Drop object states
+   as memories. Compare with their engine on the same town.
+4. **Seeing it played**, once a town lives on its own: a player walking
+   in, the owner whenever they want.
 
 ## Open questions
 
@@ -171,6 +122,11 @@ trusted: [notes/2026-12-13-landscape.md](notes/2026-12-13-landscape.md).
 
 ## Paused
 
+- 2026-12-16: the directions set on 2026-12-15 (a world that runs on its
+  own through the World engines, where the drama comes from, seeing it
+  played) gave way to the small town of agents. Their engines and
+  experiments stay; the last *Where we stand* that covered them is in
+  `research/README.md` at commit 3c8343a.
 - [experiments/2026-12-13-baseline-survival](experiments/2026-12-13-baseline-survival/README.md):
   validate the audit on planted contradictions, then measure how long
   the baseline survives over six 80-step runs. The owner declined the
@@ -208,6 +164,26 @@ From our own runs, untested:
 
 All with gpt-6-luna, mostly at low effort, and no human players; from
 the baseline unless stated.
+
+**Generative Agents' town** ([experiment](experiments/2026-12-16-generative-agents/README.md),
+gpt-6-luna at effort none, their code with our harness).
+
+- **Supported by their code, any model: conversations start by a
+  fail-safe.** `run_gpt_prompt_decide_to_talk` asks for step-by-step
+  reasoning in 20 tokens and parses a label its template spells
+  differently, so every start is the fail-safe *yes* (all 5 in run
+  `20261216-222339-ga-n3-day`). With the model's answer counting
+  (variant `answer_decisions`, `20261217-010349-ga-n3-day-decisions`)
+  it said no 32 of 33 times and the day had one conversation.
+- **Observed: an invitation brings a guest only with a time and place.**
+  Seed 0 day 2 (`20261217-005813-ga-n3-day2`): no guest; Klaus waited
+  for details nobody gave. Seed 1 (`20261217-042151-ga-n3-seed1-day2`):
+  told "5 to 7", Klaus was at the party at 5:10. One run each.
+- **Observed: memory and reflection are mostly furniture and
+  restatement.** Object states are 72 to 77 % of memory in our days (58
+  to 68 % in their saved day), 42 % of calls and 77 to 84 % of the
+  importance that triggers reflection; 45 to 65 % of thoughts are within
+  cosine 0.9 of an earlier one (theirs 69 to 78 %).
 
 **Characters' choices.**
 
@@ -361,6 +337,15 @@ Inherited observations, unmeasured, are in
   research skill and AGENTS.md now start from the gap between the vision
   and what exists, count building as research, and stop write-ups
   ending in a list of loose ends.
+
+- 2026-12-16: the owner made Generative Agents the project's main
+  direction: replicate it faithfully (their code, town and characters),
+  understand it, then build our own small town whose characters rest on
+  cornerstones. Keep tiles; characters reason about places. Budget $15
+  (ledger `generative-agents`; $2.60 spent). The earlier directions are
+  paused.
+- 2026-12-17: the 25-person two-day run was stopped on day 1 at the
+  owner's word: sequential calls made it about three days of wall time.
 
 ## Dead ends
 
