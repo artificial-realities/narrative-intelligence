@@ -98,7 +98,8 @@ the other a literal reading of a prompt that gives no motive.
 **Reflection mostly restates.** Our characters reflected 6 to 17 times
 a day (theirs 6 to 9; Isabella most, as she sees most objects change),
 not the paper's two or three, because object states (*desk is being
-used*) count toward the trigger. Half to two thirds of the thoughts
+used*) count toward the trigger: they supply 77 to 84 % of the
+importance that sets it off (theirs 45 to 59 %). Half to two thirds of the thoughts
 are paraphrases of earlier ones (*Klaus has romantic feelings for
 Maria*, ten ways). Object states leak into insight: *The library table
 is consistently occupied across all 30 observations.* 42 % of all calls

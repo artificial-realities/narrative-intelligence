@@ -128,7 +128,8 @@ reading their code.*
   be swapped without touching how they think.
 - *The day as the unit of planning:* wake time, a broad plan, an
   hourly schedule, tasks decomposed as the hour comes. Routines read as
-  sensible in every run, for under a cent per character per day.
+  sensible in every run, and the plans cost under a cent per character
+  per day (a whole character-day, about 10 cents).
 - *The identity fields and their nightly revision.* `innate` (traits),
   `learned` (backstory), `currently` (rewritten each night from the
   day's memories), `lifestyle`. `learned` is the natural place for a
@@ -154,8 +155,9 @@ reading their code.*
   went home. Make an agreement (who, what, when, where) a first-class
   thing that the next plan must honour or explicitly drop.
 - *Perceive what matters.* Object states (*desk is being used*) are
-  three quarters of memory, 42 % of calls, and trigger most
-  reflections. Store people's actions and changes that matter; let
+  three quarters of memory, 42 % of calls, and 77 to 84 % of the
+  importance that triggers reflection (45 to 59 % in their saved day,
+  whose model rated them lower). Store people's actions and changes that matter; let
   objects be world state, not memories.
 - *Reflection should check what it already believes* (half to two
   thirds of thoughts restate earlier ones) and could check new beliefs
