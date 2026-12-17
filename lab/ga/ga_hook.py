@@ -17,6 +17,10 @@ by the runner at checkpoints only.
 
 `event()` writes what their code does around a call (a reply rejected by
 a validator, a fail-safe returned in its place) to `events.jsonl`.
+
+Calls may come from several threads at once (lab/ga/parallel.py): the
+counters and files are shared under one lock, and the ledgers lock their
+own files.
 """
 
 from __future__ import annotations
@@ -27,6 +31,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -34,6 +39,7 @@ import numpy as np
 
 STATE: dict = {"step": None, "game_time": None, "n": 0, "events": 0, "totals": {}}
 STOPPED_EXIT = 3
+_LOCK = threading.RLock()
 
 
 def configure(run_dir: Path, config: dict, ledgers: list) -> None:
@@ -78,15 +84,18 @@ def _who() -> tuple[str, str]:
 
 
 def _write(handle, record: dict) -> None:
-    handle.write(json.dumps(record, ensure_ascii=False) + "\n")
-    handle.flush()
+    line = json.dumps(record, ensure_ascii=False) + "\n"
+    with _LOCK:
+        handle.write(line)
+        handle.flush()
 
 
 def event(kind: str, **fields) -> None:
     if "events" not in STATE:
         return
     caller, persona = _who()
-    STATE["events_n"] = STATE.get("events_n", 0) + 1
+    with _LOCK:
+        STATE["events_n"] = STATE.get("events_n", 0) + 1
     _write(STATE["events"], {"event": kind, "step": STATE["step"], "game_time": STATE["game_time"],
                              "caller": fields.pop("caller", caller), "persona": persona, "call": STATE["n"],
                              **{k: (v if isinstance(v, (str, int, float, bool, type(None), list, dict)) else repr(v))
@@ -181,15 +190,17 @@ def _send(kind: str, role: dict, request: dict, reserve: float):
 
 def _record(kind: str, model: str, request: dict, reply: dict, usage: dict, usd: float, seconds: float,
             attempts: int, error: str, extra: dict | None = None) -> int:
-    STATE["n"] += 1
     caller, persona = _who()
-    _write(STATE["calls"], {"n": STATE["n"], "t": time.strftime("%Y-%m-%dT%H:%M:%S"), "step": STATE["step"],
+    with _LOCK:
+        STATE["n"] += 1
+        n = STATE["n"]
+        _tally(kind, model, usage, usd)
+    _write(STATE["calls"], {"n": n, "t": time.strftime("%Y-%m-%dT%H:%M:%S"), "step": STATE["step"],
                             "game_time": STATE["game_time"],
                             "persona": persona, "caller": caller, "kind": kind, "model": model,
                             "request": request, "reply": reply, "usage": usage, "cost_usd": usd,
                             "seconds": round(seconds, 3), "attempts": attempts, "error": error, **(extra or {})})
-    _tally(kind, model, usage, usd)
-    return STATE["n"]
+    return n
 
 
 def _usage(resp) -> dict:
@@ -358,9 +369,8 @@ def embed_many(texts: list[str], batch: int = 256) -> list[list[float]]:
         usage = {"input": getattr(u, "prompt_tokens", 0) or 0} if u else {}
         usd = _cost(role["model"], usage) if usage else reserve
         _settle(held, usd)
-        _record("embed_many", role["model"], {"model": role["model"], "n": len(chunk), "first": chunk[0][:80]},
-                {"dims": len(resp.data[0].embedding)}, usage, usd, time.monotonic() - started, attempts, "")
-        n = STATE["n"]
+        n = _record("embed_many", role["model"], {"model": role["model"], "n": len(chunk), "first": chunk[0][:80]},
+                    {"dims": len(resp.data[0].embedding)}, usage, usd, time.monotonic() - started, attempts, "")
         for text, d in zip(chunk, sorted(resp.data, key=lambda d: d.index)):
             out.append(d.embedding)
             blob = base64.b64encode(np.asarray(d.embedding, dtype=np.float32).tobytes()).decode("ascii")
@@ -374,5 +384,6 @@ def sha(text: str) -> str:
 
 
 def totals() -> dict:
-    return {"calls": STATE["n"], "by_kind": STATE["totals"],
-            "usd": round(sum(t["usd"] for t in STATE["totals"].values()), 6)}
+    with _LOCK:
+        return {"calls": STATE["n"], "by_kind": json.loads(json.dumps(STATE["totals"])),
+                "usd": round(sum(t["usd"] for t in STATE["totals"].values()), 6)}

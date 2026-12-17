@@ -112,3 +112,74 @@ def test_others_home_knows_own_rooms_family_houses_and_shared_bathrooms():
     assert analyze.others_home("Mei Lin", "Lin family's house", "kitchen") == ""
     assert analyze.others_home("Carmen Ortiz", "Tamara Taylor and Carmen Ortiz's house", "kitchen") == ""
     assert analyze.others_home("Klaus Mueller", "Dorm for Oak Hill College", "man's bathroom") == ""
+
+
+def _phased_town(tmp_path, log):
+    """Three stub personas whose methods log what they do, and a module of
+    'their code' that draws from `random`."""
+    import time
+    import types
+
+    from lab.ga import parallel
+
+    backend = tmp_path / "backend"
+    backend.mkdir(exist_ok=True)
+    theirs = types.ModuleType("their_module")
+    theirs.__file__ = str(backend / "their_module.py")
+    theirs.random = __import__("random")
+    sys.modules["their_module"] = theirs
+
+    class P:
+        def __init__(self, name, delay):
+            self.name, self.delay = name, delay
+            self.scratch = types.SimpleNamespace(chat=None)
+
+        def think(self, maze, tile, now):
+            time.sleep(self.delay)  # the slowest thinks first finishes last
+            log.append(("think", self.name))
+            return theirs.random.random()
+
+        def react(self, maze, personas, focused):
+            log.append(("react", self.name))
+            return focused
+
+        def execute(self, maze, personas, plan):
+            log.append(("execute", self.name))
+            return (0, 0), "", f"{plan:.6f}"
+
+        def reflect(self):
+            log.append(("reflect", self.name))
+
+    rs = types.SimpleNamespace(personas={n: P(n, d) for n, d in [("a", 0.05), ("b", 0.0), ("c", 0.02)]},
+                               personas_tile={"a": (0, 0), "b": (0, 0), "c": (0, 0)}, maze=None, curr_time=None,
+                               step=7)
+    return rs, parallel.install(rs, 3, 0, backend), theirs
+
+
+def test_parallel_step_thinks_all_then_reacts_in_order_then_reflects(tmp_path):
+    log = []
+    rs, pool, theirs = _phased_town(tmp_path, log)
+    try:
+        out = rs.move_personas()
+    finally:
+        pool.shutdown()
+        sys.modules.pop("their_module")
+    phases = [k for k, _ in log]
+    assert sorted(phases[:3]) == ["think"] * 3
+    assert log[3:9] == [("react", "a"), ("execute", "a"), ("react", "b"), ("execute", "b"),
+                        ("react", "c"), ("execute", "c")]
+    assert sorted(log[9:]) == [("reflect", n) for n in "abc"]
+    assert list(out) == ["a", "b", "c"] and set(out["a"]) == {"movement", "pronunciatio", "description", "chat"}
+    assert theirs.random is not __import__("random")
+
+
+def test_parallel_step_random_draws_do_not_depend_on_thread_timing(tmp_path):
+    runs = []
+    for _ in range(2):
+        rs, pool, _ = _phased_town(tmp_path, [])
+        try:
+            runs.append({n: m["description"] for n, m in rs.move_personas().items()})
+        finally:
+            pool.shutdown()
+            sys.modules.pop("their_module")
+    assert runs[0] == runs[1] and len(set(runs[0].values())) == 3
