@@ -105,10 +105,76 @@ after it, 5 %. Calls are sequential and take about a second, so a
 
 ## What the reference run and ours show
 
-To fill in from the experiment.
+Details and numbers in the [experiment](../experiments/2026-12-16-generative-agents/README.md).
+In short: routines are sensible and cheap; news spreads only as far as
+characters happen to meet; who talks is decided by a bug; reflections
+mostly restate; most of memory and of the calls are object states; an
+invitation does not become anyone's plan, so nobody came to the party.
 
 ## Keep, change, drop
 
-*For our engines, with the vision and the cornerstone idea in mind.*
+*For our engines, with the vision (a world that lives without the
+player) and the cornerstone idea (a core backstory per character) in
+mind. Preliminary: from one 3-person town, a few days of runs and
+reading their code.*
 
-To fill in.
+**Keep.**
+
+- *One agent per character, with a memory stream of dated sentences*
+  and retrieval by relevance, importance and recency. Simple, readable,
+  and enough for a character to recall who told them what.
+- *Places, not tiles.* Characters choose among named places
+  (sector, room, object) and a path finder walks them. The world can
+  be swapped without touching how they think.
+- *The day as the unit of planning:* wake time, a broad plan, an
+  hourly schedule, tasks decomposed as the hour comes. Routines read as
+  sensible in every run, for under a cent per character per day.
+- *The identity fields and their nightly revision.* `innate` (traits),
+  `learned` (backstory), `currently` (rewritten each night from the
+  day's memories), `lifestyle`. `learned` is the natural place for a
+  cornerstone; `currently` is where a day changes a person. Their code
+  never revises `learned`, and that is right for a cornerstone.
+- *Forking a saved town* and changing one character before running on
+  (`fork_run` in our runner): this is the owner's "change characters
+  and watch" experiment, and it already works.
+- *The interview* as an instrument: ask each character what they know.
+
+**Change.**
+
+- *Encounters need a reason.* Who talks to whom is now proximity and a
+  cooldown (their check always falls back to yes); when the model
+  decides, it says no almost always because the prompt holds no
+  motive. Give characters things they want to tell or ask (Isabella's
+  invitations, Klaus's search for interviews), and let an encounter be
+  the chance to act on one.
+- *Agreements must become plans.* An invitation accepted in
+  conversation reaches tomorrow's schedule only through a one-line
+  "planning thought" and the nightly rewrite of `currently`; Klaus knew
+  of the party and still had no time or place, Maria helped set up and
+  went home. Make an agreement (who, what, when, where) a first-class
+  thing that the next plan must honour or explicitly drop.
+- *Perceive what matters.* Object states (*desk is being used*) are
+  three quarters of memory, 42 % of calls, and trigger most
+  reflections. Store people's actions and changes that matter; let
+  objects be world state, not memories.
+- *Reflection should check what it already believes* (half to two
+  thirds of thoughts restate earlier ones) and could check new beliefs
+  against the cornerstone: their saved run drifted Isabella from owner
+  to "regular" and "employee" by such restating.
+- *Respect ownership in place choice.* Maria spent the party evening in
+  Isabella's apartment: one bad pick, then "stay in the current area"
+  kept her there. Homes and rooms need owners the chooser can see.
+- *Fewer, structured calls, run in parallel.* About eight calls choose
+  place, object, emoji and triples for every task; one structured call
+  would do. Characters are stepped one after another, so 25 characters
+  take a day and more of wall time per game day.
+- *Fail loudly.* Silent fail-safes decided every conversation start;
+  our harness counts them (`events.jsonl`), their code does not.
+
+**Drop.** Emoji and the object-state triples (presentation), embedding
+every perceived state, and the 20-token "think step by step" decisions.
+
+**Open.** Whether separate agents are worth their cost against one
+mind voicing a whole town (25 characters, $1 to $2 and a day of wall
+time per game day here) is not settled by this; neither is whether a
+player would notice the difference.
