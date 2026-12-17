@@ -1,0 +1,68 @@
+# python -m lab.ga.run THIS [--steps N]
+name: ga-n3-hour
+about: Generative Agents' 3-person town from their base simulation, first game hour (360 steps of 10 s), to
+  measure cost and see that the replication runs. research/experiments/2026-12-16-generative-agents.
+fork: base_the_ville_isabella_maria_klaus   # a folder in engine/generative_agents/environment/frontend_server/storage
+steps: 360
+rng_seed: 0
+checkpoint_every: 360
+# Their saved day loaded the agents' histories (crushes, friendships, Isabella's excitement about the party)
+# with `call -- load history the_ville/agent_history_init_n3.csv` after its first 3 steps: those thoughts are
+# dated 00:00:20 in its memory. Done the same way here.
+history: the_ville/agent_history_init_n3.csv
+history_after_steps: 3
+
+models:
+  # Their text-davinci-002/003 calls (legacy completions). Both are shut down, and so is
+  # gpt-3.5-turbo-instruct (2026-09-28, deprecations page); gpt-6-luna does not support /v1/completions.
+  completion:
+    model: gpt-6-luna
+    why: The models page calls it "our most efficient model for focused, high-volume tasks" and the deprecations
+      page names it as the replacement for gpt-4o-mini, gpt-4.1-mini and gpt-5.4-nano. Effort none, so a call
+      costs no reasoning tokens and their small max_tokens (5 for the wake-up hour) are not used up by
+      reasoning. Their prompts are completions; the instruction below asks a chat model to continue the text.
+      `stop` is rejected by this model (400, tested 2026-12-16), so their stop sequences are applied to the reply.
+    reasoning_effort: none
+    send_params: [temperature, top_p, frequency_penalty, presence_penalty]   # accepted at effort none (tested)
+    # Chosen on 2026-12-16 from replies to six prompts of the first step, three each: a plainer instruction
+    # ("Continue the text below from exactly where it ends...") left out the closing brace their area
+    # validator needs in 5 of 6 sector replies (and all 5 retries of one call), this one in 0 of 6. Both
+    # sometimes restate "1) Klaus is" first, which ga_hook drops.
+    instruction: "You are a text-completion model. The user's message is a document that stops mid-way; your reply
+      is appended to it verbatim, so it must be exactly the characters that come next. Never repeat text that is
+      already there, and include any closing bracket, parenthesis or punctuation the pattern calls for. Example:
+      for a document ending 'For lunch, Sam should go to the following area: {' you reply 'Hobbs Cafe}'."
+    timeout_s: 60
+    retries: 3
+  # Their gpt-3.5-turbo calls (ChatGPT_request, ChatGPT_single_request), sent with default settings as theirs.
+  chat:
+    model: gpt-6-luna
+    why: As above; their chat prompts already ask for JSON or plain text, so they go unchanged. gpt-3.5-turbo is
+      shut down (2026-10-23). Their calls set no max_tokens; 1000 bounds the worst case for the budget.
+    reasoning_effort: none
+    max_output_tokens: 1000
+    timeout_s: 60
+    retries: 3
+  embedding:
+    model: text-embedding-3-small
+    why: The cheapest embedding model on the pricing page; 1536 dimensions like their text-embedding-ada-002,
+      whose availability the docs do not confirm.
+    timeout_s: 60
+    retries: 3
+
+# USD per 1M tokens, Standard tier, short context.
+prices:
+  gpt-6-luna:
+    input: 0.10
+    cached_input: 0.01
+    cache_write: 0.125
+    output: 0.50
+    source: https://developers.openai.com/api/docs/pricing and /models/gpt-6-luna (cache write 1.25x input)
+    checked: '2026-12-16'
+  text-embedding-3-small:
+    input: 0.02
+    source: https://developers.openai.com/api/docs/pricing (Specialized models, Embedding)
+    checked: '2026-12-16'
+
+budget_usd: 1.0
+ledger: generative-agents   # $15 for this objective, approved 2026-12-16
