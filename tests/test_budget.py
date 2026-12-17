@@ -114,3 +114,26 @@ def test_settlement_cannot_be_repeated(tmp_path):
     with pytest.raises(ValueError):
         ledger.settle(rid, 0.2)
     assert ledger.status()["spent"] == 0.2
+
+
+def test_reads_only_what_was_appended_and_still_sees_others(tmp_path):
+    path = tmp_path / "ledger"
+    mine, theirs = Ledger(path, 1.0), Ledger(path)
+    mine.settle(mine.reserve(0.25, "a"), 0.25)
+    theirs.settle(theirs.reserve(0.5, "b"), 0.5)  # another process's spending
+    assert mine.status()["spent"] == pytest.approx(0.75)
+    with pytest.raises(BudgetExhausted):
+        mine.reserve(0.3, "c")
+    with path.open("ab") as f:  # a torn line after a good read still blocks spending
+        f.write(b'{"op":')
+    with pytest.raises(ValueError, match="damaged ledger"):
+        mine.reserve(0.1, "d")
+
+
+def test_a_replaced_ledger_is_read_again(tmp_path):
+    path = tmp_path / "ledger"
+    ledger = Ledger(path, 1.0)
+    ledger.settle(ledger.reserve(0.9, "a"), 0.9)
+    path.unlink()
+    Ledger(path, 5.0)
+    assert ledger.status() == {"cap": 5.0, "spent": 0.0, "reserved": 0.0, "left": 5.0}
