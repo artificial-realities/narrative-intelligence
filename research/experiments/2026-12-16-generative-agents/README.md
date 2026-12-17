@@ -105,19 +105,89 @@ Maria*, ten ways). Object states leak into insight: *The library table
 is consistently occupied across all 30 observations.* 42 % of all calls
 rate the importance of such states.
 
-**The party itself (seed 0, day 2): nobody comes.** Isabella hosts from
-5 to 7. Klaus eats dinner at the cafe at 5:15 and goes back to the
-library: he had said "maybe we can catch up at Isabella's party tonight,
-if the time and place get confirmed", and no one confirmed them. Maria
-helps set up, sorting the same banners by colour in three separate
-conversations, then leaves to stream games from *Isabella's apartment*,
-where she stays for the evening, eating from Isabella's fridge (one bad
-choice of place, then their rule "stay in the current area if the
-activity can be done there" keeps her there). TODO: seed 1, where Klaus
-was told the time and place.
+**The party: it depends on whether the time and place were said.**
+Seed 0, day 2: Isabella hosts from 5 to 7 and nobody comes. Klaus eats
+dinner at the cafe at 5:15 and goes back to the library: he had said
+"maybe we can catch up at Isabella's party tonight, if the time and
+place get confirmed", and no one confirmed them. Maria helps set up,
+sorting the same banners by colour in three separate conversations,
+then leaves to stream games from *Isabella's apartment*, where she
+stays for the evening, eating from Isabella's fridge (one bad choice of
+place, then their rule "stay in the current area if the activity can be
+done there" keeps her there). Seed 1, where Isabella had told Klaus
+"5 to 7": at 5:10 Klaus is at the cafe, "having dinner at Hobbs Cafe and
+joining Isabella's Valentine's party", and Maria is on her way, "at
+Hobbs Cafe, deciding whether to attend" (run stopped at 5:12 when the
+session ended, `20261217-042151-ga-n3-seed1-day2`). One run each: the
+contrast is suggestive, not established.
 
-TODO: seed 2; the 25-person town.
+**Seed 2** (`20261217-044941-ga-n3-day-seed2`, stopped at 17:47 on day
+1): 6 conversations, both others know of the party by 12:40. Consistent
+with seeds 0 and 1.
+
+**The 25-person town was stopped at 11:04 on day 1**
+(`20261216-225639-ga-n25-2days`, 19,290 calls, $0.71, 9.7 hours). By
+then 22 conversations, mostly between housemates and neighbours, and
+nobody but Isabella had heard of the party. Nothing can be compared
+with the paper's two-day numbers (13 of 25 heard of the party, 8 of 25
+of the candidacy).
+
+## Why the 25-person town was stopped, and how to run it
+
+Their code steps the characters one after another, and every model call
+waits for the one before: about 2 hours of wall time per daytime game
+hour for 25 characters (calls took 1 to 2 s each, more when several
+runs shared the key). Two game days would have taken about three days.
+The owner judged that too long, so the run was stopped and the research
+left as it stands. Cost was never the problem: a 25-person day would
+cost about $2.5 (extrapolated from the first 11 hours, $0.71).
+
+Ways to make it fast enough, in the order I would try them:
+
+1. **Think in parallel within a step.** Run each character's `move` in
+   its own thread (the calls are I/O-bound; the GIL does not matter)
+   and serialise only the part where one character starts a
+   conversation and rewrites the other's schedule. Expect 5 to 10
+   times faster. Cost: within one 10-second step characters no longer
+   see each other's updates in a fixed order, a small departure from a
+   faithful copy. `ga_hook` would need a lock around its counters and
+   files; the ledger already locks. Continue from the saved sim (it
+   saves every 1,080 steps) with `fork_run`.
+2. **Fewer calls per step, keeping their design:** rate each object
+   state's importance once per text, not once per character and
+   sighting (42 % of calls are such ratings; their texts repeat).
+   A cache keyed by prompt at temperature 0 would do it, and is
+   faithful except where the old model would have varied.
+3. **Leave their design** (our own engine, next): drop object states as
+   memories and collapse the eight per-task calls into one.
 
 ## What it changes
 
-To fill in.
+- **Their engine runs, with today's small model, for about 10 cents per
+  character per game day,** and behaves broadly like their saved day:
+  sensible routines, news that spreads by meeting, polite conversations.
+  This is a working base for the owner's "change characters and watch"
+  experiment, at 3 characters now and at 25 once it runs in parallel.
+- **What looked like social life is partly a bug.** Every conversation
+  starts by a fail-safe, and with real judgement the town falls silent.
+  For our engine, *why* two people talk has to be designed, not left to
+  a yes/no prompt: things to tell, things to ask, agreements to keep.
+- **News is not plans.** Hearing of a party did not get anyone there
+  unless the time and place were said. Agreements need to become
+  schedule items the next plan has to honour.
+- **Most of the cost and memory is the furniture.** Object states fill
+  three quarters of memory, 42 % of calls and most of the reflection
+  trigger, and reflections mostly restate. A cornerstone-based engine
+  can start lighter: people and changes that matter, and beliefs
+  checked against what the character already holds.
+- How their engine works and what to keep, change and drop:
+  [notes/2026-12-16-generative-agents-engine.md](../../notes/2026-12-16-generative-agents-engine.md).
+
+**Established** (from their code, holds for any model): conversation
+starts are always decided by a fail-safe, and reactions (wait or carry
+on) nearly always, since 20 tokens of reasoning rarely reach the answer; retrieval's
+recency is inverted and its weights differ from the paper; object
+states feed memory and reflection. **Preliminary** (one or two runs, one
+reader): the comparisons with their saved day, the party outcomes, the
+silent town when decisions count. **Not done:** the 25-person
+comparison with the paper, repeated variants, the paper's ablations.
