@@ -4,6 +4,8 @@
 [tool.ruff]
 line-length = 120
 target-version = "py311"
+# Generative Agents' own code is kept as they wrote it (engine/generative_agents/ORIGIN.md).
+extend-exclude = ["engine/generative_agents/reverie"]
 
 [tool.ruff.lint]
 # Pyflakes + the core pycodestyle errors. Kept explicit so new Ruff
