@@ -25,6 +25,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -43,6 +44,7 @@ def configure(run_dir: Path, config: dict, ledgers: list) -> None:
     if not os.getenv("OPENAI_API_KEY", "").strip():
         raise SystemExit("OPENAI_API_KEY is not set (put it in .env)")
     STATE.update(run_dir=Path(run_dir), models=config["models"], prices=config["prices"], ledgers=ledgers,
+                 variants=config.get("variants", {}),
                  client=openai.OpenAI(max_retries=0),
                  calls=open(Path(run_dir) / "calls.jsonl", "a", encoding="utf-8"),
                  events=open(Path(run_dir) / "events.jsonl", "a", encoding="utf-8"),
@@ -243,6 +245,23 @@ def _drop_echo(prompt: str, text: str, shortest: int = 2) -> str:
     return text
 
 
+# Variant `answer_decisions` (off in a faithful run): their yes/no and 1/2/3
+# decisions ask for reasoning within 20 tokens, so the reply never reaches
+# an answer, and decide_to_talk's check looks for a label its template
+# spells otherwise; the fail-safe then decides every time. With the
+# variant, these calls get `decision_tokens` and the reply is cut to the
+# answer the model gave, in the form their check accepts.
+DECISIONS = {"run_gpt_prompt_decide_to_talk": (re.compile(r"answer[^:\n]*:\W*(yes|no)\b", re.I), "{}"),
+             "run_gpt_prompt_decide_to_react": (re.compile(r"answer:\W*option\W*([123])\b", re.I),
+                                                "Answer: Option {}")}
+
+
+def _decision(caller: str, text: str) -> str:
+    rx, form = DECISIONS[caller]
+    found = rx.findall(text)
+    return form.format(found[-1].lower()) if found else text
+
+
 def complete(prompt: str, gpt_parameter: dict) -> str:
     """What `openai.Completion.create` did for text-davinci-002/003: continue
     `prompt`. A chat model gets the prompt as the user's message and an
@@ -253,6 +272,9 @@ def complete(prompt: str, gpt_parameter: dict) -> str:
     params = {k: gpt_parameter.get(k) for k in ("temperature", "top_p", "frequency_penalty", "presence_penalty",
                                                 "stop")}
     max_tokens = max(int(gpt_parameter.get("max_tokens") or 0), role.get("min_output_tokens", 0))
+    decision = STATE["variants"].get("answer_decisions") and _who()[0] in DECISIONS
+    if decision:
+        max_tokens = max(max_tokens, STATE["variants"].get("decision_tokens", 200))
     req = _chat_request(role, messages, max_tokens, params)
     reserve = _worst(role["model"], role["instruction"] + prompt, max_tokens)
     started = time.monotonic()
@@ -267,6 +289,8 @@ def complete(prompt: str, gpt_parameter: dict) -> str:
     choice = resp.choices[0]
     raw = choice.message.content or ""
     text = _truncate_at_stop(_drop_echo(prompt, raw), gpt_parameter.get("stop"))
+    if decision:
+        text = _decision(_who()[0], text)
     _record("complete", role["model"], {**req, "their_params": gpt_parameter},
             {"text": text, "raw": raw if raw != text else None, "finish_reason": choice.finish_reason,
              "served_model": resp.model}, usage, usd, time.monotonic() - started, attempts, "")

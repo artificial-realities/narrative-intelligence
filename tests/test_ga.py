@@ -94,3 +94,12 @@ def test_chats_count_a_conversation_once_though_both_sides_store_it():
          "description": "chat", "filling": turns}
     b = {**a, "created": "2023-02-13 11:41:00", "subject": "Klaus Mueller", "object": "Maria Lopez"}
     assert len(analyze.chats({"Maria Lopez": [a], "Klaus Mueller": [b]})) == 1
+
+
+def test_answer_decisions_variant_cuts_a_reasoned_reply_to_its_answer():
+    talk, react = "run_gpt_prompt_decide_to_talk", "run_gpt_prompt_decide_to_react"
+    reply = 'Maria is busy studying, so she would not.\nAnswer in "yes" or "no": No'
+    assert ga_hook._decision(talk, reply) == "no"
+    assert ga_hook._decision(talk, "They have not talked today.\nAnswer in yes or no: yes") == "yes"
+    assert ga_hook._decision(react, "Klaus is eating.\nAnswer: Option 3") == "Answer: Option 3"
+    assert ga_hook._decision(talk, "Maria is focused on her work and") == "Maria is focused on her work and"
