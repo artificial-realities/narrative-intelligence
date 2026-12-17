@@ -315,6 +315,31 @@ def embed(text: str) -> list[float]:
     return vec
 
 
+def embed_many(texts: list[str], batch: int = 256) -> list[list[float]]:
+    """Embed many texts in batched requests (not a call of theirs: used to
+    re-embed a saved run's memories with this run's embedding model)."""
+    role = STATE["models"]["embedding"]
+    out: list[list[float]] = []
+    for i in range(0, len(texts), batch):
+        chunk = [t.replace("\n", " ") or "this is blank" for t in texts[i:i + batch]]
+        req = {"model": role["model"], "input": chunk}
+        reserve = _worst(role["model"], "".join(chunk), 0)
+        started = time.monotonic()
+        resp, held, attempts, err = _send("embed", role, req, reserve)
+        if resp is None:
+            _record("embed_many", role["model"], {"model": role["model"], "n": len(chunk)}, {}, {}, reserve,
+                    time.monotonic() - started, attempts, err)
+            raise RuntimeError(err)
+        u = getattr(resp, "usage", None)
+        usage = {"input": getattr(u, "prompt_tokens", 0) or 0} if u else {}
+        usd = _cost(role["model"], usage) if usage else reserve
+        _settle(held, usd)
+        _record("embed_many", role["model"], {"model": role["model"], "n": len(chunk), "first": chunk[0][:80]},
+                {"dims": len(resp.data[0].embedding)}, usage, usd, time.monotonic() - started, attempts, "")
+        out += [d.embedding for d in sorted(resp.data, key=lambda d: d.index)]
+    return out
+
+
 def totals() -> dict:
     return {"calls": STATE["n"], "by_kind": STATE["totals"],
             "usd": round(sum(t["usd"] for t in STATE["totals"].values()), 6)}

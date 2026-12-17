@@ -110,21 +110,23 @@ def self_view(nodes: list[dict], scratch: dict) -> dict:
     """Thoughts that cast an owner as a customer or employee of their own place."""
     learned = scratch.get("learned", "") + " " + scratch.get("daily_plan_req", "")
     owned = [a for a in ("Hobbs Cafe", "The Rose and Crown Pub", "Harvey Oak Supply Store",
-                         "The Willows Market and Pharmacy") if a in learned and re.search(r"own|run|manag", learned)]
+                         "The Willows Market and Pharmacy", "Willows Market")
+             if re.search(rf"(owner|owns|runs|manager|manages|opens)[^.]*{a}", learned)]
     if not owned:
         return {}
     first = scratch["first_name"]
     out = Counter()
     examples = []
     for n in nodes:
-        if n["type"] != "thought":
+        if n["type"] != "thought" or n["predicate"] == "plan":
             continue
         d = n["description"]
         for place in owned:
             if place not in d:
                 continue
             for word in ("regular", "customer", "employee", "patron", "visitor", "frequent"):
-                if re.search(rf"\b({first}|{scratch['name']})\b[^.]*\b{word}", d, re.I):
+                if re.search(rf"\b({first}|{scratch['name']})\b (is|was|has been|seems to be|appears to be)"
+                             rf"( not)?( an?| the)?( [\w-]+){{0,3}} {word}", d, re.I):
                     out[word] += 1
                     examples.append(d)
                     break
