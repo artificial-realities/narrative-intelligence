@@ -1,0 +1,71 @@
+"""Offline checks of the Generative Agents harness (lab/ga)."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "lab" / "ga"))
+
+import ga_hook  # noqa: E402
+
+from lab.ga import analyze  # noqa: E402
+
+
+def test_drop_echo_removes_a_restated_prompt_tail():
+    assert ga_hook._drop_echo("list:\n1) Klaus is", "1) Klaus is turning off") == " turning off"
+    assert ga_hook._drop_echo("Activity: Isabella is", "Isabella is sleeping") == " sleeping"
+
+
+def test_drop_echo_leaves_a_true_continuation():
+    assert ga_hook._drop_echo("the following area: {", "Hobbs Cafe}") == "Hobbs Cafe}"
+    assert ga_hook._drop_echo("Activity: Klaus is", "is reading") == "is reading"  # too short to be an echo
+    assert ga_hook._drop_echo("", "x") == "x"
+
+
+def test_stop_sequences_cut_at_the_first():
+    assert ga_hook._truncate_at_stop("7am\nand more", ["\n"]) == "7am"
+    assert ga_hook._truncate_at_stop("a, b) c", [")", ","]) == "a"
+    assert ga_hook._truncate_at_stop("abc", None) == "abc"
+    assert ga_hook._truncate_at_stop("a\"b", "\"") == "a"
+
+
+def test_cost_counts_cached_and_written_tokens_at_their_prices():
+    ga_hook.STATE["prices"] = {"m": {"input": 1.0, "cached_input": 0.1, "cache_write": 1.25, "output": 5.0}}
+    usd = ga_hook._cost("m", {"input": 1000, "cached": 200, "cache_write": 100, "output": 10})
+    assert abs(usd - (700 * 1.0 + 200 * 0.1 + 100 * 1.25 + 10 * 5.0) / 1e6) < 1e-12
+
+
+def node(i, kind, s, p, o, d, created="2023-02-13 08:00:00"):
+    return {"node_count": i, "type": kind, "subject": s, "predicate": p, "object": o, "description": d,
+            "created": created}
+
+
+def test_memory_counts_object_states_and_idleness_as_noise():
+    nodes = [node(1, "event", "the Ville:cafe:bed", "is", "idle", "bed is idle"),
+             node(2, "event", "Ann", "is", "idle", "Ann is idle"),
+             node(3, "event", "Ann", "is", "cooking", "Ann is cooking"),
+             node(4, "thought", "Ann", "be", "kind", "Ann is kind")]
+    m = analyze.memory(nodes)
+    assert m["noise"] == 2 and m["total"] == 4 and m["thought"] == 1
+
+
+def test_thoughts_count_exact_and_near_repeats_and_skip_plans():
+    nodes = [node(1, "thought", "Ann", "plan", "Monday", "This is Ann's plan"),
+             node(2, "thought", "Ann", "be", "x", "Ann is a regular at Hobbs Cafe"),
+             node(3, "thought", "Ann", "be", "x", "Ann is a regular at Hobbs Cafe."),
+             node(4, "thought", "Ann", "be", "x", "Ann is a loyal regular at Hobbs Cafe"),
+             node(5, "thought", "Ann", "be", "x", "Ann likes physics")]
+    t = analyze.thoughts(nodes)
+    assert (t["thoughts"], t["exact_repeats"], t["near_repeats"], t["distinct"]) == (4, 1, 1, 2)
+
+
+def test_self_view_finds_an_owner_calling_herself_a_regular():
+    scratch = {"name": "Isabella Rodriguez", "first_name": "Isabella",
+               "learned": "Isabella Rodriguez is a cafe owner of Hobbs Cafe."}
+    nodes = [node(1, "thought", "I", "be", "x", "Isabella Rodriguez is a regular at Hobbs Cafe"),
+             node(2, "thought", "I", "be", "x", "Isabella Rodriguez is a hard-working employee at Hobbs Cafe"),
+             node(3, "thought", "I", "be", "x", "Isabella Rodriguez serves the customers at Hobbs Cafe")]
+    v = analyze.self_view(nodes, scratch)
+    assert v["owns"] == ["Hobbs Cafe"] and v["regular"] == 1 and v["employee"] == 1 and "customer" not in v
