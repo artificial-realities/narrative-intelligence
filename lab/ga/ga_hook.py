@@ -311,7 +311,7 @@ def embed(text: str) -> list[float]:
     n = _record("embed", role["model"], req, {"dims": len(vec)}, usage, usd, time.monotonic() - started,
                 attempts, "")
     blob = base64.b64encode(np.asarray(vec, dtype=np.float32).tobytes()).decode("ascii")
-    _write(STATE["vectors"], {"n": n, "sha": hashlib.sha256(text.encode("utf-8")).hexdigest()[:20], "f32": blob})
+    _write(STATE["vectors"], {"n": n, "sha": sha(text), "f32": blob})
     return vec
 
 
@@ -336,8 +336,17 @@ def embed_many(texts: list[str], batch: int = 256) -> list[list[float]]:
         _settle(held, usd)
         _record("embed_many", role["model"], {"model": role["model"], "n": len(chunk), "first": chunk[0][:80]},
                 {"dims": len(resp.data[0].embedding)}, usage, usd, time.monotonic() - started, attempts, "")
-        out += [d.embedding for d in sorted(resp.data, key=lambda d: d.index)]
+        n = STATE["n"]
+        for text, d in zip(chunk, sorted(resp.data, key=lambda d: d.index)):
+            out.append(d.embedding)
+            blob = base64.b64encode(np.asarray(d.embedding, dtype=np.float32).tobytes()).decode("ascii")
+            _write(STATE["vectors"], {"n": n, "sha": sha(text), "f32": blob})
     return out
+
+
+def sha(text: str) -> str:
+    """The key of a vector in embeddings.jsonl."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:20]
 
 
 def totals() -> dict:

@@ -30,10 +30,15 @@ when citing them.
 from __future__ import annotations
 
 import argparse
+import base64
+import datetime as dt
+import hashlib
 import json
 import re
 from collections import Counter
 from pathlib import Path
+
+import numpy as np
 
 from lab.ga.view import maze, resolve
 
@@ -106,6 +111,42 @@ def thoughts(nodes: list[dict]) -> dict:
             "distinct": len(ts) - exact - near, "this_is_blank": blank}
 
 
+def sha(text: str) -> str:
+    """As ga_hook.sha: the key of a vector in a run's embeddings.jsonl."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:20]
+
+
+def load_vectors(run: Path) -> dict[str, np.ndarray]:
+    """sha -> vector from a run's embeddings.jsonl (ga_hook writes one per text embedded)."""
+    out = {}
+    path = run / "embeddings.jsonl"
+    if path.exists():
+        for line in path.open():
+            r = json.loads(line)
+            out[r["sha"]] = np.frombuffer(base64.b64decode(r["f32"]), dtype=np.float32)
+    return out
+
+
+def semantic_repeats(nodes: list[dict], vectors: dict[str, np.ndarray], after: str,
+                     levels=(0.9, 0.95)) -> dict | None:
+    """Share of thoughts (not plans) made after `after` whose embedding is
+    within cosine `level` of an earlier thought. vectors: sha of the text as
+    their get_embedding sends it -> vector, all from one embedding model."""
+    ts = [n for n in nodes if n["type"] == "thought" and n["predicate"] != "plan" and n["created"] > after]
+    seen: list[np.ndarray] = []
+    hits = Counter()
+    for n in ts:
+        v = vectors.get(sha(n["embedding_key"].replace("\n", " ") or "this is blank"))
+        if v is None:
+            return None
+        v = v / np.linalg.norm(v)
+        best = max((float(v @ u) for u in seen), default=0.0)
+        for lv in levels:
+            hits[lv] += best >= lv
+        seen.append(v)
+    return {"thoughts": len(ts), **{f">={lv}": round(hits[lv] / len(ts), 3) if ts else 0 for lv in levels}}
+
+
 def self_view(nodes: list[dict], scratch: dict) -> dict:
     """Thoughts that cast an owner as a customer or employee of their own place."""
     learned = scratch.get("learned", "") + " " + scratch.get("daily_plan_req", "")
@@ -154,7 +195,8 @@ def chats(all_nodes: dict[str, list[dict]]) -> list[dict]:
         for n in nodes:
             if n["type"] != "chat":
                 continue
-            key = (n["created"], tuple(sorted([n["subject"], n["object"]])))
+            turns = n.get("filling") or []  # each side stores the same chat, seconds apart
+            key = (tuple(sorted([n["subject"], n["object"]])), json.dumps(turns[:1]))
             if key in seen:
                 continue
             seen.add(key)
@@ -235,6 +277,8 @@ def main() -> None:
     p.add_argument("run")
     p.add_argument("--json", help="write the full result here")
     p.add_argument("--print", default="", help="comma list: plans, chats, thoughts")
+    p.add_argument("--vectors", help="a run whose embeddings.jsonl holds this sim's memories embedded by the "
+                   "model of our runs (interview --reembed makes one for their saved runs); default: the run")
     a = p.parse_args()
     run = resolve(a.run)
     sim = sim_of(run)
@@ -242,10 +286,14 @@ def main() -> None:
     all_nodes = {n: load_nodes(sim / "personas" / n) for n in names}
     m = maze()
     result = {"sim": str(sim), "people": {}}
+    vectors = load_vectors(resolve(a.vectors) if a.vectors else run)
+    start = json.loads((sim / "reverie" / "meta.json").read_text())["start_date"]
+    after = (dt.datetime.strptime(start, "%B %d, %Y") + dt.timedelta(minutes=1)).strftime("%Y-%m-%d %H:%M:%S")
     for n in names:
         scratch = json.loads((sim / "personas" / n / "bootstrap_memory" / "scratch.json").read_text())
         result["people"][n] = {"memory": memory(all_nodes[n]), "thoughts": thoughts(all_nodes[n]),
-                               "self_view": self_view(all_nodes[n], scratch)}
+                               "self_view": self_view(all_nodes[n], scratch),
+                               "semantic_repeats": semantic_repeats(all_nodes[n], vectors, after)}
     result["party"] = party(all_nodes)
     result["place"] = place_check(sim, m)
     result["chats"] = chats(all_nodes)
@@ -261,6 +309,10 @@ def main() -> None:
               + ", ".join(f"{k} {v}" for k, v in mm.items() if k not in ("total", "noise", "noise_share")))
         print(f"  thoughts {t['thoughts']}: distinct {t['distinct']}, exact repeats {t['exact_repeats']}, "
               f"near repeats {t['near_repeats']}, 'this is blank' {t['this_is_blank']}")
+        if r["semantic_repeats"]:
+            print("  thoughts since the start that repeat an earlier one (cosine): "
+                  + ", ".join(f"{k} {v:.0%}" for k, v in r["semantic_repeats"].items() if k != "thoughts")
+                  + f" of {r['semantic_repeats']['thoughts']}")
         if r["self_view"]:
             sv = {k: v for k, v in r["self_view"].items() if k not in ("examples",)}
             print(f"  self view {sv}")

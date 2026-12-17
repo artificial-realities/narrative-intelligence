@@ -71,3 +71,26 @@ def test_self_view_finds_an_owner_calling_herself_a_regular():
              node(3, "thought", "I", "be", "x", "Isabella Rodriguez serves the customers at Hobbs Cafe")]
     v = analyze.self_view(nodes, scratch)
     assert v["owns"] == ["Hobbs Cafe"] and v["regular"] == 1 and v["employee"] == 1 and "customer" not in v
+
+
+def test_semantic_repeats_compare_each_thought_with_earlier_ones():
+    import numpy as np
+
+    def node(text, created="2023-02-13 10:00:00", predicate="is"):
+        return {"type": "thought", "predicate": predicate, "created": created, "embedding_key": text}
+
+    vecs = {analyze.sha("a"): np.array([1.0, 0.0]), analyze.sha("a again"): np.array([0.99, 0.05]),
+            analyze.sha("b"): np.array([0.0, 1.0])}
+    nodes = [node("seeded", created="2023-02-13 00:00:20"), node("a"), node("a again"), node("b"),
+             node("plan", predicate="plan")]
+    r = analyze.semantic_repeats(nodes, vecs, after="2023-02-13 00:01:00")
+    assert r == {"thoughts": 3, ">=0.9": 0.333, ">=0.95": 0.333}
+    assert analyze.semantic_repeats([node("unknown")], vecs, after="2023-02-13 00:01:00") is None
+
+
+def test_chats_count_a_conversation_once_though_both_sides_store_it():
+    turns = [["Maria Lopez", "Hi"], ["Klaus Mueller", "Hello"]]
+    a = {"type": "chat", "created": "2023-02-13 11:40:30", "subject": "Maria Lopez", "object": "Klaus Mueller",
+         "description": "chat", "filling": turns}
+    b = {**a, "created": "2023-02-13 11:41:00", "subject": "Klaus Mueller", "object": "Maria Lopez"}
+    assert len(analyze.chats({"Maria Lopez": [a], "Klaus Mueller": [b]})) == 1
