@@ -374,10 +374,13 @@ def run_gpt_prompt_task_decomp(persona,
       k = [j.strip() for j in i.split("(duration in minutes:")]
       if len(k) < 2 or not k[0]:  # a blank line, or the last line cut off at max_tokens: skip it
         continue
+      try: 
+        duration = int(k[1].split(",")[0].strip())
+      except ValueError:  # the last line cut off just after its label: skip it too
+        continue
       task = k[0]
       if task[-1] == ".": 
         task = task[:-1]
-      duration = int(k[1].split(",")[0].strip())
       cr += [[task, duration]]
 
     total_expected_min = int(prompt.split("(total duration in minutes")[-1]
