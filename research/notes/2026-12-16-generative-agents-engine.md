@@ -78,14 +78,30 @@ requirements.
 
 **Reactions and conversation.** When a character perceives another
 person, it may talk to them, wait for them, or carry on. Talking needs
-both to be awake, not already talking, a cooldown since their last talk
-(800 steps, about 2 h 15 min) and a model's yes. The whole conversation
-is then written at once, up to 8 exchanges, each line by the speaker
-from their own retrieved memories, and both characters' schedules are
-rewritten around a conversation lasting as long as it takes to say.
+both to be awake, not already talking, not 11 pm, a cooldown since their
+last talk (800 steps, about 2 h 15 min) and a model's yes. The model's
+yes is never given: the prompt asks for step-by-step reasoning in 20
+tokens, and the check looks for the words `Answer in yes or no:`, which
+the template spells `Answer in "yes" or "no":`. Every reply fails five
+times and the fail-safe, *yes*, decides. In our day all 5 conversations
+began this way, including one where the model's reasoning had started
+"there is no indication that she [would]". The same holds for their
+code with any model, so who talks to whom is decided by who is near
+whom and the cooldown, not by judgement. Waiting or reacting has the
+same flaw with the opposite fail-safe (carry on). Once begun, the whole
+conversation is written within the one step, line by line, each line by
+the speaker from their own retrieved memories, up to 8 exchanges, and
+both schedules are rewritten around a conversation lasting as long as it
+takes to say.
 
-**Where model calls go.** About XX of every 100 calls in our day
-(see the experiment) — to fill in from the day's calls.
+**Where model calls go.** Of the 7,384 calls in our 3-person day, 42 %
+(39 % of the cost) rate the importance of a newly seen event, mostly an
+object changing state (*desk is being used*). Choosing a place, an
+object, an emoji and the triples for each 5-to-15-minute task is about a
+third; reflection (questions, insights) 15 % of the cost; the daily
+and hourly plans 9 %; conversation, including the summaries and notes
+after it, 5 %. Calls are sequential and take about a second, so a
+3-person day takes 2.5 hours and cost $0.28 with gpt-6-luna.
 
 ## What the reference run and ours show
 
