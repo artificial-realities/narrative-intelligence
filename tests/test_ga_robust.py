@@ -99,7 +99,8 @@ def test_a_stretched_last_subtask_goes_back_to_its_block(theirs, monkeypatch):
 def test_an_unusable_task_list_is_retried_then_the_block_stays_whole(theirs, monkeypatch, reply, tries):
     calls = []
     monkeypatch.setattr(theirs.hook, "complete", lambda prompt, params: calls.append(prompt) or reply)
-    p = person([["sleeping", 540], [COUNTER, 120]], [["sleeping", 540], [COUNTER, 120]])
+    day = [["sleeping", 540], [COUNTER, 120], ["closing", 60], ["dinner", 60]]
+    p = person(day, day)
     assert theirs.plan.generate_task_decomp(p, COUNTER, 120, 540) == [[COUNTER, 120]]
     assert len(calls) == tries
     assert "from 09:00AM ~ 11:00AM (total duration in minutes 120)" in calls[0]

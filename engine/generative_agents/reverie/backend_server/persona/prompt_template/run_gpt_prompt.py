@@ -297,7 +297,7 @@ def run_gpt_prompt_generate_hourly_schedule(persona,
 def run_gpt_prompt_task_decomp(persona, 
                                task, 
                                duration, 
-                               start_min=None,
+                               block_start=None,
                                test_input=None, 
                                verbose=False): 
   def create_prompt_input(persona, task, duration, test_input=None):
@@ -344,13 +344,13 @@ def run_gpt_prompt_task_decomp(persona,
         if curr_f_org_index+1 == index:
           curr_time_range = f'{start_time_str} ~ {end_time_str}'
     summ_str = summ_str[:-2] + "."
-    if start_min is not None: 
+    if block_start is not None: 
       # Theirs always named the block after the current one, also when the 
       # block being split is the current one or a part of it. 
       day = datetime.datetime.strptime("00:00:00", "%H:%M:%S")
       curr_time_range = " ~ ".join(
         (day + datetime.timedelta(minutes=m)).strftime("%H:%M%p") 
-        for m in (start_min, start_min + duration))
+        for m in (block_start, block_start + duration))
 
     prompt_input = []
     prompt_input += [persona.scratch.get_str_iss()]
