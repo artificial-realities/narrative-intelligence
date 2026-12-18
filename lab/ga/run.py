@@ -1,6 +1,7 @@
 """Run Generative Agents without its browser.
 
     python -m lab.ga.run CONFIG [--steps N]
+    python -m lab.ga.run --resume RUN [--steps N]   # on to the step RUN's config asked for, from its last save
 
 Their server (reverie.py) waits each step for the browser to write
 `environment/<step>.json`, the tile each persona stands on, and writes
@@ -9,6 +10,14 @@ walked each sprite to that tile within the step (their saved run confirms
 environment[n+1] == movement[n] for every persona), so this stand-in
 writes environment[n+1] from movement[n] and calls their server for one
 step at a time. Nothing else of theirs changes.
+
+Their code saves every `checkpoint_every` steps (360 = one game hour). If
+it raises, the run goes back to its last save and goes on, in the same run
+folder: steps.jsonl drops the steps that are simulated again, calls.jsonl
+keeps every call made, events.jsonl says `restart`, and the traceback goes
+to traceback.txt. After MAX_TRIES crashes without a new save between them it
+gives up. Ctrl+C finishes the step, saves and stops. A budget stop or a killed process ends the run at once; `--resume`
+continues it in a new run folder.
 
 `parallel: N` in the config lets up to N personas think at the same time
 within a step (lab/ga/parallel.py): much faster for a large town, a small
@@ -31,6 +40,7 @@ import json
 import os
 import random
 import shutil
+import signal
 import sys
 import time
 from pathlib import Path
@@ -61,6 +71,7 @@ def place(maze, tile) -> str:
 
 
 STOP = False
+MAX_TRIES = 3
 
 
 def on_term(signum, frame) -> None:
@@ -68,6 +79,8 @@ def on_term(signum, frame) -> None:
     read between steps: the run saves and writes its summary."""
     global STOP
     STOP = True
+    signal.signal(signum, signal.default_int_handler)  # a second one stops at once, without saving
+    print("  stopping: finishing this step, then saving", file=sys.__stderr__, flush=True)
 
 
 def load_history(rs, history: str) -> None:
@@ -89,11 +102,47 @@ def load_history(rs, history: str) -> None:
     load_history_via_whisper(rs.personas, clean_whispers)
 
 
+def last_saved(storage: Path) -> Path:
+    """The simulation in `storage` whose last save is furthest."""
+    sims = [d for d in storage.iterdir() if (d / "reverie" / "meta.json").is_file()]
+    return max(sims, key=lambda d: (saved_step(d), d.stat().st_mtime))
+
+
+def saved_step(sim: Path) -> int:
+    return json.loads((sim / "reverie" / "meta.json").read_text())["step"]
+
+
+def resumed_config(old: Path) -> dict:
+    """The config that takes the run in `old` from its last save to the step
+    its config asked for."""
+    cfg = yaml.safe_load((old / "config.yaml").read_text())
+    start = saved_step(old / "storage" / cfg["fork"])
+    sim = last_saved(old / "storage")
+    left = start + cfg["steps"] - saved_step(sim)
+    if left <= 0:
+        raise SystemExit(f"{old.name} already reached the step its config asked for; give a new config")
+    if saved_step(sim) - start >= cfg.get("history_after_steps", 0):
+        cfg.pop("history", None)  # loaded before the save
+    cfg.pop("sim_code", None)
+    return {**cfg, "fork_run": old.name, "fork": sim.name, "steps": left}
+
+
+def drop_steps_from(path: Path, step: int) -> int:
+    """Remove the records of `step` and later from steps.jsonl."""
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    kept = [x for x in lines if json.loads(x)["step"] < step]
+    path.write_text("".join(kept), encoding="utf-8")
+    return len(lines) - len(kept)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("config")
+    p.add_argument("config", nargs="?")
     p.add_argument("--steps", type=int, help="override the config's steps")
+    p.add_argument("--resume", metavar="RUN", help="continue this run from its last save")
     args = p.parse_args()
+    if bool(args.config) == bool(args.resume):
+        p.error("give a CONFIG or --resume RUN")
 
     sys.path[:0] = [str(BACKEND), str(HERE), str(REPO)]
     load_env()
@@ -101,13 +150,16 @@ def main() -> None:
     from lab.record import runs_root
     from lab.run import ledger_path
 
-    cfg = yaml.safe_load(Path(args.config).read_text())
+    cfg = resumed_config(runs_root() / args.resume) if args.resume else yaml.safe_load(Path(args.config).read_text())
     steps = args.steps or cfg["steps"]
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     run_id = f"{stamp}-{cfg['name']}"
     run = runs_root() / run_id
     run.mkdir(parents=True)
-    (run / "config.yaml").write_text(Path(args.config).read_text())
+    if args.resume:
+        (run / "config.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True))
+    else:
+        (run / "config.yaml").write_text(Path(args.config).read_text())
     storage, temp = run / "storage", run / "temp"
     storage.mkdir()
     temp.mkdir()
@@ -138,76 +190,107 @@ def main() -> None:
                                capture_output=True, text=True).stdout.strip()
     except OSError:
         commit, dirty = "", ""
-    import signal
-
     signal.signal(signal.SIGTERM, on_term)
+    signal.signal(signal.SIGINT, on_term)
     status, started = "running", time.monotonic()
-    summary = {"run": run_id, "config": args.config, "commit": commit, "dirty": bool(dirty), "fork": fork,
+    summary = {"run": run_id, "config": args.config or f"--resume {args.resume}", "commit": commit, "dirty": bool(dirty), "fork": fork,
                "steps_asked": steps, "parallel": cfg.get("parallel", 0)}
     pools = ()
     out = sys.__stderr__
     log = open(run / "stdout.log", "w", encoding="utf-8")
-    steps_log = open(run / "steps.jsonl", "w", encoding="utf-8")
+    steps_log = open(run / "steps.jsonl", "a", encoding="utf-8")  # append: a restart cuts it shorter
     print(f"run {run_id}", file=out, flush=True)
     last_chat: dict[str, str] = {}
+
+    def simulate(goal: int) -> None:
+        """Step `rs` to `goal`, saving on the way."""
+        nonlocal status
+        every = cfg.get("checkpoint_every", 360)
+        while rs.step < goal:
+            if STOP:
+                status = "stopped"
+                break
+            s = rs.step
+            if cfg.get("history") and s - first == cfg.get("history_after_steps", 0):
+                load_history(rs, cfg["history"])
+            ga_hook.set_step(s, rs.curr_time.strftime("%Y-%m-%d %H:%M:%S"))
+            n_before = ga_hook.STATE["n"]
+            rs.start_server(1)
+            move = json.loads((sim / "movement" / f"{s}.json").read_text())
+            env = {name: {"maze": rs.maze.maze_name, "x": m["movement"][0], "y": m["movement"][1]}
+                   for name, m in move["persona"].items()}
+            (sim / "environment" / f"{s + 1}.json").write_text(json.dumps(env, indent=2))
+            rec = {"step": s, "time": move["meta"]["curr_time"], "calls": ga_hook.STATE["n"] - n_before,
+                   "personas": {}}
+            for name, m in move["persona"].items():
+                persona = rs.personas[name]
+                chat = json.dumps(m["chat"], ensure_ascii=False) if m["chat"] else ""
+                rec["personas"][name] = {
+                    "tile": m["movement"], "at": place(rs.maze, tuple(m["movement"])),
+                    "heading": persona.scratch.act_address, "action": m["description"],
+                    "emoji": m["pronunciatio"], "chatting_with": persona.scratch.chatting_with,
+                    **({"chat": m["chat"]} if chat and chat != last_chat.get(name) else {})}
+                last_chat[name] = chat
+            steps_log.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            steps_log.flush()
+            done = s + 1 - first
+            if done % every == 0:
+                rs.save()
+            if done % 60 == 0:
+                t = ga_hook.totals()
+                print(f"  step {s + 1}  {rs.curr_time:%H:%M}  calls {t['calls']}  ${t['usd']:.3f}  "
+                      f"{time.monotonic() - started:.0f}s", file=out, flush=True)
+        rs.save()
+
     try:
         with contextlib.redirect_stdout(log):
             from reverie import ReverieServer
 
-            rs = ReverieServer(fork, sim_code)
-            if cfg.get("parallel"):
-                import parallel
+            first = goal = None
+            base, tries, saved_at = fork, 0, None
+            while True:
+                rs = ReverieServer(base, sim_code)
+                if cfg.get("parallel"):
+                    import parallel
 
-                pools = parallel.install(rs, int(cfg["parallel"]), cfg.get("rng_seed", 0), BACKEND)
-            sim = storage / sim_code
-            (sim / "movement").mkdir(exist_ok=True)  # the browser made this
-            rs.server_sleep = 0
-
-            summary["start_step"], summary["start_time"] = rs.step, rs.curr_time.isoformat()
-            every = cfg.get("checkpoint_every", 360)
-            for i in range(steps):
-                if STOP:
-                    status = "stopped"
+                    pools = parallel.install(rs, int(cfg["parallel"]), cfg.get("rng_seed", 0), BACKEND)
+                sim = storage / sim_code
+                (sim / "movement").mkdir(exist_ok=True)  # the browser made this
+                rs.server_sleep = 0
+                if first is None:
+                    first, goal = rs.step, rs.step + steps
+                    summary["start_step"], summary["start_time"] = rs.step, rs.curr_time.isoformat()
+                    (run / "summary.json").write_text(json.dumps({**summary, "status": status}, indent=2))
+                try:
+                    simulate(goal)
                     break
-                if cfg.get("history") and i == cfg.get("history_after_steps", 0):
-                    load_history(rs, cfg["history"])
-                s = rs.step
-                ga_hook.set_step(s, rs.curr_time.strftime("%Y-%m-%d %H:%M:%S"))
-                n_before = ga_hook.STATE["n"]
-                rs.start_server(1)
-                move = json.loads((sim / "movement" / f"{s}.json").read_text())
-                env = {name: {"maze": rs.maze.maze_name, "x": m["movement"][0], "y": m["movement"][1]}
-                       for name, m in move["persona"].items()}
-                (sim / "environment" / f"{s + 1}.json").write_text(json.dumps(env, indent=2))
-                rec = {"step": s, "time": move["meta"]["curr_time"], "calls": ga_hook.STATE["n"] - n_before,
-                       "personas": {}}
-                for name, m in move["persona"].items():
-                    persona = rs.personas[name]
-                    chat = json.dumps(m["chat"], ensure_ascii=False) if m["chat"] else ""
-                    rec["personas"][name] = {
-                        "tile": m["movement"], "at": place(rs.maze, tuple(m["movement"])),
-                        "heading": persona.scratch.act_address, "action": m["description"],
-                        "emoji": m["pronunciatio"], "chatting_with": persona.scratch.chatting_with,
-                        **({"chat": m["chat"]} if chat and chat != last_chat.get(name) else {})}
-                    last_chat[name] = chat
-                steps_log.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                steps_log.flush()
-                if (i + 1) % every == 0:
-                    rs.save()
-                if (i + 1) % 60 == 0:
-                    t = ga_hook.totals()
-                    print(f"  step {s + 1}  {rs.curr_time:%H:%M}  calls {t['calls']}  ${t['usd']:.3f}  "
-                          f"{time.monotonic() - started:.0f}s", file=out, flush=True)
-            rs.save()
+                except Exception as exc:
+                    import traceback
+
+                    with open(run / "traceback.txt", "a", encoding="utf-8") as f:
+                        f.write(f"step {rs.step}, {rs.curr_time}\n{traceback.format_exc()}\n")
+                    for pool in pools:
+                        pool.shutdown(wait=True, cancel_futures=True)
+                    at = saved_step(sim)
+                    tries = tries + 1 if at == saved_at else 1
+                    saved_at = at
+                    if tries >= MAX_TRIES:
+                        raise
+                    summary["restarts"] = summary.get("restarts", 0) + 1
+                    steps_log.flush()
+                    lost = drop_steps_from(run / "steps.jsonl", at)
+                    ga_hook.event("restart", from_step=at, crashed_at=rs.step, steps_lost=lost,
+                                  error=f"{type(exc).__name__}: {exc}"[:300])
+                    print(f"  crashed at step {rs.step} ({type(exc).__name__}: {exc}); back to the save at step {at}",
+                          file=out, flush=True)
+                    last_chat.clear()
+                    base, sim_code = sim_code, f"{run_id}-r{summary['restarts']}"
             if status == "running":
                 status = "finished"
     except KeyboardInterrupt:
         status = "interrupted"
     except Exception as exc:
-        import traceback
-
         status = f"crashed: {type(exc).__name__}: {exc}"
-        (run / "traceback.txt").write_text(traceback.format_exc())
     finally:
         for pool in pools:
             pool.shutdown(wait=False, cancel_futures=True)

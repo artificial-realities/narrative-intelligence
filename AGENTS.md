@@ -89,6 +89,7 @@ python -m lab survival AUDIT...              # free: steps to the first contradi
 python -m lab registry [--help]              # current investigations across worktrees
 python -m lab budget NAME --cap USD          # a shared ledger for an objective
 python -m lab.ga.run CONFIG                  # paid: Generative Agents town, configs in research/experiments/2026-12-16-generative-agents
+python -m lab.ga.run --resume RUN            # paid: go on from RUN's last save to the step its config asked for
 python -m lab.ga.view RUN STEP | --timeline | --chats   # free: map, places, conversations
 python -m lab.ga.analyze RUN                 # free: memory, thoughts, party, places, fail-safes
 python -m lab.ga.interview CONFIG RUN --party  # paid (cents): the paper's end-of-run interview
@@ -116,6 +117,9 @@ and `git log --oneline --decorate --branches --not HEAD -- research/`.
   Past budgets never authorize new work. Recheck recorded prices before
   a fork or rerun. If stale, use an updated config for a new run.
 - Share one ledger across agents on the same funded objective. Start small.
+  When the owner approves more
+  for the same objective, `lab budget NAME --raise-to USD` (no run may be
+  using the ledger from older code).
   After interruptions check `python -m lab budget NAME` and run records. Unsettled
   calls may be billed. Never reset a cap or release holds on a guess.
 - Before choosing models, read the provider's current documentation (models,

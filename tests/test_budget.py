@@ -137,3 +137,17 @@ def test_a_replaced_ledger_is_read_again(tmp_path):
     path.unlink()
     Ledger(path, 5.0)
     assert ledger.status() == {"cap": 5.0, "spent": 0.0, "reserved": 0.0, "left": 5.0}
+
+
+def test_a_raised_cap_counts_for_every_reader_and_keeps_what_was_spent(tmp_path):
+    ledger = Ledger(tmp_path / "l.jsonl", 1.0)
+    other = Ledger(tmp_path / "l.jsonl")
+    ledger.settle(ledger.reserve(0.9, "a"), 0.9)
+    with pytest.raises(BudgetExhausted):
+        other.reserve(0.5, "b")
+    ledger.raise_cap(2.0)
+    other.reserve(0.5, "b")
+    assert Ledger(tmp_path / "l.jsonl").status() == pytest.approx(
+        {"cap": 2.0, "spent": 0.9, "reserved": 0.5, "left": 0.6})
+    with pytest.raises(ValueError, match="only be raised"):
+        ledger.raise_cap(2.0)

@@ -95,7 +95,9 @@ Where we are on it (set 2026-12-17; challenge with evidence):
    Personas now think in parallel within a step
    ([experiment](experiments/2026-12-17-ga-parallel/README.md)), a small
    departure from their order (the owner prefers speed to a perfect
-   copy). Further speed-ups that keep the town sensible are welcome. Then
+   copy). Further speed-ups that keep the town sensible are welcome. Their
+   plain faults (how a long shift is split, replies lost or fatal) are
+   fixed, and a crash goes back to the last hourly save. Then
    continue the stopped run from its save and interview every agent after
    two game days; then a 10 to 15 person town as the base.
 2. **Stage 2: turn the measures we have** (`lab.ga.analyze`,
@@ -362,10 +364,12 @@ Inherited observations, unmeasured, are in
   direction: replicate it faithfully (their code, town and characters),
   understand it, then build our own small town whose characters rest on
   cornerstones. Keep tiles; characters reason about places. Budget $15
-  (ledger `generative-agents`; $2.60 spent). The earlier directions are
+  (ledger `generative-agents`), raised to $25 on 2026-12-17. The earlier directions are
   paused.
 - 2026-12-17: the 25-person two-day run was stopped on day 1 at the
   owner's word: sequential calls made it about three days of wall time.
+- 2026-12-17: the owner asked to keep their design but fix outright what
+  plainly does not work in their code, rather than preserve it.
 
 ## Dead ends
 

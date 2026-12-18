@@ -200,7 +200,6 @@ def GPT_request(prompt, gpt_parameter):
   RETURNS: 
     a str of GPT-3's response. 
   """
-  temp_sleep()
   try: 
     return ga_hook.complete(prompt, gpt_parameter)
   except: 

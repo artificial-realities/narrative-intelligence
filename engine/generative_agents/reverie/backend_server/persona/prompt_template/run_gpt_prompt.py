@@ -297,6 +297,7 @@ def run_gpt_prompt_generate_hourly_schedule(persona,
 def run_gpt_prompt_task_decomp(persona, 
                                task, 
                                duration, 
+                               block_start=None,
                                test_input=None, 
                                verbose=False): 
   def create_prompt_input(persona, task, duration, test_input=None):
@@ -343,6 +344,13 @@ def run_gpt_prompt_task_decomp(persona,
         if curr_f_org_index+1 == index:
           curr_time_range = f'{start_time_str} ~ {end_time_str}'
     summ_str = summ_str[:-2] + "."
+    if block_start is not None: 
+      # Theirs always named the block after the current one, also when the 
+      # block being split is the current one or a part of it. 
+      day = datetime.datetime.strptime("00:00:00", "%H:%M:%S")
+      curr_time_range = " ~ ".join(
+        (day + datetime.timedelta(minutes=m)).strftime("%H:%M%p") 
+        for m in (block_start, block_start + duration))
 
     prompt_input = []
     prompt_input += [persona.scratch.get_str_iss()]
@@ -400,9 +408,9 @@ def run_gpt_prompt_task_decomp(persona,
     curr_min_slot = curr_min_slot[1:]   
 
     if len(curr_min_slot) > total_expected_min: 
-      last_task = curr_min_slot[60]
-      for i in range(1, 6): 
-        curr_min_slot[-1 * i] = last_task
+      # Cut to the block here: a first subtask longer than the block would 
+      # leave the list empty further down. 
+      curr_min_slot = curr_min_slot[:total_expected_min]
     elif len(curr_min_slot) < total_expected_min: 
       last_task = curr_min_slot[-1]
       for i in range(total_expected_min - len(curr_min_slot)):
@@ -419,19 +427,17 @@ def run_gpt_prompt_task_decomp(persona,
     return cr
 
   def __func_validate(gpt_response, prompt=""): 
-    # TODO -- this sometimes generates error 
+    # Theirs accepted every reply, so one without a usable line ended the 
+    # simulation in __func_clean_up. 
     try: 
-      __func_clean_up(gpt_response)
+      return len(__func_clean_up(gpt_response, prompt)) > 0
     except: 
-      pass
-      # return False
-    return gpt_response
+      return False
 
   def get_fail_safe(): 
-    fs = ["asleep"]
-    return fs
+    return None
 
-  gpt_param = {"engine": "text-davinci-003", "max_tokens": 1000, 
+  gpt_param = {"engine": "text-davinci-003", "max_tokens": 2000, 
              "temperature": 0, "top_p": 1, "stream": False,
              "frequency_penalty": 0, "presence_penalty": 0, "stop": None}
   prompt_template = "persona/prompt_template/v2/task_decomp_v3.txt"
@@ -443,6 +449,9 @@ def run_gpt_prompt_task_decomp(persona,
   print (prompt)
   output = safe_generate_response(prompt, gpt_param, 5, get_fail_safe(),
                                    __func_validate, __func_clean_up)
+
+  if output is None:  # no usable list in five tries: keep the block whole
+    return [[task, duration]], [output, prompt, gpt_param, prompt_input, fail_safe]
 
   # TODO THERE WAS A BUG HERE... 
   # This is for preventing overflows...
@@ -715,10 +724,19 @@ def run_gpt_prompt_action_arena(action_description,
   output = safe_generate_response(prompt, gpt_param, 5, fail_safe,
                                    __func_validate, __func_clean_up)
   print (output)
-  # y = f"{act_world}:{act_sector}"
-  # x = [i.strip() for i in persona.s_mem.get_str_accessible_sector_arenas(y).split(",")]
-  # if output not in x: 
-  #   output = random.choice(x)
+  # The arena has to exist in the sector: theirs took any name, and a made-up 
+  # one (or their fail-safe "kitchen" where there is none) ended the simulation. 
+  x = [i.strip() for i in prompt_input[-1].split(",") if i.strip()]
+  x = x or persona.s_mem.get_str_accessible_sector_arenas(f"{act_world}:{act_sector}").split(", ")
+  if output not in x: 
+    same = [i for i in x if i.lower() == output.strip().lower()]
+    here = maze.access_tile(persona.scratch.curr_tile)
+    if same: 
+      output = same[0]
+    else: 
+      ga_hook.event("no_such_arena", sector=act_sector, response=output)
+      output = (here["arena"] if here["sector"] == act_sector and here["arena"] in x 
+                else random.choice(x))
 
   if debug or verbose: 
     print_run_prompts(prompt_template, persona, gpt_param, 
@@ -843,6 +861,8 @@ def run_gpt_prompt_pronunciatio(action_description, persona, verbose=False):
                                           __chat_func_validate, __chat_func_clean_up, True)
   if output != False: 
     return output, [output, prompt, gpt_param, prompt_input, fail_safe]
+  # Theirs returned nothing here, and the caller's [0] ended the simulation. 
+  return fail_safe, [fail_safe, prompt, gpt_param, prompt_input, fail_safe]
   # ChatGPT Plugin ===========================================================
 
 
@@ -890,6 +910,11 @@ def run_gpt_prompt_event_triple(action_description, persona, verbose=False):
   def __func_clean_up(gpt_response, prompt=""):
     cr = gpt_response.strip()
     cr = [i.strip() for i in cr.split(")")[0].split(",")]
+    # An empty piece (", work, shift") or commas inside the object are not a 
+    # reason to call the event "idle". 
+    cr = [i for i in cr if i]
+    if len(cr) > 2: 
+      cr = [cr[0], ", ".join(cr[1:])]
     return cr
 
   def __func_validate(gpt_response, prompt=""): 
@@ -901,7 +926,7 @@ def run_gpt_prompt_event_triple(action_description, persona, verbose=False):
     return True 
 
   def get_fail_safe(persona): 
-    fs = (persona.name, "is", "idle")
+    fs = ("is", "idle")  # the name is added below
     return fs
 
 
@@ -1019,6 +1044,8 @@ def run_gpt_prompt_act_obj_desc(act_game_object, act_desp, persona, verbose=Fals
                                           __chat_func_validate, __chat_func_clean_up, True)
   if output != False: 
     return output, [output, prompt, gpt_param, prompt_input, fail_safe]
+  # Theirs returned nothing here, and the caller's [0] ended the simulation. 
+  return fail_safe, [fail_safe, prompt, gpt_param, prompt_input, fail_safe]
   # ChatGPT Plugin ===========================================================
 
 
@@ -1057,6 +1084,11 @@ def run_gpt_prompt_act_obj_event_triple(act_game_object, act_obj_desc, persona, 
   def __func_clean_up(gpt_response, prompt=""):
     cr = gpt_response.strip()
     cr = [i.strip() for i in cr.split(")")[0].split(",")]
+    # An empty piece (", work, shift") or commas inside the object are not a 
+    # reason to call the event "idle". 
+    cr = [i for i in cr if i]
+    if len(cr) > 2: 
+      cr = [cr[0], ", ".join(cr[1:])]
     return cr
 
   def __func_validate(gpt_response, prompt=""): 
@@ -1068,7 +1100,7 @@ def run_gpt_prompt_act_obj_event_triple(act_game_object, act_obj_desc, persona, 
     return True 
 
   def get_fail_safe(act_game_object): 
-    fs = (act_game_object, "is", "idle")
+    fs = ("is", "idle")  # the name is added below
     return fs
 
   gpt_param = {"engine": "text-davinci-003", "max_tokens": 30, 
@@ -1211,7 +1243,7 @@ def run_gpt_prompt_new_decomp_schedule(persona,
 
     return ret
 
-  gpt_param = {"engine": "text-davinci-003", "max_tokens": 1000, 
+  gpt_param = {"engine": "text-davinci-003", "max_tokens": 2000, 
                "temperature": 0, "top_p": 1, "stream": False,
                "frequency_penalty": 0, "presence_penalty": 0, "stop": None}
   prompt_template = "persona/prompt_template/v2/new_decomp_schedule_v1.txt"
@@ -1644,6 +1676,8 @@ def run_gpt_prompt_summarize_conversation(persona, conversation, test_input=None
                                           __chat_func_validate, __chat_func_clean_up, True)
   if output != False: 
     return output, [output, prompt, gpt_param, prompt_input, fail_safe]
+  # Theirs returned nothing here, and the caller's [0] ended the simulation. 
+  return fail_safe, [fail_safe, prompt, gpt_param, prompt_input, fail_safe]
   # ChatGPT Plugin ===========================================================
 
 
@@ -1897,6 +1931,8 @@ def run_gpt_prompt_event_poignancy(persona, event_description, test_input=None, 
                                           __chat_func_validate, __chat_func_clean_up, True)
   if output != False: 
     return output, [output, prompt, gpt_param, prompt_input, fail_safe]
+  # Theirs returned nothing here, and the caller's [0] ended the simulation. 
+  return fail_safe, [fail_safe, prompt, gpt_param, prompt_input, fail_safe]
   # ChatGPT Plugin ===========================================================
 
 
@@ -1968,6 +2004,8 @@ def run_gpt_prompt_thought_poignancy(persona, event_description, test_input=None
                                           __chat_func_validate, __chat_func_clean_up, True)
   if output != False: 
     return output, [output, prompt, gpt_param, prompt_input, fail_safe]
+  # Theirs returned nothing here, and the caller's [0] ended the simulation. 
+  return fail_safe, [fail_safe, prompt, gpt_param, prompt_input, fail_safe]
   # ChatGPT Plugin ===========================================================
 
 
@@ -2040,6 +2078,8 @@ def run_gpt_prompt_chat_poignancy(persona, event_description, test_input=None, v
                                           __chat_func_validate, __chat_func_clean_up, True)
   if output != False: 
     return output, [output, prompt, gpt_param, prompt_input, fail_safe]
+  # Theirs returned nothing here, and the caller's [0] ended the simulation. 
+  return fail_safe, [fail_safe, prompt, gpt_param, prompt_input, fail_safe]
   # ChatGPT Plugin ===========================================================
 
 
@@ -2091,12 +2131,18 @@ def run_gpt_prompt_focal_pt(persona, statements, n, test_input=None, verbose=Fal
 
   # ChatGPT Plugin ===========================================================
   def __chat_func_clean_up(gpt_response, prompt=""): ############
-    ret = ast.literal_eval(gpt_response)
+    # Theirs took the list only as a string, and rejected a list. 
+    ret = gpt_response
+    if isinstance(ret, str): 
+      ret = ast.literal_eval(ret)
+    ret = [str(i).strip() for i in ret if str(i).strip()]
+    if not ret: 
+      raise ValueError("no focal points")
     return ret
 
   def __chat_func_validate(gpt_response, prompt=""): ############
     try: 
-      __func_clean_up(gpt_response, prompt)
+      __chat_func_clean_up(gpt_response, prompt)
       return True
     except:
       return False 
@@ -2153,12 +2199,16 @@ def run_gpt_prompt_insight_and_guidance(persona, statements, n, test_input=None,
     gpt_response = "1. " + gpt_response.strip()
     ret = dict()
     for i in gpt_response.split("\n"): 
-      row = i.split(". ")[-1]
+      if "(because of " not in i:  # a blank line, or the last one cut off
+        continue
+      row = i.split("(because of ")[0].split(". ", 1)[-1] + "(because of " + i.split("(because of ")[1]
       thought = row.split("(because of ")[0].strip()
       evi_raw = row.split("(because of ")[1].split(")")[0].strip()
       evi_raw = re.findall(r'\d+', evi_raw)
       evi_raw = [int(i.strip()) for i in evi_raw]
       ret[thought] = evi_raw
+    if not ret: 
+      raise ValueError("no insights")
     return ret
 
   def __func_validate(gpt_response, prompt=""): 
@@ -2169,12 +2219,12 @@ def run_gpt_prompt_insight_and_guidance(persona, statements, n, test_input=None,
       return False 
 
   def get_fail_safe(n): 
-    return ["I am hungry"] * n
+    return dict()  # nothing was inferred, so nothing is remembered
 
 
 
 
-  gpt_param = {"engine": "text-davinci-003", "max_tokens": 150, 
+  gpt_param = {"engine": "text-davinci-003", "max_tokens": 500, 
                "temperature": 0.5, "top_p": 1, "stream": False,
                "frequency_penalty": 0, "presence_penalty": 0, "stop": None}
   prompt_template = "persona/prompt_template/v2/insight_and_evidence_v1.txt"
@@ -2243,6 +2293,8 @@ def run_gpt_prompt_agent_chat_summarize_ideas(persona, target_persona, statement
                                           __chat_func_validate, __chat_func_clean_up, True)
   if output != False: 
     return output, [output, prompt, gpt_param, prompt_input, fail_safe]
+  # Theirs returned nothing here, and the caller's [0] ended the simulation. 
+  return fail_safe, [fail_safe, prompt, gpt_param, prompt_input, fail_safe]
   # ChatGPT Plugin ===========================================================
 
 
@@ -2311,6 +2363,8 @@ def run_gpt_prompt_agent_chat_summarize_relationship(persona, target_persona, st
                                           __chat_func_validate, __chat_func_clean_up, True)
   if output != False: 
     return output, [output, prompt, gpt_param, prompt_input, fail_safe]
+  # Theirs returned nothing here, and the caller's [0] ended the simulation. 
+  return fail_safe, [fail_safe, prompt, gpt_param, prompt_input, fail_safe]
   # ChatGPT Plugin ===========================================================
 
 
@@ -2440,6 +2494,8 @@ def run_gpt_prompt_agent_chat(maze, persona, target_persona,
   # print ("HERE END JULY 23 -- ----- ") ########
   if output != False: 
     return output, [output, prompt, gpt_param, prompt_input, fail_safe]
+  # Theirs returned nothing here, and the caller's [0] ended the simulation. 
+  return fail_safe, [fail_safe, prompt, gpt_param, prompt_input, fail_safe]
   # ChatGPT Plugin ===========================================================
 
 
@@ -2520,6 +2576,8 @@ def run_gpt_prompt_summarize_ideas(persona, statements, question, test_input=Non
                                           __chat_func_validate, __chat_func_clean_up, True)
   if output != False: 
     return output, [output, prompt, gpt_param, prompt_input, fail_safe]
+  # Theirs returned nothing here, and the caller's [0] ended the simulation. 
+  return fail_safe, [fail_safe, prompt, gpt_param, prompt_input, fail_safe]
   # ChatGPT Plugin ===========================================================
 
 

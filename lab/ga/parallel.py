@@ -52,11 +52,14 @@ class ThreadRandom:
         return getattr(getattr(self.local, "rng", None) or random, name)
 
 
+RNG = ThreadRandom()  # one for the process: a restarted run installs again
+
+
 def install(rs, workers: int, seed, backend) -> tuple[ThreadPoolExecutor, ThreadPoolExecutor]:
     """Replace `rs.move_personas` (reverie.py) with the phased version.
     `backend` is their code's folder, whose modules' `random` is replaced.
     Returns the pools, for the caller to shut down."""
-    rng = ThreadRandom()
+    rng = RNG
     for mod in list(sys.modules.values()):  # their modules, under whatever name they were imported
         if (str(getattr(mod, "__file__", None) or "").startswith(str(backend))
                 and getattr(mod, "random", None) is random):

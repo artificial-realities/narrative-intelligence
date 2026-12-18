@@ -42,7 +42,8 @@ limits the request rate, before the owner's overnight run.
 
 ## How to run the 25-person continuation
 
-    python -m lab.ga.run research/experiments/2026-12-17-ga-parallel/n25-cont-par.yaml
+    python -m lab.ga.run research/experiments/2026-12-17-ga-parallel/n25-cont-par.yaml --steps 4653   # to midnight
+    python -m lab.ga.run --resume RUN                                                                 # day 2
 
 Then interview: `python -m lab.ga.interview research/experiments/2026-12-16-generative-agents/interview.yaml RUN --party --mayor --know-each-other`.
 
@@ -58,8 +59,9 @@ the 15:00 checkpoint); 30-step smokes `20261217-130637-ga-n3-day-par`,
 
 **Behaviour: the parallel day is within the spread of the sequential ones**
 (one run, one reader). 6 conversations (sequential days 3 to 6, theirs 8);
-Klaus and Maria both knew of the party by 12:10; object states 75 to 77 % of
-memory (before 72 to 77 %); a sensible day for each. Thoughts repeat at the
+the party reached Klaus (invited at 17:12) but not Maria (corrected below);
+object states 75 to 77 % of memory (before 72 to 77 %); a sensible day for
+each. Thoughts repeat at the
 top of the earlier range: Isabella has 42 exact repeats (before 10 and 31)
 and 67 to 69 % of thoughts within cosine 0.9 of an earlier one (before 45
 to 65 %). One run cannot say whether that is the change or chance.
@@ -90,6 +92,57 @@ steps of one late morning.
 **A parser bug of theirs** (task decomposition cut off after "(duration in
 minutes:") ended the sequential day; their validator accepts every reply,
 so the parser's error ended the simulation. Fixed by skipping that line.
+
+**Correction (same day): the party reached 2 of 3, not 3 of 3.** The first
+version of this page said both others knew by 12:10. That was
+`lab.ga.analyze` counting memories that mention a party; Maria's were only
+*cafe customer seating is being prepared for the Valentine's Day party*.
+Interviewed (`20261217-205104-ga-interview`), she says *I didn't know about
+the party!* Isabella had talked to her twice without mentioning it. In both
+earlier days that were interviewed, 3 of 3 knew. Use the interview, not the
+memory count, for who knows.
+
+## Making it survive a long run
+
+Both crashes so far (`20261216-222341-ga-n3-day-seed1` at 08:05,
+`20261217-130836-ga-n3-day-seq` at 16:48) were one fault with a chain behind
+it. An unbroken shift is one block, up to 11 hours; splitting it into 5
+minute steps in one request ran into the token limit (12 of 387 lists); their
+code gave the rest of the shift to the last subtask (*serving the order to
+the customer*, 430 minutes, in the saved 25-person town); that looked unsplit
+and was split again inside its own name every few minutes; and a list cut off
+at the wrong character ended the simulation. Their prompt also named the
+hours of the next block, not the one being split.
+
+Blocks are now split at most two hours at a time, which is what their comment
+says they meant. The same pass fixed what else could end a run or lose a good
+reply: ten prompts returned nothing instead of their fail-safe, a made-up room
+was not caught, reflections were cut at 150 tokens (about 1 in 4 was lost and
+remembered as *this is blank*), commas in an event made it *idle*, and a
+proper list of focal points was rejected. On the recorded replies, 2,244 of
+2,246 reflections and 7,922 of 7,999 event triples are now accepted (1,537
+and 1,678 were rejected then). If something still raises, the run goes back to
+its last save (every game hour) and goes on; `--resume RUN` continues a
+stopped one.
+
+Runs before this differ in schedules, reflections and event triples, so
+compare across it with care. Who starts a conversation (always a fail-safe
+yes) and object states as memories are unchanged: those are design, not
+faults, and belong to stage 3.
+
+Checked on 60 steps of the 25-person town (`20261217-210731-ga-n25-cont-par`,
+`20261217-211341-ga-n25-cont-par`, $0.05): in the first, the model answered
+Ryan Park's lunch with a sentence instead of a list, which the old code would
+have crashed on; it was asked again and gave a list. 5.3 to 5.7 s a step, as
+before, with more calls per step (10 against 8), so the rest of day 1 (4,653
+steps) is about 7 to 10 hours. Rough: ten late-morning game minutes.
+
+The day that crashed at 16:48, resumed from its 15:00 save with the fixes
+(`20261217-211328-ga-n3-day-seq`, $0.05), ran to 17:10: no crash, no
+subtask split again, no blank thoughts, 1,144 calls for 15:00 to 16:48 against
+1,822. Isabella reflected 4 times in that stretch (about 8 before), but each
+reflection now leaves the 15 thoughts it asks for, so she holds more thoughts
+than in earlier runs.
 
 ## What it changes
 
