@@ -12,7 +12,7 @@
     probe CONFIG AUDIT PLANTS         the audit's recall on contradictions planted in its run (paid)
     survival AUDIT...                 steps to the first contradiction, pooled (free)
     registry                          ongoing research across worktrees
-    budget NAME [--cap USD]           a shared ledger: make it, or see what is left
+    budget NAME [--cap USD | --raise-to USD]  a shared ledger: make it, see what is left, or raise its cap
 """
 
 from __future__ import annotations
@@ -88,7 +88,7 @@ def list_runs() -> None:
               f"{(summary.get('stop') or 'no summary')[:60]}")
 
 
-def budget(name: str, cap: float | None) -> None:
+def budget(name: str, cap: float | None, raise_to: float | None = None) -> None:
     from lab.budget import Ledger
     from lab.run import ledger_path
 
@@ -96,7 +96,12 @@ def budget(name: str, cap: float | None) -> None:
     if not path.exists() and cap is None:
         raise SystemExit(f"no ledger {name!r}; make one with --cap USD")
     if path.exists() and cap is not None:
-        raise SystemExit(f"ledger {name!r} exists, with its own cap; a ledger's cap is never changed")
+        raise SystemExit(f"ledger {name!r} exists, with its own cap; if the owner approved more, use --raise-to USD")
+    if raise_to is not None:
+        try:
+            Ledger(path).raise_cap(raise_to)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from None
     print(json.dumps({"ledger": str(path), **Ledger(path, cap, note=name).status()}, indent=2))
 
 
@@ -155,6 +160,7 @@ def main() -> None:
     s = sub.add_parser("budget", help="a shared ledger")
     s.add_argument("name")
     s.add_argument("--cap", type=float, help="make it with this cap, in USD")
+    s.add_argument("--raise-to", type=float, help="raise its cap to this, in USD: only when the owner approved it")
     s = sub.add_parser("registry", help="list ongoing research across worktrees")
     action = s.add_mutually_exclusive_group()
     action.add_argument("--start", nargs=2, metavar=("QUESTION", "WHY"), type=str.strip)
@@ -223,7 +229,7 @@ def main() -> None:
 
         print(survival_report([find_run(x) for x in a.audits], kind=a.kind, severity=a.severity))
     elif a.command == "budget":
-        budget(a.name, a.cap)
+        budget(a.name, a.cap, a.raise_to)
 
 
 if __name__ == "__main__":

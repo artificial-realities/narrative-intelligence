@@ -364,7 +364,7 @@ Inherited observations, unmeasured, are in
   direction: replicate it faithfully (their code, town and characters),
   understand it, then build our own small town whose characters rest on
   cornerstones. Keep tiles; characters reason about places. Budget $15
-  (ledger `generative-agents`; $2.60 spent). The earlier directions are
+  (ledger `generative-agents`), raised to $25 on 2026-12-17. The earlier directions are
   paused.
 - 2026-12-17: the 25-person two-day run was stopped on day 1 at the
   owner's word: sequential calls made it about three days of wall time.

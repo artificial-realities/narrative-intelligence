@@ -117,6 +117,9 @@ and `git log --oneline --decorate --branches --not HEAD -- research/`.
   Past budgets never authorize new work. Recheck recorded prices before
   a fork or rerun. If stale, use an updated config for a new run.
 - Share one ledger across agents on the same funded objective. Start small.
+  When the owner approves more
+  for the same objective, `lab budget NAME --raise-to USD` (no run may be
+  using the ledger from older code).
   After interruptions check `python -m lab budget NAME` and run records. Unsettled
   calls may be billed. Never reset a cap or release holds on a guess.
 - Before choosing models, read the provider's current documentation (models,

@@ -98,6 +98,10 @@ class Ledger:
                 cap = Decimal(str(opened["cap"]))
             for line in lines:
                 r = json.loads(line)
+                if r["op"] == "raise":
+                    _validate_amount(r["cap"])
+                    cap = Decimal(str(r["cap"]))
+                    continue
                 _validate_amount(r["usd"])
                 amount = Decimal(str(r["usd"]))
                 if r["op"] == "reserve" and r["id"] not in held:
@@ -119,6 +123,17 @@ class Ledger:
     def status(self) -> dict:
         with locked(self.path) as f:
             return self._tally(f)
+
+    def raise_cap(self, cap_usd: float) -> None:
+        """Raise the cap, on the owner's word. What was spent and reserved
+        stays counted, and the old cap stays in the file. A process running
+        older code refuses a ledger with this record."""
+        _validate_amount(cap_usd)
+        with locked(self.path) as f:
+            cap = self._tally(f)["cap"]
+            if cap_usd <= cap:
+                raise ValueError(f"the cap is ${cap:.2f}; it can only be raised")
+            self._append(f, {"op": "raise", "cap": float(cap_usd)})
 
     def reserve(self, usd: float, what: str) -> str:
         _validate_amount(usd)

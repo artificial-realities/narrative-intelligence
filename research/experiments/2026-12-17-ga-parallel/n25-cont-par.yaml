@@ -64,5 +64,5 @@ prices:
     source: https://developers.openai.com/api/docs/pricing (Specialized models, Embedding)
     checked: '2026-12-17'
 
-budget_usd: 11.0   # estimated $4 to $8 for the whole run; reaching the cap loses the steps since the last save
-ledger: generative-agents   # $15 for this objective, approved 2026-12-16
+budget_usd: 20.0   # estimated $4 to $8 for the whole run; room to spare, since reaching the cap loses the steps since the last save
+ledger: generative-agents   # $25 for this objective ($15 approved 2026-12-16, raised by the owner 2026-12-17)
