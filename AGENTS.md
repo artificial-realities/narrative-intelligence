@@ -89,6 +89,7 @@ python -m lab survival AUDIT...              # free: steps to the first contradi
 python -m lab registry [--help]              # current investigations across worktrees
 python -m lab budget NAME --cap USD          # a shared ledger for an objective
 python -m lab.ga.run CONFIG                  # paid: Generative Agents town, configs in research/experiments/2026-12-16-generative-agents
+python -m lab.ga.run --resume RUN            # paid: go on from RUN's last save to the step its config asked for
 python -m lab.ga.view RUN STEP | --timeline | --chats   # free: map, places, conversations
 python -m lab.ga.analyze RUN                 # free: memory, thoughts, party, places, fail-safes
 python -m lab.ga.interview CONFIG RUN --party  # paid (cents): the paper's end-of-run interview

@@ -7,7 +7,8 @@ fork_run: 20261216-225639-ga-n25-2days   # a run in runs/; its storage holds the
 fork: 20261216-225639-ga-n25-2days
 steps: 13293
 rng_seed: 0
-checkpoint_every: 1080
+# retries: 30 below waits out about 13 minutes without network; after that the run goes back to its last save.
+checkpoint_every: 360   # one game hour: what a crash or a stop can lose
 parallel: 25   # one thread per persona
 # The history was loaded at step 3 of the run continued here; it is not loaded again.
 
@@ -32,7 +33,7 @@ models:
       already there, and include any closing bracket, parenthesis or punctuation the pattern calls for. Example:
       for a document ending 'For lunch, Sam should go to the following area: {' you reply 'Hobbs Cafe}'."
     timeout_s: 60
-    retries: 3
+    retries: 30
   # Their gpt-3.5-turbo calls (ChatGPT_request, ChatGPT_single_request), sent with default settings as theirs.
   chat:
     model: gpt-6-luna
@@ -41,13 +42,13 @@ models:
     reasoning_effort: none
     max_output_tokens: 1000
     timeout_s: 60
-    retries: 3
+    retries: 30
   embedding:
     model: text-embedding-3-small
     why: The cheapest embedding model on the pricing page; 1536 dimensions like their text-embedding-ada-002,
       whose availability the docs do not confirm.
     timeout_s: 60
-    retries: 3
+    retries: 30
 
 # USD per 1M tokens, Standard tier, short context.
 prices:
@@ -63,5 +64,5 @@ prices:
     source: https://developers.openai.com/api/docs/pricing (Specialized models, Embedding)
     checked: '2026-12-17'
 
-budget_usd: 8.0
+budget_usd: 11.0   # estimated $4 to $8 for the whole run; reaching the cap loses the steps since the last save
 ledger: generative-agents   # $15 for this objective, approved 2026-12-16
