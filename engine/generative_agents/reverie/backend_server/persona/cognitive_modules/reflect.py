@@ -45,14 +45,10 @@ def generate_insights_and_evidence(persona, nodes, n=5):
   ret = run_gpt_prompt_insight_and_guidance(persona, statements, n)[0]
 
   print (ret)
-  try: 
-
-    for thought, evi_raw in ret.items(): 
-      evidence_node_id = [nodes[i].node_id for i in evi_raw]
-      ret[thought] = evidence_node_id
-    return ret
-  except: 
-    return {"this is blank": "node_1"} 
+  # Theirs remembered "this is blank" when the reply could not be read or 
+  # cited a statement that does not exist. 
+  return {thought: [nodes[i].node_id for i in evi_raw if i < len(nodes)]
+          for thought, evi_raw in ret.items()}
 
 
 def generate_action_event_triple(act_desp, persona): 

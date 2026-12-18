@@ -138,7 +138,7 @@ def generate_hourly_schedule(persona, wake_up_hour):
   return n_m1_hourly_compressed
 
 
-def generate_task_decomp(persona, task, duration): 
+def generate_task_decomp(persona, task, duration, start_min=None): 
   """
   A few shot decomposition of a task given the task description 
 
@@ -150,6 +150,7 @@ def generate_task_decomp(persona, task, duration):
           (e.g., "waking up and starting her morning routine")
     duration: an integer that indicates the number of minutes this task is 
               meant to last (e.g., 60)
+    start_min: the minute of the day it starts at
   OUTPUT: 
     a list of list where the inner list contains the decomposed task 
     description and the number of minutes the task is supposed to last. 
@@ -161,7 +162,7 @@ def generate_task_decomp(persona, task, duration):
 
   """
   if debug: print ("GNS FUNCTION: <generate_task_decomp>")
-  return run_gpt_prompt_task_decomp(persona, task, duration)[0]
+  return run_gpt_prompt_task_decomp(persona, task, duration, start_min)[0]
 
 
 def generate_action_sector(act_desp, persona, maze): 
@@ -518,6 +519,70 @@ def _long_term_planning(persona, new_day):
 
 
 
+# A block is split at most this many minutes at a time. Theirs meant to split 
+# "at least two hours worth of schedule at any given point", but an unbroken 
+# shift is one block of the hourly plan, and 11 hours in 5 minute steps ran 
+# into the reply's token limit. 
+SPLIT_AHEAD = 120
+
+
+def split_block(persona, index): 
+  """
+  Split the block at <index> of the day's schedule into subtasks, if it is 
+  long enough, not sleep, and not a subtask already. The part of a long block 
+  beyond SPLIT_AHEAD stays a block, to be split when its time comes. 
+  INPUT
+    persona: Current <Persona> instance. 
+    index: An index of persona.scratch.f_daily_schedule. 
+  """
+  schedule = persona.scratch.f_daily_schedule
+  if index >= len(schedule): 
+    return
+  act_desp, act_dura = schedule[index]
+  if act_dura < 60 or not determine_decomp(act_desp, act_dura): 
+    return
+
+  # A subtask reads "block (subtask)". Theirs split long ones again, nesting 
+  # their names. We leave them, unless one is longer than any split gives: 
+  # that is the last line of a cut-off list, stretched over the rest of the 
+  # block (runs before 2026-12-17), and it goes back to being its block. 
+  blocks = [task for task, _ in persona.scratch.f_daily_schedule_hourly_org
+            if act_desp.startswith(task + " (")]
+  if blocks: 
+    if act_dura < SPLIT_AHEAD + 60: 
+      return
+    act_desp = max(blocks, key=len)
+
+  now = act_dura if act_dura < SPLIT_AHEAD + 60 else SPLIT_AHEAD
+  start_min = sum(dura for _, dura in schedule[:index])
+  parts = generate_task_decomp(persona, act_desp, now, start_min)
+  if act_dura > now: 
+    parts = parts + [[act_desp, act_dura - now]]
+  schedule[index:index+1] = parts
+
+
+def determine_decomp(act_desp, act_dura):
+  """
+  Given an action description and its duration, we determine whether we need
+  to decompose it. If the action is about the agent sleeping, we generally
+  do not want to decompose it, so that's what we catch here. 
+
+  INPUT: 
+    act_desp: the description of the action (e.g., "sleeping")
+    act_dura: the duration of the action in minutes. 
+  OUTPUT: 
+    a boolean. True if we need to decompose, False otherwise. 
+  """
+  if "sleep" not in act_desp and "bed" not in act_desp: 
+    return True
+  elif "sleeping" in act_desp or "asleep" in act_desp or "in bed" in act_desp:
+    return False
+  elif "sleep" in act_desp or "bed" in act_desp: 
+    if act_dura > 60: 
+      return False
+  return True
+
+
 def _determine_action(persona, maze): 
   """
   Creates the next action sequence for the persona. 
@@ -530,27 +595,6 @@ def _determine_action(persona, maze):
     persona: Current <Persona> instance whose action we are determining. 
     maze: Current <Maze> instance. 
   """
-  def determine_decomp(act_desp, act_dura):
-    """
-    Given an action description and its duration, we determine whether we need
-    to decompose it. If the action is about the agent sleeping, we generally
-    do not want to decompose it, so that's what we catch here. 
-
-    INPUT: 
-      act_desp: the description of the action (e.g., "sleeping")
-      act_dura: the duration of the action in minutes. 
-    OUTPUT: 
-      a boolean. True if we need to decompose, False otherwise. 
-    """
-    if "sleep" not in act_desp and "bed" not in act_desp: 
-      return True
-    elif "sleeping" in act_desp or "asleep" in act_desp or "in bed" in act_desp:
-      return False
-    elif "sleep" in act_desp or "bed" in act_desp: 
-      if act_dura > 60: 
-        return False
-    return True
-
   # The goal of this function is to get us the action associated with 
   # <curr_index>. As a part of this, we may need to decompose some large 
   # chunk actions. 
@@ -564,32 +608,17 @@ def _determine_action(persona, maze):
   # sequence. We do that here. 
   if curr_index == 0:
     # This portion is invoked if it is the first hour of the day. 
-    act_desp, act_dura = persona.scratch.f_daily_schedule[curr_index]
-    if act_dura >= 60: 
-      # We decompose if the next action is longer than an hour, and fits the
-      # criteria described in determine_decomp.
-      if determine_decomp(act_desp, act_dura): 
-        persona.scratch.f_daily_schedule[curr_index:curr_index+1] = (
-                            generate_task_decomp(persona, act_desp, act_dura))
-    if curr_index_60 + 1 < len(persona.scratch.f_daily_schedule):
-      act_desp, act_dura = persona.scratch.f_daily_schedule[curr_index_60+1]
-      if act_dura >= 60: 
-        if determine_decomp(act_desp, act_dura): 
-          persona.scratch.f_daily_schedule[curr_index_60+1:curr_index_60+2] = (
-                            generate_task_decomp(persona, act_desp, act_dura))
+    split_block(persona, curr_index_60 + 1)
 
-  if curr_index_60 < len(persona.scratch.f_daily_schedule):
-    # If it is not the first hour of the day, this is always invoked (it is
-    # also invoked during the first hour of the day -- to double up so we can
-    # decompose two hours in one go). Of course, we need to have something to
-    # decompose as well, so we check for that too. 
-    if persona.scratch.curr_time.hour < 23:
-      # And we don't want to decompose after 11 pm. 
-      act_desp, act_dura = persona.scratch.f_daily_schedule[curr_index_60]
-      if act_dura >= 60: 
-        if determine_decomp(act_desp, act_dura): 
-          persona.scratch.f_daily_schedule[curr_index_60:curr_index_60+1] = (
-                              generate_task_decomp(persona, act_desp, act_dura))
+  # And we don't want to decompose after 11 pm. 
+  if persona.scratch.curr_time.hour < 23:
+    # The block an hour from now, then the current one, in case an action ran 
+    # past the hour in which it would have been split. The later one first, so
+    # that <curr_index> still holds. 
+    split_block(persona, curr_index_60)
+    if curr_index != curr_index_60: 
+      split_block(persona, curr_index)
+  curr_index = persona.scratch.get_f_daily_schedule_index()
   # * End of Decompose * 
 
   # Generate an <Action> instance from the action description and duration. By
