@@ -16,7 +16,7 @@ it raises, the run goes back to its last save and goes on, in the same run
 folder: steps.jsonl drops the steps that are simulated again, calls.jsonl
 keeps every call made, events.jsonl says `restart`, and the traceback goes
 to traceback.txt. After MAX_TRIES crashes without a new save between them it
-gives up. A budget stop or a killed process ends the run at once; `--resume`
+gives up. Ctrl+C finishes the step, saves and stops. A budget stop or a killed process ends the run at once; `--resume`
 continues it in a new run folder.
 
 `parallel: N` in the config lets up to N personas think at the same time
@@ -40,6 +40,7 @@ import json
 import os
 import random
 import shutil
+import signal
 import sys
 import time
 from pathlib import Path
@@ -78,6 +79,8 @@ def on_term(signum, frame) -> None:
     read between steps: the run saves and writes its summary."""
     global STOP
     STOP = True
+    signal.signal(signum, signal.default_int_handler)  # a second one stops at once, without saving
+    print("  stopping: finishing this step, then saving", file=sys.__stderr__, flush=True)
 
 
 def load_history(rs, history: str) -> None:
@@ -187,9 +190,8 @@ def main() -> None:
                                capture_output=True, text=True).stdout.strip()
     except OSError:
         commit, dirty = "", ""
-    import signal
-
     signal.signal(signal.SIGTERM, on_term)
+    signal.signal(signal.SIGINT, on_term)
     status, started = "running", time.monotonic()
     summary = {"run": run_id, "config": args.config or f"--resume {args.resume}", "commit": commit, "dirty": bool(dirty), "fork": fork,
                "steps_asked": steps, "parallel": cfg.get("parallel", 0)}

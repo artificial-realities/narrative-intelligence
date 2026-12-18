@@ -137,6 +137,13 @@ have crashed on; it was asked again and gave a list. 5.3 to 5.7 s a step, as
 before, with more calls per step (10 against 8), so the rest of day 1 (4,653
 steps) is about 7 to 10 hours. Rough: ten late-morning game minutes.
 
+The day that crashed at 16:48, resumed from its 15:00 save with the fixes
+(`20261217-211328-ga-n3-day-seq`, $0.05), ran to 17:10: no crash, no
+subtask split again, no blank thoughts, 1,144 calls for 15:00 to 16:48 against
+1,822. Isabella reflected 4 times in that stretch (about 8 before), but each
+reflection now leaves the 15 thoughts it asks for, so she holds more thoughts
+than in earlier runs.
+
 ## What it changes
 
 - The parallel step works and keeps the 3-person town sensible; the gain

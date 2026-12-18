@@ -162,6 +162,8 @@ ga_hook.embed = lambda text: [1.0, 0.5, 0.25]
 crash, always = json.loads(os.environ["CRASH"]), "ALWAYS" in os.environ
 set_step = ga_hook.set_step
 def stepping(step, game_time):
+    if step == int(os.environ.get("CTRL_C", -1)):
+        os.kill(os.getpid(), 2)
     if step in crash:
         if not always:
             crash.remove(step)
@@ -172,13 +174,14 @@ r.main()
 """
 
 
-def simulate(tmp_path, *argv, crash=(), always=False):
+def simulate(tmp_path, *argv, crash=(), always=False, ctrl_c=-1):
     runs = tmp_path / "runs"
     if not runs.exists():
         (runs / "ledgers").mkdir(parents=True)
         Ledger(runs / "ledgers" / "t.jsonl", 1.0)
     before = set(runs.glob("*-t"))
     env = {**os.environ, "LAB_RUNS": str(runs), "OPENAI_API_KEY": "not-a-key", "CRASH": json.dumps(list(crash)),
+           "CTRL_C": str(ctrl_c),
            **({"ALWAYS": "1"} if always else {})}
     p = subprocess.run([sys.executable, "-c", DRIVER, *map(str, argv)], cwd=ga_run.REPO, env=env,
                        capture_output=True, text=True, timeout=300)
@@ -222,3 +225,9 @@ def test_a_crash_that_repeats_ends_the_run_and_resume_goes_on_from_its_save(tmp_
     assert steps_of(last) == [7, 8, 9, 10, 11] and summary["end_step"] == 12
     with pytest.raises(SystemExit, match="already reached"):
         ga_run.resumed_config(last)
+
+
+def test_ctrl_c_saves_the_step_it_is_on(tmp_path):
+    run, summary = simulate(tmp_path, config(tmp_path), ctrl_c=5)
+    assert summary["status"] == "stopped" and steps_of(run) == list(range(6))
+    assert ga_run.saved_step(analyze.sim_of(run)) == 6
