@@ -1,6 +1,6 @@
 # python -m lab.ga.run THIS [--steps N]
 name: ga-n12-base-b
-about: The 12-person town for two game days (17,280 steps): their design with the plain faults fixed before
+about: The 12-person town for two game days (17,280 steps), their design with the plain faults fixed before
   2026-12-19. The base the fixes below are compared with. Seed 1; seed 0 is the -a config.
   research/experiments/2026-12-19-small-town
 fork: base_the_ville_n25
