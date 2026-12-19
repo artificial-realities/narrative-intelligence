@@ -218,21 +218,23 @@ def generate_poig_score(persona, event_type, description):
 
 
 def load_history_via_whisper(personas, whispers):
-  for count, row in enumerate(whispers): 
-    persona = personas[row[0]]
-    whisper = row[1]
-
+  # No whisper depends on another, so their calls can be made at once; they 
+  # are remembered in their order. 
+  def hear(row): 
+    persona, whisper = personas[row[0]], row[1]
     thought = generate_inner_thought(persona, whisper)
+    return (thought, generate_action_event_triple(thought, persona), 
+            generate_poig_score(persona, "event", whisper), 
+            get_embedding(thought))
 
+  for row, heard in zip(whispers, map_calls(hear, whispers)): 
+    persona = personas[row[0]]
+    thought, (s, p, o), thought_poignancy, embedding = heard
     created = persona.scratch.curr_time
     expiration = persona.scratch.curr_time + datetime.timedelta(days=30)
-    s, p, o = generate_action_event_triple(thought, persona)
-    keywords = set([s, p, o])
-    thought_poignancy = generate_poig_score(persona, "event", whisper)
-    thought_embedding_pair = (thought, get_embedding(thought))
     persona.a_mem.add_thought(created, expiration, s, p, o, 
-                              thought, keywords, thought_poignancy, 
-                              thought_embedding_pair, None)
+                              thought, set([s, p, o]), thought_poignancy, 
+                              (thought, embedding), None)
 
 
 def open_convo_session(persona, convo_mode): 

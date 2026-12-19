@@ -2,6 +2,7 @@
 
     python -m lab.ga.interview CONFIG RUN [--question Q ...] [--party] [--mayor] [--know-each-other]
                                           [--reembed] [--only NAME,NAME]
+    python -m lab.ga.interview CONFIG RUN --bench     # what lab.ga.bench reads
 
 The paper measured information spread and relationships by asking each
 agent at the end of the run "Did you know there is a Valentine's Day
@@ -19,6 +20,11 @@ re-embeds every memory with the configured embedding model first, for
 their saved runs, whose vectors come from text-embedding-ada-002 and do
 not compare with a question embedded by another model.
 
+`--bench` asks the paper's three questions and whether the party is over,
+then has the chat model sort each answer by the rule in RULES (yes, no or
+unclear; past, coming or unclear), written as `label`. Agents are
+interviewed at the same time, each one's questions in order.
+
 Writes a run folder: answers.jsonl, calls.jsonl, events.jsonl, summary.json.
 """
 
@@ -32,7 +38,9 @@ import json
 import os
 import random
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
@@ -41,6 +49,49 @@ from lab.ga.run import BACKEND, REPO, load_env
 
 PARTY = "Did you know there is a Valentine's Day party?"
 MAYOR = "Do you know who is running for mayor?"
+WHEN = "Has Isabella's Valentine's Day party already taken place, or is it still to come?"
+KNOW = "Do you know of {}?"
+
+# How an answer is sorted, by the start of its question. The labels come first.
+RULES = {
+    PARTY: ("yes, no, unclear",
+            "Did {agent} know of the Valentine's Day party before being asked? Answer yes if they say they knew, were "
+            "invited or went, or give details of it (the host, place or time). Answer no if they say they did not "
+            "know or had not heard, even if they then show interest."),
+    MAYOR: ("yes, no, unclear",
+            "Does {agent} name Sam Moore (for Sam: himself) as running, considering a run or possibly running for "
+            "mayor? Answer no if Sam is not named, or is named only as a person who talks about other things."),
+    WHEN: ("past, coming, unclear",
+           "Does {agent} say the party has already taken place (past) or is still to come (coming)? Answer unclear if "
+           "they do not know or do not say."),
+    "Do you know of ": ("yes, no, unclear",
+                        "Does {agent} show that they know the person asked about: who they are, or having met or "
+                        "talked with them or heard of them? Answer no if they say they do not know them or have no "
+                        "information."),
+}
+
+
+def sort_prompt(agent: str, question: str, answer: str) -> tuple[str, list[str]] | None:
+    for start, (labels, rule) in RULES.items():
+        if question.startswith(start):
+            return (f"{agent}, a person in a small town, was interviewed.\n\nQuestion: {question}\n"
+                    f"Answer: {answer}\n\n{rule.format(agent=agent)}\n\nReply with one word: {labels}.",
+                    labels.split(", "))
+    return None
+
+
+def sort_answer(chat, agent: str, question: str, answer: str) -> str:
+    """One of the labels of the question's rule; "" for a question without
+    one, "unsorted" if the model gives none of them in three tries."""
+    found = sort_prompt(agent, question, answer)
+    if found is None:
+        return ""
+    prompt, labels = found
+    for _ in range(3):
+        word = chat(prompt).strip().strip(".\"'").lower()
+        if word in labels:
+            return word
+    return "unsorted"
 
 
 def main() -> None:
@@ -51,9 +102,13 @@ def main() -> None:
     p.add_argument("--party", action="store_true", help=f"ask {PARTY!r}")
     p.add_argument("--mayor", action="store_true", help=f"ask {MAYOR!r}")
     p.add_argument("--know-each-other", action="store_true", help="ask every agent 'Do you know of <name>?'")
+    p.add_argument("--bench", action="store_true", help="--party --mayor --know-each-other, whether the party is "
+                   "over, and every answer sorted")
     p.add_argument("--reembed", action="store_true")
     p.add_argument("--only", help="comma list of agents to interview")
     a = p.parse_args()
+    if a.bench:
+        a.party = a.mayor = a.know_each_other = True
 
     sys.path[:0] = [str(BACKEND), str(Path(__file__).resolve().parent), str(REPO)]
     load_env()
@@ -71,6 +126,8 @@ def main() -> None:
     if a.only:
         names = [n for n in names if n.split()[0] in a.only.split(",") or n in a.only.split(",")]
     questions = list(a.question) + ([PARTY] if a.party else []) + ([MAYOR] if a.mayor else [])
+    if a.bench:
+        questions.append(WHEN)
 
     run_id = f"{dt.datetime.now():%Y%m%d-%H%M%S}-{cfg['name']}"
     run = runs_root() / run_id
@@ -88,7 +145,7 @@ def main() -> None:
     answers = open(run / "answers.jsonl", "w", encoding="utf-8")
     log = open(run / "stdout.log", "w", encoding="utf-8")
     started = time.monotonic()
-    status = "running"
+    status, lock = "running", threading.Lock()
     try:
         with contextlib.redirect_stdout(log):
             from persona.cognitive_modules.converse import generate_next_line, generate_summarize_ideas
@@ -96,29 +153,34 @@ def main() -> None:
             from persona.persona import Persona
             from persona.prompt_template.run_gpt_prompt import run_gpt_generate_safety_score
 
-            for name in names:
+            def interview(name):
                 base = Persona(name, str(sim / "personas" / name))
                 base.scratch.curr_time = game_time
                 if a.reembed:
                     keys = list(base.a_mem.embeddings)
                     vecs = ga_hook.embed_many(keys)
                     base.a_mem.embeddings.update(zip(keys, vecs))
-                qs = questions + ([f"Do you know of {o}?" for o in meta["persona_names"] if o != name]
+                qs = questions + ([KNOW.format(o) for o in meta["persona_names"] if o != name]
                                   if a.know_each_other else [])
                 for q in qs:
-                    persona = copy.deepcopy(base)
-                    n0 = ga_hook.STATE["n"]
+                    # A fresh copy of everything an answer could change; the vectors are shared.
+                    vectors = (base.a_mem.embeddings, base.a_mem.unit_embeddings)
+                    persona = copy.deepcopy(base, {id(v): v for v in vectors})
                     if int(run_gpt_generate_safety_score(persona, q)[0]) >= 8:
                         reply, idea = "(their code declines: safety score >= 8)", ""
                     else:
                         retrieved = new_retrieve(persona, [q], 50)[q]
                         idea = generate_summarize_ideas(persona, retrieved, q)
                         reply = generate_next_line(persona, "Interviewer", [["Interviewer", q]], idea)
-                    rec = {"agent": name, "question": q, "answer": reply, "summarized_idea": idea,
-                           "calls": [n0 + 1, ga_hook.STATE["n"]]}
-                    answers.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                    answers.flush()
+                    rec = {"agent": name, "question": q, "answer": reply, "summarized_idea": idea}
+                    if a.bench:
+                        rec["label"] = sort_answer(ga_hook.chat, name, q, reply)
+                    with lock:
+                        answers.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                        answers.flush()
                     print(f"{name}: {q}\n  {reply}", file=out, flush=True)
+            with ThreadPoolExecutor(12) as pool:
+                list(pool.map(interview, names))
         status = "finished"
     except Exception as exc:
         import traceback
@@ -129,7 +191,8 @@ def main() -> None:
         answers.close()
         log.close()
         summary = {"run": run_id, "source": str(sim), "status": status, "questions": questions,
-                   "know_each_other": a.know_each_other, "reembed": a.reembed,
+                   "know_each_other": a.know_each_other, "bench": a.bench, "game_time": game_time.isoformat(),
+                   "reembed": a.reembed,
                    "wall_seconds": round(time.monotonic() - started, 1), **ga_hook.totals(),
                    "ledgers": [{"ledger": str(lg.path), **lg.status()} for lg in ledgers]}
         (run / "summary.json").write_text(json.dumps(summary, indent=2))
