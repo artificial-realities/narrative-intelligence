@@ -110,22 +110,42 @@ def run_reflect(persona):
 
   # For each of the focal points, generate thoughts and save it in the 
   # agent's memory. 
-  for focal_pt, nodes in retrieved.items(): 
-    xx = [i.embedding_key for i in nodes]
-    for xxx in xx: print (xxx)
+  # The focal points do not read each other's thoughts, so their calls can be
+  # made at once, and so can the calls for each thought. 
+  def insights(nodes): 
+    return generate_insights_and_evidence(persona, nodes, 5)
 
-    thoughts = generate_insights_and_evidence(persona, nodes, 5)
-    for thought, evidence in thoughts.items(): 
-      created = persona.scratch.curr_time
-      expiration = persona.scratch.curr_time + datetime.timedelta(days=30)
-      s, p, o = generate_action_event_triple(thought, persona)
-      keywords = set([s, p, o])
-      thought_poignancy = generate_poig_score(persona, "thought", thought)
-      thought_embedding_pair = (thought, get_embedding(thought))
+  thoughts = [(thought, evidence) 
+              for found in map_calls(insights, list(retrieved.values()))
+              for thought, evidence in found.items()]
+  add_thoughts(persona, thoughts)
 
-      persona.a_mem.add_thought(created, expiration, s, p, o, 
-                                thought, keywords, thought_poignancy, 
-                                thought_embedding_pair, evidence)
+
+def add_thoughts(persona, thoughts): 
+  """
+  Store (thought, evidence) pairs in the persona's memory, in their order. The 
+  triple, the importance and the embedding of each are three separate calls.
+  """
+  def describe(job): 
+    kind, thought = job
+    if kind == "triple": 
+      return generate_action_event_triple(thought, persona)
+    if kind == "poignancy": 
+      return generate_poig_score(persona, "thought", thought)
+    return get_embedding(thought)
+
+  jobs = [(kind, thought) for thought, evidence in thoughts 
+          for kind in ("triple", "poignancy", "embedding")]
+  described = dict(zip(jobs, map_calls(describe, jobs)))
+  created = persona.scratch.curr_time
+  expiration = persona.scratch.curr_time + datetime.timedelta(days=30)
+  for thought, evidence in thoughts: 
+    s, p, o = described[("triple", thought)]
+    persona.a_mem.add_thought(created, expiration, s, p, o, 
+                              thought, set([s, p, o]), 
+                              described[("poignancy", thought)], 
+                              (thought, described[("embedding", thought)]), 
+                              evidence)
 
 
 def reflection_trigger(persona): 
@@ -212,59 +232,10 @@ def reflect(persona):
       last_chat = persona.a_mem.get_last_chat(persona.scratch.chatting_with)
       evidence = [last_chat.node_id] if last_chat else []
 
-      planning_thought = generate_planning_thought_on_convo(persona, all_utt)
-      planning_thought = f"For {persona.scratch.name}'s planning: {planning_thought}"
-
-      created = persona.scratch.curr_time
-      expiration = persona.scratch.curr_time + datetime.timedelta(days=30)
-      s, p, o = generate_action_event_triple(planning_thought, persona)
-      keywords = set([s, p, o])
-      thought_poignancy = generate_poig_score(persona, "thought", planning_thought)
-      thought_embedding_pair = (planning_thought, get_embedding(planning_thought))
-
-      persona.a_mem.add_thought(created, expiration, s, p, o, 
-                                planning_thought, keywords, thought_poignancy, 
-                                thought_embedding_pair, evidence)
-
-
-
-      memo_thought = generate_memo_on_convo(persona, all_utt)
-      memo_thought = f"{persona.scratch.name} {memo_thought}"
-
-      created = persona.scratch.curr_time
-      expiration = persona.scratch.curr_time + datetime.timedelta(days=30)
-      s, p, o = generate_action_event_triple(memo_thought, persona)
-      keywords = set([s, p, o])
-      thought_poignancy = generate_poig_score(persona, "thought", memo_thought)
-      thought_embedding_pair = (memo_thought, get_embedding(memo_thought))
-
-      persona.a_mem.add_thought(created, expiration, s, p, o, 
-                                memo_thought, keywords, thought_poignancy, 
-                                thought_embedding_pair, evidence)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+      def note(generate): 
+        return generate(persona, all_utt)
+      planning_thought, memo_thought = map_calls(note, 
+        [generate_planning_thought_on_convo, generate_memo_on_convo])
+      add_thoughts(persona, 
+        [(f"For {persona.scratch.name}'s planning: {planning_thought}", evidence),
+         (f"{persona.scratch.name} {memo_thought}", evidence)])

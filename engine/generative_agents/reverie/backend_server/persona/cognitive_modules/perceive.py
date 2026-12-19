@@ -17,15 +17,17 @@ def generate_poig_score(persona, event_type, description):
     return 1
 
   if event_type == "event": 
-    return run_gpt_prompt_event_poignancy(persona, description)[0]
+    # The same question gets the same answer: theirs asked again each time an
+    # event came back into view, the same prompt 3 times in 4, and got the same
+    # number 6 times in 7. 
+    key = (persona.scratch.get_str_iss(), description)
+    if key not in persona.ratings: 
+      persona.ratings[key] = run_gpt_prompt_event_poignancy(persona, 
+                                                            description)[0]
+    return persona.ratings[key]
   elif event_type == "chat": 
     return run_gpt_prompt_chat_poignancy(persona, 
                            persona.scratch.act_description)[0]
-
-# How the embedding and rating calls of the events that may be new are
-# made: the built-in map, one after another. A caller may replace it with a
-# map that makes them at the same time; nothing else changes.
-map_calls = map
 
 
 def _score_new_events(persona, perceived_events): 

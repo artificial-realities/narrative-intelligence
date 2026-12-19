@@ -15,10 +15,20 @@ hour. Within one step (10 game seconds) this runs:
 3. **reflect**, all at once: each persona's reflection reads and writes
    only its own memory, and nothing in phase 2 reads it.
 
-Within phase 1, a persona's embeddings and importance ratings of the events
-it has just noticed are made at once too (`perceive.map_calls`, a second
-pool): they are independent calls, and rating events was the largest share
-of call time.
+Within a persona, calls that do not depend on one another are made at once
+too (`map_calls` in their code, a second pool): rating what it has just
+noticed, the thoughts of a reflection, what to call an action and its object.
+
+**Looking ahead.** An action lasts minutes, and the next one is usually
+known when it starts: the schedule says what, and the persona will be where
+this action takes place. So when a persona starts an action, a copy of it,
+placed there at the moment the action ends, already chooses the next one in
+the background. Only the model's replies are kept. When the moment comes,
+the persona chooses as always, and a call whose prompt is the one foreseen
+gets the kept reply at once (`ga_hook._kept`). If something changed in
+between, a conversation or a new schedule, the prompt differs and the call
+is sent then. So this decides when calls are made, not what is asked; the
+price is the replies nobody used (`ahead` in summary.json).
 
 The departure from their loop: in theirs, a persona later in the order
 thinks after earlier ones have reacted (a conversation one of them started
@@ -35,6 +45,8 @@ thread timing. (Model replies are not deterministic either way.)
 
 from __future__ import annotations
 
+import copy
+import datetime as dt
 import random
 import sys
 import threading
@@ -55,10 +67,35 @@ class ThreadRandom:
 RNG = ThreadRandom()  # one for the process: a restarted run installs again
 
 
-def install(rs, workers: int, seed, backend) -> tuple[ThreadPoolExecutor, ThreadPoolExecutor]:
+def action_end(scratch) -> dt.datetime | None:
+    """When the current action ends, as their act_check_finished has it."""
+    if not scratch.act_address:
+        return None
+    if scratch.chatting_with:
+        return scratch.chatting_end_time
+    start = scratch.act_start_time
+    if start.second:
+        start = start.replace(second=0) + dt.timedelta(minutes=1)
+    return start + dt.timedelta(minutes=scratch.act_duration)
+
+
+def ahead_of(persona, tile, when: dt.datetime):
+    """A copy of `persona` standing on `tile` at `when`, whose model replies
+    are kept (`ahead`). It shares only what choosing an action never writes."""
+    other = copy.copy(persona)
+    other.scratch = copy.copy(persona.scratch)
+    other.scratch.f_daily_schedule = [list(x) for x in persona.scratch.f_daily_schedule]
+    other.scratch.curr_time, other.scratch.curr_tile = when, tile
+    other.s_mem = copy.deepcopy(persona.s_mem)
+    other.ahead, other.foreseen = {}, None
+    return other
+
+
+def install(rs, workers: int, seed, backend, choose_action=None) -> tuple[ThreadPoolExecutor, ...]:
     """Replace `rs.move_personas` (reverie.py) with the phased version.
     `backend` is their code's folder, whose modules' `random` is replaced.
-    Returns the pools, for the caller to shut down."""
+    `choose_action(persona, maze)` (their plan._determine_action) turns on
+    looking ahead. Returns the pools, for the caller to shut down."""
     rng = RNG
     for mod in list(sys.modules.values()):  # their modules, under whatever name they were imported
         if (str(getattr(mod, "__file__", None) or "").startswith(str(backend))
@@ -67,7 +104,9 @@ def install(rs, workers: int, seed, backend) -> tuple[ThreadPoolExecutor, Thread
     pool = ThreadPoolExecutor(workers, thread_name_prefix="persona")
     # A second pool: a persona thread waiting on calls in its own pool could
     # leave none free for them.
-    calls = ThreadPoolExecutor(workers * 3, thread_name_prefix="calls")
+    calls = ThreadPoolExecutor(workers * 4, thread_name_prefix="calls")
+    background = ThreadPoolExecutor(workers, thread_name_prefix="ahead")
+    looks: dict[str, tuple] = {}  # persona: (when its action ends, the copy, its future)
     for mod in list(sys.modules.values()):
         if str(getattr(mod, "__file__", None) or "").startswith(str(backend)) and hasattr(mod, "map_calls"):
             mod.map_calls = calls.map
@@ -84,9 +123,39 @@ def install(rs, workers: int, seed, backend) -> tuple[ThreadPoolExecutor, Thread
 
         return list(pool.map(run, names))
 
+    def think(p):
+        look = looks.get(p.name)
+        if look and look[0] <= rs.curr_time:
+            del looks[p.name]
+            look[2].exception()  # wait for it; if it failed, the calls are made now
+            p.foreseen = look[1].ahead
+        try:
+            return p.think(rs.maze, rs.personas_tile[p.name], rs.curr_time)
+        finally:
+            p.foreseen = None
+
+    def look_ahead(p, going_to) -> None:
+        s = p.scratch
+        if s.act_start_time != rs.curr_time:
+            return  # not a new action
+        looks.pop(p.name, None)
+        end = action_end(s)
+        if end is None or end <= rs.curr_time or end.date() != rs.curr_time.date():
+            return
+        other = ahead_of(p, tuple(s.planned_path[-1] if s.planned_path else going_to), end)
+        step = rs.step + int((end - rs.curr_time).total_seconds() // rs.sec_per_step)
+
+        def choose():
+            rng.local.rng = random.Random(f"{seed}/{step}/{p.name}/think")
+            try:
+                choose_action(other, rs.maze)
+            finally:
+                rng.local.rng = None
+
+        looks[p.name] = (end, other, background.submit(choose))
+
     def move_personas() -> dict:
-        focused = dict(zip(rs.personas, each(
-            "think", lambda p: p.think(rs.maze, rs.personas_tile[p.name], rs.curr_time))))
+        focused = dict(zip(rs.personas, each("think", think)))
         out = {}
         for name, persona in rs.personas.items():
             plan = persona.react(rs.maze, rs.personas, focused[name])
@@ -94,7 +163,10 @@ def install(rs, workers: int, seed, backend) -> tuple[ThreadPoolExecutor, Thread
             out[name] = {"movement": next_tile, "pronunciatio": pronunciatio, "description": description,
                          "chat": persona.scratch.chat}
         each("reflect", lambda p: p.reflect())
+        if choose_action:
+            for name, persona in rs.personas.items():
+                look_ahead(persona, out[name]["movement"])
         return out
 
     rs.move_personas = move_personas
-    return pool, calls
+    return pool, background, calls

@@ -10,6 +10,7 @@ sys.path.append('../../')
 from global_methods import *
 from persona.prompt_template.gpt_structure import *
 
+import numpy as np
 from numpy import dot
 from numpy.linalg import norm
 
@@ -172,7 +173,7 @@ def extract_importance(persona, nodes):
   return importance_out
 
 
-def extract_relevance(persona, nodes, focal_pt): 
+def extract_relevance(persona, nodes, focal_pt, focal_embedding=None): 
   """
   Gets the current Persona object, a list of nodes that are in a 
   chronological order, and the focal_pt string and outputs a dictionary 
@@ -186,12 +187,23 @@ def extract_relevance(persona, nodes, focal_pt):
     relevance_out: A dictionary whose keys are the node.node_id and whose values
                  are the float that represents the relevance score. 
   """
-  focal_embedding = get_embedding(focal_pt)
+  if focal_embedding is None: 
+    focal_embedding = get_embedding(focal_pt)
+  focal = np.asarray(focal_embedding, dtype=float)
+  focal = focal / norm(focal)
 
+  # cos_sim of every node, with each memory's vector normalised once and kept:
+  # theirs converted and normalised every vector again for every focal point.
+  units = persona.a_mem.unit_embeddings
   relevance_out = dict()
   for count, node in enumerate(nodes): 
-    node_embedding = persona.a_mem.embeddings[node.embedding_key]
-    relevance_out[node.node_id] = cos_sim(node_embedding, focal_embedding)
+    key = node.embedding_key
+    raw = persona.a_mem.embeddings[key]
+    kept = units.get(key)
+    if kept is None or kept[0] is not raw: 
+      vector = np.asarray(raw, dtype=float)
+      kept = units[key] = (raw, vector / norm(vector))
+    relevance_out[node.node_id] = float(dot(kept[1], focal))
 
   return relevance_out
 
@@ -217,7 +229,14 @@ def new_retrieve(persona, focal_points, n_count=30):
   """
   # <retrieved> is the main dictionary that we are returning
   retrieved = dict() 
-  for focal_pt in focal_points: 
+
+  # Named so that a call record says what the embedding is for.
+  def extract_relevance_embedding(focal_pt): 
+    return persona and get_embedding(focal_pt)
+
+  focal_embeddings = list(map_calls(extract_relevance_embedding, 
+                                    focal_points))
+  for focal_pt, focal_embedding in zip(focal_points, focal_embeddings): 
     # Getting all nodes from the agent's memory (both thoughts and events) and
     # sorting them by the datetime of creation.
     # You could also imagine getting the raw conversation, but for now. 
@@ -232,7 +251,8 @@ def new_retrieve(persona, focal_points, n_count=30):
     recency_out = normalize_dict_floats(recency_out, 0, 1)
     importance_out = extract_importance(persona, nodes)
     importance_out = normalize_dict_floats(importance_out, 0, 1)  
-    relevance_out = extract_relevance(persona, nodes, focal_pt)
+    relevance_out = extract_relevance(persona, nodes, focal_pt, 
+                                      focal_embedding)
     relevance_out = normalize_dict_floats(relevance_out, 0, 1)
 
     # Computing the final scores that combines the component values. 
@@ -249,12 +269,6 @@ def new_retrieve(persona, focal_points, n_count=30):
                      + persona.scratch.importance_w*importance_out[key]*gw[2])
 
     master_out = top_highest_x_values(master_out, len(master_out.keys()))
-    for key, val in master_out.items(): 
-      print (persona.a_mem.id_to_node[key].embedding_key, val)
-      print (persona.scratch.recency_w*recency_out[key]*1, 
-             persona.scratch.relevance_w*relevance_out[key]*1, 
-             persona.scratch.importance_w*importance_out[key]*1)
-
     # Extracting the highest x values.
     # <master_out> has the key of node.id and value of float. Once we get the 
     # highest x values, we want to translate the node.id into nodes and return

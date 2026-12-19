@@ -63,6 +63,9 @@ class AssociativeMemory:
     self.kw_strength_thought = dict()
 
     self.embeddings = json.load(open(f_saved + "/embeddings.json"))
+    # {embedding_key: (the vector it was made from, that vector at length 1)},
+    # filled by retrieve.extract_relevance; not saved. 
+    self.unit_embeddings = dict()
 
     nodes_load = json.load(open(f_saved + "/nodes.json"))
     for count in range(len(nodes_load.keys())): 

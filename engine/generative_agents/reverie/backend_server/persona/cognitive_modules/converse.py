@@ -124,50 +124,35 @@ def generate_one_utterance(maze, init_persona, target_persona, retrieved, curr_c
   return x["utterance"], x["end"]
 
 def agent_chat_v2(maze, init_persona, target_persona): 
+  """
+  Write a conversation line by line, each line by its speaker from what they 
+  remember. What each thinks of the other is summarised once, before the first 
+  line: nothing is added to either memory until the conversation is over, and 
+  theirs asked for the same summary again at every line. 
+  """
+  pairs = [(init_persona, target_persona), (target_persona, init_persona)]
+  memories = [new_retrieve(persona, [f"{other.scratch.name}"], 50)
+              for persona, other in pairs]
+
+  def relationship(i): 
+    persona, other = pairs[i]
+    return generate_summarize_agent_relationship(persona, other, memories[i])
+  relationships = list(map_calls(relationship, [0, 1]))
+
   curr_chat = []
-  print ("July 23")
-
-  for i in range(8): 
-    focal_points = [f"{target_persona.scratch.name}"]
-    retrieved = new_retrieve(init_persona, focal_points, 50)
-    relationship = generate_summarize_agent_relationship(init_persona, target_persona, retrieved)
-    print ("-------- relationshopadsjfhkalsdjf", relationship)
+  for turn in range(16): 
+    speaker, listener = pairs[turn % 2]
+    focal_points = [f"{relationships[turn % 2]}", 
+                    f"{listener.scratch.name} is {listener.scratch.act_description}"]
     last_chat = ""
     for i in curr_chat[-4:]:
       last_chat += ": ".join(i) + "\n"
     if last_chat: 
-      focal_points = [f"{relationship}", 
-                      f"{target_persona.scratch.name} is {target_persona.scratch.act_description}", 
-                      last_chat]
-    else: 
-      focal_points = [f"{relationship}", 
-                      f"{target_persona.scratch.name} is {target_persona.scratch.act_description}"]
-    retrieved = new_retrieve(init_persona, focal_points, 15)
-    utt, end = generate_one_utterance(maze, init_persona, target_persona, retrieved, curr_chat)
+      focal_points += [last_chat]
+    retrieved = new_retrieve(speaker, focal_points, 15)
+    utt, end = generate_one_utterance(maze, speaker, listener, retrieved, curr_chat)
 
-    curr_chat += [[init_persona.scratch.name, utt]]
-    if end:
-      break
-
-
-    focal_points = [f"{init_persona.scratch.name}"]
-    retrieved = new_retrieve(target_persona, focal_points, 50)
-    relationship = generate_summarize_agent_relationship(target_persona, init_persona, retrieved)
-    print ("-------- relationshopadsjfhkalsdjf", relationship)
-    last_chat = ""
-    for i in curr_chat[-4:]:
-      last_chat += ": ".join(i) + "\n"
-    if last_chat: 
-      focal_points = [f"{relationship}", 
-                      f"{init_persona.scratch.name} is {init_persona.scratch.act_description}", 
-                      last_chat]
-    else: 
-      focal_points = [f"{relationship}", 
-                      f"{init_persona.scratch.name} is {init_persona.scratch.act_description}"]
-    retrieved = new_retrieve(target_persona, focal_points, 15)
-    utt, end = generate_one_utterance(maze, target_persona, init_persona, retrieved, curr_chat)
-
-    curr_chat += [[target_persona.scratch.name, utt]]
+    curr_chat += [[speaker.scratch.name, utt]]
     if end:
       break
 
@@ -177,10 +162,6 @@ def agent_chat_v2(maze, init_persona, target_persona):
   print ("July 23 FIN")
 
   return curr_chat
-
-
-
-
 
 
 def generate_summarize_ideas(persona, nodes, question): 
@@ -289,35 +270,3 @@ def open_convo_session(persona, convo_mode):
     persona.a_mem.add_thought(created, expiration, s, p, o, 
                               thought, keywords, thought_poignancy, 
                               thought_embedding_pair, None)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

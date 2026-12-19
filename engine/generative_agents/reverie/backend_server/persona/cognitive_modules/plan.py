@@ -658,13 +658,22 @@ def _determine_action(persona, maze):
   act_game_object = generate_action_game_object(act_desp, act_address,
                                                 persona, maze)
   new_address = f"{act_world}:{act_sector}:{act_arena}:{act_game_object}"
-  act_pron = generate_action_pronunciatio(act_desp, persona)
-  act_event = generate_action_event_triple(act_desp, persona)
   # Persona's actions also influence the object states. We set those up here. 
-  act_obj_desp = generate_act_obj_desc(act_game_object, act_desp, persona)
-  act_obj_pron = generate_action_pronunciatio(act_obj_desp, persona)
-  act_obj_event = generate_act_obj_event_triple(act_game_object, 
-                                                act_obj_desp, persona)
+  # What to call the action does not depend on the object, so those calls can
+  # be made at the same time.
+  def describe(kind): 
+    if kind == "pron": 
+      return generate_action_pronunciatio(act_desp, persona)
+    if kind == "event": 
+      return generate_action_event_triple(act_desp, persona)
+    return generate_act_obj_desc(act_game_object, act_desp, persona)
+  act_pron, act_event, act_obj_desp = map_calls(describe, 
+                                                ["pron", "event", "object"])
+  def describe_object(kind): 
+    if kind == "pron": 
+      return generate_action_pronunciatio(act_obj_desp, persona)
+    return generate_act_obj_event_triple(act_game_object, act_obj_desp, persona)
+  act_obj_pron, act_obj_event = map_calls(describe_object, ["pron", "event"])
 
   # Adding the action to persona's queue. 
   persona.scratch.add_new_action(new_address, 
@@ -908,7 +917,8 @@ def _chat_react(maze, persona, focused_event, reaction_mode, personas):
   else: 
     chatting_end_time = curr_time + datetime.timedelta(minutes=inserted_act_dur)
 
-  for role, p in [("init", init_persona), ("target", target_persona)]: 
+  def make_room(role_and_persona): 
+    role, p = role_and_persona
     if role == "init": 
       act_address = f"<persona> {target_persona.name}"
       act_event = (p.name, "chat with", target_persona.name)
@@ -931,6 +941,9 @@ def _chat_react(maze, persona, focused_event, reaction_mode, personas):
       act_address, act_event, chatting_with, convo, chatting_with_buffer, chatting_end_time,
       act_pronunciatio, act_obj_description, act_obj_pronunciatio, 
       act_obj_event, act_start_time)
+
+  # Each writes only its own persona.
+  list(map_calls(make_room, [("init", init_persona), ("target", target_persona)]))
 
 
 def _wait_react(persona, reaction_mode): 

@@ -20,8 +20,9 @@ gives up. Ctrl+C finishes the step, saves and stops. A budget stop or a killed p
 continues it in a new run folder.
 
 `parallel: N` in the config lets up to N personas think at the same time
-within a step (lab/ga/parallel.py): much faster for a large town, a small
-departure from their order.
+within a step and choose their next action ahead of time (lab/ga/parallel.py):
+much faster, a small departure from their order. `people:` keeps only the
+people listed, and drops whispers of the history file that name anyone else.
 
 A run folder in runs/ holds: config.yaml, storage/<sim> (their own files:
 meta, environment/, movement/, personas' memory at each checkpoint),
@@ -39,6 +40,7 @@ import datetime as dt
 import json
 import os
 import random
+import re
 import shutil
 import signal
 import sys
@@ -83,23 +85,44 @@ def on_term(signum, frame) -> None:
     print("  stopping: finishing this step, then saving", file=sys.__stderr__, flush=True)
 
 
+def keep_people(sim: Path, people: list[str]) -> None:
+    """Make the simulation in `sim` a town of only these people."""
+    meta = json.loads((sim / "reverie" / "meta.json").read_text())
+    unknown = set(people) - set(meta["persona_names"])
+    if unknown:
+        raise SystemExit(f"not in {sim.name}: {', '.join(sorted(unknown))}")
+    for name in set(meta["persona_names"]) - set(people):
+        shutil.rmtree(sim / "personas" / name)
+    meta["persona_names"] = [n for n in meta["persona_names"] if n in people]
+    (sim / "reverie" / "meta.json").write_text(json.dumps(meta, indent=2))
+    for path in (sim / "environment").glob("*.json"):
+        tiles = json.loads(path.read_text())
+        path.write_text(json.dumps({n: tiles[n] for n in meta["persona_names"]}, indent=2))
+
+
+def whispers_for(rows: list[list[str]], people: list[str]) -> list[list[str]]:
+    """The [name, whisper] pairs of a history file (its rows) for these
+    people, without those that name someone who is not among them. A shared
+    surname counts only with the first name, and their file misspells some
+    names, so either name of an absent person is enough."""
+    surnames = {p.split()[-1] for p in people}
+    absent = {w for row in rows if row[0].strip() not in people for w in row[0].split()} - surnames
+    names_absent = re.compile(rf"\b({'|'.join(map(re.escape, sorted(absent)))})\b") if absent else None
+    return [[row[0].strip(), w.strip()] for row in rows if row[0].strip() in people
+            for w in row[1].split(";") if not (names_absent and names_absent.search(w))]
+
+
 def load_history(rs, history: str) -> None:
-    """Their `call -- load history <file>` command (reverie.py, open_server),
-    line for line: each agent's history whispered to it as thoughts."""
+    """Their `call -- load history <file>` command (reverie.py, open_server):
+    each agent's history whispered to it as thoughts. In a town of fewer
+    people, whispers about the absent are left out."""
     from global_methods import read_file_to_list
     from persona.cognitive_modules.converse import load_history_via_whisper
     from utils import maze_assets_loc
 
     curr_file = maze_assets_loc + "/" + history
     rows = read_file_to_list(curr_file, header=True, strip_trail=True)[1]
-    clean_whispers = []
-    for row in rows:
-        agent_name = row[0].strip()
-        whispers = row[1].split(";")
-        whispers = [whisper.strip() for whisper in whispers]
-        for whisper in whispers:
-            clean_whispers += [[agent_name, whisper]]
-    load_history_via_whisper(rs.personas, clean_whispers)
+    load_history_via_whisper(rs.personas, whispers_for(rows, list(rs.personas)))
 
 
 def last_saved(storage: Path) -> Path:
@@ -168,6 +191,8 @@ def main() -> None:
         shutil.copytree(runs_root() / cfg["fork_run"] / "storage" / fork, storage / fork)
     else:
         shutil.copytree(BASES / fork, storage / fork)
+        if cfg.get("people"):
+            keep_people(storage / fork, cfg["people"])
     sim_code = cfg.get("sim_code", run_id)
 
     os.environ["GA_STORAGE"], os.environ["GA_TEMP_STORAGE"] = str(storage), str(temp)
@@ -253,7 +278,10 @@ def main() -> None:
                 if cfg.get("parallel"):
                     import parallel
 
-                    pools = parallel.install(rs, int(cfg["parallel"]), cfg.get("rng_seed", 0), BACKEND)
+                    from persona.cognitive_modules.plan import _determine_action
+
+                    pools = parallel.install(rs, int(cfg["parallel"]), cfg.get("rng_seed", 0), BACKEND,
+                                             _determine_action if cfg.get("look_ahead", True) else None)
                 sim = storage / sim_code
                 (sim / "movement").mkdir(exist_ok=True)  # the browser made this
                 rs.server_sleep = 0
@@ -293,7 +321,7 @@ def main() -> None:
         status = f"crashed: {type(exc).__name__}: {exc}"
     finally:
         for pool in pools:
-            pool.shutdown(wait=False, cancel_futures=True)
+            pool.shutdown(wait=status in ("finished", "stopped"), cancel_futures=True)
         log.close()
         steps_log.close()
         summary.update(status=status, wall_seconds=round(time.monotonic() - started, 1), **ga_hook.totals())

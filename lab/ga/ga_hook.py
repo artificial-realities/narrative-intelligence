@@ -21,6 +21,16 @@ a validator, a fail-safe returned in its place) to `events.jsonl`.
 Calls may come from several threads at once (lab/ga/parallel.py): the
 counters and files are shared under one lock, and the ledgers lock their
 own files.
+
+A call can also be made ahead of time. A persona with `ahead` set (a copy
+thinking about its next action, lab/ga/parallel.py) has its replies kept
+in that dict, by prompt, next to being recorded with `"ahead": true`.
+When the persona itself sends the same prompt, the kept reply is handed
+over instead of a new call; events.jsonl says `ahead_used` and which call
+it was. A prompt that was not foreseen is sent as usual, so this changes
+when calls are made and never what is asked.
+
+A text is embedded once per run: the model gives the same vector.
 """
 
 from __future__ import annotations
@@ -52,6 +62,7 @@ def configure(run_dir: Path, config: dict, ledgers: list) -> None:
     STATE.update(run_dir=Path(run_dir), models=config["models"], prices=config["prices"], ledgers=ledgers,
                  variants=config.get("variants", {}),
                  client=openai.OpenAI(max_retries=0),
+                 embedded={}, ahead={"made": 0, "used": 0},
                  calls=open(Path(run_dir) / "calls.jsonl", "a", encoding="utf-8"),
                  events=open(Path(run_dir) / "events.jsonl", "a", encoding="utf-8"),
                  vectors=open(Path(run_dir) / "embeddings.jsonl", "a", encoding="utf-8"))
@@ -59,6 +70,43 @@ def configure(run_dir: Path, config: dict, ledgers: list) -> None:
 
 def set_step(step: int, game_time: str) -> None:
     STATE["step"], STATE["game_time"] = step, game_time
+
+
+def _mind():
+    """The persona whose mind is asking, or None."""
+    f = sys._getframe(2)
+    while f is not None:
+        p = f.f_locals.get("persona")
+        if p is not None and hasattr(p, "scratch"):
+            return p
+        f = f.f_back
+    return None
+
+
+def _kept(kind: str, prompt: str, max_tokens: int) -> str | None:
+    """The reply to this call made ahead of time, if there is one. Each is
+    used once, in the order made: a retry after a rejected reply gets the
+    next reply, not the same one."""
+    mind = _mind()
+    replies = getattr(mind, "foreseen", None)
+    if not replies or getattr(mind, "ahead", None) is not None:
+        return None
+    with _LOCK:
+        kept = replies.get((kind, prompt, max_tokens))
+        n, text = kept.pop(0) if kept else (None, None)
+        if n is not None:
+            STATE["ahead"]["used"] += 1
+    if n is not None:
+        event("ahead_used", made=n)
+    return text
+
+
+def _keep(kind: str, prompt: str, max_tokens: int, n: int, text: str) -> None:
+    ahead = getattr(_mind(), "ahead", None)
+    if ahead is not None:
+        with _LOCK:
+            ahead.setdefault((kind, prompt, max_tokens), []).append((n, text))
+            STATE["ahead"]["made"] += 1
 
 
 def _who() -> tuple[str, str]:
@@ -191,6 +239,8 @@ def _send(kind: str, role: dict, request: dict, reserve: float):
 def _record(kind: str, model: str, request: dict, reply: dict, usage: dict, usd: float, seconds: float,
             attempts: int, error: str, extra: dict | None = None) -> int:
     caller, persona = _who()
+    if getattr(_mind(), "ahead", None) is not None:
+        extra = {**(extra or {}), "ahead": True}
     with _LOCK:
         STATE["n"] += 1
         n = STATE["n"]
@@ -286,6 +336,9 @@ def complete(prompt: str, gpt_parameter: dict) -> str:
     decision = STATE["variants"].get("answer_decisions") and _who()[0] in DECISIONS
     if decision:
         max_tokens = max(max_tokens, STATE["variants"].get("decision_tokens", 200))
+    kept = _kept("complete", prompt, max_tokens)
+    if kept is not None:
+        return kept
     req = _chat_request(role, messages, max_tokens, params)
     reserve = _worst(role["model"], role["instruction"] + prompt, max_tokens)
     started = time.monotonic()
@@ -302,15 +355,19 @@ def complete(prompt: str, gpt_parameter: dict) -> str:
     text = _truncate_at_stop(_drop_echo(prompt, raw), gpt_parameter.get("stop"))
     if decision:
         text = _decision(_who()[0], text)
-    _record("complete", role["model"], {**req, "their_params": gpt_parameter},
+    n = _record("complete", role["model"], {**req, "their_params": gpt_parameter},
             {"text": text, "raw": raw if raw != text else None, "finish_reason": choice.finish_reason,
              "served_model": resp.model}, usage, usd, time.monotonic() - started, attempts, "")
+    _keep("complete", prompt, max_tokens, n, text)
     return text
 
 
 def chat(prompt: str) -> str:
     """What `openai.ChatCompletion.create` did for gpt-3.5-turbo."""
     role = STATE["models"]["chat"]
+    kept = _kept("chat", prompt, role["max_output_tokens"])
+    if kept is not None:
+        return kept
     req = _chat_request(role, [{"role": "user", "content": prompt}], role["max_output_tokens"], {})
     reserve = _worst(role["model"], prompt, role["max_output_tokens"])
     started = time.monotonic()
@@ -323,14 +380,18 @@ def chat(prompt: str) -> str:
     _settle(held, usd)
     choice = resp.choices[0]
     text = choice.message.content or ""
-    _record("chat", role["model"], req, {"text": text, "finish_reason": choice.finish_reason,
-                                         "served_model": resp.model}, usage, usd, time.monotonic() - started,
-            attempts, "")
+    n = _record("chat", role["model"], req, {"text": text, "finish_reason": choice.finish_reason,
+                                             "served_model": resp.model}, usage, usd, time.monotonic() - started,
+                attempts, "")
+    _keep("chat", prompt, role["max_output_tokens"], n, text)
     return text
 
 
 def embed(text: str) -> list[float]:
     role = STATE["models"]["embedding"]
+    known = STATE["embedded"].get(text)
+    if known is not None:
+        return known
     req = {"model": role["model"], "input": [text]}
     reserve = _worst(role["model"], text, 0)
     started = time.monotonic()
@@ -347,6 +408,7 @@ def embed(text: str) -> list[float]:
                 attempts, "")
     blob = base64.b64encode(np.asarray(vec, dtype=np.float32).tobytes()).decode("ascii")
     _write(STATE["vectors"], {"n": n, "sha": sha(text), "f32": blob})
+    STATE["embedded"][text] = vec
     return vec
 
 
@@ -385,5 +447,5 @@ def sha(text: str) -> str:
 
 def totals() -> dict:
     with _LOCK:
-        return {"calls": STATE["n"], "by_kind": json.loads(json.dumps(STATE["totals"])),
+        return {"calls": STATE["n"], "ahead": dict(STATE.get("ahead", {})), "by_kind": json.loads(json.dumps(STATE["totals"])),
                 "usd": round(sum(t["usd"] for t in STATE["totals"].values()), 6)}

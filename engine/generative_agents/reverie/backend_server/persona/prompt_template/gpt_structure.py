@@ -11,6 +11,12 @@ import time
 import ga_hook  # every model call: recorded, priced, capped (lab/ga/ga_hook.py, put on the path by lab/ga/run.py)
 from utils import *
 
+# How calls that do not depend on one another are made: the built-in map, one
+# after another. lab/ga/parallel.py replaces it, in every module that has it,
+# with a map that makes them at the same time; nothing else changes. A
+# function given to map_calls must not use map_calls itself.
+map_calls = map
+
 def temp_sleep(seconds=0.1):
   time.sleep(seconds)
 

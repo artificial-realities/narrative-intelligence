@@ -33,6 +33,9 @@ class Persona:
     # <name> is the full name of the persona. This is a unique identifier for
     # the persona within Reverie. 
     self.name = name
+    # The importance of events already rated (perceive.generate_poig_score),
+    # {(identity, event): 1 to 10}. Not saved. 
+    self.ratings = dict()
 
     # PERSONA MEMORY 
     # If there is already memory in folder_mem_saved, we load that. Otherwise,
