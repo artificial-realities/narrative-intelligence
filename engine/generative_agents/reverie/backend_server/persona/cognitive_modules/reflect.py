@@ -207,7 +207,10 @@ def reflect(persona):
 
       # print (persona.a_mem.get_last_chat(persona.scratch.chatting_with).node_id)
 
-      evidence = [persona.a_mem.get_last_chat(persona.scratch.chatting_with).node_id]
+      # No chat is stored if the persona never perceived its own conversation
+      # (other events were closer), so there may be none with this person.
+      last_chat = persona.a_mem.get_last_chat(persona.scratch.chatting_with)
+      evidence = [last_chat.node_id] if last_chat else []
 
       planning_thought = generate_planning_thought_on_convo(persona, all_utt)
       planning_thought = f"For {persona.scratch.name}'s planning: {planning_thought}"
