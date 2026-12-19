@@ -23,6 +23,8 @@ continues it in a new run folder.
 within a step and choose their next action ahead of time (lab/ga/parallel.py):
 much faster, a small departure from their order. `people:` keeps only the
 people listed, and drops whispers of the history file that name anyone else.
+`habits: true` also puts what that file says of people's days ("you frequent
+the pub at night") where the planner reads it.
 
 A run folder in runs/ holds: config.yaml, storage/<sim> (their own files:
 meta, environment/, movement/, personas' memory at each checkpoint),
@@ -112,17 +114,49 @@ def whispers_for(rows: list[list[str]], people: list[str]) -> list[list[str]]:
             for w in row[1].split(";") if not (names_absent and names_absent.search(w))]
 
 
+HABIT = re.compile(r"^(?:for planning, |in terms of your (?:daily )?plans?, )?(?:and )?you "
+                   r"(sometimes |often )?(frequent|spend|try|like)\b(.*)$", re.I)
+
+
+def habits_for(whispers: list[list[str]]) -> dict[str, str]:
+    """What the history file says people do with their days ("For planning, you
+    frequent Hobbs Cafe for studying"), in the third person. Other things they
+    like stay out: only a line about planning or a place they frequent counts."""
+    out: dict[str, list[str]] = {}
+    for name, w in whispers:
+        found = HABIT.match(w)
+        if found and ("plan" in w.lower().split(",")[0] or found[2].lower() == "frequent"):
+            often, verb, rest = found[1] or "", found[2].lower(), found[3].split(" and you ")[0].replace(" your ", " their ")
+            out.setdefault(name, []).append(f"{name} {often.lower()}{'tries' if verb == 'try' else verb + 's'}{rest}.")
+    return {name: " ".join(said) for name, said in out.items()}
+
+
+def add_habits(sim: Path, habits: dict[str, str]) -> None:
+    """Add to each person's lifestyle, the part of the identity that every
+    day's plan reads and no night rewrites. In their code these lines were
+    only memories, and the planner of a day does not read memories."""
+    for name, said in habits.items():
+        path = sim / "personas" / name / "bootstrap_memory" / "scratch.json"
+        scratch = json.loads(path.read_text())
+        scratch["lifestyle"] = f"{scratch['lifestyle'].rstrip()} {said}"
+        path.write_text(json.dumps(scratch, indent=2))
+
+
+def history_rows(history: str) -> list[list[str]]:
+    import csv
+
+    path = GA / "environment" / "frontend_server" / "static_dirs" / "assets" / history
+    with path.open(encoding="utf-8") as f:
+        return [[r["Name"], r["Whisper"]] for r in csv.DictReader(f)]
+
+
 def load_history(rs, history: str) -> None:
     """Their `call -- load history <file>` command (reverie.py, open_server):
     each agent's history whispered to it as thoughts. In a town of fewer
     people, whispers about the absent are left out."""
-    from global_methods import read_file_to_list
     from persona.cognitive_modules.converse import load_history_via_whisper
-    from utils import maze_assets_loc
 
-    curr_file = maze_assets_loc + "/" + history
-    rows = read_file_to_list(curr_file, header=True, strip_trail=True)[1]
-    load_history_via_whisper(rs.personas, whispers_for(rows, list(rs.personas)))
+    load_history_via_whisper(rs.personas, whispers_for(history_rows(history), list(rs.personas)))
 
 
 def last_saved(storage: Path) -> Path:
@@ -193,6 +227,9 @@ def main() -> None:
         shutil.copytree(BASES / fork, storage / fork)
         if cfg.get("people"):
             keep_people(storage / fork, cfg["people"])
+        if cfg.get("habits"):
+            names = json.loads((storage / fork / "reverie" / "meta.json").read_text())["persona_names"]
+            add_habits(storage / fork, habits_for(whispers_for(history_rows(cfg["history"]), names)))
     sim_code = cfg.get("sim_code", run_id)
 
     os.environ["GA_STORAGE"], os.environ["GA_TEMP_STORAGE"] = str(storage), str(temp)

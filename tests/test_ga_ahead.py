@@ -197,3 +197,17 @@ def test_what_is_still_going_on_is_not_stored_again_within_the_hour(town):
     later = [now + dt.timedelta(minutes=m) for m in (1, 59, 60)]
     assert [a.is_new_event(desk, t, 8) for t in later] == [False, False, True]
     assert a.is_new_event(("the Ville:cafe:desk", "is", "broken"), now, 8)
+
+
+def test_habits_of_the_history_file_reach_the_lifestyle(tmp_path):
+    rows = ga_run.history_rows("the_ville/agent_history_init_n25.csv")
+    habits = ga_run.habits_for(ga_run.whispers_for(rows, [r[0] for r in rows]))
+    assert habits["Tom Moreno"] == "Tom Moreno frequents The Rose and Crown Pub at night."
+    assert habits["Latoya Williams"] == ("Latoya Williams sometimes spends time at The Rose and Crown Pub when it's "
+                                         "late.")
+    assert "John Lin" not in habits and all(" you" not in h for h in habits.values())
+    sim = tmp_path / "sim"
+    shutil.copytree(ga_run.BASES / "base_the_ville_n25", sim)
+    ga_run.add_habits(sim, {"Tom Moreno": habits["Tom Moreno"]})
+    scratch = json.loads((sim / "personas" / "Tom Moreno" / "bootstrap_memory" / "scratch.json").read_text())
+    assert scratch["lifestyle"].endswith("eats dinner around 5pm. Tom Moreno frequents The Rose and Crown Pub at night.")
