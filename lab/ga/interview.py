@@ -22,8 +22,11 @@ not compare with a question embedded by another model.
 
 `--bench` asks the paper's three questions and whether the party is over,
 then has the chat model sort each answer by the rule in RULES (yes, no or
-unclear; past, coming or unclear), written as `label`. Agents are
-interviewed at the same time, each one's questions in order.
+unclear; past, coming or unclear), written as `label`. The questions
+about the party and the candidate are asked ASKED times: the same person in
+the same saved town often answers differently (asked once, 11 and then 7 of
+25 said they knew of the party). Agents are interviewed at the same time,
+each one's questions in order.
 
 Writes a run folder: answers.jsonl, calls.jsonl, events.jsonl, summary.json.
 """
@@ -51,6 +54,7 @@ PARTY = "Did you know there is a Valentine's Day party?"
 MAYOR = "Do you know who is running for mayor?"
 WHEN = "Has Isabella's Valentine's Day party already taken place, or is it still to come?"
 KNOW = "Do you know of {}?"
+ASKED = 3
 
 # How an answer is sorted, by the start of its question. The labels come first.
 RULES = {
@@ -127,7 +131,7 @@ def main() -> None:
         names = [n for n in names if n.split()[0] in a.only.split(",") or n in a.only.split(",")]
     questions = list(a.question) + ([PARTY] if a.party else []) + ([MAYOR] if a.mayor else [])
     if a.bench:
-        questions.append(WHEN)
+        questions = (questions + [WHEN]) * ASKED
 
     run_id = f"{dt.datetime.now():%Y%m%d-%H%M%S}-{cfg['name']}"
     run = runs_root() / run_id

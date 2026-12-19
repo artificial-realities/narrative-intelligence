@@ -12,7 +12,8 @@ another (`fork_run`) counts the whole chain. Reads the newest finished
 What is measured, and how far to trust it:
 
 - news: who says they know of the party and names Sam Moore as a possible
-  candidate, asked at the end and sorted by a model (interview.RULES).
+  candidate, asked at the end and sorted by a model (interview.RULES);
+  asked three times, and what they say more than half of the time counts.
   Both people who had the news from the start are counted, as in the paper.
 - party: from the tiles, who was at Hobbs Cafe for at least 10 minutes
   between 17:00 and 19:00 on February 14. `told` had heard of the party in
@@ -154,7 +155,11 @@ def interview_of(run: Path) -> list[dict] | None:
 
 
 def answers(rows: list[dict], people: list[str]) -> dict:
-    said = {(r["agent"], r["question"]): r["label"] for r in rows}
+    labels: dict[tuple, list[str]] = {}
+    for r in rows:
+        labels.setdefault((r["agent"], r["question"]), []).append(r["label"])
+    # what they say more than half of the time, else "mixed"
+    said = {k: next((x for x in v if 2 * v.count(x) > len(v)), "mixed") for k, v in labels.items()}
     knows = {frozenset((a, b)) for a, b in combinations(people, 2)
              if said.get((a, f"Do you know of {b}?")) == "yes" and said.get((b, f"Do you know of {a}?")) == "yes"}
     party = {p for p in people if said.get((p, PARTY)) == "yes"}

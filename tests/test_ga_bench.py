@@ -55,6 +55,13 @@ def test_answers_need_both_sides_to_know_each_other():
     assert a["knows"] == {frozenset((ANN, BO))}
 
 
+def test_a_repeated_question_counts_what_is_said_most():
+    def rows(*labels):
+        return [{"agent": ANN, "question": PARTY, "label": v} for v in labels]
+    assert bench.answers(rows("yes", "no", "yes"), [ANN])["party"] == {ANN}
+    assert bench.answers(rows("yes", "no", "unclear"), [ANN])["party"] == set()
+
+
 def test_history_counts_pairs_who_each_name_the_other():
     pair = frozenset(("Klaus Mueller", "Maria Lopez"))
     people = ["Klaus Mueller", "Maria Lopez", "Sam Moore"]
