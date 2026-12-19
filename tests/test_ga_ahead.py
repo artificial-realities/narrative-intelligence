@@ -155,3 +155,31 @@ def test_whispers_about_the_absent_are_left_out():
     assert ga_run.whispers_for(rows, ["Sam Moore", "Jennifer Moore"]) == [
         ["Sam Moore", "You like stories"], ["Sam Moore", "Jennifer Moore is your wife"], ["Jennifer Moore", "You paint"]]
     assert len(ga_run.whispers_for(rows, [r[0] for r in rows])) == 7
+
+
+def test_memories_are_recalled_with_their_time_and_the_latest_is_most_recent(town):
+    retrieve = importlib.import_module("persona.cognitive_modules.retrieve")
+    old, new = (types.SimpleNamespace(node_id=k, created=dt.datetime(2023, 2, d, 17, 5), embedding_key="the party is "
+                                      "tomorrow") for k, d in (("old", 13), ("new", 14)))
+    assert retrieve.recall(old) == "[Monday February 13, 5:05 PM] the party is tomorrow"
+    got = retrieve.extract_recency(town.p, [old, new])
+    assert got["new"] > got["old"]
+
+
+def test_a_conversation_knows_the_hour_and_the_last_talk_of_the_day(town, monkeypatch):
+    converse = importlib.import_module("persona.cognitive_modules.converse")
+    p, s = town.p, town.p.scratch
+    s.curr_time, s.act_description = dt.datetime(2023, 2, 14, 17, 10), "hosting"
+    other = types.SimpleNamespace(scratch=types.SimpleNamespace(name="Sam Moore", act_description="sitting"))
+
+    def talked(who, hours_ago):
+        return types.SimpleNamespace(object=who, description=f"conversing with {who} about tea.",
+                                     created=s.curr_time - dt.timedelta(hours=hours_ago))
+    def prompt(*chats):  # newest first, as they keep them
+        p.a_mem.seq_chat = list(chats)
+        town.asked.clear()
+        converse.generate_one_utterance(town.maze, p, other, {}, [])
+        return town.asked[0]
+    asked = prompt(talked("Sam Moore", 2), talked("Maria Lopez", 30))
+    assert "It is Tuesday February 14, 5:10 PM." in asked and "120 minutes ago" in asked
+    assert "minutes ago" not in prompt(talked("Maria Lopez", 1), talked("Sam Moore", 9))

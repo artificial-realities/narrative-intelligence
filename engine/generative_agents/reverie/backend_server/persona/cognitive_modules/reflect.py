@@ -30,7 +30,7 @@ def generate_focal_points(persona, n=3):
 
   statements = ""
   for node in nodes[-1*persona.scratch.importance_ele_n:]: 
-    statements += node.embedding_key + "\n"
+    statements += recall(node) + "\n"
 
   return run_gpt_prompt_focal_pt(persona, statements, n)[0]
 
@@ -40,7 +40,7 @@ def generate_insights_and_evidence(persona, nodes, n=5):
 
   statements = ""
   for count, node in enumerate(nodes): 
-    statements += f'{str(count)}. {node.embedding_key}\n'
+    statements += f'{str(count)}. {recall(node)}\n'
 
   ret = run_gpt_prompt_insight_and_guidance(persona, statements, n)[0]
 
@@ -207,7 +207,7 @@ def reflect(persona):
     # print("DEBUG", persona.scratch.curr_time + datetime.timedelta(0,10))
     if persona.scratch.curr_time + datetime.timedelta(0,10) == persona.scratch.chatting_end_time: 
       # print ("KABOOOOOMMMMMMM")
-      all_utt = ""
+      all_utt = f"({spell_time(persona.scratch.curr_time)})\n"
       if persona.scratch.chat: 
         for row in persona.scratch.chat:  
           all_utt += f"{row[0]}: {row[1]}\n"

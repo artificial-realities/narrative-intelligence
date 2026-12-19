@@ -137,7 +137,7 @@ def test_reflection_takes_a_json_list_and_skips_a_cut_off_insight(theirs, monkey
     assert theirs.prompts.run_gpt_prompt_insight_and_guidance(p, "s", 5)[0] == {
         "Ann likes tea. A lot": [1, 2], "Bo is Dr. Li's friend": [3]}
     reflect = importlib.import_module("persona.cognitive_modules.reflect")
-    nodes = [types.SimpleNamespace(embedding_key=k, node_id=f"node_{k}") for k in "abc"]
+    nodes = [types.SimpleNamespace(embedding_key=k, node_id=f"node_{k}", created=dt.datetime(2023, 2, 13)) for k in "abc"]
     assert reflect.generate_insights_and_evidence(p, nodes) == {
         "Ann likes tea. A lot": ["node_b", "node_c"], "Bo is Dr. Li's friend": []}
     monkeypatch.setattr(theirs.hook, "complete", lambda prompt, params: "no idea")

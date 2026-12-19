@@ -2889,13 +2889,14 @@ def run_gpt_generate_iterative_chat_utt(maze, init_persona, target_persona, retr
       for i in persona.a_mem.seq_chat: 
         if i.object == target_persona.scratch.name: 
           v1 = int((persona.scratch.curr_time - i.created).total_seconds()/60)
-          prev_convo_insert += f'{str(v1)} minutes ago, {persona.scratch.name} and {target_persona.scratch.name} were already {i.description} This context takes place after that conversation.'
+          # Only a conversation of the last 8 hours. Theirs tested the first 
+          # conversation the persona ever had instead of this one, so from 8 
+          # hours after it nobody was told they had already talked. 
+          if v1 <= 480: 
+            prev_convo_insert += f'{str(v1)} minutes ago, {persona.scratch.name} and {target_persona.scratch.name} were already {i.description} This context takes place after that conversation.'
           break
     if prev_convo_insert == "\n": 
       prev_convo_insert = ""
-    if persona.a_mem.seq_chat: 
-      if int((persona.scratch.curr_time - persona.a_mem.seq_chat[-1].created).total_seconds()/60) > 480: 
-        prev_convo_insert = ""
     print (prev_convo_insert)
 
     curr_sector = f"{maze.access_tile(persona.scratch.curr_tile)['sector']}"
@@ -2905,7 +2906,7 @@ def run_gpt_generate_iterative_chat_utt(maze, init_persona, target_persona, retr
     retrieved_str = ""
     for key, vals in retrieved.items(): 
       for v in vals: 
-        retrieved_str += f"- {v.description}\n"
+        retrieved_str += f"- [{spell_time(v.created)}] {v.description}\n"
 
 
     convo_str = ""

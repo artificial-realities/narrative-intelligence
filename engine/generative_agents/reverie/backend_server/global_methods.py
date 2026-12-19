@@ -18,6 +18,13 @@ import shutil, errno
 
 from os import listdir
 
+def spell_time(when): 
+  """
+  A datetime as prompts say it: "Tuesday February 14, 5:10 PM". 
+  """
+  return when.strftime("%A %B %d, ") + when.strftime("%I:%M %p").lstrip("0")
+
+
 def create_folder_if_not_there(curr_path): 
   """
   Checks if a folder in the curr_path exists. If it does not exist, creates

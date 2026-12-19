@@ -14,6 +14,15 @@ import numpy as np
 from numpy import dot
 from numpy.linalg import norm
 
+def recall(node): 
+  """
+  A memory as a statement in a prompt, with when it was formed. Theirs gave 
+  the text alone (except when revising the identity at night), so "the party 
+  is tomorrow" stayed true for ever. 
+  """
+  return f"[{spell_time(node.created)}] {node.embedding_key}"
+
+
 def retrieve(persona, perceived): 
   """
   This function takes the events that are perceived by the persona as input
@@ -143,8 +152,10 @@ def extract_recency(persona, nodes):
     recency_out: A dictionary whose keys are the node.node_id and whose values
                  are the float that represents the recency score. 
   """
-  recency_vals = [persona.scratch.recency_decay ** i 
-                  for i in range(1, len(nodes) + 1)]
+  # The last node was remembered most recently. Theirs counted from the 
+  # first, so the memory untouched the longest scored as the most recent. 
+  recency_vals = [persona.scratch.recency_decay ** (len(nodes) - i)
+                  for i in range(len(nodes))]
   
   recency_out = dict()
   for count, node in enumerate(nodes): 

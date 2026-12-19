@@ -25,7 +25,7 @@ def generate_agent_chat_summarize_ideas(init_persona,
   all_embedding_keys = list()
   for key, val in retrieved.items(): 
     for i in val: 
-      all_embedding_keys += [i.embedding_key]
+      all_embedding_keys += [recall(i)]
   all_embedding_key_str =""
   for i in all_embedding_keys: 
     all_embedding_key_str += f"{i}\n"
@@ -45,7 +45,7 @@ def generate_summarize_agent_relationship(init_persona,
   all_embedding_keys = list()
   for key, val in retrieved.items(): 
     for i in val: 
-      all_embedding_keys += [i.embedding_key]
+      all_embedding_keys += [recall(i)]
   all_embedding_key_str =""
   for i in all_embedding_keys: 
     all_embedding_key_str += f"{i}\n"
@@ -112,7 +112,8 @@ def generate_one_utterance(maze, init_persona, target_persona, retrieved, curr_c
               f"in the middle of {target_persona.scratch.act_description}.\n")
   curr_context += (f"{init_persona.scratch.name} " +
               f"is initiating a conversation with " +
-              f"{target_persona.scratch.name}.")
+              f"{target_persona.scratch.name}.\n")
+  curr_context += f"It is {spell_time(init_persona.scratch.curr_time)}."
 
   print ("July 23 5")
   x = run_gpt_generate_iterative_chat_utt(maze, init_persona, target_persona, retrieved, curr_context, curr_chat)[0]
@@ -167,7 +168,7 @@ def agent_chat_v2(maze, init_persona, target_persona):
 def generate_summarize_ideas(persona, nodes, question): 
   statements = ""
   for n in nodes:
-    statements += f"{n.embedding_key}\n"
+    statements += f"{recall(n)}\n"
   summarized_idea = run_gpt_prompt_summarize_ideas(persona, statements, question)[0]
   return summarized_idea
 
@@ -177,6 +178,7 @@ def generate_next_line(persona, interlocutor_desc, curr_convo, summarized_idea):
   prev_convo = ""
   for row in curr_convo: 
     prev_convo += f'{row[0]}: {row[1]}\n'
+  prev_convo = f"(It is {spell_time(persona.scratch.curr_time)}.)\n" + prev_convo
 
   next_line = run_gpt_prompt_generate_next_convo_line(persona, 
                                                       interlocutor_desc, 
