@@ -1,8 +1,8 @@
 # python -m lab.ga.run THIS [--steps N]
 name: ga-n12-changes-a
-about: The 12-person town of n12-base-a as the time runs, and an event still going on stored once an hour (commit 76a6371),
-  (17,280 steps). The base that later changes are compared with; base-b is the same from another seed.
-  research/experiments/2026-12-19-small-town.
+about: The 12-person town of n12-time, and an event still going on is stored once an hour instead of each time
+  it comes back into view (commit 76a6371). Seed 0; seed 1 is the -b config.
+  research/experiments/2026-12-19-small-town
 fork: base_the_ville_n25
 # Why these twelve: see the experiment's README. Whispers naming anyone else are left out.
 people: [Isabella Rodriguez, Giorgio Rossi, Arthur Burton, Klaus Mueller, Maria Lopez, Eddy Lin, Mei Lin, John Lin,

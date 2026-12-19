@@ -1,8 +1,8 @@
 # python -m lab.ga.run THIS [--steps N]
 name: ga-n12-time-b
-about: The 12-person town of n12-base-b with dated memories, the hour in conversation and recency the right way round (commit f4effa9),
-  (17,280 steps). The base that later changes are compared with; this is base-a again from another seed.
-  research/experiments/2026-12-19-small-town.
+about: The 12-person town of n12-base with memories recalled with their date, the hour given in conversation,
+  and recency the right way round (run at commit f4effa9). Seed 1; seed 0 is the -a config.
+  research/experiments/2026-12-19-small-town
 fork: base_the_ville_n25
 # Why these twelve: see the experiment's README. Whispers naming anyone else are left out.
 people: [Isabella Rodriguez, Giorgio Rossi, Arthur Burton, Klaus Mueller, Maria Lopez, Eddy Lin, Mei Lin, John Lin,

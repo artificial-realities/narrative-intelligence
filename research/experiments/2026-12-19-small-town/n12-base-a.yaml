@@ -1,8 +1,8 @@
 # python -m lab.ga.run THIS [--steps N]
 name: ga-n12-base-a
-about: The 12-person town, their design with the plain faults fixed before 2026-12-19, for two game days
-  (17,280 steps). The base that later changes are compared with; base-b is the same from another seed.
-  research/experiments/2026-12-19-small-town.
+about: The 12-person town for two game days (17,280 steps): their design with the plain faults fixed before
+  2026-12-19. The base the fixes below are compared with. Seed 0; seed 1 is the -b config.
+  research/experiments/2026-12-19-small-town
 fork: base_the_ville_n25
 # Why these twelve: see the experiment's README. Whispers naming anyone else are left out.
 people: [Isabella Rodriguez, Giorgio Rossi, Arthur Burton, Klaus Mueller, Maria Lopez, Eddy Lin, Mei Lin, John Lin,
