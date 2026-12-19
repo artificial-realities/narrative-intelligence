@@ -183,3 +183,17 @@ def test_a_conversation_knows_the_hour_and_the_last_talk_of_the_day(town, monkey
     asked = prompt(talked("Sam Moore", 2), talked("Maria Lopez", 30))
     assert "It is Tuesday February 14, 5:10 PM." in asked and "120 minutes ago" in asked
     assert "minutes ago" not in prompt(talked("Maria Lopez", 1), talked("Sam Moore", 9))
+
+
+def test_what_is_still_going_on_is_not_stored_again_within_the_hour(town):
+    a, now = town.p.a_mem, town.p.scratch.curr_time
+    desk = ("the Ville:cafe:desk", "is", "used")
+
+    def store(spo, when):
+        a.add_event(when, None, *spo, "desk is used", {"desk"}, 1, ("desk is used", [1.0]), [])
+    store(desk, now)
+    for i in range(9):  # more than the 8 latest they look at
+        store((f"the Ville:cafe:cup {i}", "is", "used"), now)
+    later = [now + dt.timedelta(minutes=m) for m in (1, 59, 60)]
+    assert [a.is_new_event(desk, t, 8) for t in later] == [False, False, True]
+    assert a.is_new_event(("the Ville:cafe:desk", "is", "broken"), now, 8)

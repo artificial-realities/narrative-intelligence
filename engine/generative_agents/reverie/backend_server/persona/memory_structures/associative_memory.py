@@ -66,6 +66,8 @@ class AssociativeMemory:
     # {embedding_key: (the vector it was made from, that vector at length 1)},
     # filled by retrieve.extract_relevance; not saved. 
     self.unit_embeddings = dict()
+    # When each event (its subject, predicate, object) was last stored.
+    self.last_stored = dict()
 
     nodes_load = json.load(open(f_saved + "/nodes.json"))
     for count in range(len(nodes_load.keys())): 
@@ -178,6 +180,7 @@ class AssociativeMemory:
 
     # Creating various dictionary cache for fast access. 
     self.seq_event[0:0] = [node]
+    self.last_stored[node.spo_summary()] = created
     keywords = [i.lower() for i in keywords]
     for kw in keywords: 
       if kw in self.kw_to_event: 
@@ -272,6 +275,20 @@ class AssociativeMemory:
     self.embeddings[embedding_pair[0]] = embedding_pair[1]
         
     return node
+
+
+  def is_new_event(self, spo, now, retention): 
+    """
+    Whether an event in view is worth storing: not among the <retention> 
+    latest, and not stored within the hour. Theirs had only the first test, 
+    and with 8 events in view and the 8 latest remembered, turning around was 
+    enough to store the whole room again: half of all stored events repeated 
+    one of the last 10 minutes. 
+    """
+    if spo in self.get_summarized_latest_events(retention): 
+      return False
+    last = self.last_stored.get(spo)
+    return last is None or now - last >= datetime.timedelta(hours=1)
 
 
   def get_summarized_latest_events(self, retention): 

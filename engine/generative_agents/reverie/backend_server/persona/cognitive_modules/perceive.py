@@ -38,14 +38,13 @@ def _score_new_events(persona, perceived_events):
   result} for perceive's loop, which falls back to its own call for
   anything missing here.
   """
-  latest_events = persona.a_mem.get_summarized_latest_events(
-                                  persona.scratch.retention)
   jobs = []
   for s, p, o, desc in perceived_events: 
     if not p: 
       p, o, desc = "is", "idle", "idle"
     desc = f"{s.split(':')[-1]} is {desc}"
-    if (s, p, o) in latest_events: 
+    if not persona.a_mem.is_new_event((s, p, o), persona.scratch.curr_time, 
+                                      persona.scratch.retention): 
       continue
     if "(" in desc: 
       desc = desc.split("(")[1].split(")")[0].strip()
@@ -139,7 +138,10 @@ def perceive(persona, maze):
   # We sort, and perceive only persona.scratch.att_bandwidth of the closest
   # events. If the bandwidth is larger, then it means the persona can perceive
   # more elements within a small area. 
-  percept_events_list = sorted(percept_events_list, key=itemgetter(0))
+  # What the persona is doing itself comes first: a conversation is remembered 
+  # through it, and theirs lost some when others stood on the same tile. 
+  percept_events_list = sorted(percept_events_list, 
+                               key=lambda x: (x[1][0] != persona.name, x[0]))
   perceived_events = []
   for dist, event in percept_events_list[:persona.scratch.att_bandwidth]: 
     perceived_events += [event]
@@ -159,12 +161,10 @@ def perceive(persona, maze):
     desc = f"{s.split(':')[-1]} is {desc}"
     p_event = (s, p, o)
 
-    # We retrieve the latest persona.scratch.retention events. If there is  
-    # something new that is happening (that is, p_event not in latest_events),
-    # then we add that event to the a_mem and return it. 
-    latest_events = persona.a_mem.get_summarized_latest_events(
-                                    persona.scratch.retention)
-    if p_event not in latest_events:
+    # If there is something new that is happening, then we add that event to 
+    # the a_mem and return it. 
+    if persona.a_mem.is_new_event(p_event, persona.scratch.curr_time, 
+                                  persona.scratch.retention): 
       # We start by managing keywords. 
       keywords = set()
       sub = p_event[0]
