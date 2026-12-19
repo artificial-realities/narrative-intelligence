@@ -144,13 +144,60 @@ subtask split again, no blank thoughts, 1,144 calls for 15:00 to 16:48 against
 reflection now leaves the 15 thoughts it asks for, so she holds more thoughts
 than in earlier runs.
 
+## The 25-person town, two game days
+
+*2026-12-18.* `20261217-214048-ga-n25-cont-par` went from 11:04 on day 1 to
+the end of day 2 in 25.9 h for $6.46 (149,557 calls). With the stopped first
+part (`20261216-225639-ga-n25-2days`, old code, 9.7 h, $0.71) the two days
+cost $7.17. All 25 were then interviewed (`20261218-233347`, `-233349`,
+`-233351`, `-233353`, `-233355`, all `-ga-interview`; 650 questions, $0.18).
+
+| | paper | here |
+|---|---|---|
+| say they know of the party | 13 of 25 | 11 of 25 (14 hold a memory of it) |
+| name Sam as a possible candidate | 8 of 25 | 9 of 25 clearly (20 hold a memory of it) |
+| invited guests who came | 5 of 12 | 4 of 4 |
+| pairs who both say they know each other | 0.17 to 0.74 | 0.38 at the end |
+
+One run, one reader. "Know each other" was sorted by a pattern on the first
+sentence, then the doubtful answers by hand; counting every name an agent
+holds in memory gives 0.43. Its start was not measured here: in the backstory
+file 0.25 of pairs mention each other.
+
+- **The party worked.** Isabella invited Sam, Maria, Wolfgang and Klaus,
+  each with the time and place. All four came, for 92 to 114 of the 120
+  minutes (by position, 17:00 to 19:00); Sam, Maria and Wolfgang were not at
+  the cafe at that hour the day before. Jennifer, Ayesha and Giorgio were
+  there too, uninvited, for dinner or work. She invited a third as many
+  people as in the paper.
+- **The network grew much less than the paper's.** 94 of 300 pairs ever
+  talked, and 88 of those know each other, so the limit is who meets whom,
+  not memory. Why they meet less is not known.
+- **They lose track of when.** Asked at midnight after the party, Klaus,
+  Maria, Sam and Wolfgang speak of it as still to come, though all four were
+  there. Carmen says she went; she only heard about it from Sam.
+- **Knowing and saying differ.** 20 agents hold a memory of Sam's plans, 9
+  say so when asked who is running. Some, like Yuriko, compare him with other
+  candidates who do not exist.
+- **Memory is as before:** 72 % object states; 25 % of thoughts repeat an
+  earlier one exactly or nearly.
+
+**One crash**, at 14:43 on day 1; the run went back to its save and lost 236
+steps. An agent stores a conversation only if it perceives itself having it,
+and in 8 of 501 cases it did not (other events were closer); ending a first
+conversation with someone then failed. Fixed after the run, with a test; the
+conversation is still not stored.
+
 ## What it changes
 
-- The parallel step works and keeps the 3-person town sensible; the gain
-  comes with many personas, so the 25-person run is the real test.
+- The parallel step works and keeps the town sensible, with 3 people and
+  with 25.
 - The owner prefers speed over a perfect copy (Directions), so further
   speed-ups that keep the town sensible are in scope: conversations
   between disjoint pairs could be written at once; the object-state
   ratings could be dropped or cached.
-- Not done: a second parallel day to separate the thought repetition from
-  chance; the 25-person run's speed after the event-rating change.
+- The town broadly matches the paper on news and the party, not on the
+  network. At about a day of wall time for two game days, 25 people is too
+  slow to test changes on; 10 to 15 is the next step.
+- Not done: a second run of the two days, or a second parallel 3-person day,
+  to separate these numbers from chance.

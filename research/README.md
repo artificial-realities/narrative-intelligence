@@ -15,7 +15,7 @@ it), *dead end* (tried, failed, why).
 
 ## Where we stand
 
-*2026-12-17. Rewrite this section whenever your work changes it.*
+*2026-12-18. Rewrite this section whenever your work changes it.*
 
 The vision asks for a world that keeps moving when the player leaves,
 and that moves differently because they were there.
@@ -40,12 +40,16 @@ that spreads by meeting, polite and agreeable conversation. Underneath:
   never pass, with any model). When the model's answer counts, it says
   no 32 times of 33 and the town falls silent.
 - An invitation got someone to the party only when its time and place
-  had been said. News does not become plans.
+  had been said. With 25 people, all four who were invited came.
 - Object states (*desk is being used*) are three quarters of memory and
   42 % of calls; reflections mostly restate earlier ones.
-- Their code steps characters one after another: 25 characters take
-  about two hours per daytime game hour. The 25-person comparison with
-  the paper was stopped on day 1 for that reason, not for cost.
+- The 25-person town ran for its two game days
+  ([results](experiments/2026-12-17-ga-parallel/README.md#the-25-person-town-two-game-days),
+  one run). News spread about as far as in the paper (11 of 25 know of the
+  party, 9 the candidacy; paper 13 and 8). Acquaintance did not: 0.38 of
+  pairs know each other at the end, against 0.74. Asked afterwards, four
+  guests speak of the party as still to come.
+- It took about 36 hours of wall time and $7.
 
 **Before this** (paused, still in the repo and its experiments): a
 storyteller engine (`engine/baseline`) and world engines built on it
@@ -91,15 +95,10 @@ next:
 
 Where we are on it (set 2026-12-17; challenge with evidence):
 
-1. **Stage 1: make the 25-person town run, then compare with the paper.**
-   Personas now think in parallel within a step
-   ([experiment](experiments/2026-12-17-ga-parallel/README.md)), a small
-   departure from their order (the owner prefers speed to a perfect
-   copy). Further speed-ups that keep the town sensible are welcome. Their
-   plain faults (how a long shift is split, replies lost or fatal) are
-   fixed, and a crash goes back to the last hourly save. Then
-   continue the stopped run from its save and interview every agent after
-   two game days; then a 10 to 15 person town as the base.
+1. **Stage 1: the 25-person town runs and has been compared with the
+   paper** ([experiment](experiments/2026-12-17-ga-parallel/README.md)).
+   It matches on news and the party, not on who knows whom. Left: a 10 to
+   15 person town as the base, fast enough to test changes on.
 2. **Stage 2: turn the measures we have** (`lab.ga.analyze`,
    `lab.ga.interview`) into a suite that runs on any saved town and
    reports beside the paper's numbers and their saved day.
