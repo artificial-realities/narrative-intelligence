@@ -18,7 +18,8 @@ What is measured, and how far to trust it:
 - party: from the tiles, who was at Hobbs Cafe for at least 10 minutes
   between 17:00 and 19:00 on February 14. `told` had heard of the party in
   a conversation by then (the word party or Valentine in it), a looser
-  test than being invited.
+  test than being invited. `came for` counts only the minutes whose action
+  names the party: Maria once spent all of it at the cafe, streaming games.
 - party is over: of those who know of it, how many say at the end that it
   has taken place.
 - know each other: pairs in which both say so, over all pairs. `start`
@@ -86,10 +87,12 @@ def room(place: str) -> str:
 
 
 def meetings(all_steps) -> dict:
-    """Who was awake in the same room as whom, how long each was at the
-    party, and how long the simulation covered."""
+    """Who was awake in the same room as whom, how long each was where the
+    party was and how much of it for the party, and how long the simulation
+    covered."""
     met: Counter = Counter()
     party: Counter = Counter()
+    joined: Counter = Counter()
     n = 0
     for s in all_steps:
         n += 1
@@ -100,9 +103,11 @@ def meetings(all_steps) -> dict:
                 rooms.setdefault(room(p["at"]), []).append(name)
                 if PARTY_FROM <= now < PARTY_TO and p["at"].startswith("Hobbs Cafe"):
                     party[name] += 1
+                    joined[name] += "party" in p["action"].lower()
         for there in rooms.values():
             met.update(frozenset(x) for x in combinations(there, 2))
-    return {"met": met, "party_minutes": {k: round(v / 6) for k, v in party.items()}, "steps": n}
+    return {"met": met, "party_minutes": {k: round(v / 6) for k, v in party.items()},
+            "joined_minutes": {k: round(v / 6) for k, v in joined.items()}, "steps": n}
 
 
 def repeats_soon(nodes: list[dict], minutes: int = 10) -> tuple[int, int]:
@@ -214,8 +219,10 @@ def bench(run: Path) -> dict:
                                          f" ({len(a['coming'])} still to come)"}
     told = said["told"]
     out["came to the party"] = f"{len(came & told)} of {len(told)} told, {len(came - told)} others"
+    joined = {p for p, m in where["joined_minutes"].items() if m >= 10 and p != HOST}
+    out["came for the party"] = f"{len(joined & told)} of {len(told)} told, {len(joined - told)} others"
     if dt.datetime.strptime(meta["curr_time"], "%B %d, %Y, %H:%M:%S") < PARTY_TO:
-        out["came to the party"] = f"not over yet ({len(told)} told)"
+        out["came to the party"] = out["came for the party"] = f"not over yet ({len(told)} told)"
     if history:
         out["know each other, start"] = f"{len(named_in_history(history, people)) / pairs:.0%} (by their history)"
     if rows:
@@ -236,7 +243,8 @@ def bench(run: Path) -> dict:
             "calls per person-day": round(sum(s["calls"] for s in sums) / len(people) / days),
             "wall hours per game day": round(sum(s["wall_seconds"] for s in sums) / 3600 / days, 1),
             "USD per game day": round(sum(s["usd"] for s in sums) / days, 2)}
-    detail = {"party_minutes": where["party_minutes"], "told": sorted(told), "came": sorted(came)}
+    detail = {"party_minutes": where["party_minutes"], "told": sorted(told), "came": sorted(came),
+              "joined_minutes": where["joined_minutes"], "joined": sorted(joined)}
     if rows:
         detail |= {k: sorted(a[k]) for k in ("party", "mayor", "over", "coming")}
         detail["strangers"] = sorted(" and ".join(sorted(p)) for p in met - a["knows"])

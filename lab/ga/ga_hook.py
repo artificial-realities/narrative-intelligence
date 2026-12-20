@@ -227,8 +227,12 @@ def _send(kind: str, role: dict, request: dict, reserve: float):
                 _stop("insufficient_quota")
             err = f"RateLimitError: {str(exc)[:200]}"
         except openai.APIStatusError as exc:
-            _settle(held, 0.0)
-            _stop(f"rejected {exc.status_code}: {str(exc.message)[:300]}")
+            if "output limit was reached" in str(exc.message):  # rare (1 in some 300,000 calls); says to try again
+                _settle(held, reserve)
+                err = f"{type(exc).__name__}: {str(exc.message)[:200]}"
+            else:
+                _settle(held, 0.0)
+                _stop(f"rejected {exc.status_code}: {str(exc.message)[:300]}")
         else:
             return resp, held, attempt, ""
         if attempt < attempts:

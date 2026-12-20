@@ -20,7 +20,9 @@ def test_meeting_needs_the_same_room_and_both_awake():
     s.append(step(6, "20:00:00", Ann_Lee=("Park:park:", "walking"), Di_Fox=("Park:park:bench", "sitting")))
     got = bench.meetings(s)
     assert dict(got["met"]) == {frozenset((ANN, BO)): 6, frozenset((ANN, "Di Fox")): 1}
-    assert got["party_minutes"] == {ANN: 1, BO: 1} and got["steps"] == 7
+    assert got["party_minutes"] == {ANN: 1, BO: 1} and got["steps"] == 7 and got["joined_minutes"] == {ANN: 0, BO: 0}
+    party = ("Hobbs Cafe:cafe:counter", "at the Valentine's Day Party")
+    assert bench.meetings(step(i, f"17:0{i}:00", Ann_Lee=party) for i in range(6))["joined_minutes"] == {ANN: 1}
 
 
 def event(minute, text):

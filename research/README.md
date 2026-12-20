@@ -34,7 +34,7 @@ then bring in narrative, then a player.
 ([experiment](experiments/2026-12-19-small-town/README.md),
 `n12-final-a.yaml`): twelve of their people, a game day in about an hour
 for about $1, where the 25-person town took 17.8 hours and $3.58. It gives
-the paper's kind of result (the party known by 7 or 8 of 12, 68 % of pairs
+the paper's kind of result (the party known by 7 or 8 of 12, about 70 % of pairs
 knowing each other at the end; paper 13 of 25 and 74 %), and
 `python -m lab.ga.bench RUN...` reports it beside the paper's numbers.
 What we know of it, two runs per variant and one reader:
@@ -46,13 +46,13 @@ What we know of it, two runs per variant and one reader:
   earnest, the model nearly always declines and the town falls silent, so why
   two people talk has yet to be designed.
 - People keep appointments when they know the time *and the place*. The
-  place is easily lost in talk; the fix for it is partial, with a known
-  side effect.
+  place is easily lost in talk, and no wording of the note tried so far keeps
+  it without another fault: an appointment needs to be more than a sentence.
 - Object states are still two thirds of memory, though there is a third as
   much of it.
 - Two runs of the same town differ more in how far news goes (3 and 9 of 12
   name the candidate) than one variant from the next.
-- **Nobody ever disagrees.** 666 conversations, no quarrel; a strained
+- **Nobody ever disagrees.** 696 conversations, no quarrel; a strained
   marriage, a dislike and two secret crushes in the characters' histories
   come to nothing.
 
@@ -107,17 +107,18 @@ next:
 Where we are on it (set 2026-12-19; challenge with evidence):
 
 1. **Stages 1 and 2 are done** as far as the next one needs: a 12-person town
-   that runs in hours, and one command for the benchmarks. Left: one run of
-   the final code through the party (it hit the cap just before).
+   that runs in hours, and one command for the benchmarks.
 2. **Stage 3 has had its plain faults fixed.** Left, and a change of design,
    so the owner's call: whether object states should be memories at all.
 3. **Stage 4 is next.** The question to build for: what lets a tension that
    is already in two characters' histories survive a conversation and lead
    to something? Candidates: what each wants and will not give kept apart
-   from the polite summary the planner sees; a conversation in which they
+   from the polite summary the planner sees; promises and appointments kept as
+   facts (who, when, where), so that keeping or breaking one means something;
+   a conversation in which they
    can refuse, hide or leave; a wish strong enough to send someone to
    another. Test on the pairs the town has (Klaus and Maria, Tom and Jane,
-   Tom and Sam), against the 666 conversations without.
+   Tom and Sam), against the 696 conversations without.
 
 ## Open questions
 
@@ -220,15 +221,15 @@ gpt-6-luna at effort none, their code with our harness).
   cosine 0.9 of an earlier one (theirs 69 to 78 %).
 
 - **Observed: the place in the day's plan decides who reaches the party**
-  ([small town](experiments/2026-12-19-small-town/README.md), six runs of 12
-  people, one reader). Plans naming the cafe: 13 of 17 went there. Plans
-  without it: 1 of 7, and 6 held the party elsewhere. Replanning with a fresh
+  ([small town](experiments/2026-12-19-small-town/README.md), seven runs of 12
+  people, one reader). Plans naming the cafe: 15 of 19 went there. Plans
+  without it: 1 of 9, and 7 held the party elsewhere. Replanning with a fresh
   list for the day, the cause I guessed first, changed nothing (17 of 19 both
   ways).
 - **Observed: without dates they do not know what is over.** The same saved
   25-person town, asked again with dates on its memories: 9 of 10 say the
   party has been, from 4 (`20261219-170421`, `20261219-171201`). New 12-person
-  runs: 12 of 15, from 5.
+  runs: 18 of 22, from 5 of 15.
 - **Observed: the paper's one-shot interview is unsteady.** The same saved
   town gave 11, then 7 of 25 who know of the party. We ask three times and
   take the majority.

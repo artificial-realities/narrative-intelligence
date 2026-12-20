@@ -248,3 +248,39 @@ def test_ctrl_c_saves_the_step_it_is_on(tmp_path):
     run, summary = simulate(tmp_path, config(tmp_path), ctrl_c=5)
     assert summary["status"] == "stopped" and steps_of(run) == list(range(6))
     assert ga_run.saved_step(analyze.sim_of(run)) == 6
+
+
+def test_a_reply_that_hit_the_output_limit_is_asked_again(theirs, monkeypatch):
+    import httpx
+    import openai
+
+    def refuse(message):
+        r = httpx.Response(400, request=httpx.Request("POST", "http://x"))
+        return openai.BadRequestError(message, response=r, body=None)
+
+    replies, stops = [refuse("Could not finish the message because max_tokens or model output limit was reached."), "ok",
+                      refuse("bad model")], []
+
+    def create(**request):
+        got = replies.pop(0)
+        if isinstance(got, Exception):
+            raise got
+        return got
+    client = types.SimpleNamespace(chat=types.SimpleNamespace(completions=types.SimpleNamespace(create=create)))
+    client.with_options = lambda **k: client
+
+    class Stopped(Exception):
+        pass
+
+    def stop(reason):
+        stops.append(reason)
+        raise Stopped
+    for name, value in {"_reserve": lambda *a: [], "_settle": lambda *a: None, "_stop": stop}.items():
+        monkeypatch.setattr(theirs.hook, name, value)
+    monkeypatch.setattr(theirs.hook.time, "sleep", lambda s: None)
+    monkeypatch.setitem(theirs.hook.STATE, "client", client)
+    monkeypatch.setitem(theirs.hook.STATE, "step", 0)
+    assert theirs.hook._send("chat", {"retries": 2}, {}, 0.1)[0] == "ok" and not stops
+    with pytest.raises(Stopped):
+        theirs.hook._send("chat", {"retries": 2}, {}, 0.1)
+    assert "bad model" in stops[0]
