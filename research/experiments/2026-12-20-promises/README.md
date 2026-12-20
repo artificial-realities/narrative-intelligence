@@ -63,7 +63,7 @@ Cafe by 3 pm on Tuesday ([n12-deadline-a.yaml](n12-deadline-a.yaml)). What
 Sam does is up to him. How it ended is known to those who come by the cafe.
 
 1. Sam has signed or clearly given it up by 15:00.
-2. At least one conversation is labelled as turning something between two people (1 in 637 in the five runs).
+2. At least one conversation is labelled as turning something between two people (1 in 657 in the five runs).
 3. Three or more people besides the Moores talk of how it ended.
 
 Against it: Sam lets the time pass and nobody remarks on it.
