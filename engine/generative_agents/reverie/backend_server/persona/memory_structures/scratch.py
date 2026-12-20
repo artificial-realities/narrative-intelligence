@@ -144,6 +144,8 @@ class Scratch:
     self.chat = None
     # Where the conversation takes place (a sector), for the notes after it. 
     self.chat_place = None
+    # Ours: wants, secrets and appointments (cognitive_modules/inner.py), or None. 
+    self.inner = None
     # <chatting_with_buffer>  
     # e.g., ["Dolores Murphy"] = self.vision_r
     self.chatting_with_buffer = dict()
@@ -225,6 +227,7 @@ class Scratch:
       self.chatting_with = scratch_load["chatting_with"]
       self.chat = scratch_load["chat"]
       self.chat_place = scratch_load.get("chat_place")
+      self.inner = scratch_load.get("inner")
       self.chatting_with_buffer = scratch_load["chatting_with_buffer"]
       if scratch_load["chatting_end_time"]: 
         self.chatting_end_time = datetime.datetime.strptime(
@@ -300,6 +303,7 @@ class Scratch:
     scratch["chatting_with"] = self.chatting_with
     scratch["chat"] = self.chat
     scratch["chat_place"] = self.chat_place
+    scratch["inner"] = self.inner
     scratch["chatting_with_buffer"] = self.chatting_with_buffer
     if self.chatting_end_time: 
       scratch["chatting_end_time"] = (self.chatting_end_time

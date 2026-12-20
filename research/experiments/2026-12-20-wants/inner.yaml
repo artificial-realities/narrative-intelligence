@@ -1,0 +1,89 @@
+# What each of the twelve wants, keeps to themselves, and how they stand with the others.
+# Everything rests on a line of their own files (the history file and scratch.json, quoted behind #).
+# What is added is only what the line implies for a want, or that it has not been said to the one it concerns.
+# "where" is what the town knows of where someone is by day (their daily plans in scratch.json).
+where:
+  Isabella Rodriguez: behind the counter at Hobbs Cafe, 8 am to 8 pm
+  Giorgio Rossi: at home, or writing at Hobbs Cafe
+  Arthur Burton: at The Rose and Crown Pub, open from 5 pm
+  Klaus Mueller: at the library of Oak Hill College, with lunch at Hobbs Cafe
+  Maria Lopez: studying at Hobbs Cafe from late morning, home at the dorm by late afternoon
+  Eddy Lin: at Oak Hill College in the morning, at Hobbs Cafe in the afternoon
+  Mei Lin: at Oak Hill College in the morning, at home after
+  John Lin: at the pharmacy counter of The Willows Market and Pharmacy until 5 pm
+  Tom Moreno: at the grocery counter of The Willows Market and Pharmacy until 5 pm, at The Rose and Crown Pub at night
+  Jane Moreno: at home
+  Sam Moore: in Johnson Park in the morning, at home after
+  Jennifer Moore: painting at home
+people:
+  Isabella Rodriguez:
+    wants: A full cafe at her Valentine's Day party on February 14 from 5 to 7 pm.   # "eager to tell everyone to come"
+    hides: She worries that people say yes and will not come.
+    stands:
+      Maria Lopez: A loyal friend.
+      Arthur Burton: A friend, and her neighbor for years.
+  Giorgio Rossi:
+    wants: Someone who takes his work on patterns in nature seriously, and to find out who runs for mayor.
+    hides: ""
+    stands:
+      Isabella Rodriguez: Kind-hearted; one of the few he feels easy with.
+  Arthur Burton:
+    wants: Peace in his pub.   # "You don't like it when people fight at your bar"
+    hides: What customers tell him about each other. He thinks it is not his to pass on.   # "listen to their story"
+    stands:
+      Isabella Rodriguez: A good friend.
+      Tom Moreno: A regular who gets loud.
+  Klaus Mueller:
+    wants: To be with Maria Lopez.   # "This is very important -- you have a crush on Maria Lopez"
+    hides: He is in love with Maria. He has told nobody, and fears that saying it would cost him her friendship.
+    stands:
+      Maria Lopez: His close friend for two years, and he is in love with her. He does not know what she feels.
+  Maria Lopez:
+    wants: To be with Klaus Mueller.   # "This is very important -- you have a secret crush on Klaus Mueller"
+    hides: She is in love with Klaus. She has told nobody and thinks he only sees a friend in her.
+    stands:
+      Klaus Mueller: Her close friend for two years, and she is in love with him. She does not know what he feels.
+      Isabella Rodriguez: A good friend she could confide in.
+  Eddy Lin:
+    wants: To make his own music, hip hop, and not be steered by his mother.   # "You like hip hop music", "a little too uptight"
+    hides: From his mother, that he cares more for hip hop than for the composition he does for college.
+    stands:
+      Mei Lin: His mother. He loves her and finds her too uptight.
+      John Lin: His father. Easier to talk to than his mother.
+  Mei Lin:
+    wants: Eddy to take his studies seriously and to listen to her again.   # "a little rebellious recently"
+    hides: She is afraid she is losing him.
+    stands:
+      Eddy Lin: Her son. She loves him and finds him rebellious lately; it hurts and irritates her.
+      Sam Moore: A kind and nice man.
+  John Lin:
+    wants: To know who runs for mayor, and peace at home between Mei and Eddy.
+    hides: From Tom Moreno, that he thinks well of Sam Moore.   # colleagues; Tom does not like Sam
+    stands:
+      Tom Moreno: A colleague he has to get along with every day. Loud about politics.
+      Sam Moore: A kind and nice man.
+  Tom Moreno:
+    wants: Sam Moore not to become mayor, and Jane to be on his side again.   # "You don't really like Sam Moore"
+    hides: His marriage is in trouble and it hurts him. He would rather be at the pub than talk about it.   # "strained", "frequent The Rose and Crown Pub at night"
+    stands:
+      Sam Moore: He cannot stand him.
+      Jane Moreno: His wife. He loves her, they have grown apart, and he thinks she no longer takes his side.
+      Arthur Burton: The bartender, the one he drinks with.
+  Jane Moreno:
+    wants: Tom to stay home and notice her, and to hear about something other than politics.   # "You don't really care about politics"
+    hides: She is lonely in her marriage. And from Tom, that she likes Sam Moore.   # "a kind and nice man"
+    stands:
+      Tom Moreno: Her husband. She loves him, they have grown apart, and she is tired of evenings alone.
+      Sam Moore: A kind and nice man.
+  Sam Moore:
+    wants: To be elected mayor.   # "telling people that you are running"
+    hides: ""
+    stands:
+      Jennifer Moore: His wife of 40 years. He has not asked what she thinks of his running.
+      Tom Moreno: Too aggressive and opinionated.
+  Jennifer Moore:
+    wants: Sam to give up running for mayor.   # "you do not want him to as it will be too taxing for him"
+    hides: From Sam, that she does not want him to run. She fears for his health and has not told him.
+    stands:
+      Sam Moore: Her husband of 40 years. She loves him and is worried for him.
+      Tom Moreno: Too aggressive and opinionated.

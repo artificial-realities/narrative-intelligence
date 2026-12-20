@@ -142,6 +142,23 @@ def add_habits(sim: Path, habits: dict[str, str]) -> None:
         path.write_text(json.dumps(scratch, indent=2))
 
 
+def add_inner(sim: Path, sheets: dict) -> None:
+    """Give each person their private sheet (what they want, hide, and how they
+    stand with whom), which cognitive_modules/inner.py reads. `sheets` is
+    {people: {name: {wants, hides, stands}}, where: {name: ...}}; lines about
+    people who are not in this town are left out."""
+    names = json.loads((sim / "reverie" / "meta.json").read_text())["persona_names"]
+    for name in names:
+        sheet = sheets["people"][name]
+        path = sim / "personas" / name / "bootstrap_memory" / "scratch.json"
+        scratch = json.loads(path.read_text())
+        scratch["inner"] = {"wants": sheet["wants"], "hides": sheet.get("hides") or "",
+                            "stands": {k: v for k, v in (sheet.get("stands") or {}).items() if k in names},
+                            "where": {k: v for k, v in sheets["where"].items() if k in names and k != name},
+                            "dates": []}
+        path.write_text(json.dumps(scratch, indent=2))
+
+
 def history_rows(history: str) -> list[list[str]]:
     import csv
 
@@ -230,6 +247,8 @@ def main() -> None:
         if cfg.get("habits"):
             names = json.loads((storage / fork / "reverie" / "meta.json").read_text())["persona_names"]
             add_habits(storage / fork, habits_for(whispers_for(history_rows(cfg["history"]), names)))
+        if cfg.get("inner"):
+            add_inner(storage / fork, yaml.safe_load((REPO / cfg["inner"]).read_text()))
     sim_code = cfg.get("sim_code", run_id)
 
     os.environ["GA_STORAGE"], os.environ["GA_TEMP_STORAGE"] = str(storage), str(temp)

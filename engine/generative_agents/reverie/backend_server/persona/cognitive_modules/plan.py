@@ -15,6 +15,7 @@ from global_methods import *
 from persona.prompt_template.run_gpt_prompt import *
 from persona.cognitive_modules.retrieve import *
 from persona.cognitive_modules.converse import *
+from persona.cognitive_modules import inner
 
 ##############################################################################
 # CHAPTER 2: Generate
@@ -549,6 +550,9 @@ def split_block(persona, index):
   # block (runs before 2026-12-17), and it goes back to being its block. 
   blocks = [task for task, _ in persona.scratch.f_daily_schedule_hourly_org
             if act_desp.startswith(task + " (")]
+  if inner.has(persona): 
+    blocks += [d["what"] for d in persona.scratch.inner["dates"]
+               if act_desp.startswith(d["what"] + " (")]
   if blocks: 
     if act_dura < SPLIT_AHEAD + 60: 
       return
@@ -653,7 +657,8 @@ def _determine_action(persona, maze):
   # variables.
   act_world = maze.access_tile(persona.scratch.curr_tile)["world"]
   # act_sector = maze.access_tile(persona.scratch.curr_tile)["sector"]
-  act_sector = generate_action_sector(act_desp, persona, maze)
+  act_sector = (inner.place_for(persona, act_desp) 
+                or generate_action_sector(act_desp, persona, maze))
   act_arena = generate_action_arena(act_desp, persona, maze, act_world, act_sector)
   act_address = f"{act_world}:{act_sector}:{act_arena}"
   act_game_object = generate_action_game_object(act_desp, act_address,
@@ -948,6 +953,11 @@ def _chat_react(maze, persona, focused_event, reaction_mode, personas):
   # Each writes only its own persona.
   list(map_calls(make_room, [("init", init_persona), ("target", target_persona)]))
 
+  if inner.has(init_persona) and inner.has(target_persona): 
+    inner.agree(maze, init_persona, target_persona, convo)
+    inner.overlay(init_persona)
+    inner.overlay(target_persona)
+
 
 def _wait_react(persona, reaction_mode): 
   p = persona
@@ -997,6 +1007,8 @@ def plan_think(persona, maze, new_day, retrieved):
   # PART 1: Generate the hourly schedule. 
   if new_day: 
     _long_term_planning(persona, new_day)
+    if inner.has(persona): 
+      inner.morning(persona)
 
   # PART 2: If the current action has expired, we want to create a new plan.
   if persona.scratch.act_check_finished(): 
@@ -1026,6 +1038,9 @@ def plan_react(persona, maze, personas, focused_event):
   OUTPUT 
     The target action address of the persona (persona.scratch.act_address).
   """
+  if inner.has(persona): 
+    inner.watch(persona, maze, personas)
+
   # Step 2: Once we choose an event, we need to determine whether the
   #         persona will take any actions for the perceived event. There are
   #         three possible modes of reaction returned by _should_react. 

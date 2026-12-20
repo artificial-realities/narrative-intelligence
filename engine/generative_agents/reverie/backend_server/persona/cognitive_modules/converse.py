@@ -16,6 +16,7 @@ from persona.memory_structures.spatial_memory import *
 from persona.memory_structures.associative_memory import *
 from persona.memory_structures.scratch import *
 from persona.cognitive_modules.retrieve import *
+from persona.cognitive_modules import inner
 from persona.prompt_template.run_gpt_prompt import *
 
 def generate_agent_chat_summarize_ideas(init_persona, 
@@ -137,6 +138,8 @@ def agent_chat_v2(maze, init_persona, target_persona):
 
   def relationship(i): 
     persona, other = pairs[i]
+    if inner.has(persona) and persona.scratch.inner["stands"].get(other.scratch.name): 
+      return persona.scratch.inner["stands"][other.scratch.name]
     return generate_summarize_agent_relationship(persona, other, memories[i])
   relationships = list(map_calls(relationship, [0, 1]))
 
@@ -151,7 +154,12 @@ def agent_chat_v2(maze, init_persona, target_persona):
     if last_chat: 
       focal_points += [last_chat]
     retrieved = new_retrieve(speaker, focal_points, 15)
-    utt, end = generate_one_utterance(maze, speaker, listener, retrieved, curr_chat)
+    if inner.has(speaker): 
+      utt, end = inner.say(maze, speaker, listener, retrieved, curr_chat)
+      if not utt: 
+        break
+    else: 
+      utt, end = generate_one_utterance(maze, speaker, listener, retrieved, curr_chat)
 
     curr_chat += [[speaker.scratch.name, utt]]
     if end:

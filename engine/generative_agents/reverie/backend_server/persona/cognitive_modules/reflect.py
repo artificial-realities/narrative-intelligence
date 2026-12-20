@@ -17,6 +17,7 @@ from global_methods import *
 from persona.prompt_template.run_gpt_prompt import *
 from persona.prompt_template.gpt_structure import *
 from persona.cognitive_modules.retrieve import *
+from persona.cognitive_modules import inner
 
 def generate_focal_points(persona, n=3): 
   if debug: print ("GNS FUNCTION: <generate_focal_points>")
@@ -233,6 +234,11 @@ def reflect(persona):
       # (other events were closer), so there may be none with this person.
       last_chat = persona.a_mem.get_last_chat(persona.scratch.chatting_with)
       evidence = [last_chat.node_id] if last_chat else []
+
+      if inner.has(persona): 
+        add_thoughts(persona, [(note, evidence) for note in 
+                               inner.after_talk(persona, persona.scratch.chat or [])])
+        return
 
       def note(generate): 
         return generate(persona, all_utt)
