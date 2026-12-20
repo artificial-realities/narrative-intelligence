@@ -28,6 +28,8 @@ the pub at night") where the planner reads it.
 `inner: FILE` gives each person a private sheet of what they want, hide and
 think of the others, and keeps appointments, promises and decisions as facts
 (cognitive_modules/inner.py).
+`notices:` (with `inner`) is a list of things the town knows will be settled at a
+set time and place: {text, until, place, who, did}, also when continuing a saved run.
 
 A run folder in runs/ holds: config.yaml, storage/<sim> (their own files:
 meta, environment/, movement/, personas' memory at each checkpoint),
@@ -162,6 +164,15 @@ def add_inner(sim: Path, sheets: dict) -> None:
         path.write_text(json.dumps(scratch, indent=2))
 
 
+def add_notices(sim: Path, notices: list[dict]) -> None:
+    """Let every person with a private sheet know what will be settled, and when."""
+    for person in sorted((sim / "personas").iterdir()):
+        path = person / "bootstrap_memory" / "scratch.json"
+        scratch = json.loads(path.read_text())
+        scratch["inner"]["notices"] = [{**n, "until": str(n["until"]), "result": None, "known": False} for n in notices]
+        path.write_text(json.dumps(scratch, indent=2))
+
+
 def history_rows(history: str) -> list[list[str]]:
     import csv
 
@@ -201,6 +212,7 @@ def resumed_config(old: Path) -> dict:
     if saved_step(sim) - start >= cfg.get("history_after_steps", 0):
         cfg.pop("history", None)  # loaded before the save
     cfg.pop("sim_code", None)
+    cfg.pop("notices", None)  # in the saved sheets
     return {**cfg, "fork_run": old.name, "fork": sim.name, "steps": left}
 
 
@@ -252,6 +264,8 @@ def main() -> None:
             add_habits(storage / fork, habits_for(whispers_for(history_rows(cfg["history"]), names)))
         if cfg.get("inner"):
             add_inner(storage / fork, yaml.safe_load((REPO / cfg["inner"]).read_text()))
+    if cfg.get("notices"):
+        add_notices(storage / fork, cfg["notices"])
     sim_code = cfg.get("sim_code", run_id)
 
     os.environ["GA_STORAGE"], os.environ["GA_TEMP_STORAGE"] = str(storage), str(temp)

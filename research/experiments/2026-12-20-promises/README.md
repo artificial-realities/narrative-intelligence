@@ -52,3 +52,18 @@ schedule fix (`n12-wants-fixed-a`, and `n12-wants-fixed` with `-day2`).
 
 What would count against it: people talk of little but promises; days full of
 errands; keeping away makes the town quiet (a quarter fewer conversations).
+
+## Second question: a deadline (predictions before the run)
+
+Promises alone did not do it (results below are added after). In five two-day
+runs Sam and Jennifer never decide; most of Sam's promises are to wait. So: the same
+saved evening as `n12-wants-fixed-day2` (seed 1, day 1, 21:00), and the whole
+town knows one thing more: who wants to be mayor must sign the list at Hobbs
+Cafe by 3 pm on Tuesday ([n12-deadline-a.yaml](n12-deadline-a.yaml)). What
+Sam does is up to him. How it ended is known to those who come by the cafe.
+
+1. Sam has signed or clearly given it up by 15:00.
+2. At least one conversation is labelled as turning something between two people (1 in 637 in the five runs).
+3. Three or more people besides the Moores talk of how it ended.
+
+Against it: Sam lets the time pass and nobody remarks on it.

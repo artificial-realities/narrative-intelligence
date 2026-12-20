@@ -15,6 +15,11 @@ persona may also have `scratch.inner`, kept apart from that summary:
                  (to somebody) is held by both. A decision (to nobody) is the
                  persona's own, and may be to keep away from someone (avoid).
 
+  notices        what the whole town knows will be settled at a set time and place:
+                 {text, until, place, who, did, result, known}. At `until`, whether
+                 each of `who` did what `did` says is read from what they remember.
+                 The result is known to them, and to others once they come to the place.
+
 Where it enters their loop:
 
   say()          replaces their prompt for the next line of a conversation
@@ -88,7 +93,69 @@ def private(persona, other=None):
             kind = "means to" if d["own"] else "has agreed to" if d["sure"] else "has said they might"
             why = f" (why: {d['why']})" if d["own"] and d["why"] else ""
             lines.append(f"{first} {kind}: {d['what']}{who}, {spell_date(d)}{why}")
-    return "\n".join(lines + [spell_word(persona, w) for w in open_words(persona)])
+    lines += [spell_word(persona, w) for w in open_words(persona)]
+    return "\n".join(lines + [spell_notice(persona, n) for n in s.get("notices", [])])
+
+
+def spell_notice(persona, n):
+    if persona.scratch.curr_time < when(n["until"]):
+        return f"The whole town knows, {persona.scratch.get_str_firstname()} too: {n['text']}"
+    if n["known"]:
+        return f"{persona.scratch.get_str_firstname()} knows how it ended ({n['text']}): {n['result']}"
+    return f"It is past the time, and {persona.scratch.get_str_firstname()} has not heard how it ended: {n['text']}"
+
+
+def close_notices(persona, maze, personas):
+    """Settle a notice whose time has come, once for all, and let the persona
+    learn the result where it is to be seen."""
+    s = persona.scratch
+    for i, n in enumerate(s.inner.get("notices", [])):
+        if n["known"] or s.curr_time < when(n["until"]):
+            continue
+        if n["result"] is None:
+            done = [(who, *did_it(personas[who], n)) for who in n["who"]]
+            result = " ".join(f"{who} {'did' if did else 'did not'} {n['did']}." for who, did, _ in done)
+            ga_hook.event("inner_notice", text=n["text"], result=result, how=[how for _, _, how in done])
+            for p in personas.values():
+                if has(p):
+                    p.scratch.inner["notices"][i]["result"] = result
+        if s.name in n["who"] or maze.access_tile(s.curr_tile)["sector"] == n["place"]:
+            n["known"] = True
+            ga_hook.event("inner_learned", result=n["result"])
+            from persona.cognitive_modules.reflect import add_thoughts
+            add_thoughts(persona, [(f"{n['result']} {s.name} saw it at {n['place']}." if s.name not in n["who"] else n["result"], None)])
+
+
+def did_it(persona, n):
+    """(whether, how) a person did in time what a notice asks for."""
+    s = persona.scratch
+    since = s.curr_time - datetime.timedelta(days=2)
+    nodes = [m for m in persona.a_mem.seq_chat + persona.a_mem.seq_thought if m.created >= s.curr_time.replace(hour=0, minute=0)]
+    for vals in new_retrieve(persona, [n["did"], n["text"]], 20).values():
+        nodes += [m for m in vals if m.created >= since]
+    went = [f"- {d['what']} ({spell_date(d)}; why: {d['why']}): {'was there' if d['here'] else 'was not there'}"
+            for d in s.inner["dates"] if when(d["day"]) >= since and (d["over"] or d["here"])]
+    prompt = f"""{n['text']}
+
+What {s.name} has done and said lately:
+{chr(10).join(f"- [{spell_time(c)}] {d}" for c, d in sorted({(m.created, m.description) for m in nodes}))}
+
+Where {s.name} meant to be, and was:
+{chr(10).join(went) or '(nothing in particular)'}
+
+Their own mind on it: {s.inner['wants']}
+{chr(10).join(spell_word(persona, w) for w in open_words(persona))}
+
+It is now {spell_time(s.curr_time)} and the time is up. Did {s.name} {n['did']}? Yes only if something above shows that they went and did it, or were at {n['place']} in time with their mind made up to. "how": one sentence in the third person on what they did or left undone.
+
+Answer with JSON only:
+{{"did": true, "how": "..."}}"""
+
+    def check(r):
+        if not isinstance(r["did"], bool):
+            raise ValueError("did")
+        return r["did"], str(r["how"]).strip()
+    return ask(prompt, check) or (False, "")
 
 
 # -- promises and decisions ------------------------------------------------------
@@ -169,7 +236,7 @@ def reckon(persona):
 What {me} has done and said since, as far as it is remembered:
 {chr(10).join(f"- [{spell_time(c)}] {d}" for c, d in seen) or '(nothing)'}
 
-Did {me} keep the promise? A promise to do something is kept if it was done; if nothing shows it was done, it was broken, most likely forgotten. A promise not to do something is kept unless something shows it was done. "how": one sentence in the third person on what happened, with names.
+Did {me} keep the promise? A promise to do something is kept if it was done; if nothing shows it was done, it was broken, most likely forgotten. A promise not to do something is kept unless something shows it was done, and so is one that depended on something that did not happen. "how": one sentence in the third person on what happened, with names.
 
 Answer with JSON only:
 {{"kept": true, "how": "..."}}"""
@@ -354,7 +421,7 @@ Judge it as {me}, who wants things and can be hurt, pleased, suspicious or bored
   "wants": what {me} wants from now on, if that is no longer the same;
   "hides": what {me} still does not want known and from whom, or "" if nothing is left to hide, if {me} told {other} of it or has something new to hide. A wish {me} speaks of freely is no secret.
 - "left": how it left {me}, honestly, in at most eight words, such as "hurt that he laughed it off" or "as before".
-- "settled": the promises and decisions from before that this talk showed to be over, each with how: "kept", "broken", or "released" if it was taken back or given up. Usually empty.
+- "settled": the promises and decisions from before that this talk showed to be over, each with how: "kept" only if the thing itself has been done by now, "broken", or "released" if it was taken back or given up. One that was only repeated, or is still to come, is not settled. Usually empty.
 - "decides": a talk that left someone hurt, angry, ashamed, afraid or hopeful often makes up their mind about something; a talk that left them as before does not. What {me} will do or not do from now on because of it: give something up, stop helping or asking someone, go behind someone's back, hold out, tell the truth at last, keep away from {other} for a while. At most one. "what" starts with "to" or "not to" and is definite enough to see whether {me} holds to it; "until" is the last day it counts, at most a week away; "avoid" is "" unless the decision is not to see or speak to someone at all for now; then it is their full name.
 - "does": what {me} sets out to do later today or tomorrow because of this talk: do what was just promised; or, if it left a mark, tell someone about it, ask someone who may know more, look for comfort or an ally, put it right, or get back at someone. At most one, and nothing after an ordinary talk. It takes {me} to a person or a place when that person will be there; only the people listed above can be met. "do" is what a passer-by would see, starting with a verb ending in -ing, without the reason or any secret. "why" is {me}'s own reason and what they mean to say or find out. What is already agreed or planned above is not listed again.
 
@@ -365,6 +432,8 @@ Answer with JSON only:
         changed = r.get("changed") or {}
         settled = [(words[int(x["number"]) - 1], x["how"]) for x in r.get("settled") or []
                    if 0 < int(x["number"]) <= len(words) and x["how"] in ("kept", "broken", "released")]
+        # A word not to do something is not kept before its time is up.
+        settled = [(w, how) for w, how in settled if how != "kept" or not w["what"].lower().startswith("not ")]
         decides = [(str(x["what"]), when(str(x["until"])[:10]), str(x.get("avoid") or "").strip())
                    for x in (r.get("decides") or [])[:1] if x.get("what")]
         return (str(r["note"]).strip(), str(r.get("left") or ""), {k: str(changed[k] or "").strip() for k in ("stands", "wants", "hides") if k in changed},
@@ -530,6 +599,7 @@ def place_for(persona, act_desp):
 def watch(persona, maze, personas):
     """Every step: note who is there for an appointment, and close those that are over."""
     s = persona.scratch
+    close_notices(persona, maze, personas)
     now, today = s.curr_time.hour * 60 + s.curr_time.minute, s.curr_time.strftime("%Y-%m-%d")
     for d in s.inner["dates"]:
         if d["over"] or d["day"] > today:

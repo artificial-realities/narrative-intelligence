@@ -228,3 +228,40 @@ def test_after_a_quarrel_one_keeps_away_and_goes_to_a_friend(inner, monkeypatch)
     assert len(a.scratch.inner["dates"]) == 1
     a.scratch.curr_time = dt.datetime(2023, 2, 15, 1)
     assert not inner.avoids(a, b)
+
+
+def test_a_promise_not_to_is_not_kept_before_its_time(inner, monkeypatch):
+    a = someone(ANN)
+    a.scratch.chatting_with = BO
+    promise(inner, a, ANN, BO, what="not to tell Cy")
+    replies(inner, monkeypatch, json.dumps({"note": "n", "settled": [{"number": 1, "how": "kept"}]}))
+    inner.after_talk(a, [])
+    assert a.scratch.inner["words"][0]["state"] == "open"
+
+
+def test_how_a_notice_ended_is_learned_where_it_hangs(inner, monkeypatch):
+    import persona.cognitive_modules.reflect as reflect
+
+    kept = []
+    monkeypatch.setattr(reflect, "add_thoughts", lambda p, t: kept.append((p.name, t[0][0])))
+    monkeypatch.setattr(inner, "new_retrieve", lambda *a: {})
+    notice = {"text": "The list closes at 15:00.", "until": "2023-02-13 15:00", "place": "Cafe", "who": [BO],
+              "did": "sign the list", "result": None, "known": False}
+    people = {n: someone(n, "2023-02-13 14:59:00", tile=(1, 0)) for n in (ANN, BO)}
+    for p in people.values():
+        p.scratch.inner["notices"] = [dict(notice)]
+    asked = replies(inner, monkeypatch, json.dumps({"did": True, "how": "Bo signed."}))
+
+    def step(when):
+        for p in people.values():
+            p.scratch.curr_time = dt.datetime.fromisoformat(f"2023-02-13 {when}:00")
+            inner.watch(p, MAZE, people)
+    step("14:59")
+    assert not asked and "The whole town knows, Ann too" in inner.private(people[ANN])
+    step("15:00")
+    assert len(asked) == 1 and kept == [(BO, "Bo Kim did sign the list.")]
+    assert "has not heard how it ended" in inner.private(people[ANN])
+    people[ANN].scratch.curr_tile = (0, 0)
+    step("15:10")
+    step("15:20")
+    assert [n for n, _ in kept] == [BO, ANN] and "Bo Kim did sign the list" in inner.private(people[ANN])
