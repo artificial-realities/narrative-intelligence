@@ -120,6 +120,13 @@ Where we are on it (set 2026-12-19; challenge with evidence):
 4. **Stage 5 has a first instrument**, `python -m lab.ga.story`: friction,
    refusals, secrets told, turns. Friction is not quality; read the lines.
 
+**A possible direction: coincidence** (the owner's idea, 2026-12-20; nothing
+built or tested). Much of what people tell of their lives turns on chance: the
+right person walks in at the wrong moment. In a town where everyone follows
+their own day, such crossings can really happen instead of being written, so:
+does the town already have them, do its people notice and make something of
+them, and should the world ever nudge one along without it feeling arranged?
+
 ## Open questions
 
 - **Progression.** Should time, events or characters' intentions drive
