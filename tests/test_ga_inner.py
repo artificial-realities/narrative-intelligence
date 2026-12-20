@@ -25,7 +25,7 @@ def inner(theirs, monkeypatch):  # noqa: F811
 def someone(name, when="2023-02-13 12:00:00", tile=(0, 0), schedule=None):
     s = types.SimpleNamespace(
         name=name, curr_time=dt.datetime.fromisoformat(when), curr_tile=tile, chat_place="Cafe", chatting_with=None,
-        act_address="x", act_description="reading", act_start_time=dt.datetime.fromisoformat(when), act_duration=120,
+        act_address="x", act_description="reading", act_start_time=dt.datetime.fromisoformat(when), act_duration=120, currently=f"{name} is busy.",
         f_daily_schedule=schedule or [["sleeping", 420], ["working", 600], ["relaxing", 240], ["sleeping", 180]],
         inner={"wants": "peace", "hides": "a secret", "stands": {}, "where": {}, "dates": []},
         get_str_firstname=lambda: name.split()[0], get_str_iss=lambda: f"Name: {name}")
@@ -145,3 +145,14 @@ def test_the_sheet_names_only_people_in_town(tmp_path):
     ga_run.add_inner(tmp_path, {"people": {ANN: sheet, BO: {"wants": "v"}}, "where": {ANN: "home", "Cy Poe": "away"}})
     got = json.loads((tmp_path / "personas" / ANN / "bootstrap_memory" / "scratch.json").read_text())["inner"]
     assert got["stands"] == {BO: "fine"} and got["where"] == {} and got["dates"] == []
+
+
+def test_a_revised_schedule_is_as_long_as_what_it_replaces(theirs):  # noqa: F811
+    import importlib
+
+    same = importlib.import_module("persona.cognitive_modules.plan").same_length
+    replaced = [["reading", 94], ["sharing ideas", 180]]  # the window ends 26 minutes into the last block
+    assert same([["reading", 90], ["talking", 4], ["sharing ideas", 26]], replaced) == [
+        ["reading", 90], ["talking", 4], ["sharing ideas", 180]]
+    assert same([["reading", 100]], replaced) == [["reading", 100], ["sharing ideas", 174]]
+    assert same([["reading", 200], ["sharing ideas", 80], ["x", 4]], replaced) == [["reading", 200], ["sharing ideas", 74]]

@@ -847,6 +847,30 @@ def _should_react(persona, retrieved, personas):
   return False
 
 
+def same_length(revised, replaced): 
+  """
+  The revised part of a schedule, as long as the part it replaces. The model is
+  asked for a schedule that ends with the window, but the last block replaced
+  may reach past the window: what it had left was lost, and the rest of the day
+  moved up by as much.
+  """
+  revised = [[task, dura] for task, dura in revised]
+  missing = sum(d for _, d in replaced) - sum(d for _, d in revised)
+  if missing > 0: 
+    task = replaced[-1][0]
+    if revised and revised[-1][0] == task: 
+      revised[-1][1] += missing
+    else: 
+      revised += [[task, missing]]
+  while missing < 0 and revised: 
+    cut = min(revised[-1][1], -missing)
+    revised[-1][1] -= cut
+    missing += cut
+    if revised[-1][1] == 0 and missing < 0: 
+      revised.pop()
+  return revised
+
+
 def _create_react(persona, inserted_act, inserted_act_dur,
                   act_address, act_event, chatting_with, chat, chatting_with_buffer,
                   chatting_end_time, 
@@ -885,7 +909,8 @@ def _create_react(persona, inserted_act, inserted_act_dur,
 
   ret = generate_new_decomp_schedule(p, inserted_act, inserted_act_dur, 
                                        start_hour, end_hour)
-  p.scratch.f_daily_schedule[start_index:end_index] = ret
+  p.scratch.f_daily_schedule[start_index:end_index] = same_length(
+    ret, p.scratch.f_daily_schedule[start_index:end_index])
   p.scratch.add_new_action(act_address,
                            inserted_act_dur,
                            inserted_act,

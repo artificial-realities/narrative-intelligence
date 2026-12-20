@@ -145,10 +145,14 @@ def agree(maze, a, b, convo):
 
 {transcript(convo)}
 
+What each has on their mind, for where and when things are held:
+{a.scratch.name}: {a.scratch.currently}
+{b.scratch.name}: {b.scratch.currently}
+
 Places in town: {', '.join(places)}
 
 List what the two agreed on that has a time: to meet, to do something together, or that one of them will come to what the other holds. Only what is still to come, and only if both went along with it. "sure" is true if it was promised, false if it was "maybe" or "I'll try". Not things one of them does alone, and not vague wishes to talk again. Usually the list is empty.
-"what" is how a passer-by would describe it while it goes on, starting with a verb ending in -ing, without secrets, for example "attending Ann's birthday party". "place" is one of the places above, where it will be held. "from" and "to" are 24-hour times; if the end was not said, give a likely one.
+"what" is how a passer-by would describe it while it goes on, starting with a verb ending in -ing, without secrets, for example "attending Ann's birthday party". "place" is one of the places above, where it will be held: what they said, or else what is on their mind says. "from" and "to" are 24-hour times; if the end was not said, give a likely one.
 
 Answer with JSON only:
 {{"agreed": [{{"what": "...", "day": "YYYY-MM-DD", "from": "HH:MM", "to": "HH:MM", "place": "...", "sure": true}}]}}"""
