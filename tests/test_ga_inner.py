@@ -77,6 +77,14 @@ def test_the_current_action_ends_in_time(inner):
     assert a.scratch.act_duration == 50
 
 
+def test_nobody_sets_out_to_see_whom_they_meet_then_anyway(inner):
+    a = someone(ANN)
+    lunch = {"what": "having lunch", "day": "2023-02-13", "start": "14:00", "end": "15:00", "place": "Cafe",
+             "with": [BO], "why": "", "own": False, "sure": True}
+    assert inner.add_date(a, lunch) and inner.add_date(a, {**lunch, "own": True, "start": "14:30"}) is None
+    assert inner.add_date(a, {**lunch, "own": True, "start": "15:00", "end": "16:00"})
+
+
 def test_one_party_is_one_appointment_with_all_its_guests(inner):
     a = someone(ANN)
     for who, sure in ((BO, False), ("Cy Poe", True)):
@@ -156,3 +164,67 @@ def test_a_revised_schedule_is_as_long_as_what_it_replaces(theirs):  # noqa: F81
         ["reading", 90], ["talking", 4], ["sharing ideas", 180]]
     assert same([["reading", 100]], replaced) == [["reading", 100], ["sharing ideas", 174]]
     assert same([["reading", 200], ["sharing ideas", 80], ["x", 4]], replaced) == [["reading", 200], ["sharing ideas", 74]]
+
+
+def promise(inner, p, by, to, what="to tell Cy tonight", until="2023-02-13 20:00", avoid=""):
+    return inner.add_word(p, by, to, what, until, avoid)
+
+
+def test_a_promise_is_held_by_both_and_only_once(inner, monkeypatch):
+    a, b = someone(ANN), someone(BO)
+    said = json.dumps({"agreed": [], "promised": [
+        {"who": BO, "what": "to tell Cy tonight.", "until": "2023-02-13 20:00"},
+        {"who": BO, "what": "to be early", "until": "2023-02-12"}, {"who": "Cy Poe", "what": "x", "until": "2023-02-14"}]})
+    replies(inner, monkeypatch, said, said)
+    for _ in range(2):
+        inner.agree(MAZE, a, b, [])
+    assert [w["what"] for w in a.scratch.inner["words"]] == ["to tell Cy tonight"]
+    assert "Bo has promised Ann Lee: to tell Cy tonight" in inner.private(b, "Cy Poe")
+    assert "Bo Kim has promised Ann: to tell Cy tonight" in inner.private(a, "Cy Poe")
+
+
+def test_the_one_who_was_promised_is_left_wondering(inner):
+    a = someone(ANN)
+    promise(inner, a, BO, ANN)
+    a.scratch.curr_time = dt.datetime(2023, 2, 14, 9)
+    inner.reckon(a)
+    assert "does not know whether it was kept" in inner.private(a)
+    a.scratch.curr_time = dt.datetime(2023, 2, 16, 9)
+    assert inner.open_words(a) == []
+
+
+@pytest.mark.parametrize("kept, told", [(True, 0), (False, 1)])
+def test_a_broken_promise_becomes_a_memory_of_the_one_who_broke_it(inner, monkeypatch, kept, told):
+    import persona.cognitive_modules.reflect as reflect
+
+    notes = []
+    monkeypatch.setattr(reflect, "add_thoughts", lambda p, t: notes.extend(x for x, _ in t))
+    monkeypatch.setattr(inner, "new_retrieve", lambda *a: {})
+    b = someone(BO)
+    promise(inner, b, BO, ANN)
+    replies(inner, monkeypatch, json.dumps({"kept": kept, "how": "Bo forgot."}))
+    inner.reckon(b)
+    assert b.scratch.inner["words"][0]["state"] == "open"
+    b.scratch.curr_time = dt.datetime(2023, 2, 13, 20)
+    inner.reckon(b)
+    inner.reckon(b)   # asks once
+    assert b.scratch.inner["words"][0]["state"] == ("kept" if kept else "broken") and len(notes) == told
+
+
+def test_after_a_quarrel_one_keeps_away_and_goes_to_a_friend(inner, monkeypatch):
+    a, b = someone(ANN), someone(BO)
+    a.scratch.inner["where"] = {BO: "in the park", "Cy Poe": "in the park"}
+    a.scratch.chatting_with = BO
+    promise(inner, a, BO, ANN)
+    reply = json.dumps({"note": "Bo lied.", "settled": [{"number": 1, "how": "broken"}, {"number": 7, "how": "kept"}],
+                        "decides": [{"what": "to keep away from Bo", "until": "2023-02-14", "avoid": BO}],
+                        "does": [{"do": "sitting in the park", "why": "to tell Cy", "with": "Cy Poe", "place": "Park",
+                                  "day": "2023-02-13", "from": "14:00", "to": "15:00"}]})
+    replies(inner, monkeypatch, reply, reply)
+    inner.after_talk(a, [])
+    assert a.scratch.inner["words"][0]["state"] == "broken" and inner.avoids(a, b) and not inner.avoids(b, a)
+    assert "sitting in the park" in [x for x, _ in a.scratch.f_daily_schedule]
+    inner.after_talk(a, [])     # one errand at a time
+    assert len(a.scratch.inner["dates"]) == 1
+    a.scratch.curr_time = dt.datetime(2023, 2, 15, 1)
+    assert not inner.avoids(a, b)

@@ -1,6 +1,7 @@
 """Does anything happen between people? A first benchmark for narrative.
 
     python -m lab.ga.story CONFIG RUN [RUN ...]    cents: a model labels every conversation of each run
+    python -m lab.ga.story --follow CONFIG RUN ... cents: does a conversation follow from an earlier one? (after the labels)
     python -m lab.ga.story --show RUN [RUN ...]    free: the table, from labels already made
 
 Each conversation is labelled on its own, from the transcript and where and
@@ -18,8 +19,17 @@ ledger (an interview config will do).
 - turn: something between the two is no longer as it was before
 - line: the line that shows it best, word for word
 
-From events.jsonl, for towns with private sheets (inner.py): appointments
-kept, and how often a conversation changed a sheet.
+`--follow` asks what friction alone does not show, whether anything comes of it.
+Each conversation is read with up to EARLIER earlier ones that either person took
+part in (those labelled as more than ordinary, and the last two of the pair):
+"nothing" follows; "again", the same subject, news, request or argument once
+more; "moves", something is different here because of an earlier one: a word kept,
+broken or asked about, an argument that goes further or gives way, a third person
+told of what happened. A thread is a chain of conversations that each move from the one before.
+
+From events.jsonl, for towns with private sheets (inner.py): appointments and
+promises kept, what people decided and set out to do because of a talk, and how
+often a conversation changed a sheet.
 
 The labels are one small model's opinion. Read the lines before believing a
 share, and compare runs, not single numbers. Friction is not quality: a town
@@ -47,6 +57,7 @@ from lab.ga.analyze import load_nodes, sim_of
 from lab.ga.bench import chain
 from lab.ga.run import BACKEND, REPO, load_env
 
+EARLIER = 8
 YES_NO = ("tells", "asks", "refused", "plan", "turn")
 
 
@@ -96,15 +107,84 @@ def label(chat, c: dict) -> dict | None:
     return None
 
 
-def labels_of(run: Path) -> list[dict]:
+def said(c: dict) -> str:
+    return "\n".join(f"{a}: {b}" for a, b in c["lines"])
+
+
+def before(rows: list[dict], i: int) -> list[int]:
+    """Which earlier conversations (indexes into rows, in order of time) the one
+    at i could follow from."""
+    c = rows[i]
+    mine = [j for j in range(i) if set(rows[j]["people"]) & set(c["people"])]
+    pair = [j for j in mine if rows[j]["people"] == c["people"]][-2:]
+    marked = [j for j in mine if (got := rows[j]["label"]) and any(got[k] for k in ("friction", *YES_NO))]
+    return sorted(set(pair) | set([j for j in marked if j not in pair][-(EARLIER - len(pair)):]))
+
+
+def follow_prompt(rows: list[dict], i: int, earlier: list[int]) -> str:
+    c = rows[i]
+    past = "\n\n".join(f"[{n + 1}] {rows[j]['when']}\n{said(rows[j])}" for n, j in enumerate(earlier))
+    return f"""Conversations in a small town, in the order they happened.
+
+Earlier:
+
+{past}
+
+Now, {c['when']}:
+
+{said(c)}
+
+Does the last conversation follow from one of the earlier ones? Judge only what is in the words.
+- "nothing": no. Most do not.
+- "again": it takes up the same subject, news, invitation, request or argument once more, and things stand as they stood.
+- "moves": something in it is different because of what was said earlier. A promise is kept, broken or asked about; someone holds to or goes back on a decision; an argument goes further or someone gives way; someone tells a third person what happened with another; someone is colder, warmer or more careful because of it. Passing on news or an invitation, working on the same project, or a meeting that takes place as planned is not enough.
+"from" is the number of the earlier conversation it follows from most, or 0. "how" is one short sentence, or "".
+
+Answer with JSON only: {{"kind": "nothing", "from": 0, "how": ""}}"""
+
+
+def follow(chat, rows: list[dict], i: int) -> dict | None:
+    earlier = before(rows, i)
+    if not earlier:
+        return {"kind": "nothing", "from": None, "how": ""}
+    for _ in range(3):
+        try:
+            reply = chat(follow_prompt(rows, i, earlier))
+            got = json.loads(reply[reply.index("{"):reply.rindex("}") + 1])
+            n = int(got["from"])
+            if got["kind"] not in ("nothing", "again", "moves") or not 0 <= n <= len(earlier) or (got["kind"] != "nothing") != bool(n):
+                raise ValueError("kind")
+            return {"kind": got["kind"], "from": earlier[n - 1] if n else None, "how": str(got.get("how") or "")}
+        except (ValueError, KeyError, TypeError):
+            pass
+    return None
+
+
+def longest_thread(rows: list[dict]) -> list[int]:
+    """The longest chain of conversations that each move from the one before."""
+    best: list[list[int]] = []
+    for i, r in enumerate(rows):
+        f = r["follow"]
+        best.append((best[f["from"]] if f and f["kind"] == "moves" else []) + [i])
+    return max(best, key=len, default=[])
+
+
+def led_on(rows: list[dict]) -> str:
+    """Of the talks with friction, those that a later talk followed from and moved on."""
+    moved = {r["follow"]["from"] for r in rows if r["follow"] and r["follow"]["kind"] == "moves"}
+    hard = [r["i"] for r in rows if r["label"] and r["label"]["friction"]]
+    return f"{len(moved & set(hard))} of {len(hard)}"
+
+
+def labels_of(run: Path, kind: str = "story") -> list[dict]:
     """The newest labels made for this run."""
     found = []
-    for s in run.parent.glob("*-ga-story/summary.json"):
+    for s in run.parent.glob(f"*-ga-{kind}/summary.json"):
         got = json.loads(s.read_text())
         if got.get("status") == "finished" and run.name in got["runs"]:
             found.append(s.parent)
     if not found:
-        raise SystemExit(f"no labels of {run.name} yet; run lab.ga.story CONFIG {run.name}")
+        raise SystemExit(f"no {kind} labels of {run.name} yet (see --help)")
     rows = [json.loads(x) for x in open(max(found) / "labels.jsonl", encoding="utf-8")]
     return [r for r in rows if r["run"] == run.name]
 
@@ -120,6 +200,12 @@ def kept(runs: list[Path]) -> dict:
             if e["event"] == "inner":
                 n["talks"] += 1
                 n["changed"] += bool(e["after"])
+                n["decided"] += len(e.get("decided", []))
+                n["does"] += len(e.get("does", []))
+            elif e["event"] == "inner_promise":
+                n["promises"] += 1
+            elif e["event"] == "inner_word" and e["word"]["to"] and e["by"] == "reckoning":
+                n[f"promise {e['word']['state']}"] += 1
             elif e["event"] == "inner_over":
                 d = e["date"]
                 kind = "own" if d["own"] else "sure" if d["sure"] else "maybe"
@@ -143,12 +229,26 @@ def table(run: Path) -> dict:
         out |= {"appointments promised, and both came": f"{k['sure kept']} of {k['sure']}",
                 "set out to see someone or somewhere, and did": f"{k['own kept']} of {k['own']}",
                 "talks that changed what one wants, hides or thinks": f"{k['changed']} of {k['talks']}"}
+    if k["promises"] or k["decided"]:
+        out |= {"promises given": k["promises"],
+                "of those that fell due, kept": f"{k['promise kept']} of {k['promise kept'] + k['promise broken']}",
+                "decisions made after a talk": k["decided"], "errands set out on after a talk": k["does"]}
+    try:
+        follows = sorted(labels_of(run, "follow"), key=lambda r: r["i"])
+    except SystemExit:
+        return out
+    kinds = Counter(r["follow"]["kind"] for r in follows if r["follow"])
+    out |= {"follows from an earlier talk, and something moved": f"{kinds['moves'] / max(len(follows), 1):.0%}",
+            "the same once more": f"{kinds['again'] / max(len(follows), 1):.0%}",
+            "longest thread of talks": len(longest_thread(follows)),
+            "of talks with friction, led to a later one that moved": led_on(follows)}
     return out
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--show", action="store_true")
+    p.add_argument("--follow", action="store_true")
     p.add_argument("args", nargs="+", metavar="CONFIG RUN...")
     a = p.parse_args()
     from lab.ga.view import resolve
@@ -171,20 +271,27 @@ def main() -> None:
 
     cfg = yaml.safe_load(Path(a.args[0]).read_text())
     runs = [resolve(r).resolve() for r in a.args[1:]]
-    run_id = f"{dt.datetime.now():%Y%m%d-%H%M%S}-ga-story"
+    kind = "follow" if a.follow else "story"
+    towns = {r.name: sorted(labels_of(r), key=lambda c: (c["when"], c["people"])) for r in runs} if a.follow else {}
+    run_id = f"{dt.datetime.now():%Y%m%d-%H%M%S}-ga-{kind}"
     out = runs_root() / run_id
     out.mkdir(parents=True)
     (out / "config.yaml").write_text(Path(a.args[0]).read_text())
     ledgers = [Ledger(out / "budget.jsonl", cfg["budget_usd"], note=run_id), Ledger(ledger_path(cfg["ledger"]))]
     ga_hook.configure(out, cfg, ledgers)
     ga_hook.set_step(0, "")
-    jobs = [(r.name, c) for r in runs for c in conversations(r)]
+    if a.follow:
+        jobs = [(name, {"i": i, **c}) for name, rows in towns.items() for i, c in enumerate(rows)]
+        ask = lambda j: follow(ga_hook.chat, towns[j[0]], j[1]["i"])  # noqa: E731
+    else:
+        jobs = [(r.name, c) for r in runs for c in conversations(r)]
+        ask = lambda j: label(ga_hook.chat, j[1])  # noqa: E731
     random.Random(0).shuffle(jobs)  # no run is labelled in a block of its own
     with open(os.devnull, "w") as null, contextlib.redirect_stdout(null), ThreadPoolExecutor(12) as pool:
-        labels = list(pool.map(lambda j: label(ga_hook.chat, j[1]), jobs))
+        labels = list(pool.map(ask, jobs))
     with open(out / "labels.jsonl", "w", encoding="utf-8") as f:
         for (name, c), got in zip(jobs, labels):
-            f.write(json.dumps({"run": name, **c, "label": got}, ensure_ascii=False) + "\n")
+            f.write(json.dumps({"run": name, **c, "follow" if a.follow else "label": got}, ensure_ascii=False) + "\n")
     summary = {"run": run_id, "runs": [r.name for r in runs], "status": "finished",
                "unlabelled": labels.count(None), **ga_hook.totals()}
     (out / "summary.json").write_text(json.dumps(summary, indent=2))

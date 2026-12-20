@@ -200,6 +200,7 @@ def reflect(persona):
   if reflection_trigger(persona): 
     run_reflect(persona)
     reset_reflection_counter(persona)
+  inner.reckon(persona)
 
 
 

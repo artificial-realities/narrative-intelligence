@@ -26,7 +26,8 @@ people listed, and drops whispers of the history file that name anyone else.
 `habits: true` also puts what that file says of people's days ("you frequent
 the pub at night") where the planner reads it.
 `inner: FILE` gives each person a private sheet of what they want, hide and
-think of the others, and keeps appointments as facts (cognitive_modules/inner.py).
+think of the others, and keeps appointments, promises and decisions as facts
+(cognitive_modules/inner.py).
 
 A run folder in runs/ holds: config.yaml, storage/<sim> (their own files:
 meta, environment/, movement/, personas' memory at each checkpoint),
@@ -157,7 +158,7 @@ def add_inner(sim: Path, sheets: dict) -> None:
         scratch["inner"] = {"wants": sheet["wants"], "hides": sheet.get("hides") or "",
                             "stands": {k: v for k, v in (sheet.get("stands") or {}).items() if k in names},
                             "where": {k: v for k, v in sheets["where"].items() if k in names and k != name},
-                            "dates": []}
+                            "dates": [], "words": []}
         path.write_text(json.dumps(scratch, indent=2))
 
 

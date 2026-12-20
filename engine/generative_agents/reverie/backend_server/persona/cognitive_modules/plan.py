@@ -767,6 +767,9 @@ def _should_react(persona, retrieved, personas):
         or "sleeping" in init_persona.scratch.act_description): 
       return False
 
+    if inner.avoids(init_persona, target_persona): 
+      return False
+
     if init_persona.scratch.curr_time.hour == 23: 
       return False
 
