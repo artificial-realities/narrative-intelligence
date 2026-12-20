@@ -173,6 +173,18 @@ def share(part: int, whole: int) -> str:
     return f"{part} of {whole} ({part / whole:.0%})" if whole else "none"
 
 
+def totals(run: Path) -> dict:
+    """The run's summary; its sums are counted from the records if a spending cap or a kill ended it first."""
+    s = json.loads((run / "summary.json").read_text())
+    if "calls" in s:
+        return s
+    calls = [json.loads(line) for line in open(run / "calls.jsonl", encoding="utf-8")]
+    events = Counter(json.loads(line)["event"] for line in open(run / "events.jsonl", encoding="utf-8"))
+    first, last = (dt.datetime.fromisoformat(calls[i]["t"]) for i in (0, -1)) if calls else (dt.datetime.min,) * 2
+    return s | {"calls": len(calls), "usd": sum(c["cost_usd"] for c in calls), "events": dict(events),
+                "wall_seconds": (last - first).total_seconds()}
+
+
 def bench(run: Path) -> dict:
     runs = chain(run)
     sim = sim_of(run)
@@ -182,7 +194,7 @@ def bench(run: Path) -> dict:
     nodes = {n: load_nodes(sim / "personas" / n) for n in people}
     where, said = meetings(steps(runs)), talk(nodes)
     days = where["steps"] / 8640
-    sums = [json.loads((r / "summary.json").read_text()) for r in runs]
+    sums = [totals(r) for r in runs]
     mem = Counter()
     for ns in nodes.values():
         mem.update({k: v for k, v in memory(ns).items() if k != "noise_share"})
@@ -201,7 +213,9 @@ def bench(run: Path) -> dict:
                 "say the party is over": f"{len(a['over'])} of {len(a['party'])} who know"
                                          f" ({len(a['coming'])} still to come)"}
     told = said["told"]
-    out |= {"came to the party": f"{len(came & told)} of {len(told)} told, {len(came - told)} others"}
+    out["came to the party"] = f"{len(came & told)} of {len(told)} told, {len(came - told)} others"
+    if dt.datetime.strptime(meta["curr_time"], "%B %d, %Y, %H:%M:%S") < PARTY_TO:
+        out["came to the party"] = f"not over yet ({len(told)} told)"
     if history:
         out["know each other, start"] = f"{len(named_in_history(history, people)) / pairs:.0%} (by their history)"
     if rows:

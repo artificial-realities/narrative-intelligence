@@ -1,5 +1,7 @@
 """The town's benchmarks, from small made-up records."""
 
+import json
+
 from lab.ga import bench, interview
 from lab.ga.interview import MAYOR, PARTY, WHEN
 
@@ -75,3 +77,14 @@ def test_sorting_takes_a_word_from_the_rule_and_gives_up_after_three():
     assert interview.sort_answer(lambda prompt: asked.append(prompt) or "perhaps", ANN, WHEN, "Hm") == "unsorted"
     assert len(asked) == 3 and "past, coming, unclear" in asked[0]
     assert interview.sort_answer(None, ANN, "How are you?", "Fine") == ""
+
+
+def test_a_run_cut_off_at_its_cap_is_counted_from_its_records(tmp_path):
+    (tmp_path / "summary.json").write_text('{"run": "r", "status": "running"}')
+    (tmp_path / "calls.jsonl").write_text("".join(json.dumps({"t": f"2026-12-19T10:0{i}:00", "cost_usd": 0.5}) + "\n"
+                                                  for i in (0, 2)))
+    (tmp_path / "events.jsonl").write_text('{"event": "fallback"}\n{"event": "hard_stop"}\n')
+    got = bench.totals(tmp_path)
+    assert (got["calls"], got["usd"], got["wall_seconds"]) == (2, 1.0, 120) and got["events"]["fallback"] == 1
+    (tmp_path / "summary.json").write_text('{"calls": 7}')
+    assert bench.totals(tmp_path) == {"calls": 7}

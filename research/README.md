@@ -15,7 +15,7 @@ it), *dead end* (tried, failed, why).
 
 ## Where we stand
 
-*2026-12-18. Rewrite this section whenever your work changes it.*
+*2026-12-19. Rewrite this section whenever your work changes it.*
 
 The vision asks for a world that keeps moving when the player leaves,
 and that moves differently because they were there.
@@ -30,26 +30,36 @@ with no player. Their code is imported unchanged in
 replicate their town faithfully, keep benchmarks beside it, refine it,
 then bring in narrative, then a player.
 
-**What the replication shows** ([experiment](experiments/2026-12-16-generative-agents/README.md),
-[how it works](notes/2026-12-16-generative-agents-engine.md); one or two
-runs each, one reader). With gpt-6-luna, a 3-person day costs about
-$0.30 and behaves broadly like their saved day: sensible routines, news
-that spreads by meeting, polite and agreeable conversation. Underneath:
+**There is now a small town to build on**
+([experiment](experiments/2026-12-19-small-town/README.md),
+`n12-final-a.yaml`): twelve of their people, a game day in about an hour
+for about $1, where the 25-person town took 17.8 hours and $3.58. It gives
+the paper's kind of result (the party known by 7 or 8 of 12, 68 % of pairs
+knowing each other at the end; paper 13 of 25 and 74 %), and
+`python -m lab.ga.bench RUN...` reports it beside the paper's numbers.
+What we know of it, two runs per variant and one reader:
 
-- Every conversation is started by a fail-safe (their yes/no check can
-  never pass, with any model). When the model's answer counts, it says
-  no 32 times of 33 and the town falls silent.
-- An invitation got someone to the party only when its time and place
-  had been said. With 25 people, all four who were invited came.
-- Object states (*desk is being used*) are three quarters of memory and
-  42 % of calls; reflections mostly restate earlier ones.
-- The 25-person town ran for its two game days
-  ([results](experiments/2026-12-17-ga-parallel/README.md#the-25-person-town-two-game-days),
-  one run). News spread about as far as in the paper (11 of 25 know of the
-  party, 9 the candidacy; paper 13 and 8). Acquaintance did not: 0.38 of
-  pairs know each other at the end, against 0.74. Asked afterwards, four
-  guests speak of the party as still to come.
-- It took about 36 hours of wall time and $7.
+- Faults in their code are fixed: memories recalled without dates, the same
+  event stored again and again, habits that never reached the planner, each
+  day planned from the first day's list.
+- Conversations still start by a fail-safe that always says yes. Asked in
+  earnest, the model nearly always declines and the town falls silent, so why
+  two people talk has yet to be designed.
+- People keep appointments when they know the time *and the place*. The
+  place is easily lost in talk; the fix for it is partial, with a known
+  side effect.
+- Object states are still two thirds of memory, though there is a third as
+  much of it.
+- Two runs of the same town differ more in how far news goes (3 and 9 of 12
+  name the candidate) than one variant from the next.
+- **Nobody ever disagrees.** 666 conversations, no quarrel; a strained
+  marriage, a dislike and two secret crushes in the characters' histories
+  come to nothing.
+
+The replication before it, with 3 and with 25 people:
+[3 people](experiments/2026-12-16-generative-agents/README.md),
+[25 people](experiments/2026-12-17-ga-parallel/README.md),
+[how it works](notes/2026-12-16-generative-agents-engine.md).
 
 **Before this** (paused, still in the repo and its experiments): a
 storyteller engine (`engine/baseline`) and world engines built on it
@@ -62,9 +72,10 @@ someone wants them out, but by recital. Details in the findings below.
 What is missing now:
 
 - **Nobody has played.** No recorded run has a human player.
-- **Characters have no reason to seek each other out.** Meetings come
-  from schedules and proximity; nothing makes someone want to tell or
-  ask.
+- **Characters want nothing another will not give.** Tensions are written
+  down and smoothed away in talk; meetings come from schedules and
+  proximity, and nothing makes someone seek another out to tell, ask or
+  confront.
 - **No cornerstone yet.** Their characters' fixed backstory (`learned`)
   is the nearest thing; nothing checks new beliefs against it.
 
@@ -93,18 +104,20 @@ next:
 7. **A player in the world**: how they change the town and its stories.
 8. On toward the vision.
 
-Where we are on it (set 2026-12-17; challenge with evidence):
+Where we are on it (set 2026-12-19; challenge with evidence):
 
-1. **Stage 1: the 25-person town runs and has been compared with the
-   paper** ([experiment](experiments/2026-12-17-ga-parallel/README.md)).
-   It matches on news and the party, not on who knows whom. Left: a 10 to
-   15 person town as the base, fast enough to test changes on.
-2. **Stage 2: turn the measures we have** (`lab.ga.analyze`,
-   `lab.ga.interview`) into a suite that runs on any saved town and
-   reports beside the paper's numbers and their saved day.
-3. Later stages draw on what the replication showed: why two people talk
-   has to be designed, agreements have to become plans, and object states
-   are most of the cost (the [engine note](notes/2026-12-16-generative-agents-engine.md)).
+1. **Stages 1 and 2 are done** as far as the next one needs: a 12-person town
+   that runs in hours, and one command for the benchmarks. Left: one run of
+   the final code through the party (it hit the cap just before).
+2. **Stage 3 has had its plain faults fixed.** Left, and a change of design,
+   so the owner's call: whether object states should be memories at all.
+3. **Stage 4 is next.** The question to build for: what lets a tension that
+   is already in two characters' histories survive a conversation and lead
+   to something? Candidates: what each wants and will not give kept apart
+   from the polite summary the planner sees; a conversation in which they
+   can refuse, hide or leave; a wish strong enough to send someone to
+   another. Test on the pairs the town has (Klaus and Maria, Tom and Jane,
+   Tom and Sam), against the 666 conversations without.
 
 ## Open questions
 
@@ -205,6 +218,22 @@ gpt-6-luna at effort none, their code with our harness).
   to 68 % in their saved day), 42 % of calls and 77 to 84 % of the
   importance that triggers reflection; 45 to 65 % of thoughts are within
   cosine 0.9 of an earlier one (theirs 69 to 78 %).
+
+- **Observed: the place in the day's plan decides who reaches the party**
+  ([small town](experiments/2026-12-19-small-town/README.md), six runs of 12
+  people, one reader). Plans naming the cafe: 13 of 17 went there. Plans
+  without it: 1 of 7, and 6 held the party elsewhere. Replanning with a fresh
+  list for the day, the cause I guessed first, changed nothing (17 of 19 both
+  ways).
+- **Observed: without dates they do not know what is over.** The same saved
+  25-person town, asked again with dates on its memories: 9 of 10 say the
+  party has been, from 4 (`20261219-170421`, `20261219-171201`). New 12-person
+  runs: 12 of 15, from 5.
+- **Observed: the paper's one-shot interview is unsteady.** The same saved
+  town gave 11, then 7 of 25 who know of the party. We ask three times and
+  take the majority.
+- **Observed: who meets limits who knows whom.** In the 25-person town 96 of
+  300 pairs were ever awake in one room, and 94 talked.
 
 **Characters' choices.**
 

@@ -7,6 +7,13 @@ saved one-day run of the 3-person town, and our runs
 ([experiment](../experiments/2026-12-16-generative-agents/README.md)).
 Where code and paper disagree, both are given.*
 
+*Changed since in our copy, 2026-12-19
+([why and what it did](../experiments/2026-12-19-small-town/README.md)):
+recency favours the latest memory; memories are recalled with their date;
+conversations know the hour; an event still going on is stored once an hour;
+each day gets its own list of plans; the notes after a conversation know where
+it was held; independent calls run at once. The text below describes theirs.*
+
 ## In one paragraph
 
 Each character is a loop that runs every 10 game seconds: look at what

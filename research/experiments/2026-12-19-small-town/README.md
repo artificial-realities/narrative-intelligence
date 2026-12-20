@@ -3,6 +3,27 @@
 *Started 2026-12-19. Ledger `generative-agents` ($25; the owner released the
 $15.09 left for this work on 2026-12-19).*
 
+## In short
+
+- **The 12-person town runs a game day in about an hour for about $1**
+  (25 people: 17.8 hours, $3.58) and gives the paper's kind of result.
+  Use `n12-final-a.yaml` as the base from here.
+- **One run says little about news.** Two runs of the same town, differing
+  only in the seed: 3 and 9 of 12 could name the candidate.
+- **Guests missed the party because the place got lost**, not because they
+  did not want to go. Of 17 guests whose plan for the day named the cafe, 13
+  went there; of 7 whose plan did not, 1 did and 6 held the party somewhere
+  else, mostly at the host's apartment.
+- Memories with dates fix the confusion about whether the party is over. An
+  ongoing event stored once an hour cuts memory to a third, and nothing we
+  measure got worse.
+- **The town has tensions on paper and none in play.** In 666 conversations
+  nobody quarrels, and two people with a crush on each other talk 22 times
+  without mentioning it. That is the next problem.
+
+Not finished: the run with every fix hit the $25 cap at 16:36 on the day of
+the party, 24 game minutes before it began.
+
 ## Question
 
 Can the 25-person town shrink to one that runs two game days in hours, keeps
@@ -54,3 +75,94 @@ daily plans take people, not by memory or by unwillingness.
    not the latest); recency favours the oldest memory; an event still going on
    is stored again (53 % of stored events repeat one stored under 10 minutes
    before, 29 % under one minute).
+
+## What happened
+
+Eight runs: two of each of the first three towns, the final one, and the saved
+25-person town for comparison. `python -m lab.ga.bench RUN...` prints the whole
+table. Runs marked * were stopped in the evening of day 2 to save money and were
+not interviewed. Run ids: 25 people `20261217-214048`; base `20261219-171233`,
+`-171032`; time `-171903`, `-171905`; changes `-172904`, `-172906`; final
+`-191545`.
+
+| | paper | 25 people | base a, b | time a*, b* | changes a, b | final |
+|---|---|---|---|---|---|---|
+| know of the party | 13 of 25 | 10 of 25 | 7, 8 of 12 | | 7, 8 of 12 | |
+| name the candidate | 8 of 25 | 10 of 25 | 3, 9 of 12 | | 3, 7 of 12 | |
+| of those who know of it, say the party is over | | 9 of 10 (fixed recall) | 3 of 7, 2 of 8 | | 6 of 7, 6 of 8 | |
+| came, of those told | 5 of 12 | 7 of 10 | 3 of 6, 4 of 7 | 5 of 7, 4 of 9 | 4 of 6, 3 of 6 | not reached |
+| know each other at the end | 74 % | 40 % | 68, 68 % | | 70, 67 % | |
+| pairs ever in one room | | 32 % | 48, 52 % | 48, 44 % | 52, 55 % | 53 % |
+| memories per person-day | | 1,699 | 1,977, 2,047 | 2,212, 2,238 | 663, 686 | 650 |
+| events repeated within 10 min | | 53 % | 54, 54 % | 55, 56 % | 7, 7 % | 6 % |
+| thoughts per person-day | | 160 | 183, 189 | 199, 201 | 65, 71 | 64 |
+| thoughts that repeat | | 25 % | 27, 25 % | 30, 28 % | 12, 17 % | 11 % |
+| wall hours per game day | | 17.8 | 1.0, 1.0 | 1.0, 1.0 | 0.8, 0.8 | 0.9 |
+| USD per game day | | 3.58 | 1.04, 1.04 | 1.17, 1.21 | 0.88, 0.90 | 0.92 |
+
+**Against the predictions.** Right: wall time, the party (5 to 9 of 12),
+acquaintance (0.5 to 0.7, at the top), object states, guests speaking of the
+party as to come. Wrong: the candidacy (3 in one run), and that nearly all who
+were told would come (about half did). The cost of a two-day run was about $2,
+the bottom of the guess.
+
+**Which fixes are shown to work**
+
+| Fix | Evidence | How sure |
+|---|---|---|
+| Dates on memories, the hour in conversations | Same saved 25-person town asked before and after: party is over 4 of 10, then 9 of 10. New runs: 5 of 15 without, 12 of 15 with it (and the next fix) | good |
+| Ongoing events stored once an hour | Memory a third, repeated thoughts about half, social measures within the spread of the seeds | good for size; two runs cannot show small harm |
+| Habits reach the planner | Tom plans and makes a pub evening (231 minutes; 0 in the six other towns) | works; changes only Tom and Giorgio here, and pairs who meet on day 1 stayed the same (31; 32 and 32) |
+| A fresh list for each new day | Replanning Feb 14 for 19 people who meant to go: 17 plan the party with it, 17 without | corrects a fault; no measured effect |
+| Notes after a talk know the place, and are asked for when and where | 180 recorded talks replayed: notes of the party naming the cafe go from 38 of 119 to 107 of 133 | helps the notes; not shown to change who comes |
+
+**The last fix has a side effect.** Asked for when and where, 14 of 180 notes
+now record that nothing was said (1 of 180 before). In the final run Maria noted
+"no time or location was mentioned", and that sentence, not her memories of the
+"café's party", made her plan. Of the four guests there who planned to go, two
+named the cafe. To try first: ask them to keep any day, time and place given
+and to leave out what was not.
+
+**How the place decided it.** Every guest with the party in the plan for Feb 14,
+six towns (plans from the saves, places from the tiles; the final run is not in it,
+as it stopped before the party):
+
+| plan for the day | at the cafe | elsewhere | did not go |
+|---|---|---|---|
+| names the cafe | 13 | 2 | 2 |
+| does not | 1 | 6 | 0 |
+
+The place is lost in talk: people say "the party", standing in the cafe.
+
+**Where the drama went.** All 666 conversations of the seven 12-person runs,
+searched for words of conflict and of love, hits read; a sample read whole (one
+reader). Talk is sensible and fits what people are doing, and everyone agrees
+with everyone:
+
+- No quarrel, refusal or open disagreement. The only "arguments" are in Klaus's
+  paper.
+- Klaus and Maria, each with a crush marked *very important*, talk 22 times and
+  neither mentions it.
+- Tom, who does not like Sam, never talks with him in any of the runs.
+- Tom and Jane's strained marriage comes up in 5 of their 41 talks, as a wish to
+  reconnect. By day 2 they plan "distraction-free time".
+
+A word search misses quiet tension. Details are invented and then kept (Eddy
+gets a sibling). In the four runs checked nobody did one thing for more than two hours.
+
+## What this changes
+
+- Compare changes on this town, with at least two seeds, and look at the
+  mechanism (what a plan or a note says), not only at how far news went: the
+  seeds differ more than the variants do.
+- Cheap tests on saved towns (asking again, planning again, replaying recorded
+  talks: 2 to 26 cents) found or refuted causes that a $2 run could not.
+- Stage 4 can start from here. The town works, remembers and keeps
+  appointments; what it lacks is anyone who wants something another will not
+  give. The tensions are written in the history file and the model smooths them
+  away.
+
+**Limits.** Two runs per town and one of the final. Ten of 25 or 12 people
+make coarse percentages. The fixes were added on top of each other, so
+"changes" holds the time fix too. A model sorts the interview answers. The base
+towns were interviewed without dates, as they ran.
