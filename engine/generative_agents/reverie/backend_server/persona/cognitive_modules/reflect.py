@@ -207,7 +207,9 @@ def reflect(persona):
     # print("DEBUG", persona.scratch.curr_time + datetime.timedelta(0,10))
     if persona.scratch.curr_time + datetime.timedelta(0,10) == persona.scratch.chatting_end_time: 
       # print ("KABOOOOOMMMMMMM")
-      all_utt = f"({spell_time(persona.scratch.curr_time)})\n"
+      # Without the place, "come to the party here" became a party somewhere. 
+      place = f", at {persona.scratch.chat_place}" if persona.scratch.chat_place else ""
+      all_utt = f"({spell_time(persona.scratch.curr_time)}{place})\n"
       if persona.scratch.chat: 
         for row in persona.scratch.chat:  
           all_utt += f"{row[0]}: {row[1]}\n"

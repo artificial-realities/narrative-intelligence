@@ -485,9 +485,10 @@ def _long_term_planning(persona, new_day):
   elif new_day == "New day":
     revise_identity(persona)
 
-    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - TODO
-    # We need to create a new daily_req here...
-    persona.scratch.daily_req = persona.scratch.daily_req
+    # Theirs left this as a TODO and kept the first day's list, so each later 
+    # day was planned as day 1 over again, against what they now meant to do. 
+    persona.scratch.daily_req = generate_first_daily_plan(persona, 
+                                                          wake_up_hour)
 
   # Based on the daily_req, we create an hourly schedule for the persona, 
   # which is a list of todo items with a time duration (in minutes) that 
@@ -901,6 +902,8 @@ def _chat_react(maze, persona, focused_event, reaction_mode, personas):
   init_persona = persona
   target_persona = personas[reaction_mode[9:].strip()]
   curr_personas = [init_persona, target_persona]
+  for p in curr_personas: 
+    p.scratch.chat_place = maze.access_tile(p.scratch.curr_tile)["sector"]
 
   # Actually creating the conversation here. 
   convo, duration_min = generate_convo(maze, init_persona, target_persona)

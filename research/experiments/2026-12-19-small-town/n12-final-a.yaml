@@ -1,7 +1,7 @@
 # python -m lab.ga.run THIS [--steps N]
-name: ga-n12-habits-b
-about: The 12-person town of n12-changes, and what the history file says of people's days reaches the planner.
-  Seed 1; seed 0 is the -a config.
+name: ga-n12-final-a
+about: The 12-person town with every fix kept. On top of n12-changes, the history file's habits reach the planner, each
+  day gets its own list, and the notes after a conversation know where it was held. Seed 0.
   research/experiments/2026-12-19-small-town
 fork: base_the_ville_n25
 # Why these twelve: see the experiment's README. Whispers naming anyone else are left out.
@@ -11,7 +11,7 @@ history: the_ville/agent_history_init_n25.csv
 history_after_steps: 3
 habits: true
 steps: 17280
-rng_seed: 1
+rng_seed: 0
 checkpoint_every: 360   # one game hour: what a crash or a stop can lose
 parallel: 12   # one thread per persona, and each chooses its next action ahead of time
 

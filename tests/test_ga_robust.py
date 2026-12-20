@@ -146,17 +146,19 @@ def test_reflection_takes_a_json_list_and_skips_a_cut_off_insight(theirs, monkey
 
 def test_a_chat_that_was_never_stored_does_not_stop_its_reflection(theirs, monkeypatch):
     reflect = importlib.import_module("persona.cognitive_modules.reflect")
-    for name, value in {"reflection_trigger": False, "generate_planning_thought_on_convo": "see Bo",
-                        "generate_memo_on_convo": "met Bo", "generate_action_event_triple": ("a", "b", "c"),
+    seen = []
+    for name, value in {"reflection_trigger": False, "generate_memo_on_convo": "met Bo", "generate_action_event_triple": ("a", "b", "c"),
                         "generate_poig_score": 3, "get_embedding": [0.0]}.items():
         monkeypatch.setattr(reflect, name, lambda *a, v=value: v)
+    monkeypatch.setattr(reflect, "generate_planning_thought_on_convo", lambda p, text: seen.append(text) or "see Bo")
     now, kept = dt.datetime(2023, 2, 13, 14, 43, 50), []
     p = types.SimpleNamespace(
         scratch=types.SimpleNamespace(name="Ann", curr_time=now, chatting_end_time=now + dt.timedelta(seconds=10),
-                                      chatting_with="Bo", chat=[["Bo", "Hi"]]),
+                                      chatting_with="Bo", chat=[["Bo", "Hi"]], chat_place="Hobbs Cafe"),
         a_mem=types.SimpleNamespace(get_last_chat=lambda name: False, add_thought=lambda *a: kept.append(a)))
     reflect.reflect(p)
     assert [(a[5], a[-1]) for a in kept] == [("For Ann's planning: see Bo", []), ("Ann met Bo", [])]
+    assert "at Hobbs Cafe)" in seen[0].splitlines()[0]   # the notes know where they talked
 
 
 # -- the runner ---------------------------------------------------------------
