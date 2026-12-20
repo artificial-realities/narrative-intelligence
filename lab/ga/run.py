@@ -25,6 +25,8 @@ much faster, a small departure from their order. `people:` keeps only the
 people listed, and drops whispers of the history file that name anyone else.
 `habits: true` also puts what that file says of people's days ("you frequent
 the pub at night") where the planner reads it.
+`inner: FILE` gives each person a private sheet of what they want, hide and
+think of the others, and keeps appointments as facts (cognitive_modules/inner.py).
 
 A run folder in runs/ holds: config.yaml, storage/<sim> (their own files:
 meta, environment/, movement/, personas' memory at each checkpoint),

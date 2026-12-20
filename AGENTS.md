@@ -94,6 +94,7 @@ python -m lab.ga.view RUN STEP | --timeline | --chats   # free: map, places, con
 python -m lab.ga.analyze RUN                 # free: memory, thoughts, party, places, fail-safes
 python -m lab.ga.interview CONFIG RUN --bench  # paid (cents): the end-of-run interview lab.ga.bench reads
 python -m lab.ga.bench RUN...                # free: the town's benchmarks beside the paper's; rerun after every change
+python -m lab.ga.story CONFIG RUN...         # paid (a cent a run): friction, refusals, turns in each conversation; --show RUN... is free
 ```
 
 `show RUN --player-view` prints the inputs and displayed text of completed

@@ -15,7 +15,7 @@ it), *dead end* (tried, failed, why).
 
 ## Where we stand
 
-*2026-12-19. Rewrite this section whenever your work changes it.*
+*2026-12-20. Rewrite this section whenever your work changes it.*
 
 The vision asks for a world that keeps moving when the player leaves,
 and that moves differently because they were there.
@@ -45,16 +45,19 @@ What we know of it, two runs per variant and one reader:
 - Conversations still start by a fail-safe that always says yes. Asked in
   earnest, the model nearly always declines and the town falls silent, so why
   two people talk has yet to be designed.
-- People keep appointments when they know the time *and the place*. The
-  place is easily lost in talk, and no wording of the note tried so far keeps
-  it without another fault: an appointment needs to be more than a sentence.
 - Object states are still two thirds of memory, though there is a third as
   much of it.
 - Two runs of the same town differ more in how far news goes (3 and 9 of 12
   name the candidate) than one variant from the next.
-- **Nobody ever disagrees.** 696 conversations, no quarrel; a strained
-  marriage, a dislike and two secret crushes in the characters' histories
-  come to nothing.
+
+**Its people now have wants and secrets of their own**
+([experiment](experiments/2026-12-20-wants/README.md), `inner:` in a config).
+Each has a private sheet of what they want, hide and think of the others, may
+refuse, dodge or leave, and keeps appointments as facts. Friction went from
+none in 323 conversations to 14 to 18 %, and the mechanism does it: the same
+facts as plain text changed nothing. But quarrels seldom lead anywhere (one
+turn in 267 conversations). Not yet seen: a full two-day run since a fault that
+lost hours of people's days was fixed.
 
 The replication before it, with 3 and with 25 people:
 [3 people](experiments/2026-12-16-generative-agents/README.md),
@@ -72,10 +75,8 @@ someone wants them out, but by recital. Details in the findings below.
 What is missing now:
 
 - **Nobody has played.** No recorded run has a human player.
-- **Characters want nothing another will not give.** Tensions are written
-  down and smoothed away in talk; meetings come from schedules and
-  proximity, and nothing makes someone seek another out to tell, ask or
-  confront.
+- **Nothing follows from a quarrel.** People disagree, then go back to their
+  day and have the same argument again. Love stays unsaid.
 - **No cornerstone yet.** Their characters' fixed backstory (`learned`)
   is the nearest thing; nothing checks new beliefs against it.
 
@@ -110,15 +111,14 @@ Where we are on it (set 2026-12-19; challenge with evidence):
    that runs in hours, and one command for the benchmarks.
 2. **Stage 3 has had its plain faults fixed.** Left, and a change of design,
    so the owner's call: whether object states should be memories at all.
-3. **Stage 4 is next.** The question to build for: what lets a tension that
-   is already in two characters' histories survive a conversation and lead
-   to something? Candidates: what each wants and will not give kept apart
-   from the polite summary the planner sees; promises and appointments kept as
-   facts (who, when, where), so that keeping or breaking one means something;
-   a conversation in which they
-   can refuse, hide or leave; a wish strong enough to send someone to
-   another. Test on the pairs the town has (Klaus and Maria, Tom and Jane,
-   Tom and Sam), against the 696 conversations without.
+3. **Stage 4 has begun.** Tensions survive a conversation now. The question to
+   build for next: what makes a quarrel change what people do afterwards? The one
+   arc seen turned on a promise *not* to do something, which held all day.
+   Candidate: decisions and promises kept as facts that bind later
+   actions, as appointments do. First, a two-day run with the schedule fix (about $2),
+   to see that the town's benchmarks hold.
+4. **Stage 5 has a first instrument**, `python -m lab.ga.story`: friction,
+   refusals, secrets told, turns. Friction is not quality; read the lines.
 
 ## Open questions
 
@@ -220,6 +220,14 @@ gpt-6-luna at effort none, their code with our harness).
   importance that triggers reflection; 45 to 65 % of thoughts are within
   cosine 0.9 of an earlier one (theirs 69 to 78 %).
 
+- **Observed: a tension needs a mechanism, not only a description**
+  ([wants](experiments/2026-12-20-wants/README.md), one reader who built it).
+  27 talks per arm from one saved town: friction in 1 with their code, 0 with the
+  facts added as text, 13 with private sheets and leave to refuse. In the
+  town: 24 of 137, 12 of 74 and 8 of 56 conversations, against 0 of 323.
+- **Observed: their planner loses hours after a conversation** (same
+  experiment; fixed in `719c36f`). 262 to 522 minutes in the two-day runs of 2026-12-19,
+  so some of what those runs show of meetings rests on shortened days.
 - **Observed: the place in the day's plan decides who reaches the party**
   ([small town](experiments/2026-12-19-small-town/README.md), seven runs of 12
   people, one reader). Plans naming the cafe: 15 of 19 went there. Plans
