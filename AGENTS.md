@@ -95,6 +95,7 @@ python -m lab.ga.analyze RUN                 # free: memory, thoughts, party, pl
 python -m lab.ga.interview CONFIG RUN --bench  # paid (cents): the end-of-run interview lab.ga.bench reads
 python -m lab.ga.bench RUN...                # free: the town's benchmarks beside the paper's; rerun after every change
 python -m lab.ga.story CONFIG RUN...         # paid (a cent a run): friction, refusals, turns in each conversation; --show RUN... is free
+python -m lab.ga.story --follow CONFIG RUN   # paid (3 cents a run), after the labels: what follows from each conversation in later ones
 ```
 
 `show RUN --player-view` prints the inputs and displayed text of completed

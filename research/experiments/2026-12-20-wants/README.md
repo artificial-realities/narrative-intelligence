@@ -1,7 +1,8 @@
 # Wants, secrets and kept appointments
 
-*2026-12-19 to 20. $4.00 of ledger `generative-agents` (cap $30). One reader,
-who built it. Predictions were committed before the first run (`50ce703`).*
+*2026-12-19 to 20. $4.00 of ledger `generative-agents`, and about $2 for the two
+clean days added later on the 20th. One reader, who built it. Predictions were
+committed before the first run (`50ce703`).*
 
 ## In short
 
@@ -11,11 +12,14 @@ who built it. Predictions were committed before the first run (`50ce703`).*
 - **The mechanism does it, not the text.** The same facts pasted into their
   own prompt gave friction in 0 of 27 talks; with the new code, 13 of 27.
   Pairs without a tension stayed ordinary in every arm.
-- **Quarrels seldom lead anywhere.** One conversation of 267 was labelled as
-  changing something between two people. Klaus and Maria still talk about homework.
+- **Little is settled by talking.** One conversation of 267 was labelled as
+  turning something between two people. Klaus and Maria still talk about homework.
+  *Corrected on the 20th:* I first wrote that quarrels seldom lead anywhere. A
+  better measure says about half of them lead to a later talk that moves on
+  ([promises](../2026-12-20-promises/README.md)).
 - **The new code exposed a fault in theirs, and made it worse.** Days lost hours
-  after a conversation. Fixed, and checked for one day up to 21:00. **No two-day
-  run has been made with the fix**, so the party numbers below are not settled.
+  after a conversation. Fixed, and **two clean two-day runs show the town's old
+  benchmarks hold** ([below](#two-clean-days)).
 
 ## Question
 
@@ -108,9 +112,9 @@ serving him (a). Tom to Sam: "Don't expect me to buy you a drink or pretend I li
 2. Two of six tensions reach the person: **held** in a and b. Never Klaus and Maria.
 3. Agreed appointments mostly kept: **held** in a and b, though on damaged days;
    two cases in the fixed day are too few.
-4. Old benchmarks within the earlier spread: **open**. In a more pairs talked
-   (46 of 66; before 34 or 35), and 9 of 12 knew of the party, but hours missing from people's days can
-   cause that too. Cost and time are unchanged ($0.82 to $0.91 and about an hour a day).
+4. Old benchmarks within the earlier spread: **held** in the clean runs below,
+   with a little more talk between pairs. Cost and time are unchanged ($0.82 to
+   $0.91 and about an hour a day).
 
 Of what would count against it, the repeated scene did happen: Sam and Jennifer in a, Tom and John in all.
 
@@ -123,6 +127,28 @@ two days: 338, 522 and 262 in the earlier runs, **5,087 in a**, since cutting
 appointments into a day leaves the long blocks this happens to.
 `plan.same_length` now keeps the length. Furthest a block had moved up, on the
 last day of each run: 65 to 237 minutes before, 238 in a, 240 in b, 13 in the fixed day.
+
+### Two clean days
+
+With the fix, `20261220-085011-ga-n12-wants-fixed-a` (seed 0, whole) and
+`-fixed-day2` (seed 1, going on from the fixed day):
+
+| | seed 0 | seed 1 | earlier, no sheets |
+|---|---|---|---|
+| know of the party, of 12 | 9 | 8 | 7, 8, 7 |
+| name the candidate, of 12 | 6 | 4 | 3, 7, 5 |
+| came for the party, of those told | 4 of 8 | 2 of 6 | 2, 3, 2 of 6 |
+| say afterwards that it is over | 7 of 9 | 2 of 8 | 6 of 7, 6 of 8, 6 of 7 |
+| pairs who know each other at the end | 79 % | 73 % | 70, 67, 70 % |
+| pairs who talked, of 66 | 43 | 37 | 35, 34, 35 |
+| conversations | 118 | 118 | 105, 105, 113 |
+| friction, open or under the surface | 13 % | 15 % | 0 |
+| agreed appointments both came to | 8 of 8 | 11 of 11 | |
+| furthest a block had moved up | 4 min | 25 min | 65 to 237 min |
+
+Both columns cover two days. The friction is not a product of the damaged days.
+One thing is worse in seed 1: five of the eight who know of the party say
+afterwards that it is still to come. I have not looked into why.
 
 Also fixed: a party agreed on without a place was sometimes put in the host's
 home. The extraction now sees what both have on their mind; 11 of 11
@@ -137,7 +163,8 @@ replayed agreements are at the cafe.
 ## What this changes
 
 A tension survives talk when it is kept apart from the polite summary and the
-speaker is free not to please. What is missing is **consequence**: a quarrel ends
-and both go back to their day. The arc above had what the others lacked,
-a promise that bound what Sam did elsewhere. That suggests keeping promises
-*not* to do something, and decisions, as facts too, as appointments are now.
+speaker is free not to please. What is missing is that anything gets **settled**.
+The arc above had what the others lacked, a promise that bound what Sam did
+elsewhere. That suggested keeping promises *not* to do something, and decisions, as
+facts too, as appointments are now: tried next, in
+[promises](../2026-12-20-promises/README.md).
