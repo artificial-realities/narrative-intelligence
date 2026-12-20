@@ -54,10 +54,16 @@ What we know of it, two runs per variant and one reader:
 ([experiment](experiments/2026-12-20-wants/README.md), `inner:` in a config).
 Each has a private sheet of what they want, hide and think of the others, may
 refuse, dodge or leave, and keeps appointments as facts. Friction went from
-none in 323 conversations to 14 to 18 %, and the mechanism does it: the same
-facts as plain text changed nothing. But quarrels seldom lead anywhere (one
-turn in 267 conversations). Not yet seen: a full two-day run since a fault that
-lost hours of people's days was fixed.
+none in 323 conversations to 10 to 18 %, and the mechanism does it: the same
+facts as plain text changed nothing. Two clean two-day runs show that the town's
+benchmarks hold with it.
+
+**What makes them choose seems to be the world, not more inside their heads**
+([experiment](experiments/2026-12-20-promises/README.md)). Promises and
+decisions kept as facts did not make more follow from talks: Sam, who wants to
+be mayor, and Jennifer, who is against it, put it off in five runs. Told that the
+list of candidates closes on Tuesday at three, they decided that morning, the
+news went round, and a third person ended up as the only candidate. One run.
 
 The replication before it, with 3 and with 25 people:
 [3 people](experiments/2026-12-16-generative-agents/README.md),
@@ -75,8 +81,11 @@ someone wants them out, but by recital. Details in the findings below.
 What is missing now:
 
 - **Nobody has played.** No recorded run has a human player.
-- **Nothing follows from a quarrel.** People disagree, then go back to their
-  day and have the same argument again. Love stays unsaid.
+- **The world forces no choices.** People disagree and promise to wait. About
+  half of their quarrels lead to a later talk that moves on, but little is
+  settled without something from outside. Love stays unsaid.
+- **What people say of their day is not tied to what they did.** One apologised for
+  not going where the record shows they stood.
 - **No cornerstone yet.** Their characters' fixed backstory (`learned`)
   is the nearest thing; nothing checks new beliefs against it.
 
@@ -111,14 +120,15 @@ Where we are on it (set 2026-12-19; challenge with evidence):
    that runs in hours, and one command for the benchmarks.
 2. **Stage 3 has had its plain faults fixed.** Left, and a change of design,
    so the owner's call: whether object states should be memories at all.
-3. **Stage 4 has begun.** Tensions survive a conversation now. The question to
-   build for next: what makes a quarrel change what people do afterwards? The one
-   arc seen turned on a promise *not* to do something, which held all day.
-   Candidate: decisions and promises kept as facts that bind later
-   actions, as appointments do. First, a two-day run with the schedule fix (about $2),
-   to see that the town's benchmarks hold.
+3. **Stage 4 has begun.** Tensions survive a conversation, and with a deadline
+   one was settled. Next, in this order: tie what people say of their day to what they did;
+   give things that matter a state in the world (a list with names on it); then a
+   town with several events that close, run out or happen once, run without and
+   with them on more than one seed, to see whether the deadline did it. *The owner is
+   taking a break here (2026-12-20); new paid runs need a new budget.*
 4. **Stage 5 has a first instrument**, `python -m lab.ga.story`: friction,
-   refusals, secrets told, turns. Friction is not quality; read the lines.
+   refusals, secrets told, turns, and with `--follow` what comes of a talk
+   later. Friction is not quality; read the lines.
 
 **A possible direction: coincidence** (the owner's idea, 2026-12-20; nothing
 built or tested). Much of what people tell of their lives turns on chance: the
@@ -126,6 +136,8 @@ right person walks in at the wrong moment. In a town where everyone follows
 their own day, such crossings can really happen instead of being written, so:
 does the town already have them, do its people notice and make something of
 them, and should the world ever nudge one along without it feeling arranged?
+A first glimpse, unplanned: Maria's passing remark met the closing of the list
+and made her the only candidate for mayor.
 
 ## Open questions
 
@@ -231,7 +243,17 @@ gpt-6-luna at effort none, their code with our harness).
   ([wants](experiments/2026-12-20-wants/README.md), one reader who built it).
   27 talks per arm from one saved town: friction in 1 with their code, 0 with the
   facts added as text, 13 with private sheets and leave to refuse. In the
-  town: 24 of 137, 12 of 74 and 8 of 56 conversations, against 0 of 323.
+  town: 24 of 137, 12 of 74 and 8 of 56 conversations, against 0 of 323;
+  10 to 15 % in five whole runs after the schedule fix.
+- **Observed: promises kept as facts changed little, a deadline did**
+  ([promises](experiments/2026-12-20-promises/README.md), one reader who built it).
+  Talks that move on from an earlier one: 26 and 41 % with sheets only, 29
+  and 32 % with promises. With a deadline known to all, 46 % and the first
+  decision between Sam and Jennifer in six runs (`20261220-113922-ga-n12-deadline-a`,
+  one run).
+- **Corrected 2026-12-20: "quarrels seldom lead anywhere".** That rested on a
+  label for turns. Asked what follows, about half of the talks with friction led to a later
+  one that moved (same experiment).
 - **Observed: their planner loses hours after a conversation** (same
   experiment; fixed in `719c36f`). 262 to 522 minutes in the two-day runs of 2026-12-19,
   so some of what those runs show of meetings rests on shortened days.
@@ -408,7 +430,7 @@ Inherited observations, unmeasured, are in
   direction: replicate it faithfully (their code, town and characters),
   understand it, then build our own small town whose characters rest on
   cornerstones. Keep tiles; characters reason about places. Budget $15
-  (ledger `generative-agents`), raised to $25 on 2026-12-17. The earlier directions are
+  (ledger `generative-agents`), raised to $25 on 2026-12-17 and in steps to $39.5 by 2026-12-20 ($38.27 spent). The earlier directions are
   paused.
 - 2026-12-17: the 25-person two-day run was stopped on day 1 at the
   owner's word: sequential calls made it about three days of wall time.
